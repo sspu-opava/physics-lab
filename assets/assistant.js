@@ -8,6 +8,10 @@ function fitInstrument(frame) {
     const doc = frame.contentDocument;
     if (!doc?.body || doc.URL === "about:blank") return;
     doc.documentElement.setAttribute("data-lab-embedded", "");
+    // User-supplied instruments may set a viewport-height minimum.
+    // Override it for measurement only, without modifying their source files.
+    doc.documentElement.style.setProperty("min-height", "0", "important");
+    doc.body.style.setProperty("min-height", "0", "important");
 
     function measure() {
       const body = doc.body;
@@ -133,9 +137,11 @@ function setupQuiz(lesson) {
   });
 }
 
+const instrumentFrame = document.getElementById("assistant-frame");
+if (instrumentFrame) fitInstrument(instrumentFrame);
+
 const assistantLesson = document.querySelector(".assistant-lesson");
 if (assistantLesson) {
-  fitInstrument(document.getElementById("assistant-frame"));
   setupNotebook(assistantLesson);
   setupQuiz(assistantLesson);
 }

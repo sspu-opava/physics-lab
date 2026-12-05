@@ -1,0 +1,597 @@
+% !TeX program = xelatex
+% Rozšířené vydání: vektorové ilustrace přímo ve sloupcích, bez externích příloh.
+% Překlad: xelatex cteni-o-fyzice-41.tex (dvakrát)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{TeXGyrePagella}{\setmainfont{TeXGyrePagella}}{\IfFontExistsTF{TeX Gyre Pagella}{\setmainfont{TeX Gyre Pagella}}{\setmainfont{Latin Modern Roman}}}
+\IfFontExistsTF{Lato}{\setsansfont{Lato}}{\setsansfont{Latin Modern Sans}}
+\usepackage[czech]{babel}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{multicol,graphicx,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathmorphing}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,lastpage}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{102B43}
+\definecolor{ink}{HTML}{243648}
+\definecolor{teal}{HTML}{007F91}
+\definecolor{cyan}{HTML}{84D4DC}
+\definecolor{amber}{HTML}{B66C09}
+\definecolor{light}{HTML}{EAF3F5}
+\definecolor{cream}{HTML}{FCF5E7}
+\definecolor{muted}{HTML}{596B7D}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Čas, který se vydal na cestu},pdfsubject={Čtení o fyzice – Speciální teorie relativity},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / ČTENÍ O FYZICE}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 41 / ASTROFYZIKA A RELATIVITA}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ČAS, KTERÝ SE VYDAL NA CESTU}
+\fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt}
+\setlength{\columnsep}{7mm}
+\setlength{\columnseprule}{0pt}
+\setlength{\multicolsep}{3pt}
+\raggedbottom
+\emergencystretch=1.5em
+\newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
+\newcommand{\rubric}[1]{\par{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont\MakeUppercase{#1}}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{25}{28}\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\vspace{1pt}}
+\newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
+\newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
+\newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
+\newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\par\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
+
+\newcommand{\artfig}[4]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{8}{10}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{10}{12}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,#2);\clip (0,0) rectangle (8,#2);
+#3
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9}{11}\selectfont #4\par}
+\end{minipage}\par\medskip}
+\newcommand{\minor}[1]{{\sffamily\bfseries\color{teal}\fontsize{10}{12}\selectfont #1\par}}
+\newcommand{\metric}[2]{\par{\sffamily\bfseries\color{teal}\fontsize{21}{23}\selectfont #1\par}{\sffamily\small\color{ink}#2\par}}
+\newcommand{\eqpanel}[2]{\begin{note}{#1}\centering #2\end{note}}
+
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+\errorcontextlines=50\begin{document}\color{ink}\fontsize{11}{13.5}\selectfont
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont FYZIKÁLNÍ LABORATOŘ / MAGAZÍN / 41\par}\vspace{4mm}
+{\sffamily\bfseries\color{white}\fontsize{36}{39}\selectfont Čas, který se\\vydal na cestu\par}\vspace{2mm}
+{\sffamily\color{cyan}\fontsize{16}{20}\selectfont Od kosmických mionů k hodinám na palubě mezihvězdné lodi.\par}\vspace{5mm}
+\begin{center}\begin{tikzpicture}[x=1.05cm,y=.95cm,>=Latex,line cap=round,font=\sffamily\small]
+\path[use as bounding box] (0,0) rectangle (13,3.35);
+\foreach \x/\y in {.3/.5,1.1/2.5,2.4/.7,3.8/2.95,5.1/1.1,6.8/2.7,7.4/.8,9.3/2.9,11.3/.6,12.7/2.5}{\fill[cyan!70] (\x,\y) circle (.025);}
+\draw[cyan!65,dashed,thick] (1.2,1.65)--(11.9,1.65);
+\shade[ball color=teal!80!cyan] (1.2,1.65) circle (.67);\shade[ball color=amber!75!white] (11.9,1.65) circle (.44);
+\begin{scope}[shift={(6.5,1.65)}]\fill[cyan!30] (-1.1,-.28)--(-.6,.38)--(.55,.28)--(1.05,0)--(.55,-.28)--cycle;\fill[white] (-.45,.12) rectangle (.3,.2);\fill[amber] (-1.1,-.12)--(-1.85,0)--(-1.1,.12)--cycle;\end{scope}
+\node[white,above] at (1.2,2.35){Země};\node[white,above] at (11.9,2.16){cíl};\node[cyan] at (6.5,2.65){8 světelných let v soustavě Země};
+\node[white,font=\sffamily\bfseries\large] at (3.4,.62){10 let};\node[cyan] at (3.4,.22){pozemský čas};\node[white,font=\sffamily\bfseries\large] at (9.55,.62){6 let};\node[cyan] at (9.55,.22){palubní čas};
+\end{tikzpicture}\end{center}\end{tcolorbox}
+\rubric{Úvodní reportáž / fiktivní příběh navazující na LAB 41}
+{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy} Dva deníky, jedna cesta\par}
+Nela a David v projektové pracovně obdrželi dva deníky simulované expedice. Cíl je vzdálen osm světelných let a loď v idealizované části letu letí rychlostí čtyři pětiny rychlosti světla. Pozemská stanice zaznamenává deset let. Palubní chronometr pouze šest. Je jedna z posádek obětí špatně synchronizovaných hodin? David odsunuje obě tabulky od sebe: údaje nepopisují stejnou souřadnicovou veličinu.
+
+Na stěně pracovny visí graf, na němž se protíná čas s prostorem. Odlet a přílet jsou dvě události a každá soustava jim přiřazuje vlastní souřadnice. Palubní hodiny sledují jedinou dráhu časoprostorem. Nela zjišťuje, že totéž pravidlo pomáhá vysvětlit, proč se na zemském povrchu objevují nestabilní částice vznikající vysoko v atmosféře. Tentokrát nejde o vymyšlenou kosmickou výpravu: skutečné detektory takové částice zaznamenávají.
+
+Když opustí simulátor, jejich telefony přijímají časové signály navigačních družic. I v těchto přístrojích musí být relativistické efekty zohledněny. Relativita tedy není pouze nástrojem k úvahám o vzdálené budoucnosti. Je to přesná teorie, jejíž důsledky lze měřit i v okolí Země. Příběh je fiktivní, fyzikální otázky nikoli.
+\sub{Jak číst tuto cestu}
+V tomto čísle nejde o to, zda hodiny běží správně, ale co přesně jejich údaj představuje. Při každém číselném příkladu sledujeme soustavu měření, dvě porovnávané události a vztah mezi prostorovou vzdáleností a dobou. Model je zjednodušený, aby tyto rozdíly vynikly; další články pak ukážou, jak fyzikové podobné vztahy ověřují v laboratoři.
+\begin{note}{Na následujících stranách}
+Galileo a Einstein • Časoprostor • Světelné hodiny • Současnost • Kontrakce • Miony • Energie • Urychlovače • Dvojčata • GNSS • Dopplerův jev • Science fiction • Epilog
+\end{note}
+\newpage
+\feature{01 / Dějiny fyziky}{Konec univerzálních hodin}{Převrat z roku 1905 neznamenal zánik Newtonovy mechaniky. Ukázal, kde přestává být dostatečně přesná.}
+{\fontsize{10.5}{12.8}\selectfont\renewcommand{\figscale}{0.86}\articlecols{1}{Galileův slavný myšlenkový experiment umísťuje pozorovatele do kajuty lodi. Dokud plavidlo klouže rovnoměrně a přímo, mechanické pokusy uvnitř nepomohou určit, zda loď stojí vzhledem k přístavu, nebo se pohybuje. Kulička padá svisle vzhledem k podlaze kajuty. Voda v nádobě se nechová zvláštně jen proto, že loď pluje. V tomto smyslu neexistuje privilegovaný stav rovnoměrného pohybu.
+
+\artfig{HISTORIE / ZMĚNA MODELU}{5.1}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,5.1);
+
+\draw[very thick,teal] (1,0.65)--(1,4.55);
+\foreach \y/\date/\who/\desc in {4.35/1632/Galileo/{princip relativity},3.18/1887/Michelson a Morley/{interferometrie},2.02/1905/Einstein/{speciální relativita},.86/1908/Minkowski/{geometrie časoprostoru}}{
+\fill[teal] (1,\y) circle (.10);\node[anchor=west,text=teal,font=\sffamily\bfseries\large] at (1.35,\y+.17){\date};\node[anchor=west,text=navy,font=\sffamily\bfseries] at (3.15,\y+.17){\who};\node[anchor=west,text=muted] at (3.15,\y-.23){\desc};}
+}{Čtyři milníky změny fyzikálního popisu pohybu a času. Vývoj teorie nebyl dílem jediného pokusu.}
+
+Elektrodynamika devatenáctého století přinesla komplikaci. Maxwellova teorie předpověděla elektromagnetické vlny šířící se určitou rychlostí. Má být tato rychlost měřena vůči zvláštnímu prostředí, nazývanému éter? Michelsonův a Morleyův experiment z roku 1887 nepřinesl očekávaný výsledek klasického éterového modelu. Různé pokusy a teoretické práce pak postupně měnily pohled na prostor i čas.
+
+\sub{Einsteinova změna perspektivy}
+V roce 1905 Einstein postavil speciální relativitu na dvou principech: zákony fyziky mají stejný tvar ve všech inerciálních soustavách a rychlost světla ve vakuu je v každé z nich stejná. Není zapotřebí hledat mechanickou látku, která by světelné vlny nesla. Je však nutné změnit předpoklady o synchronizaci hodin a měření vzdálenosti. Lorentzovy transformace nahrazují Galileovy vztahy, jestliže rychlosti nelze považovat za zanedbatelné vůči rychlosti světla. \src{1}
+
+Pro automobil jedoucí běžnou rychlostí jsou odchylky od Newtonovy mechaniky mimořádně malé. Newtonovy zákony proto neztrácejí praktickou hodnotu. Naopak u částice v urychlovači může klasická předpověď zcela selhat. Rozsah použitelnosti je podstatnou vlastností každé teorie: není chybou využívat jednoduchý model tam, kde je jeho nepřesnost přijatelná.}{Přesné oddělení mezi relativitou a konvenčními pravidly měření poskytuje také mezinárodní soustava jednotek. Rychlost světla ve vakuu je v SI stanovena přesně jako 299 792 458 m/s. Metr je definován prostřednictvím sekundy a této hodnoty. Neznamená to, že fyzikové už netestují šíření elektromagnetických vln. Testy však porovnávají chování různých zařízení a ověřují, zda odpovídají invariantnímu časoprostorovému popisu.
+
+\sub{Co vlastně měřil interferometr?}
+Dvě světelné vlny mohou v místě, kde se znovu setkají, zesílit nebo zeslabit výslednou intenzitu. Při změně rozdílu optických drah se proto obrazec posouvá. Interferometr tím překládá velmi malou změnu do podoby měřitelného optického signálu. Pokud by se světlo chovalo jako vlnění v mechanickém prostředí pevně spojeném s éterem, pohyb Země by za určitých předpokladů ovlivnil srovnání obou ramen. Výsledek klasického experimentu tuto představu nepodpořil.
+
+\artfig{PŘÍSTROJ / MICHELSONŮV INTERFEROMETR}{4.6}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.6);
+
+\fill[navy!90] (.3,1.65) rectangle (1.15,2.35);\node[white] at (.72,2){S};\draw[amber,very thick,->] (1.15,2)--(3.9,2);\draw[cyan!60!navy,line width=5pt] (3.55,1.65)--(4.25,2.35);
+\draw[amber,very thick,->] (3.9,2)--(3.9,3.75);\draw[teal,very thick,->] (4.02,3.75)--(4.02,2.06);\draw[amber,very thick,->] (3.9,2)--(6.75,2);\draw[teal,very thick,->] (6.75,1.88)--(4.05,1.88);\draw[navy,line width=5pt] (3.25,3.75)--(4.55,3.75);\draw[navy,line width=5pt] (6.75,1.35)--(6.75,2.65);
+\draw[teal,very thick,->] (3.9,1.83)--(3.9,.65);\fill[navy] (3.32,.35) rectangle (4.48,.65);\node[anchor=west] at (4.65,.47){detektor};\node[above] at (3.9,3.94){zrcadlo};\node[above] at (6.62,2.7){zrcadlo};\node[anchor=west] at (4.25,2.65){dělič};\node[anchor=west] at (.3,1.18){zdroj světla};
+}{Svazek se rozdělí do dvou kolmých ramen a po odrazu opět interferuje. Změny fáze lze měřit jako posuny interferenčních proužků.}
+
+Nulový výsledek má ve vědě význam jen tehdy, známe-li citlivost měření. Nestačí oznámit, že přístroj nic neukázal; je potřeba říci, jak velký efekt by byl schopen spolehlivě zachytit. Tak se z absence signálu stává omezení pro fyzikální model. V současné metrologii podobnou úlohu plní přesné porovnávání frekvencí a časových signálů.\src{1}
+
+\begin{note}{Dvojí dědictví}
+Klasická mechanika a relativita nejsou soupeři, mezi nimiž je nutné si vybrat. Newtonův popis je při malých rychlostech aproximací relativistického.
+\end{note}}}
+\newpage
+\feature{02 / Geometrie}{Událost má čtyři souřadnice}{Časoprostor umožňuje rozlišit, co je závislé na soustavě a co zůstává invariantní.}
+{\fontsize{10.5}{13.2}\selectfont\renewcommand{\figscale}{0.95}\articlecols{2}{Představme si krátký světelný záblesk v určitém místě a okamžiku. Místo samo nestačí k určení události; potřebujeme také čas. V jednorozměrném diagramu zachytíme vodorovnou osu polohy $x$ a svislou osu $ct$. Násobení času rychlostí světla dovolí kreslit obě osy v délkových jednotkách. Světelný paprsek má při stejném měřítku os sklon 45 stupňů.
+
+\artfig{GEOMETRIE / SVĚTELNÝ KUŽEL}{6.3}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,6.3);
+
+\begin{scope}[shift={(4,3.15)}]
+\fill[teal!16] (0,0)--(-2.6,2.6)--(2.6,2.6)--cycle;\fill[teal!10] (0,0)--(-2.6,-2.6)--(2.6,-2.6)--cycle;
+\draw[->,muted] (-3.4,0)--(3.45,0) node[above]{$x$};\draw[->,muted] (0,-2.7)--(0,2.85) node[right]{$ct$};\draw[teal,thick] (-2.6,-2.6)--(2.6,2.6) (-2.6,2.6)--(2.6,-2.6);
+\draw[amber,very thick] (0,0)--(1.3,2.6);\fill[navy] (0,0) circle (.07);\node[anchor=west] at (.12,-.2){O};\node[text=navy] at (-1.35,1.95){budoucnost};\node[text=navy] at (0,-2.2){minulost};\node[text=muted] at (-2.4,.75){mimo};\node[text=muted] at (2.6,-.75){mimo};\node[text=amber,anchor=west] at (1.35,2.3){loď};\end{scope}
+}{O je zvolená událost. Paprsky světla tvoří hranice kuželů; časupodobná dráha lodi zůstává uvnitř.}
+
+Sada všech událostí, k nimž může ze záblesku dojít světelný nebo pomalejší signál, tvoří budoucí světelný kužel. Události mimo kužel nemůže daný záblesk příčinně ovlivnit. Tato hranice je stejná pro všechny inerciální pozorovatele. Časoprostorový diagram není obrazem pohledu očima: ukazuje souřadnice událostí po započtení šíření signálů.
+
+\sub{Vlastní čas}
+V plochém časoprostoru v jedné prostorové dimenzi lze pro dvojici časupodobně oddělených událostí psát $c^2\Delta\tau^2=c^2\Delta t^2-\Delta x^2$. Vlastní čas $\tau$ odpovídá údajům ideálních hodin, které se rovnoměrně pohybují mezi oběma událostmi. Jiný pozorovatel jim přisoudí jiné hodnoty $\Delta t$ a $\Delta x$, ale interval zůstane stejný.
+
+Časomíra na lodi tedy nemá žádnou závadu. Sleduje vlastní čas. Na rozdíl od vzdálenosti na papírové mapě má časoprostorový interval odlišnou geometrickou strukturu. Záporné znaménko prostorové složky není libovolná konvence o běhu hodin; vystihuje vztah prostoru a času požadovaný invariantní rychlostí světla.}{V diagramu s jednou prostorovou osou představuje svislá přímka objekt v klidu v dané soustavě. Nakloněná přímka odpovídá rovnoměrně se pohybujícímu objektu. Zvětšování sklonu směrem k vodorovné ose nelze interpretovat bez určení měřítka obou os. Použití jednotky délky i na časové ose umožňuje snadno kontrolovat, zda trajektorie hmotného tělesa zůstává uvnitř světelného kužele. Zakřivená trajektorie může představovat zrychlený pohyb.
+
+\sub{Tři druhy oddělení událostí}
+Při stejném měřítku os lze dvojice událostí klasifikovat podle znaménka intervalu. Kladné $c^2\Delta t^2-\Delta x^2$ označuje časupodobné oddělení; mezi událostmi může putovat hmotné těleso. Nulový interval je světelný. Při záporné hodnotě je oddělení prostorupodobné a žádný kauzální signál pohybující se nejvýše rychlostí světla nemůže obě události propojit. Geometrie časoprostoru tedy vymezuje možnosti přenosu informace.
+
+\artfig{VÝPOČET / STEJNÝ INTERVAL}{4.4}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.4);
+
+\node[anchor=west,text=teal,font=\sffamily\bfseries] at (.35,3.95){Soustava Země};\node[anchor=west,text=navy,font=\sffamily\large] at (.35,3.38){$\Delta t=10$ let, $\Delta x=8$ sv. let};\draw[teal,thick] (.35,2.97)--(7.65,2.97);
+\node[anchor=west,text=teal,font=\sffamily\bfseries] at (.35,2.56){Soustava lodi};\node[anchor=west,text=navy,font=\sffamily\large] at (.35,2.04){$\Delta t'=6$ let, $\Delta x'=0$};
+\fill[navy,rounded corners=2pt] (.3,.25) rectangle (7.7,1.48);\node[white,font=\sffamily\large] at (4,1.08){$\sqrt{10^2-8^2}=6$};\node[cyan] at (4,.57){vlastní čas: 6 let};
+}{Výpočet vlastního času v letech; vzdálenost v km by bylo nutné před dosazením vydělit rychlostí světla v km za rok.}
+
+V příkladu z úvodní reportáže je výhodné počítat v letech a světelných letech. Po dosazení do vztahu pro interval obdržíme šest let, aniž bychom museli samostatně vypočítávat Lorentzův faktor. Výsledek potvrzuje předchozí postup a ilustruje, proč má smysl hledat invarianty.
+
+\begin{note}{Kresba jako argument}
+Zkus zakreslit dvě události, které nastaly na stejném místě, a dvě události, mezi nimiž mohl proletět světelný signál. Jejich spojnice mají odlišný sklon.
+\end{note}}}
+\newpage
+\feature{03 / Myšlenkový experiment}{Hodiny ze dvou zrcadel}{Světelný impuls mezi dvěma zrcadly poskytuje geometrický argument pro dilataci času.}
+{\fontsize{11}{13.5}\selectfont\renewcommand{\figscale}{1.0}\articlecols{3}{Na palubě letícího modulu umístíme dvě zrcadla nad sebou. Mezi nimi se odráží světelný impuls. Jeden úplný návrat paprsku představuje tik. Pozorovatel uvnitř modulu určí dobu tiku z dvojnásobku vzdálenosti zrcadel a rychlosti světla. Pozorovatel vzhledem k němuž se modul pohybuje vodorovně, však musí zohlednit, že se během šíření světla posunulo i horní zrcadlo. Dráha paprsku mezi odrazy je v jeho soustavě šikmá a delší.
+
+\artfig{MYŠLENKOVÝ EXPERIMENT / JEDEN PŮLTIK}{5.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,5.9);
+
+\draw[navy,line width=5pt] (.55,1.1)--(2.55,1.1) (.55,4.2)--(2.55,4.2);\draw[amber,very thick,->] (1.55,1.22)--(1.55,4.05);\node[anchor=west] at (1.75,2.62){$d$};
+\node[text=teal,font=\sffamily\bfseries] at (1.55,.55){klid};
+\draw[navy,line width=5pt] (3.45,1.1)--(5.15,1.1) (5.55,4.2)--(7.25,4.2);\draw[dashed,muted] (4.3,1.2)--(4.3,4.2)--(6.4,4.2);\draw[amber,very thick,->] (4.3,1.22)--(6.4,4.05);\draw[<->,teal,thick] (4.3,4.6)--(6.4,4.6) node[midway,above]{$v\Delta t$};\node[anchor=west] at (5.2,2.35){$c\Delta t$};\node[anchor=east] at (4.15,2.65){$d$};\node[text=teal,font=\sffamily\bfseries] at (5.4,.55){pohyb};\node[navy] at (4,5.5){$d=c\Delta\tau$};
+}{Stejná příčná vzdálenost zrcadel, odlišná dráha paprsku. Symboly označují interval mezi dvěma po sobě jdoucími odrazy.}
+
+Protože oba měří tutéž rychlost světla, musí být delší i doba letu mezi odrazy. Pythagorova věta poskytne vztah $\Delta t=\gamma\Delta\tau$, kde $\gamma=1/\sqrt{1-v^2/c^2}$. Při $v=0{,}8c$ je Lorentzův faktor přibližně 1,667. Deset let v pozemské inerciální soustavě odpovídá šesti letům vlastního času při rovnoměrném pohybu lodi mezi událostmi odletu a příletu.
+
+\sub{Nejde o typ strojku}
+Námitka, že zvláštní chod způsobuje právě konstrukce světelných hodin, by mířila mimo podstatu. Relativistická dilatace se týká všech ideálních hodin, fyzikálních dějů i doby života částic. Kdyby různé typy hodin při rovnoměrném pohybu poskytovaly systematicky odlišné poměry, bylo by možné odhalit absolutní pohyb uvnitř uzavřené laboratoře.
+
+Vztah mezi rychlostí a časem má i užitečnou kontrolu: při nulové relativní rychlosti je Lorentzův faktor roven jedné. Oba pozorovatelé naměří stejný interval.
+}{Při přímočaře rovnoměrném pohybu může i posádka tvrdit, že pozemské hodiny jdou pomaleji. Zdánlivý rozpor řeší odlišné určení současnosti vzdálených událostí. Nestačí porovnat dva pohledy na hodiny; musíme uvést, které dva okamžiky a jakou synchronizaci porovnáváme. \src{2}
+
+\sub{Od trojúhelníku k rovnici}
+Označme dobu jednoho půltiku v pohybující se soustavě $\Delta t$. V soustavě pozorovatele platí pro šikmou světelnou dráhu Pythagorova věta:
+\[c^2\Delta t^2=d^2+v^2\Delta t^2.\]
+Protože $d=c\Delta\tau$, po úpravě získáme $\Delta\tau=\Delta t\sqrt{1-v^2/c^2}$. Jde o geometrické odvození využívající příčnou orientaci hodin. Zvolíme-li hodiny orientované podél pohybu, jednotlivé části tiku budou mít v dané soustavě různé doby; úplný tik ale musí odpovídat témuž vlastnímu času.
+
+\artfig{DATOVÁ VIZUALIZACE / LORENTZŮV FAKTOR}{4.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.9);
+
+\draw[->,muted] (.65,.65)--(7.6,.65) node[above left]{$v/c$};\draw[->,muted] (.65,.65)--(.65,4.5) node[right]{$\gamma$};
+\foreach \v/\x in {0/.65,{0,5}/4.05,{0,8}/6.09,{0,9}/6.77,1/7.45}{\draw[muted] (\x,.65)--(\x,.53);\node[below] at (\x,.50){\v};}
+\foreach \g in {1,2,3,4}{\draw[muted!25] (.65,{.65+.78*\g})--(7.45,{.65+.78*\g});\node[left] at (.63,{.65+.78*\g}){\g};}
+\draw[teal,very thick,domain=0:.975,samples=90] plot ({.65+6.8*\x},{.65+.78/sqrt(1-\x*\x)});\fill[amber] (6.09,{.65+.78/0.6}) circle (.09);\node[anchor=east,text=amber] at (5.85,2.1){1,667};
+}{Hodnota začíná na 1 a s rostoucí rychlostí stoupá stále prudčeji. Křivka je vypočtená, nikoli naměřená.}
+
+U rychlosti $0{,}6c$ je $\gamma=1{,}25$, takže palubní hodiny zaznamenají za pět let pozemského času čtyři roky. Při běžné rychlosti letadla je tentýž efekt podstatně menší. Vysoká přesnost hodin však umožňuje testovat i rozdíly, které člověk vlastními smysly nerozezná.
+
+\begin{note}{Čtenářská poznámka}
+Dilatace času není zpoždění obrazu na obrazovce. Doba, kterou světlo potřebuje k přenosu informace, je další efekt.
+\end{note}}}
+\newpage
+\feature{04 / Relativita současnosti}{Kdy udeřily oba blesky?}{Synchronizace vzdálených hodin není totéž jako prostý pohled na ciferník.}
+{\fontsize{10.5}{13.2}\selectfont\renewcommand{\figscale}{0.92}\articlecols{4}{Na dlouhém nástupišti uhodí na dvou místech blesk. Pozorovatel stojící přesně uprostřed zaznamená jejich světlo současně. Jestliže ví, že oba zdroje jsou stejně vzdálené, usoudí, že výboje nastaly současně v soustavě nástupiště. Cestující ve vlaku se během šíření světla pohybuje směrem k jednomu místu a od druhého. V jeho inerciální soustavě mají dvě události odlišné časy i po korektním odečtení doby šíření paprsků.
+
+\artfig{ILUSTRACE / VLAK A DVA ZÁBLESKY}{4.8}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.8);
+
+\fill[muted!15] (0,.4) rectangle (8,1.4);\draw[navy,very thick] (0,.75)--(8,.75);\foreach \x in {.45,1.15,...,7.7}{\draw[muted,thick] (\x,.65)--(\x,.85);}
+\fill[navy,rounded corners=4pt] (1.25,1.4) rectangle (6.75,2.85);\foreach \x in {1.6,2.7,3.8,4.9}{\fill[cyan!65] (\x,2) rectangle ++(.75,.55);}\foreach \x in {1.85,6.15}{\fill[muted] (\x,1.25) circle (.24);}
+\foreach \x in {.72,7.28}{\draw[amber,line width=2.2pt] (\x,4.5)--++(-.22,-.57)--++(.34,.04)--++(-.22,-.62);\fill[amber] (\x,3.3) circle (.08);}
+\draw[amber,->,thick] (.9,3.22)--(3.8,3.22);\draw[amber,->,thick] (7.1,3.22)--(4.2,3.22);\draw[teal,->,very thick] (4.5,3.85)--(6.2,3.85) node[right]{$v$};\fill[white] (4,2.29) circle (.09);\node[navy] at (4,.28){nástupiště};
+}{Záblesky jsou současné v soustavě nástupiště. Vlak se během šíření signálů pohybuje. Kresba sama neurčuje souřadnicové časy.}
+
+Podstatné není pouze to, že cestující jeden záblesk spatří dříve. To se může stát i v klasické mechanice. Rozhodující je, že s použitím stejného pravidla synchronizace vlastních hodin a stejné hodnoty rychlosti světla vyjde v různých soustavách jiná současnost. Klasické intuitivní pravidlo, podle něhož je okamžik v celém vesmíru společný všem pozorovatelům, již neplatí.
+
+\sub{Síť hodin místo jediného strojku}
+Einsteinova synchronizace využívá výměnu světelných signálů. V inerciální soustavě se předpokládá stejná rychlost světla v protilehlých směrech. Hodiny rozmístěné na různých místech vytvářejí časovou souřadnici celé soustavy. V pohybující se soustavě jsou opět synchronizovány její vlastní hodiny, ale nikoli podle nástupiště.
+
+Pokud dva jevy může spojit světelný nebo pomalejší signál, jejich příčinné pořadí se transformací mezi inerciálními soustavami nemění. Pro prostorupodobně oddělené jevy však může jedna soustava přiřadit jako první jeden a jiná druhý. Ani jedna z těchto situací neumožňuje odeslat informaci do vlastní minulosti.}{Lorentzova transformace času obsahuje vedle časového údaje také souřadnici polohy. Pro standardní soustavy platí $t'=\gamma(t-vx/c^2)$. Dvě události se shodným $t$, avšak různým $x$, tak obecně získají různé hodnoty $t'$. Rozdíl se může projevit i tehdy, když v obou soustavách používáme dokonale přesná zařízení. Toto pravidlo je důležité při porovnávání délek a při interpretaci paradoxu dvojčat: vzdálené okamžiky nelze při změně soustavy prostě ponechat beze změny.
+
+\sub{Záleží i na poloze}
+Předpokládejme dva záblesky se vzdáleností 600 metrů v soustavě nástupiště. Nastanou v témže okamžiku. Pro vlak s rychlostí $0{,}5c$ je $\gamma\simeq1{,}155$. Rozdíl souřadnicových časů má velikost $\gamma v\Delta x/c^2$, přibližně 1,16 mikrosekundy. Znaménko závisí na tom, který záblesk odečítáme od kterého. Nejde o chybu vzniklou pomalejším přenosem světla od vzdáleného zdroje, nýbrž o výsledek transformace dvou událostí.
+
+\artfig{GEOMETRIE / DVĚ SOUČASNOSTI}{5.1}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,5.1);
+
+\begin{scope}[shift={(4,2.45)}]
+\draw[->,muted] (-3.4,0)--(3.4,0) node[above]{$x$};\draw[->,muted] (0,-1.85)--(0,2.25) node[right]{$ct$};\draw[teal,thick] (-3,-1.5)--(3,1.5) node[above]{$x'$};\draw[teal,thick] (-.8,-1.6)--(1.05,2.1) node[right]{$ct'$};
+\draw[amber,thick] (-2.7,0)--(2.7,0);\fill[amber] (-2.4,0) circle (.085) node[above left]{A};\fill[amber] (2.4,0) circle (.085) node[below right]{B};\draw[teal,dashed] (-2.4,0)--(1.4,1.9);\draw[teal,dashed] (2.4,0)--(-1.4,-1.9);\end{scope}
+\node[text=muted] at (4,.26){osy $x'$ a $ct'$ pro $v=0{,}5c$};
+}{A a B mají stejné t v soustavě nástupiště, ale leží na různých přímkách konstantního t′ v soustavě vlaku.}
+
+V informačních systémech se také pracuje s časovými značkami a synchronizací. Počítačová síť však má jiný problém: nejistou dobu přenosu a nedokonalé hodiny. Relativita naproti tomu mění vazbu mezi souřadnicemi i pro ideální síť hodin. Analogie proto pomáhá rozlišit měření od pozorování, ale nesmí zaměnit fyzikální zákon za síťové zpoždění.\src{8}
+
+\begin{warn}{Pozor na zkratku}
+Relativita neříká, že se všechny události dějí v libovolném pořadí. Příčinná struktura je pevně omezena světelným kuželem.
+\end{warn}}}
+\newpage
+\feature{05 / Prostor}{Zkrácená vzdálenost, ne rozdrcená loď}{Kontrakce délky není důsledkem mechanického namáhání ani optického klamu.}
+{\fontsize{10.5}{13.2}\selectfont\renewcommand{\figscale}{0.96}\articlecols{5}{K měření délky pohybujícího se vlaku potřebujeme zaznamenat polohu jeho předního i zadního konce ve stejném okamžiku podle hodin na nástupišti. Kdybychom nejprve zapsali zadní konec a až za sekundu přední, vlak by mezitím ujel kus dráhy. Výsledek by nebyl délkou. Toto na první pohled banální pravidlo je v relativitě zásadní, neboť současnost není společná všem soustavám.
+
+\artfig{MĚŘENÍ / DÉLKA V JEDNOM OKAMŽIKU}{5.4}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,5.4);
+
+\node[anchor=west,text=teal,font=\sffamily\bfseries] at (.35,4.88){vlastní soustava};\fill[navy,rounded corners=4pt] (1,3.6) rectangle (7,4.32);\foreach \x in {1.4,2.4,3.4,4.4,5.4}{\fill[cyan!60] (\x,3.83) rectangle ++(.55,.24);}\draw[<->,teal,thick] (1,3.36)--(7,3.36) node[midway,below]{$l_0=10$ m};
+\node[anchor=west,text=teal,font=\sffamily\bfseries] at (.35,2.25){soustava nástupiště};\fill[navy,rounded corners=4pt] (1,1.03) rectangle (4.6,1.75);\foreach \x in {1.24,1.84,2.44,3.04,3.64}{\fill[cyan!60] (\x,1.26) rectangle ++(.33,.24);}\draw[<->,teal,thick] (1,.83)--(4.6,.83) node[midway,below]{$l=6$ m};\draw[->,amber,very thick] (5.15,1.4)--(7.1,1.4) node[above left]{$0{,}8c$};
+}{Srovnání souřadnicových délek při rychlosti 0,8 c. Stejné příčné rozměry; obě délky jsou měřeny současně ve své soustavě.}
+
+Vlastní délka $l_0$ je délka měřená v klidové soustavě tělesa. Délka ve směru relativního pohybu je $l=l_0/\gamma$. Při rychlosti $0{,}8c$ vychází 60 procent vlastní délky. V příčném směru standardní Lorentzova transformace takovou kontrakci nepředpovídá. Posádka tedy uvnitř lodi nezjistí, že se jí stěny přiblížily nebo že se zkrátilo pravítko. Její měření probíhá v palubní soustavě.
+
+\sub{Proč fotografie není měření délky}
+Fotoaparát zaznamenává fotony, které dorazily na snímač během expozice. Různé části rychle se pohybujícího předmětu mohou být zachyceny světlem vyslaným v různých okamžicích. Výsledný vzhled může připomínat natočený předmět a být zkreslený směrovými i časovými efekty. Tvar na fotografii proto nelze jednoduše získat vodorovným zmenšením obrázku.
+
+V laboratorním příběhu se zkrácení vzdálenosti mezi Zemí a cílem v palubní inerciální soustavě shoduje s kratším vlastním časem letu. Při vzdálenosti 8 světelných let vychází 4,8 světelného roku; dělení rychlostí $0{,}8c$ dává šest let. Oba popisy jsou slučitelné. \src{3}}{\sub{Délka jako protokol měření}
+Představme si vlak s vlastní délkou deset metrů. Při rychlosti $0{,}8c$ změří soustava nástupiště šest metrů. Je-li zadní konec právě u značky nula, musí současně zaznamenaný přední konec ležet u šestimetrové značky. Posádka však určuje délku jinou dvojicí událostí, které jsou současné v její soustavě. Rozdíl nespočívá v nepřesnosti metru ani v deformaci vagonu.
+
+Jestliže vlak projede kolem krátkého měřicího bodu, lze jeho délku v soustavě nástupiště určit i z doby průjezdu a rychlosti. Obě metody musí při rovnoměrném pohybu souhlasit. Podobně v laboratorní simulaci lze ověřit, že čas získaný ze zkrácené vzdálenosti odpovídá vlastnímu času.
+
+\artfig{OBRAZ A MĚŘENÍ / CO DORAZÍ K OKU}{5.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,5.2);
+
+\draw[navy,thick] (.7,1.2) rectangle (5.9,4.25);\draw[navy,dashed] (2.1,1.2)--(7.3,1.2)--(7.3,4.25)--(2.1,4.25);\fill[teal] (1,1.5) circle (.12);\fill[amber] (5.6,3.9) circle (.12);\draw[teal,very thick,->] (1,1.5)--(6.8,.55);\draw[amber,very thick,->] (5.6,3.9)--(6.8,.55);\draw[navy,thick] (6.45,.35) rectangle (7.15,.75);\node[anchor=east] at (6.25,.25){kamera};\node[anchor=west,teal] at (1.1,1.75){A};\node[anchor=east,amber] at (5.5,3.65){B};\draw[->,muted,thick] (3.3,4.65)--(5.15,4.65) node[right]{$v$};
+}{Světlo z různých bodů předmětu může být vysláno v různých časech, ale dorazit do kamery současně. Ilustrace není výpočtem fotografického tvaru.}
+
+\sub{Co když se loď teprve rozjíždí?}
+Délková kontrakce platí pro srovnání inerciálních soustav při určené relativní rychlosti. Při zrychlování složitého tělesa může vznikat skutečné mechanické napětí a vzdálenost mezi jeho částmi se může měnit i v jejich lokálních klidových soustavách. To už vyžaduje dynamický model materiálu. Samotný Lorentzův vztah takovou deformaci nepopisuje. Je důležité nezaměňovat transformaci měření s výpočtem mechanických sil.
+
+\begin{note}{Praktická jednotka}
+Světelný rok je jednotka vzdálenosti, nikoli doby. Jde o vzdálenost, kterou světlo ve vakuu urazí za jeden juliánský rok.
+\end{note}}}
+\newpage
+\feature{06 / Částicová fyzika}{Miony z horní atmosféry}{Na povrchu Země se objevují nestabilní částice, které vznikly při srážkách kosmického záření vysoko nad námi.}
+{\fontsize{10.5}{13}\selectfont\renewcommand{\figscale}{0.9}\articlecols{6}{Primární kosmické záření vytváří při interakcích s atmosférou spršky sekundárních částic. Mezi nimi se nacházejí miony, příbuzné elektronům, ale mnohem hmotnější. Mion má v klidu střední dobu života přibližně 2,2 mikrosekundy. Pokud by tuto dobu měly rychlé miony i podle pozemských hodin, odpovídala by při rychlosti blízké $c$ dráze řádově stovek metrů. Přitom významná část mionů vzniká kilometry nad zemí a mnohé lze zaznamenat až na povrchu.
+
+\artfig{ILUSTRACE / KOSMICKÁ SPRŠKA}{6.2}{\fill[navy,rounded corners=3pt] (0,0) rectangle (8,6.2);
+
+\shade[top color=navy,bottom color=teal!65!navy,rounded corners=3pt] (0,0) rectangle (8,6.2);
+\foreach \x/\y in {.5/5.6,1.6/5.8,3/5.9,5.3/5.4,7.4/5.7}{\fill[white] (\x,\y) circle (.025);}
+\draw[amber,line width=2.5pt,->] (2.6,5.9)--(3.6,4.7);\fill[amber!50] (3.6,4.7) circle (.16);\node[white,anchor=west] at (3.8,5.2){primární částice};
+\foreach \x/\y in {1.3/2.4,2.6/3.05,4.3/3.15,6.3/2.3,7.2/3.1}{\draw[cyan!65,thick,->] (3.6,4.7)--(\x,\y);}
+\draw[amber,very thick,->] (2.6,3.05)--(1.6,.74);\draw[amber,very thick,->] (4.3,3.15)--(5,.74);\draw[cyan,thick,->] (6.3,2.3)--(6.9,1.3);\node[white] at (1.62,2.4){$\mu$};\node[white] at (5.2,2.45){$\mu$};
+\fill[navy!80!muted] (0,0) rectangle (8,.7);\draw[cyan,line width=1.5pt] (0,.7)--(8,.7);\fill[cyan!70] (1.3,.28) rectangle (2.1,.62);\fill[cyan!70] (4.6,.28) rectangle (5.4,.62);\node[white] at (6.25,.34){detektory};\node[white] at (6.2,4.55){sekundární};\node[white] at (6.2,4.16){částice};
+}{Při srážkách kosmického záření v atmosféře vzniká kaskáda částic. Některé miony doletí až na povrch; schematická ilustrace.}
+
+Střední doba života není okamžik, kdy musí každá částice zaniknout. Přežívání souboru se řídí exponenciálním zákonem. V jednoduchém modelu pro danou rychlost platí $N=N_0\exp[-t/(\gamma\tau_0)]$. Pozorovatel na Zemi měří prodlouženou střední dobu života, zatímco v soustavě mionu má atmosféra ve směru jeho pohybu menší tloušťku. Oba výklady vedou ke stejnému očekávanému podílu přeživších.
+
+\sub{Důkaz má statistický charakter}
+Detekce jediného mionu není sama o sobě měřením dilatace času. Důležité je porovnání souborů částic, jejich energií, dráhy, účinnosti detektoru a předpovědí. Skutečné miony mají různorodé rychlosti a při průletu materiálem mohou ztrácet energii. Model s jednou rychlostí je didaktický, nikoli úplný popis atmosférické spršky. \src{2}
+
+Miony lze využít také k zobrazování velkých objektů, jejichž vnitřek různě zeslabuje kosmický tok. V takové aplikaci se z přirozeného záření stává zdroj informací o rozložení hmoty.}{Uvažujme idealizovaný soubor mionů s $v=0{,}995c$. Lorentzův faktor vychází přibližně deset. Střední doba života měřená na Zemi je pak kolem 22 mikrosekund a odpovídající střední délka volného průletu přibližně 6,6 km. Po této době zůstává podíl $1/e$, tedy asi 37 procent původních částic, pokud zanedbáme jiné ztráty. Výpočet není předpovědí skutečné intenzity mionového toku; ilustruje, jak významný může být relativistický efekt.
+
+\sub{Jak se počítá částice, která není vidět?}
+Detektor převádí průchod nabité částice na měřitelný signál. Například ve scintilačním materiálu může interakce částice vytvořit záblesk, který citlivý snímač převede na elektrický impuls. Záznam dvojice detektorů umístěných nad sebou lze posoudit podle časové shody: velmi blízké impulsy mohou odpovídat stejné prolétající částici. Skutečná účinnost a pozadí musejí být ověřeny nezávislou kalibrací.
+
+\artfig{STATISTIKA / PŘEŽÍVÁNÍ MIONŮ}{4.7}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.7);
+
+\draw[->,muted] (.75,.55)--(7.6,.55) node[above left]{$t$ [$\mu$s]};\draw[->,muted] (.75,.55)--(.75,4.34) node[right]{$N/N_0$};
+\foreach \y/\lab in {.55/0,2.2/{0,5},3.85/1}{\draw[muted!30] (.75,\y)--(7.35,\y);\node[left] at (.7,\y){\lab};}\foreach \t in {0,10,20,30}{\node[below] at ({.75+.22*\t},.49){\t};}
+\draw[amber,very thick,domain=0:30,samples=70] plot ({.75+.22*\x},{.55+3.3*exp(-\x/2.2)});\draw[teal,very thick,domain=0:30,samples=70] plot ({.75+.22*\x},{.55+3.3*exp(-\x/22)});\node[anchor=west,teal] at (3.15,3.1){$\gamma=10$};\node[anchor=west,amber] at (1.65,1.12){$\gamma=1$};
+}{Vypočtený pokles relativního počtu částic pro klidovou střední dobu života 2,2 mikrosekundy a Lorentzův faktor 10.}
+
+Když počet zaznamenaných událostí vyhodnocujeme statisticky, je důležitá doba měření. Deset zaznamenaných událostí za krátký interval má relativně větší statistickou nejistotu než tisíce událostí za delší dobu. Křivka v grafu popisuje očekávaný výsledek velkého souboru, nikoli hladký osud jednotlivého mionu.
+
+
+
+Graf navíc ukazuje, proč je třeba odlišovat počet částic vzniklých ve spršce od počtu částic zachycených detektorem. Kromě rozpadu záleží na geometrii a citlivosti přístroje.
+
+\begin{note}{Důležitý rozdíl}
+Střední doba života $\tau$ a poločas $T_{1/2}$ nejsou stejné: $T_{1/2}=\tau\ln 2$.
+\end{note}}}
+\newpage
+\feature{07 / Energetika}{Cena rychlosti blízké světlu}{Klasický vztah pro kinetickou energii při vysokých rychlostech přestává fungovat.}
+{\fontsize{11.5}{14.0}\selectfont\renewcommand{\figscale}{1.0}\articlecols{7}{Klasický automobilový výpočet používá vztah $E_k=mv^2/2$. Pro částici s klidovou hmotností $m$ je relativistický vztah $E_k=(\gamma-1)mc^2$. Při velmi malém poměru $v/c$ se Lorentzův faktor liší od jedničky přibližně o $v^2/(2c^2)$ a klasický výsledek se znovu objeví. Při rychlosti $0{,}8c$ však činí kinetická energie přibližně dvě třetiny klidové energie, nikoli 0,32 násobku, který by dala klasická rovnice.
+
+\artfig{GRAF / KLASICKÁ A RELATIVISTICKÁ ENERGIE}{5.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,5.5);
+
+\draw[->,muted] (.75,.65)--(7.55,.65) node[above left]{$v/c$};\draw[->,muted] (.75,.65)--(.75,5.05) node[right]{$E_k/(mc^2)$};
+\foreach \j in {1,2,3,4}{\draw[muted!30] (.75,{.65+.9*\j})--(7.35,{.65+.9*\j});\node[left] at (.72,{.65+.9*\j}){\j};}
+\foreach \v/\x in {0/.75,{0,5}/4.05,{0,8}/6.03,1/7.35}{\node[below] at (\x,.55){\v};}
+\draw[amber,very thick,domain=0:1,samples=40] plot ({.75+6.6*\x},{.65+.45*\x*\x});\draw[teal,very thick,domain=0:.979,samples=85] plot ({.75+6.6*\x},{.65+.9*(1/sqrt(1-\x*\x)-1)});\node[anchor=west,teal] at (2,4.12){relativistická};\node[anchor=west,amber] at (2,1.4){klasická};
+}{V bezrozměrných jednotkách se obě křivky při malých rychlostech téměř překrývají, při v blízkém c se zásadně liší.}
+
+Když rychlost dále roste, Lorentzův faktor se prudce zvětšuje. Dosažení přesně $c$ by pro nenulovou klidovou hmotnost vyžadovalo neomezenou energii. Toto omezení není nedostatek techniky, který by odstranil silnější motor. Vyplývá ze vztahu energie, hybnosti a rychlosti v teorii.
+
+\sub{Co znamená hmotnost}
+Ve starších popularizačních textech bývá formulace, že relativistická hmotnost roste. Moderní výklad obvykle ponechává klidovou hmotnost invariantní a růst popisuje energií a hybností. Celková energie volné částice splňuje $E^2=p^2c^2+m^2c^4$. Pro částici v klidu se vztah zjednoduší na $E=mc^2$; pro foton s nulovou klidovou hmotností vychází $E=pc$. \src{4}
+
+Při měření kinetické energie je důležité odečíst klidovou energii. Rovnice $E=\gamma mc^2$ označuje energii celkovou, nikoli pouze příspěvek pohybu. Pro částici v klidu je kinetická energie nulová, přesto má nenulovou klidovou energii.
+}{Mezihvězdná plavba v simulaci předepisuje rychlost. Skutečná kosmická loď by musela řešit zrychlování, brzdění, energetický zdroj, tepelné hospodářství i interakci s mezihvězdným prostředím. Výpočet času při předepsaném pohybu neprokazuje technickou uskutečnitelnost expedice.
+
+\sub{Kolik energie stojí rychlost?}
+Pro jeden kilogram klidové hmotnosti je $mc^2\simeq8{,}99\cdot10^{16}$ J. Při $0{,}8c$ vychází kinetická energie přibližně $5{,}99\cdot10^{16}$ J. Jde o čistou kinetickou energii tohoto tělesa, ne o odhad spotřeby raketového motoru. Při reálné cestě by bylo nutné počítat také energii systému pohonu, palivo, tepelné ztráty a brzdění.
+
+\artfig{ČÍSELNÉ SROVNÁNÍ / JEDEN KILOGRAM}{4.6}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.6);
+
+\node[anchor=west,text=teal,font=\sffamily\bfseries] at (.35,4.17){Při $v=0{,}8c$};
+\node[anchor=west,text=navy] at (.35,3.6){klasický odhad};\fill[amber] (.35,2.85) rectangle (3.7,3.27);\node[anchor=west] at (3.85,3.06){$2{,}88\cdot10^{16}$ J};
+\node[anchor=west,text=navy] at (.35,2.35){relativistický výsledek};\fill[teal] (.35,1.65) rectangle (7.35,2.07);\node[anchor=east,white] at (7.23,1.86){$5{,}99\cdot10^{16}$ J};
+\node[anchor=west,text=muted] at (.35,.85){Pouze kinetická energie tělesa.};\node[anchor=west,text=muted] at (.35,.44){Bez ztrát, pohonu či energie paliva.};
+}{Klasický model podhodnocuje energii při vysokých rychlostech. Hodnoty jsou zaokrouhlené.}
+
+Rozdíl mezi relativistickou a klasickou energií je vidět i při rychlosti $0{,}6c$. Klasický vztah dává $0{,}18mc^2$, relativistický $0{,}25mc^2$. V okolí nulové rychlosti lze používat klasický vztah, neboť se oba výsledky sbližují. Neexistuje však jedna ostrá rychlost, od které by Newtonova mechanika náhle přestala platit. Hranice vhodnosti aproximace závisí na požadované přesnosti.
+
+
+
+Joule je v obou výpočtech totožnou jednotkou. Rozdíl není převodem jednotek, nýbrž odlišným fyzikálním modelem.
+
+\begin{note}{Jednotky}
+Elektronvolt je jednotka energie; v částicové fyzice se hmotnost často uvádí v eV/$c^2$. Bez faktoru $c^2$ jde o jinou veličinu.
+\end{note}}}
+\newpage
+\feature{08 / Technika}{Když se částice už téměř nezrychluje}{V urychlovačích se dodaná energie promítá především do energie a hybnosti částic.}
+{\fontsize{10.5}{12.8}\selectfont\renewcommand{\figscale}{0.8}\articlecols{8}{Kruhový urychlovač udržuje svazek nabitých částic na vhodné dráze pomocí magnetických polí. Elektrická pole předávají částicím energii. Při relativistických rychlostech nevede výrazný růst energie ke stejně výraznému růstu rychlosti. Částice se pohybuje stále blíže rychlosti světla, její hybnost se však může výrazně měnit. Přístroj proto musí přesně zohledňovat dynamiku svazku, nikoli pouze údaj z rychloměru.
+
+\artfig{ILUSTRACE / KRUHOVÝ URYCHLOVAČ}{6.1}{\fill[navy,rounded corners=3pt] (0,0) rectangle (8,6.1);
+
+\draw[cyan!35,line width=20pt] (4,3.12) ellipse (2.8 and 1.8);\draw[cyan!70,line width=4pt] (4,3.12) ellipse (2.8 and 1.8);\draw[amber,thick,->] (4,4.92) arc (90:10:2.8 and 1.8);\draw[white,thick,->] (4,1.32) arc (270:190:2.8 and 1.8);
+\foreach \x/\y in {1.2/3.12,6.8/3.12,4/4.92,4/1.32}{\fill[teal!65!white,rounded corners=3pt] ({\x-.25},{\y-.33}) rectangle ({\x+.25},{\y+.33});}
+\fill[amber] (6.8,3.12) circle (.18);\draw[white,thick] (6.8,3.12)--(7.48,4.3);\node[white,anchor=east] at (7.7,4.62){srážka};\node[white,font=\sffamily\bfseries\Large] at (4,3.4){svazky};\node[cyan] at (4,2.8){protisměrný oběh};\node[white] at (4,.45){magnety udržují dráhu};
+}{Zjednodušený půdorys kruhového srážeče. Skutečné prstence mají více systémů a složitou geometrii.}
+
+Na srážkovém experimentu se pozorují produkty interakcí. Detektory kombinují dráhy nabitých částic, měření energie a časové údaje. Vznikne rozsáhlý datový soubor, z něhož lze rekonstruovat fyzikální události. Samotné zobrazení drah v počítači je výsledkem zpracování signálů, kalibrace a modelu magnetického pole. Barevná stopa není přímá fotografie elementární částice.
+
+\sub{Elektronvolt jako jazyk přístroje}
+Částice s elementárním nábojem, která získá energii odpovídající průchodu rozdílem potenciálů jednoho voltu, získá jeden elektronvolt. V mikrosvětě je tato jednotka mnohem praktičtější než joule. Při vysokých energiích se používají násobky MeV, GeV a TeV. Převody mezi nimi jsou desetinné, nikoli založené na velikosti konkrétního zařízení.
+
+Relativistické rovnice umožňují při známé celkové energii a hybnosti produktů zkoumat, zda měřená událost odpovídá očekávaným zákonům zachování. Je to podobná logika jako v předchozích laboratořích o mechanice, ovšem s přesnějším vztahem mezi energií a hybností. \src{4}
+
+Zákony zachování se při rekonstrukci uplatňují na celou fyzikální událost, ne na jednotlivé barevné stopy odděleně.
+}{Při vyhodnocení experimentu se používá také invariantní hmotnost souboru produktů. Z celkového součtu jejich energií a vektorových hybností lze vypočítat hodnotu, která nezávisí na volbě inerciální soustavy. Výsledný histogram mnoha událostí může obsahovat maximum odpovídající rozpadu určitého nestabilního objektu. Je to pozoruhodný příklad toho, že hledaná částice nemusí přežít až do detektoru: její přítomnost lze odvozovat z vlastností produktů, které vznikly při její přeměně.
+
+\sub{Od impulsu k fyzikální události}
+Vrstvy detektoru mají rozdílné úkoly. Sledovací systém poskytuje body, jimiž prošly nabité částice. Z tvaru dráhy v magnetickém poli lze odvodit hybnost a znaménko náboje; kalorimetry měří energii uloženou při interakci částice s materiálem. Jiné části přístroje umožňují rozpoznat pronikavé miony. Každý subsystém poskytuje jen část potřebné informace, kterou rekonstrukční software spojuje s ostatními.
+
+\artfig{REKONSTRUKCE / SIGNÁLY V DETEKTORU}{5.7}{\fill[navy,rounded corners=3pt] (0,0) rectangle (8,5.7);
+
+\begin{scope}[shift={(4,2.9)}]
+\foreach \r in {.6,1.1,1.6,2.05,2.4}{\draw[cyan!55,line width=1.1pt] (0,0) circle (\r);}
+\foreach \a in {0,30,...,330}{\draw[cyan!20] (\a:1.75)--(\a:2.4);}
+\draw[amber,line width=1.6pt] (0,0).. controls (1,.25) and (1.9,1.1)..(1.55,1.83);\draw[white,line width=1.4pt] (0,0).. controls (-.7,.3) and (-1.4,1.4)..(-1.55,1.83);\draw[cyan,line width=1.4pt] (0,0).. controls (.45,-.5) and (1.4,-1.6)..(2.2,-.75);\draw[amber,line width=1.6pt] (0,0).. controls (-.7,-.3) and (-1.6,-.9)..(-2.25,-.84);\fill[white] (0,0) circle (.10);\end{scope}
+\node[white,anchor=west] at (.15,5.36){příčný řez};\node[white,anchor=east] at (7.74,.29){modelové stopy};
+}{Stylizovaná rekonstrukce drah nabitých částic. Nejde o záznam skutečné srážky ani fotografii detektoru.}
+
+Při hodnocení detekce záleží nejen na tom, co přístroj zaznamenal, ale i na tom, co nemohl zaznamenat. Například neutrina zpravidla detektorem projdou bez interakce. Z jejich nepřítomnosti v záznamu ale nelze automaticky usoudit, že se při srážce nevyskytovala. Fyzici zkoumají chybějící hybnost, vlastnosti známých procesů a nejistoty měření. Tak vzniká hypotéza, kterou musí podpořit další události.
+
+\begin{note}{Fyzika a informatika}
+Při zpracování mnoha událostí záleží na časových značkách, identifikátorech detektorů a evidenci kalibračních konstant. Bez nich nemá ani správná rovnice dostatek informací.
+\end{note}}}
+\newpage
+\feature{09 / Paradoxy}{Dvojčata na různých drahách}{Dva lidé se mohou po návratu setkat s různým věkem, aniž by jeden z nich měřil špatně.}
+{\fontsize{10.5}{13}\selectfont\renewcommand{\figscale}{0.83}\articlecols{9}{Dvojče na Zemi zůstává v přibližně inerciální soustavě, druhé se vydá na dlouhou cestu a vrátí se. Při setkání lze oboje hodiny položit vedle sebe. Přestává tedy záležet na konvenci synchronizace vzdálených hodin. Rozdíl vlastních časů je přímo porovnatelný. Při idealizované cestě stejnou vysokou rychlostí v obou směrech stráví cestující na své dráze časoprostorem méně vlastního času než dvojče na Zemi.
+
+\artfig{ČASOPROSTOR / CESTA TAM A ZPĚT}{6.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,6.5);
+
+\draw[->,muted] (.95,.65)--(7.55,.65) node[above left]{$x$ (sv. roky)};\draw[->,muted] (1,.65)--(1,6.05) node[right]{$t$ (roky)};
+\foreach \t/\y in {0/.65,5/3.05,10/5.45}{\node[left] at (.92,\y){\t};\draw[muted!25] (1,\y)--(7.3,\y);}\node[below] at (5.8,.65){4};
+\draw[teal,line width=2pt] (1,.65)--(1,5.45);\draw[amber,line width=2pt] (1,.65)--(5.8,3.05)--(1,5.45);\fill[navy] (1,.65) circle (.1) (1,5.45) circle (.1) (5.8,3.05) circle (.1);\node[anchor=west] at (1.2,5.45){setkání};\node[anchor=west] at (5.95,3.05){obrat};\node[teal,anchor=west] at (1.18,2.35){Země};\node[amber] at (4.45,4.25){loď};
+}{Model: cíl 4 světelné roky od Země, rychlost 0,8 c. Zaokrouhlené souřadnice v soustavě Země. Měřítka os se liší.}
+
+Symetrie dvou inerciálních pozorovatelů se zde porušila tím, že cestující mění soustavu při obratu. Není však správné vysvětlovat rozdíl pouze jako nějaké poškození biologických hodin zrychlením. Důležité jsou celé dráhy mezi dvěma společnými událostmi. Ve speciální relativitě lze vlastní čas vypočítat integrací $d\tau=dt\sqrt{1-v(t)^2/c^2}$ podél pohybu v zvolené inerciální soustavě.
+
+\sub{Kdo koho vidí mladšího?}
+Během letu oba lidé přijímají světelné signály z druhé strany. Přijaté obrazy hodin jsou ovlivněny také relativistickým Dopplerovým jevem. Pokud se od sebe vzdalují, signály přicházejí řidčeji; při přibližování naopak hustěji. Záznam přijatých tiků proto nelze zaměnit se souřadnicovým měřením chodu vzdálených hodin.
+
+Užitečný myšlenkový model obsahuje společný start, fázi vzdalování, obrat, přibližování a společný konec. Počítání vlastního času na obou drahách i počítání signálů po jejich přijetí musí dát stejný věkový rozdíl při závěrečném setkání. V tom spočívá síla relativistického výkladu: různé metody se vzájemně kontrolují.}{\sub{Dva společné okamžiky}
+Představme si idealizovaný let k cíli čtyři světelné roky vzdálenému, rychlostí $0{,}8c$. V soustavě Země trvá každý úsek pět let. Na palubě jsou to tři roky. Okamžitý obrat je matematickým zjednodušením; při skutečném obratu bychom započítali i průběh zrychlování. Po návratu ukazují hodiny na Zemi deset let a hodiny na lodi šest. Rozdíl čtyř let lze přečíst přímo z ciferníků stojících vedle sebe.
+
+Zrychlená fáze umožňuje, aby se obě dráhy znovu setkaly. Samotný rozdíl však nezávisí jen na velikosti zrychlení. V limitním modelu s velmi krátkým obratem zůstává rozdíl konečný, protože rozhoduje integrál vlastního času po celé dráze. To odlišuje relativitu od představy, že zrychlení samo fyzicky zpomaluje mechanismus hodin.
+
+\artfig{SROVNÁNÍ / PO NÁVRATU}{4.6}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.6);
+
+\foreach \x/\value/\lab/\col in {2/10/Země/teal,6/6/loď/amber}{\fill[white] (\x,2.6) circle (1.3);\draw[\col,line width=2pt] (\x,2.6) circle (1.3);\foreach \a in {0,30,...,330}{\draw[\col!65] ($(\x,2.6)+(\a:1.1)$)--($(\x,2.6)+(\a:1.23)$);}\node[font=\sffamily\bfseries\fontsize{25}{28}\selectfont,text=\col] at (\x,2.65){\value};\node[text=muted] at (\x,1.91){let};\node[font=\sffamily\bfseries,text=navy] at (\x,.87){\lab};}
+\node[text=muted] at (4,.28){rozdíl vlastních časů = 4 roky};
+}{Oboje hodiny se opět nacházejí na stejném místě. Věkový rozdíl není zpoždění obrazu.}
+
+\sub{Co kdyby se pohybovali oba?}
+Pokud by obě dvojčata vykonala symetrické cesty, mohla by se vrátit se shodným vlastním časem, ačkoli by se po cestě navzájem pohybovala velkými rychlostmi. Vždy je třeba znát jejich světové čáry od odletu až po opětovné setkání. Nálepka „cestující“ nebo „zůstávající“ sama o sobě neurčuje výsledek.
+
+
+
+Při návratu se není nutné ptát, které vzdálené hodiny ukazují „teď“. Údaje patří jedné společné události a lze je přímo porovnat. Pozorovatelé se mohou shodnout na obou naměřených vlastních časech, i když popisovali jednotlivé části cesty různými souřadnicemi.
+
+\begin{warn}{Bez stroje času}
+Cesta do budoucnosti ve smyslu rozdílného stárnutí je fyzikální důsledek relativity. Není to metoda návratu do již prožité minulosti.
+\end{warn}}}
+\newpage
+\feature{10 / Navigace}{Čas v přijímači GPS}{Satelitní navigace měří především časy příchodu signálů a z nich odvozuje polohu.}
+{\fontsize{10.5}{12.8}\selectfont\renewcommand{\figscale}{0.86}\articlecols{10}{Navigační družice vysílají přesně definované signály s časovými údaji a informacemi o dráze. Přijímač odhaduje dobu šíření a odpovídající vzdálenosti. V praxi řeší současně polohu a odchylku vlastních hodin, takže potřebuje údaje z více družic. Zásadní je skutečnost, že chyba času o jedinou mikrosekundu odpovídá dráze světla přibližně 300 metrů.
+
+\artfig{ILUSTRACE / ČASOVÉ SIGNÁLY Z OBĚŽNÉ DRÁHY}{6}{\fill[navy,rounded corners=3pt] (0,0) rectangle (8,6);
+
+\shade[ball color=teal!80!cyan] (4,-.55) circle (2.9);\begin{scope}\clip (0,0) rectangle (8,6);\draw[cyan!35,thick,dashed] (4,1) ellipse (3.65 and 4.55);\end{scope}
+\foreach \sx/\sy/\rot in {1.15/3.8/-20,6.85/4.35/15,4.15/5.05/0}{\begin{scope}[shift={(\sx,\sy)}]\fill[cyan!55] (-.95,-.22) rectangle (-.32,.22);\fill[cyan!55] (.32,-.22) rectangle (.95,.22);\fill[amber!85!white] (-.31,-.34) rectangle (.31,.34);\draw[white,thick] (0,-.34)--(0,-.58);\end{scope}\draw[cyan,thick,dashed,->] (\sx,{\sy-.6})--(4,2.25);}
+\fill[amber] (4,2.25) circle (.10);\node[white,anchor=west] at (4.18,2.25){přijímač};\node[white] at (4,.45){Země};\node[white,anchor=west] at (.25,5.65){družice GNSS};
+}{Zjednodušená prostorová ilustrace signálů. Praktické určení 3D polohy a odchylky hodin vyžaduje obvykle nejméně čtyři družice.}
+
+Hodiny na družici se pohybují vzhledem k pozemské soustavě. Speciální relativita předpovídá, že tento pohyb přispívá k pomalejšímu chodu. Družice se však také nachází v odlišném gravitačním potenciálu. Obecná relativita předpovídá v daném případě opačný, větší příspěvek. Pro družice GPS činí výsledný rozdíl vůči pozemské referenci přibližně 38 mikrosekund za den. \src{5}
+
+\sub{Dvě teorie v jednom systému}
+Speciální relativita popisuje plochý časoprostor a inerciální soustavy; obecná relativita zahrnuje gravitaci. Pro navigaci jsou důležité i další vlivy, například šíření signálu atmosférou, parametry dráhy, rotace Země a chyby hodin. Přepočet 38 mikrosekund na světelnou dráhu dává řádově kilometry za den, ale nelze jej bez dalšího interpretovat jako přesně stejnou chybu každé zjištěné polohy.
+
+Navigace ukazuje, že teorie s mimořádně abstraktními důsledky má každodenní technické využití. Výpočetní systém není pouhou geometrickou konstrukcí kružnic kolem družic; zahrnuje souřadnicové konvence, referenční čas a fyzikální model přenosu signálu. Je příkladem spolupráce metrologie, fyziky a informatiky.}{Představme si ještě měření malých efektů na Zemi. Moderní optické atomové hodiny umožnily testovat změnu chodu způsobenou relativním pohybem i nepatrným rozdílem gravitačního potenciálu. Při vysoké přesnosti přestává být výšková poloha hodin zanedbatelným detailem. Tím vzniká možnost zkoumat rozdíly gravitačního potenciálu prostřednictvím frekvencí. Jde o výzkumný směr na pomezí obecné relativity, metrologie a geodézie. \src{6}
+
+\sub{Jedna nanosekunda není málo}
+Vzdálenost světelného signálu za nanosekundu je asi třicet centimetrů. V navigaci se ovšem nejedná jen o přímý převod času na vzdálenost: soustava rovnic obsahuje neznámou polohu přijímače i odchylku jeho hodin. Geometrické rozložení družic rozhoduje, jak se chyba měření promítne do výsledných souřadnic.
+
+\artfig{BILANCE / MIKROSEKUNDY ZA DEN}{4.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.5);
+
+\draw[muted] (1.65,.9)--(1.65,4.1);\node[anchor=west,muted] at (1.76,3.82){0};
+\node[anchor=west] at (.25,3.89){pohyb};\fill[amber] (.82,3.05) rectangle (1.65,3.48);\node[anchor=west,amber] at (1.78,3.27){$-7$};
+\node[anchor=west] at (.25,2.68){gravitace};\fill[teal] (1.65,1.94) rectangle (6.92,2.37);\node[anchor=east,white] at (6.8,2.15){$+45$};
+\node[anchor=west] at (.25,1.56){výsledný rozdíl};\fill[navy] (1.65,.80) rectangle (6.10,1.23);\node[anchor=east,white] at (5.99,1.01){$+38$};
+\node[text=muted] at (4,.33){orientační hodnoty pro GPS};
+}{Speciální a obecná relativita působí na chod družicových hodin s opačnými znaménky. Hodnoty jsou zaokrouhlené.}
+
+Relativistické korekce nejsou náhradou za přesnou kalibraci vysílačů. Jsou součástí společného fyzikálního a souřadnicového popisu, na němž stojí přenos časových údajů. Různé chyby se navíc v navigačním řešení nemusí sčítat jednoduchým způsobem. Odhad přibližně 38 mikrosekund za den proto ukazuje především význam relativistické fyziky pro časovou referenci.\src{7}
+
+
+
+Pokud přijímač ztratí přesný časový údaj, neznamená to nutně okamžitou ztrátu polohy. Odchylka přijímače může být další neznámou v navigačních rovnicích. Záleží na dostupných signálech a na modelu měření.
+
+\begin{note}{Co se vlastně měří?}
+GNSS neurčuje vzdálenost podle intenzity signálu. Klíčem jsou časové údaje, známá rychlost šíření a modely oprav.
+\end{note}}}
+\newpage
+\feature{11 / Astronomie}{Když barva závisí na rychlosti}{Relativistický Dopplerův jev spojuje měření spektrálních čar s pohybem zdrojů.}
+{\fontsize{10.5}{13.2}\selectfont\renewcommand{\figscale}{0.94}\articlecols{11}{Sanitka z lekce o akustice měnila výšku slyšeného tónu. Světlo má rovněž Dopplerův posuv, ovšem ve vakuu nepotřebuje prostředí, vůči němuž bychom určovali rychlosti zdroje a přijímače. Pro vzdalující se zdroj podél zorného směru je $\lambda_{\rm poz}/\lambda_0=\sqrt{(1+\beta)/(1-\beta)}$, kde $\beta=v/c$. Kladná rychlost vzdalování znamená delší vlnovou délku.
+
+\artfig{SPEKTROMETRIE / POSUN SPEKTRÁLNÍCH ČAR}{5.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,5.2);
+
+\foreach \i/\col in {0/violet,1/blue,2/cyan,3/green,4/yellow,5/orange,6/red}{\fill[\col!65!white] ({.35+\i*1.04},3.4) rectangle ++(1.04,.7);\fill[\col!65!white] ({.35+\i*1.04},1.6) rectangle ++(1.04,.7);}
+\foreach \x in {1.5,3.4,4.75,6.1}{\draw[navy,line width=3pt] (\x,3.4)--(\x,4.1);\draw[navy,line width=3pt] ({1.06*\x+.26},1.6)--({1.06*\x+.26},2.3);\draw[muted,dashed] (\x,3.3)--({1.06*\x+.26},2.42);}
+\node[anchor=west,text=teal,font=\sffamily\bfseries] at (.35,4.65){referenční spektrum};\node[anchor=west,text=teal,font=\sffamily\bfseries] at (.35,2.85){pozorovaný rudý posuv};\draw[->,navy,thick] (.35,.8)--(7.64,.8) node[above left]{$\lambda$};\node[anchor=west,text=muted] at (.35,.34){kratší vlny};\node[anchor=east,text=muted] at (7.64,.34){delší vlny};
+}{Stylizovaná spektra s posunutými čarami; pro názornost je posun zvětšen. Rozložení čar nepředstavuje konkrétní prvek.}
+
+Při malých rychlostech vychází přibližně $\Delta\lambda/\lambda_0=v/c$. Je-li rychlost 30 km/s, činí relativní posuv zhruba jednu desetitisícinu. U čáry poblíž 600 nm to znamená přibližně 0,06 nm. Ke spolehlivému měření nestačí běžná fotografie barvy hvězdy; potřebujeme dobře kalibrovaný spektrometr, vhodnou referenci a statistické zpracování mnoha čar.
+
+\sub{Ne každý rudý posuv je stejný}
+Rudý posuv může mít více fyzikálních příčin. V relativistické astronomii se setkáme s gravitačním posuvem i s kosmologickým rozpínáním. U blízkých hvězd se radiální rychlosti často určují Dopplerovou metodou, ale u vzdálených galaxií nemůžeme ve všech případech z pozorovaného posuvu vypočítat jedinou rychlost prostým použitím vztahu pro speciální relativitu. V čísle 44 se k tomuto rozdílu vrátíme.
+
+Dalším efektem velmi rychlého pohybu je změna zdánlivých směrů příchozích fotonů (aberace světla). Spolu s Dopplerovým posuvem ovlivňuje pozorované záření relativistických kosmických objektů. Ani zde není perspektiva obyčejného fotografického objektivu dostatečným vysvětlením.
+
+Záporný posuv značí kratší vlnovou délku než referenční. Ve vakuu se současně zvyšuje frekvence, protože $c=\lambda f$.
+}{\sub{Jak se hledá slabý posuv}
+Spektrometr rozloží světlo podle vlnových délek a snímač vytvoří řadu měřených hodnot intenzity. Před vyhodnocením je potřeba určit, která poloha na snímači odpovídá které vlnové délce. Kalibrační nejistota se potom promítá do nejistoty radiální rychlosti. Přesné měření často využívá mnoho spektrálních čar současně, protože jejich společný posun je spolehlivější než změna jedné izolované čáry.
+
+Například ve dvojhvězdě může jedna složka střídavě vykazovat červený a modrý posuv. Periodické změny spektra tak dovolují odvozovat pohyb hvězdy podél zorného směru. Prostorová rychlost ale není určena úplně, dokud neznáme i směr dráhy vůči pozorovateli. Podobný princip se využije v posledním čísle edice při hledání planet u jiných hvězd.
+
+\artfig{DOPPLERŮV FAKTOR / PŘIBLIŽOVÁNÍ A VZDALOVÁNÍ}{4.7}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.7);
+
+\draw[->,muted] (.65,.65)--(7.6,.65) node[above left]{$\beta$};\draw[->,muted] (4.05,.65)--(4.05,4.36) node[right]{$\lambda/\lambda_0$};\draw[dashed,muted] (.65,1.65)--(7.45,1.65);\node[anchor=east] at (4,1.65){1};
+\draw[teal,line width=2pt,domain=-.8:.8,samples=80] plot ({4.05+4.0*\x},{.65+sqrt((1+\x)/(1-\x))});\foreach \v/\x in {{-0,8}/.85,0/4.05,{0,8}/7.25}{\node[below] at (\x,.55){\v};}\node[teal] at (2,3.7){modrý posuv};\node[amber] at (6.25,4.1){rudý posuv};
+}{Podélný relativistický Dopplerův faktor. Záporná rychlost znamená přibližování, kladná vzdalování.}
+
+\sub{Barva versus spektrální čára}
+V lidském vnímání se barva odvozuje z odezvy několika typů světločivných buněk. Rudý posuv je naproti tomu přesná změna vlnové délky; nemusí vést k viditelné změně barvy objektu. Čára původně v ultrafialové oblasti se například může posunout do viditelného spektra. Pojem rudý posuv neznamená, že každý vzdalující se objekt musí vypadat červeně.
+
+
+
+Je užitečné počítat s bezrozměrnou veličinou $z=(\lambda-\lambda_0)/\lambda_0$. Její hodnota se lépe porovnává u různých spektrálních čar.
+
+\begin{note}{Důkaz z více čar}
+Pro ověření posuvu porovnáváme vzor několika spektrálních čar. Izolovaná čára může patřit jinému prvku nebo být ovlivněna šumem.
+\end{note}}}
+\newpage
+\feature{12 / Kultura}{Kosmonaut ve vzdálené budoucnosti}{Science fiction často vypráví o důsledcích odlišného vlastního času pro lidské vztahy a dějiny.}
+{\fontsize{10.5}{12.8}\selectfont\renewcommand{\figscale}{0.84}\articlecols{12}{Román Tau Zero Poula Andersona z roku 1970 využívá relativistický mezihvězdný let jako hlavní motor vyprávění. Čas posádky a vývoj okolního vesmíru se postupně zásadně rozcházejí. Literární nápad může přimět čtenáře, aby přestal chápat čas pouze jako číslo na hodinách a začal si klást otázku, co znamená současnost a návrat domů. Technologické předpoklady románu však nelze pokládat za důkaz jejich reálné proveditelnosti.
+
+\artfig{VÝTVARNÁ ILUSTRACE / CESTA BEZ NÁVRATU DO MINULOSTI}{6.0}{\fill[navy,rounded corners=3pt] (0,0) rectangle (8,6.0);
+
+\foreach \x/\y in {.4/1.8,1.4/4.7,2.2/2.8,3.4/5.6,4.3/1.1,5.2/4.6,6.1/2.1,7.6/5.25,.7/5.6,3.8/3.65,7.2/.9}{\fill[cyan!50!white] (\x,\y) circle (.035);}
+\shade[ball color=teal!70!navy] (6.5,3.8) circle (1.0);\draw[cyan!60,line width=2pt,rotate around={-22:(6.5,3.8)}] (6.5,3.8) ellipse (1.8 and .45);\begin{scope}[shift={(3.15,2.6)},rotate=25]\fill[cyan!30] (-1.35,-.32)--(-.8,.45)--(.85,.31)--(1.35,0)--(.85,-.31)--cycle;\fill[white] (-.4,.13)--(.45,.13)--(.7,0)--(-.4,0)--cycle;\fill[amber] (-1.35,-.15)--(-2.2,0)--(-1.35,.15)--cycle;\fill[cyan!60] (-.5,-.3)--(-.75,-.78)--(.4,-.3)--cycle;\end{scope}
+\draw[cyan!30,dashed] (.5,.9)--(2.3,2.0);\node[anchor=west,white,font=\sffamily\bfseries] at (.35,5.5){MIMO BĚŽNOU ZKUŠENOST};\node[anchor=west,cyan] at (.35,.35){autorská ilustrace, nikoli konkrétní film};
+}{Vědeckofantastická kompozice. Zobrazená loď nemá být modelem technicky uskutečnitelné mise.}
+
+Jinou optikou se na relativitu dívá film Interstellar (2014). Proslavil mimo jiné příběh odlišného stárnutí postav v okolí velmi silného gravitačního pole. V tomto případě nejde pouze o speciální relativitu, ale o efekty obecné relativity. Filmová vizualizace může čerpat z odborných výpočtů, zároveň však podléhá dramaturgii, tvůrčí licenci a potřebě zjednodušovat.
+
+\sub{Čtenář jako fyzikální kritik}
+Při sledování fikce stojí za to oddělit tři úrovně: fyzikální princip, technické předpoklady a rozhodnutí autora. Fyzikální princip může být přesně ověřený, přestože technologie příběhu dnes neexistuje. Technologická spekulace nemusí automaticky odporovat fyzice, ale také není pouhou důslednou aplikací jediné rovnice. A metaforické vyprávění může být zcela legitimní, i když se neřídí fyzikálním modelem.
+
+Velkou hodnotou dobré science fiction je možnost přemýšlet o světě za hranicemi běžné zkušenosti. Podobnou funkci má myšlenkový experiment: situaci zbavíme vedlejších vlivů a zkoumáme, jaké logické důsledky plynou z jasně určených předpokladů. Rozdíl je v tom, že vědecký výklad se nakonec musí střetnout s měřením.}{\sub{Co by prožívala posádka?}
+Při rovnoměrném pohybu v uzavřené kabině se fyziologické procesy i palubní hodiny chovají normálně. Kosmonaut nepozoruje, že by se jeho dech, myšlení nebo práce počítače zpomalily vůči palubnímu času. Rozdíl se projeví až při korektním porovnání s jinou dráhou časoprostorem. Pokud sleduje vysílání ze Země, uplatní se navíc Dopplerův jev a konečná rychlost šíření signálu.
+
+Z praktického hlediska by relativistický let přinesl řadu dalších potíží. Komunikační signály mohou být mimo obvyklé frekvenční pásmo přijímače, při vysoké rychlosti se mění energie dopadajících částic v soustavě lodi a projekt potřebuje velmi pečlivou energetickou bilanci. Ani přesný časoprostorový výpočet proto nestačí jako návrh kosmické mise.
+
+\artfig{ČTENÁŘSKÁ MAPA / TŘI VRSTVY SCIENCE FICTION}{5.1}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,5.1);
+
+\foreach \y/\n/\head/\tail/\col in {4.25/01/Fyzikální princip/{lze testovat měřením}/teal,2.58/02/Technologický předpoklad/{vyžaduje návrh a důkazy}/navy,.92/03/Autorská licence/{slouží příběhu a metaforám}/amber}{\fill[\col!13,rounded corners=3pt] (.3,{\y-.58}) rectangle (7.7,{\y+.58});\node[\col,font=\sffamily\bfseries\Large] at (.85,\y){\n};\node[anchor=west,navy,font=\sffamily\bfseries] at (1.55,{\y+.17}){\head};\node[anchor=west,muted] at (1.55,{\y-.20}){\tail};}
+}{Rozlišovat fyzikální zákon, technické možnosti a tvůrčí licenci je užitečné při sledování filmů i při čtení románů.}
+
+\sub{Příběh jako experiment s představivostí}
+Ve škole je možné zkoumat příběh stejně jako jednoduchý model: vypsat jeho předpoklady, určit pozorovatele, nakreslit události a vypočítat jeden předvídatelný výsledek. Pokud je příběh záměrně metaforický, nesnažíme se jej usvědčit z neznalosti fyziky. Místo toho pojmenujeme, kde končí vědecky ověřitelný popis a začíná literární nebo filmová licence.
+
+
+
+Příběh může tedy posloužit jako výchozí bod fyzikálního rozboru, aniž bychom jej pokládali za skutečný záznam experimentu.
+
+\begin{note}{Tip k diskusi}
+Které části příběhu o mezihvězdné cestě lze vyhodnotit pomocí speciální relativity a které by vyžadovaly obecnou relativitu nebo samostatný návrh kosmické techniky?
+\end{note}}}
+\newpage
+\feature{13 / Epilog}{Jedna skutečnost, více souřadnic}{Změnit souřadnice neznamená změnit fyzikální událost. Relativita dává pravidla, jak různé popisy propojit.}
+{\fontsize{10.5}{12.8}\selectfont\renewcommand{\figscale}{0.91}\articlecols{13}{Nela s Davidem zavřeli oba cestovní deníky. Už je nepovažují za soupeřící záznamy, z nichž jeden musí být chybný. Vlastní čas posádky a čas pozemské referenční soustavy jsou odlišné veličiny, jejichž vztah určuje pohyb. Stejně pečlivé rozlišování potřebují při práci s miony, navigačními signály i spektry hvězd.
+
+\artfig{MAPA SOUVISLOSTÍ / TŘI CESTY K RELATIVITĚ}{5.8}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,5.8);
+
+\fill[navy,rounded corners=4pt] (2.15,2.34) rectangle (5.85,3.42);\node[white,font=\sffamily\bfseries] at (4,2.88){vlastní čas};
+\foreach \x/\y/\head/\tail in {1.6/4.85/světlo/{interferometrie},6.4/4.85/částice/{statistika rozpadu},4/.86/hodiny/{metrologie}}{\fill[white,rounded corners=3pt] ({\x-1.42},{\y-.49}) rectangle ({\x+1.42},{\y+.49});\draw[teal,rounded corners=3pt] ({\x-1.42},{\y-.49}) rectangle ({\x+1.42},{\y+.49});\node[teal,font=\sffamily\bfseries] at (\x,{\y+.14}){\head};\node[muted] at (\x,{\y-.19}){\tail};}
+\draw[->,teal,thick] (1.6,4.36)--(3.05,3.42);\draw[->,teal,thick] (6.4,4.36)--(4.95,3.42);\draw[->,teal,thick] (4,1.36)--(4,2.34);
+}{Různé přístroje testují příbuzné předpovědi. Shoda nezávislých měření je silným argumentem pro platnost teorie.}
+
+Speciální relativita má překvapivé důsledky, ale její základní myšlenka je jednoduchá: všechny inerciální soustavy musí používat stejnou fyziku. Když měření přestane odpovídat klasickým předpokladům, není důvod zachraňovat intuitivní představu absolutního času za každou cenu. Je lepší přesně formulovat, co se měří, kde měření probíhá a které události se porovnávají.
+
+\sub{Tři další otázky}
+Zkus uvažovat o důsledcích stále přesnějších hodin. Jaké rychlosti by bylo nutné znát, abychom dokázali odhadnout jejich rozdíl v chodu? Jak se liší situace dvou hodin na opačných koncích letadla od porovnání hodin na letišti a hodin, které obletěly Zemi? Proč nestačí jen popsat, co pozorovatel vidí, ale je nutné určit i dobu letu signálu?
+
+V dalším čísle přejdeme od relativního pohybu k pohybu v gravitačním poli. Keplerovy zákony sice vznikly tři století před Einsteinovou teorií, přesto si zachovávají význam pro astronomii a kosmonautiku. Moderní fyzika je nestaví do opozice: používá je jako velmi přesnou aproximaci v odpovídajících podmínkách a zároveň ví, kdy musí popis rozšířit.}{Při dalším čtení lze porovnat tři typy experimentu: měření světelných signálů, statistiku částic a vzájemné porovnávání atomových hodin. Každý využívá odlišnou techniku, ale všechny se musí shodovat v předpovědi vlastního času. Právě tato nezávislost pozorovacích metod zvyšuje důvěru ve fyzikální teorii. Kdyby bylo pravidlo odvozeno pouze z jediné konstrukce hodin, mohlo by jít o nepoznanou vlastnost jejich mechanického nebo elektronického uspořádání.
+
+\sub{Od představy ke kontrolovatelnému modelu}
+Fyzikální simulátor má zvláštní postavení: ukazuje důsledky matematického modelu, ale není automaticky experimentálním důkazem jeho platnosti. Vývojář naprogramuje rovnice, zvolí jednotky, omezení a zobrazení. Uživatel pak může zkoumat závislosti a ověřovat vnitřní konzistenci. Skutečné potvrzení přichází teprve tehdy, když model předpovídá nezávisle naměřené veličiny s přiměřenou přesností.
+
+\artfig{DALŠÍ ČÍSLO / OD ČASOPROSTORU K OBĚŽNÝM DRAHÁM}{4.5}{\fill[navy,rounded corners=3pt] (0,0) rectangle (8,4.5);
+
+\draw[cyan!45,thick] (4,2.35) ellipse (3.35 and 1.2);\draw[cyan!30,thick] (4,2.35) ellipse (2.3 and .8);\shade[ball color=amber!80!white] (2.5,2.35) circle (.43);\shade[ball color=cyan] (6.85,2.93) circle (.21);\draw[amber,thick,->] (6.85,2.93) arc (30:70:3.35 and 1.2);\node[white,anchor=west,font=\sffamily\bfseries] at (.35,4.1){LAB 42};\node[white,anchor=west] at (.35,.45){Keplerovy zákony a gravitační pole};
+}{Gravitace bude tématem dalšího čísla. Keplerův a Newtonův popis zůstává v příslušném režimu velmi přesný.}
+
+Při četbě této lekce stojí za to vrátit se k prvním stránkám o mechanice a k optice. Stejné návyky se přenášejí mezi obory: přesné vymezení soustavy, kontrola jednotek, rozpoznání mezí modelu a zkoumání nejistoty. Speciální relativita na tyto návyky klade mimořádný důraz, protože odchylka od intuice nás nutí formulovat každé měření zvlášť.
+
+\begin{note}{Hlavní myšlenka}
+Čas a vzdálenost závisejí na soustavě. Rychlost světla a příčinné vztahy poskytují pevnou strukturu, která všechny konzistentní popisy spojuje.
+\end{note}}}
+\newpage
+\feature{Prameny / Další čtení}{Odkud víme, co víme}{Úvodní reportáž je fiktivní. Odborné prameny doplňují laboratorní modely a umožňují ověřit fyzikální souvislosti.}
+{\fontsize{10.5}{13}\selectfont\begin{multicols}{2}\rubric{Fyzika, historie a technika}
+\entry{1}{OpenStax: University Physics Volume 3, kapitola 5 – souhrn speciální relativity.}{https://openstax.org/books/university-physics-volume-3/pages/5-summary}
+\entry{2}{OpenStax: Time Dilation – vlastní čas a dilatace.}{https://openstax.org/books/university-physics-volume-3/pages/5-3-time-dilation}
+\entry{3}{OpenStax: Length Contraction – měření délky.}{https://openstax.org/books/university-physics-volume-3/pages/5-4-length-contraction}
+\entry{4}{OpenStax: Key Equations, relativistická dynamika a energie.}{https://openstax.org/books/university-physics-volume-3/pages/5-key-equations}
+\entry{5}{NIST: Putting Einstein to the Test With the World's Most Accurate Clocks – relativistické hodiny a GPS.}{https://www.nist.gov/blogs/taking-measure/putting-einstein-test-worlds-most-accurate-clocks}
+\entry{6}{NIST: Relativity and Optical Clocks – laboratorní měření drobných relativistických efektů.}{https://www.nist.gov/publications/relativity-and-optical-clocks}
+\entry{7}{NIST: One Way GNSS Time Transfer – měření doby šíření.}{https://www.nist.gov/pml/time-and-frequency-division/time-services/one-way-gnss-time-transfer}
+\entry{8}{Einstein Online (Max Planck Institute for Gravitational Physics): The definition of “now” – synchronizace a relativita současnosti.}{https://www.einstein-online.info/en/spotlight/Now/}
+\rubric{Kulturní tipy}
+Poul Anderson: Tau Zero (1970). Román o relativistickém mezihvězdném letu.
+Christopher Nolan: Interstellar (2014). Film, v němž významnou roli hrají relativistické efekty gravitace.
+\rubric{Jak číst schémata}
+Světelný kužel je geometrický model jedné prostorové dimenze. Grafy Lorentzova faktoru, kinetické energie, Dopplerova posuvu a přežívání mionů vycházejí z idealizovaných rovnic; nejsou to experimentální záznamy. Vektorové ilustrace jsou autorské. Všechny číselné příklady v textu jsou ilustrační výpočty za uvedených předpokladů.
+\rubric{Východisko laboratorního příběhu}\textbf{LAB 41 – Speciální teorie relativity.} Dodaná výuková stránka a interaktivní simulace. Rozšiřující články jsou samostatným populárně-naučným výkladem.
+
+\rubric{Doporučená cesta prameny}
+\textbf{Nejprve geometrie.} V souhrnu OpenStax si ověř, jak se definují událost, vlastní čas, inerciální soustava a Lorentzův faktor. Potom srovnej odvození dilatace a kontrakce; sleduj, které veličiny mají čárkované označení.
+
+\textbf{Potom experimenty.} Materiály NIST přibližují optické hodiny a přenos času. Rozlišuj tvrzení o speciální relativitě od měření gravitačního posuvu, které patří k obecné relativitě.
+\rubric{Malý slovníček}
+\textbf{Událost:} bod časoprostoru se souřadnicemi místa a času. \textbf{Vlastní čas:} čas měřený hodinami podél vlastní dráhy. \textbf{Lorentzův faktor:} bezrozměrná veličina $\gamma$ závislá na relativní rychlosti. \textbf{Invariant:} veličina, jejíž hodnota se při příslušné transformaci nemění. \textbf{Radiální rychlost:} složka rychlosti podél zorného směru.
+\artfig{ČTENÁŘSKÁ ORIENTACE / OD MODELU K MĚŘENÍ}{4.65}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.65);
+
+\foreach \x/\a/\b in {1.45/01/model,4/02/výpočet,6.55/03/měření}{\fill[white,rounded corners=3pt] ({\x-1.05},1.48) rectangle ({\x+1.05},3.65);\node[teal,font=\sffamily\bfseries\Large] at (\x,3.1){\a};\node[navy,font=\sffamily\bfseries] at (\x,2.42){\b};}
+\draw[->,teal,thick] (2.55,2.56)--(2.92,2.56);\draw[->,teal,thick] (5.08,2.56)--(5.45,2.56);\node[muted] at (4,.7){ověřit předpoklady, jednotky a nejistotu};
+}{Prameny na této straně umožňují odlišit idealizovaný laboratorní příklad od skutečného experimentu.}
+\end{multicols}}\vfill\captiontext{ITWORKSHOP – Čtení o fyzice. Původní vektorové ilustrace. Samostatné doplňkové čtení k virtuální laboratoři.}\end{document}

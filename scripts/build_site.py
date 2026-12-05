@@ -7,11 +7,12 @@ import argparse
 import html
 import re
 import shutil
-from urllib.parse import quote
 from pathlib import Path
 
 from assistant_lessons import GROUPS, LESSONS, Lesson
 from assistant_pages import lesson_groups, render_lesson
+from assistant_revision import rebase_revision_preview, render_revision, section_bounds
+from lesson_materials import render_materials
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,17 +41,17 @@ MATERIAL_LEADS = {
     "01": "Připrav si misi doprovodným čtením, podcastem, ilustrací a videi o pohybu i pádu.",
     "02": "Propoj práci s nakloněnou rovinou s doprovodným čtením, podcastem a videi o tření.",
     "03": "Doplň rozbor brzdné dráhy čtením, podcastem a dvěma krátkými videi.",
-    "04": "Doporučené čtení rozšiřuje rozklad sil a jejich skládání.",
+    "04": "Čtení, podcast a infografika ukazují, proč při skládání sil záleží i na jejich směru.",
     "05": "Doprovodný text rozšiřuje model Atwoodova stroje a pohyb soustavy.",
-    "06": "Doporučené čtení pomůže sledovat přeměny mechanické energie a vliv tření.",
+    "06": "Doprovodný text, podcast a video vysvětlují přeměny energie a tvar smyčky horské dráhy.",
     "07": "Před porovnáním srážek si projdi doprovodný text.",
     "08": "Doprovodné čtení propojuje práci, výkon a účinnost.",
     "09": "Text rozšiřuje principy kladek a jednoduchých strojů.",
     "10": "Doporučené čtení propojuje hybnost s balistickým kyvadlem.",
-    "26": "Před experimenty si projdi doprovodné čtení k nábojům a elektrickému poli.",
+    "26": "Čtení, podcast, videa a infografika přibližují náboje, polarizaci a elektrostatické výboje.",
     "27": "Doplň si model obvodu čtením, obrazovou ukázkou a filmem o skryté závadě.",
     "28": "Propoj model zdroje napětí s doprovodným čtením, podcastem, filmem a přehledovým obrázkem.",
-    "29": "Doporučený text propojuje magnetické pole proudu s působením na pohybující se náboj.",
+    "29": "Čtení, podcast, videa a infografika spojují magnetické pole proudu s jeho využitím v technice.",
     "30": "Čtení, podcasty, video a infografika rozšiřují téma indukce a přenosu energie.",
 }
 
@@ -249,7 +250,7 @@ def assistant_header(prefix: str, in_catalog: bool = False) -> str:
 def render_assistant_catalog(assistants: tuple[Lesson, ...]) -> str:
     topics = "".join(f'<a href="#temata-{group}">{html.escape(label)}</a>' for group, label in GROUPS)
     title = "Svět kolem nás"
-    description = "Deset lekcí se simulacemi, pokusy, záznamy měření a ověřením porozumění."
+    description = "Deset lekcí s interaktivními přístroji, pokusy a vysvětlením fyziky v praxi."
     return f"""{shared_head(title, description, "../", assistants=True)}
 <body data-page="assistant-catalog">
   <a class="skip-link" href="#pomucky">Přeskočit na výběr lekcí</a>
@@ -325,109 +326,29 @@ def render_chapter(chapter: dict[str, str], lessons: list[dict[str, str]], total
 </html>"""
 
 
-def resource_card(kind: str, resource: Path, lesson_dir: Path, lesson_number: str) -> str:
-    href = quote(resource.relative_to(lesson_dir).as_posix(), safe="/._,-")
-    title = resource.stem.replace("_", " ")
-    if kind == "text":
-        title = f"Doprovodné čtení k lekci {lesson_number}"
-        return f"""
-        <article class="material-card">
-          <p class="material-type">Doporučený text · PDF</p>
-          <h3>{html.escape(title)}</h3>
-          <p>Text pro přípravu nebo další čtení k tématu lekce.</p>
-          <a class="material-link" href="{href}" target="_blank" rel="noopener">Otevřít text (PDF) <span aria-hidden="true">↗</span></a>
-        </article>"""
-    if kind == "audio":
-        return f"""
-        <article class="material-card">
-          <p class="material-type">Podcast · audio</p>
-          <h3>{html.escape(title)}</h3>
-          <p>Doplňující poslech k tématu lekce.</p>
-          <audio controls preload="none"><source src="{href}" type="audio/mp4">Přehrávání není podporováno.</audio>
-          <p class="material-fallback">Pokud přehrávač nefunguje, <a href="{href}">otevři audio soubor</a>.</p>
-        </article>"""
-    if kind == "video":
-        return f"""
-        <article class="material-card">
-          <p class="material-type">Video · doporučené doplnění</p>
-          <h3>{html.escape(title)}</h3>
-          <p>Doplňující video k tématu lekce.</p>
-          <video controls preload="none" playsinline><source src="{href}" type="video/mp4">Přehrávání není podporováno.</video>
-          <p class="material-fallback">Pokud přehrávač nefunguje, <a href="{href}">otevři video soubor</a>.</p>
-        </article>"""
-    return f"""
-        <article class="material-card">
-          <p class="material-type">Obrazový materiál</p>
-          <h3>{html.escape(title)}</h3>
-          <a class="material-illustration" href="{href}" target="_blank" rel="noopener">
-            <img src="{href}" alt="Doprovodná ilustrace k lekci {lesson_number}" loading="lazy" decoding="async">
-          </a>
-          <p class="material-caption">Obrazové doplnění k tématu LAB {lesson_number}.</p>
-        </article>"""
-
-
 def ensure_recommended_materials(lesson_dir: Path) -> None:
-    number_match = re.search(r"LAB(\d+)", lesson_dir.name, re.I)
-    if not number_match:
-        return
-    number = number_match.group(1)
+    number = lesson_dir.name[3:]
     page = lesson_dir / "index.html"
-    source = page.read_text(encoding="utf-8")
+    original = page.read_text(encoding="utf-8")
     source = re.sub(
         r"\n?<section class=\"recommended-materials\".*?</section>\n?",
         "",
-        source,
+        original,
         flags=re.I | re.S,
     )
-    items: list[str] = []
-    for folder_name in ("text", "texty"):
-        folder = lesson_dir / folder_name
-        if folder.is_dir():
-            items.extend(
-                resource_card("text", resource, lesson_dir, number)
-                for resource in sorted(folder.glob("*.pdf"))
-            )
-    for kind, folder_name, pattern in (
-        ("audio", "audio", "*.m4a"),
-        ("video", "video", "*.mp4"),
-        ("image", "images", "*.png"),
-    ):
-        folder = lesson_dir / folder_name
-        if folder.is_dir():
-            items.extend(
-                resource_card(kind, resource, lesson_dir, number)
-                for resource in sorted(folder.glob(pattern))
-            )
-    if not items:
-        if "recommendations.css" in source:
-            source = source.replace(
-                '<link rel="stylesheet" href="../../assets/recommendations.css">',
-                "",
-            )
-            page.write_text(source, encoding="utf-8")
-        return
-    intro = re.search(
-        r"<section\b[^>]*\bid=[\"']uvod[\"'][^>]*>.*?</section>",
-        source,
-        re.I | re.S,
+    stylesheet = '<link rel="stylesheet" href="../../assets/recommendations.css">'
+    materials = render_materials(
+        lesson_dir, number, MATERIAL_LEADS.get(number, "Doplňující materiály k tématu této lekce.")
     )
-    if not intro:
-        raise SystemExit(f"Úvodní sekce nebyla nalezena: {page.relative_to(ROOT)}")
-    lead = MATERIAL_LEADS.get(number, "Doplňující materiály k tématu této lekce.")
-    block = (
-        '\n<section class="recommended-materials" aria-labelledby="supplement-title">'
-        '<div class="recommended-heading"><p class="eyebrow">DOPORUČENÉ DOPLNĚNÍ</p>'
-        f'<h2 id="supplement-title">Prohlub si téma</h2><p>{html.escape(lead)}</p></div>'
-        '<div class="recommended-grid">' + "".join(items) + "</div></section>\n"
-    )
-    source = source[:intro.end()] + block + source[intro.end():]
-    if "recommendations.css" not in source:
-        source = source.replace(
-            "</head>",
-            '<link rel="stylesheet" href="../../assets/recommendations.css"></head>',
-            1,
-        )
-    page.write_text(source, encoding="utf-8")
+    if materials:
+        _, _, end = section_bounds(source, "uvod")
+        source = source[:end] + materials + source[end:]
+        if stylesheet not in source:
+            source = source.replace("</head>", stylesheet + "</head>", 1)
+    else:
+        source = source.replace(stylesheet, "")
+    if source != original:
+        page.write_text(source, encoding="utf-8")
 
 
 def ensure_lesson_navigation(lesson_dir: Path) -> None:
@@ -505,45 +426,21 @@ def ensure_lesson_navigation(lesson_dir: Path) -> None:
         experiment.write_text(experiment_source, encoding="utf-8")
 
 
-def ensure_assistant_source_navigation(app_dir: Path) -> None:
-    application = app_dir / "aplikace.html"
-    source = application.read_text(encoding="utf-8")
-    nav = (
-        '<nav class="global-lab-nav global-app-nav" aria-label="Navigace projektu">'
-        '<a class="global-lab-home" href="../../index.html" target="_top">'
-        '<span class="global-lab-mark" aria-hidden="true">φ</span>'
-        '<span>Virtuální fyzikální laboratoř</span></a>'
-        '<div class="global-app-links">'
-        '<a class="global-lab-chapter" href="index.html" target="_top">'
-        '<span aria-hidden="true">←</span> Zpět k lekci</a>'
-        '<a class="global-lab-chapter" href="../index.html" target="_top">Svět kolem nás</a>'
-        '</div></nav>'
-    )
-    existing = re.search(r'<nav class="global-lab-nav global-app-nav"[^>]*>.*?</nav>', source, re.S)
-    if existing:
-        source = source[:existing.start()] + nav + source[existing.end():]
-    else:
-        body = re.search(r"<body\b[^>]*>", source, re.I)
-        if body:
-            source = source[:body.end()] + nav + source[body.end():]
-    if "lab-navigation.css" not in source:
-        source = source.replace(
-            "</head>",
-            '<link rel="stylesheet" href="../../assets/lab-navigation.css"></head>',
-            1,
-        )
-    application.write_text(source, encoding="utf-8")
-
-
-def copy_public_tree(output: Path) -> None:
+def copy_public_tree(output: Path, assistants: tuple[Lesson, ...]) -> None:
     output.mkdir(parents=True, exist_ok=True)
     for chapter_number in ("00", *(chapter["number"] for chapter in CHAPTERS)):
         shutil.copytree(
             ROOT / chapter_number,
             output / chapter_number,
             dirs_exist_ok=True,
-            ignore=shutil.ignore_patterns("README.txt", "*.tex", "__pycache__"),
+            ignore=shutil.ignore_patterns(
+                "README.txt", "*.tex", "*.zip", ".gitkeep", "__pycache__",
+            ),
         )
+    for app in assistants:
+        revision = output / "00" / app.folder / f"{app.folder}-v2" / "index.html"
+        if revision.is_file():
+            rebase_revision_preview(revision)
     shutil.copy2(ROOT / "index.html", output / "index.html")
     shutil.copytree(ROOT / "assets", output / "assets", dirs_exist_ok=True)
     (output / ".nojekyll").touch()
@@ -571,14 +468,18 @@ def main() -> None:
     }
     for index, app in enumerate(assistants, start=1):
         app_dir = ROOT / "00" / app.folder
-        ensure_assistant_source_navigation(app_dir)
-        head = shared_head(app.title, app.summary, "../../", assistants=True, lesson=True)
-        related = [lessons_by_number[number] for number in app.related]
-        next_lesson = assistants[index] if index < len(assistants) else None
-        (app_dir / "index.html").write_text(
-            render_lesson(app, head, assistant_header("../../"), related, next_lesson),
-            encoding="utf-8",
+        materials = render_materials(
+            app_dir, app.folder[3:5], "Doplňující materiály k tématu této lekce."
         )
+        revision = app_dir / f"{app.folder}-v2" / "index.html"
+        if revision.is_file():
+            page = render_revision(app, revision, materials)
+        else:
+            head = shared_head(app.title, app.summary, "../../", assistants=True, lesson=True)
+            related = [lessons_by_number[number] for number in app.related]
+            next_lesson = assistants[index] if index < len(assistants) else None
+            page = render_lesson(app, head, assistant_header("../../"), related, next_lesson, materials)
+        (app_dir / "index.html").write_text(page, encoding="utf-8")
     for chapter in CHAPTERS:
         (ROOT / chapter["number"] / "index.html").write_text(
             render_chapter(chapter, lessons_by_chapter[chapter["number"]], total),
@@ -593,7 +494,7 @@ def main() -> None:
         for number in ("00", *(c["number"] for c in CHAPTERS))
     ):
         raise SystemExit("Výstupní složka nesmí přepsat zdrojové stránky.")
-    copy_public_tree(output)
+    copy_public_tree(output, assistants)
     print(
         f"Vygenerováno {len(CHAPTERS)} kapitol, {total} lekcí a "
         f"{len(assistants)} pomocníků do {output}"

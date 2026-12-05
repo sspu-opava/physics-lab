@@ -88,7 +88,12 @@ def render_lesson(
     header: str,
     related_lessons: list[dict[str, str]],
     next_lesson: Lesson | None,
+    materials: str = "",
 ) -> str:
+    if materials:
+        head = head.replace(
+            "</head>", '  <link rel="stylesheet" href="../../assets/recommendations.css">\n</head>'
+        )
     goals = "".join(f"<li>{escape(goal)}</li>" for goal in lesson.goals)
     theory = "".join(
         f'<article class="lab-card"><h3>{escape(title)}</h3><p>{escape(copy)}</p></article>'
@@ -136,7 +141,7 @@ def render_lesson(
       <article class="lab-card lab-goals"><h3>Co se naučíš</h3><ul>{goals}</ul></article>
       <p class="lab-formula">{escape(lesson.formula)}</p>
       <div class="lab-intro">{theory}</div>
-    </section>
+    </section>{materials}
     <section class="lab-section" id="pokusy">
       {section_heading("Pokusy a záznam měření", "Měň vždy zadanou podmínku, u každého odečtu sleduj jednotky a kontrolní výsledek si otevři až po měření.")}
 {experiments}

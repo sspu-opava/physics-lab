@@ -1,0 +1,309 @@
+% !TeX program = xelatex
+% Samostatný zdroj bez externích obrazových souborů.
+% Překlad: xelatex cteni-o-fyzice-21.tex (dvakrát)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{TeXGyrePagella}{\setmainfont{TeXGyrePagella}}{\IfFontExistsTF{TeX Gyre Pagella}{\setmainfont{TeX Gyre Pagella}}{\setmainfont{Latin Modern Roman}}}
+\IfFontExistsTF{Lato}{\setsansfont{Lato}}{\setsansfont{Latin Modern Sans}}
+\usepackage[czech]{babel}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{multicol}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,lastpage}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{102B43}
+\definecolor{ink}{HTML}{243648}
+\definecolor{teal}{HTML}{007F91}
+\definecolor{cyan}{HTML}{84D4DC}
+\definecolor{amber}{HTML}{B66C09}
+\definecolor{light}{HTML}{EAF3F5}
+\definecolor{cream}{HTML}{FCF5E7}
+\definecolor{muted}{HTML}{596B7D}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Hodiny, které poslouchají Zemi},pdfsubject={Čtení o fyzice – Pružinový oscilátor a matematické kyvadlo},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / ČTENÍ O FYZICE}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 21 / MECHANICKÉ KMITÁNÍ A VLNĚNÍ}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} HODINY, KTERÉ POSLOUCHAJÍ ZEMI}
+\fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt}
+\setlength{\columnsep}{7mm}
+\setlength{\columnseprule}{0pt}
+\setlength{\multicolsep}{3pt}
+\raggedbottom
+\emergencystretch=1.5em
+\newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont\MakeUppercase{#1}}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{27}{30}\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{14}{16}\selectfont #1\par}\vspace{1pt}}
+\newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
+\newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
+\newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
+\newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\enspace\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
+\begin{document}
+\color{ink}\fontsize{11.5}{14.0}\selectfont
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont FYZIKÁLNÍ LABORATOŘ / MAGAZÍN / 21\par}\vspace{4mm}
+{\sffamily\bfseries\color{white}\fontsize{36}{39}\selectfont Hodiny, které poslouchají Zemi\par}\vspace{2mm}
+{\sffamily\color{cyan}\fontsize{16}{20}\selectfont O měření času, opakujícím se pohybu, chvění zemského povrchu a přístrojích, které ze zdánlivě prostého kmitání získávají informace.\par}\vspace{5mm}
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round]
+\draw[cyan,thick] (.5,2.7)--(4.5,2.7);\fill[white] (2.5,2.7) circle(.07);\draw[white,thick] (2.5,2.7)--(1.3,.55);\fill[amber] (1.3,.55) circle(.24);\draw[cyan,dashed] (2.5,2.7)--(2.5,.25);\draw[cyan,dashed] (1.3,.55) arc (240:300:2.48);\draw[cyan,thick] (5.6,2.7)--(8.5,2.7);\draw[white,thick] (7,2.7)--(7,2.45)--(6.7,2.3)--(7.3,2.1)--(6.7,1.9)--(7.3,1.7)--(6.7,1.5)--(7.3,1.3)--(7,1.15)--(7,.85);\fill[amber] (6.6,.2) rectangle (7.4,.85);\draw[cyan,thick] (9,.8)--(12.4,.8);\draw[white,thick,domain=9:12.4,samples=60] plot (\x,{.8+.65*sin(360*(\x-9)/1.7)});\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (2.5,-.05){KYVADLO};\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (7,-.05){PRUŽINA};\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (10.7,-.05){ZÁZNAM};
+\end{tikzpicture}\end{center}\end{tcolorbox}
+\rubric{Úvodní reportáž / fiktivní příběh navazující na LAB 21}
+{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy} Zpoždění na observatoři\par}
+Nina si na horské observatoři zapsala rozdíl dvou hodin. Elektronické hodiny už ukazovaly poledne, mechanické ještě ne. Viktor zkontroloval závěs kyvadla, který v modelu LAB 21 měřil jeden metr. Nejdřív se rozhodli zkoumat vliv tíhového zrychlení: v simulaci je v nížině 9,81 m/s\textsuperscript{2}, na observatoři 9,79 m/s\textsuperscript{2}. Potom chtěli určit, co s periodou udělá teplotní roztažnost závěsu.
+
+Ve vedlejší místnosti měl tým připravit zcela jiný přístroj, svislý pružinový seismograf. Místo počítání času měl zaznamenávat pohyb podloží. K oběma úlohám se hodí představa oscilátoru s vlastní periodou, ale v obou případech se využívá jinak. Vydáme se za historií hodin, k měření gravitace, do seismologické stanice i k drobným časovým součástkám uvnitř počítače. Příběh je fiktivní, technické a historické souvislosti jsou samostatným rozšířením laboratorních úloh.
+\begin{note}{Na následujících stranách}
+Když se čas stal měřitelným • Pohyb, který se vrací • Kyvadlo a jeho skryté předpoklady • Hora, která zpomaluje hodiny • Léto uvnitř hodinového stroje • Pružina se učí počítat sekundy • Dva zásobníky jedné energie • Čára, která zachytila zemětřesení • Podlaha pod kyvadlem se otáčí • Takt, který nepovolí • Z kyvadla do procesoru • Kyvadlo jako obraz času
+\end{note}\newpage
+\feature{01 / Objev a objevitel}{Když se čas stal měřitelným}{Kyvadlo dovolilo přeměnit poměrně pravidelný mechanický pohyb v mnohem přesnější časové měřítko.}
+\begin{multicols}{2}
+Galileo Galilei se zabýval pohybem kyvadel a všiml si jejich pozoruhodné pravidelnosti. Známe tradiční vyprávění o pozorování houpající se lampy v pisánské katedrále, ale není vhodné zaměňovat pozdější biografickou anekdotu za přesný laboratorní záznam. Podstatný byl fyzikální problém: proč se doba kyvu nepřizpůsobuje jeho velikosti stejně výrazně jako například doba volného pádu výšce?
+
+Christiaan Huygens v roce 1656 zkonstruoval kyvadlové hodiny, jejichž princip si nechal patentovat následujícího roku.\src{9} V porovnání s mnoha staršími hodinami přineslo zavedení kyvadla výrazné zvýšení přesnosti. Huygens se současně zabýval matematickým popisem kyvadla. Zjistil, že kruhový oblouk není dokonale izochronní: při větších výchylkách doba kmitu roste.
+\sub{Hodiny potřebují více než kyvadlo}
+Samotné kyvadlo není hodinovým strojem. Je třeba přivádět energii, kterou soustava ztrácí třením, a také počítat pravidelné pohyby. Krokové ústrojí umožňuje uvolňovat pohon po malých krocích a současně předávat kyvadlu drobné impulzy. Závaží nebo hnací pružina dodávají energii, převody určují pohyb ruček. Důležité je, aby přísun energie rytmus příliš nenarušoval.
+
+Přesné hodiny nebyly jen luxusním předmětem. Umožňovaly uspořádat astronomická pozorování, koordinovat práci a později sjednotit čas železniční dopravy. Historie měření času ukazuje, že fyzikální objev potřebuje stejně důmyslné konstrukční řešení i vhodné podmínky používání.\src{3}
+
+Rozdíl mezi hodinami a stopkami je především v počítání cyklů a v jejich vztahu ke zvolené časové referenci. Hodiny mohou běžet velmi pravidelně, ale ukazovat chybný čas, protože byly špatně nastaveny. Mohou se také denně opozdit o stejný interval. V druhém případě už nejde o pouhý posun počátku měření, ale o odlišnou rychlost hodin. Právě tuto systematickou chybu se hodináři pokoušeli omezit konstrukcí přesnějšího regulátoru.
+\begin{note}{Z historické dílny }
+ Kyvadlové hodiny mohou tiknout dvakrát za jednu periodu. Sekundové kyvadlo vykoná jeden úplný kmit přibližně za dvě sekundy.
+\end{note}
+\end{multicols}
+\newpage
+\feature{02 / Fyzika bez rovnic}{Pohyb, který se vrací}{Základním předpokladem kmitání není pohyb sám, ale existence rovnováhy a síly, která těleso vrací zpět.}
+\begin{multicols}{2}
+Položíme-li závaží na pružinu, vychýlíme ho z ustálené polohy a pustíme, začne se pohybovat zpět. V rovnovážné poloze ale nezastaví: má rychlost a setrvačností pokračuje na druhou stranu. Teprve rostoucí vratná síla pohyb zabrzdí a obrátí. Tento děj se může mnohokrát opakovat. Podobně se chová houpačka, zavěšená kovová kulička nebo drobný mechanický rezonátor.
+
+U harmonického oscilátoru je výsledná vratná síla přímo úměrná výchylce z rovnováhy a míří proti ní. Výchylku pak lze popisovat sinem nebo kosinem. Amplituda určuje rozsah pohybu, perioda dobu jednoho úplného cyklu. Zvětšení amplitudy samo v ideálním lineárním modelu periodu nemění. To je důležité z hlediska měření času.\src{1}
+\sub{Tři různé informace z jednoho okamžiku}
+V krajní poloze je těleso na okamžik v klidu, ale jeho zrychlení je největší. Uprostřed dráhy je tomu naopak: rychlost je největší a zrychlení způsobené vratnou silou je nulové. Zrychlení tedy nepopisuje velikost rychlosti, nýbrž její změnu. Z grafu výchylky lze rychlost odhadovat ze sklonu křivky; zrychlení souvisí se změnou sklonu.
+
+Fáze udává, ve které části cyklu se oscilátor nachází. Dvě závaží mohou mít stejnou amplitudu i periodu, a přesto se pohybovat opačně, pokud jsou v protifázi. Záznam jediného bodu na křivce nemusí stačit k určení fáze: potřebujeme vědět také, zda se výchylka zvětšuje, nebo zmenšuje.
+
+U kyvadla je popis zrychlení poněkud jemnější: závaží se pohybuje po kružnici a i při průchodu středem má dostředivé zrychlení. Nulová je v tomto okamžiku tečná složka. Harmonický popis úhlové výchylky a popis skutečného vektoru zrychlení v prostoru proto nejsou úplně totožné.
+\begin{note}{Víte, že… }
+ Frekvence 0,5 Hz znamená jeden celý cyklus za dvě sekundy. Počet průchodů středem za sekundu však může být dvojnásobný.
+\end{note}
+\end{multicols}
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round]
+\draw[muted,-{Latex}] (0,1.3)--(12,1.3) node[right]{$t$};\draw[muted,-{Latex}] (.2,.1)--(.2,2.7) node[above]{$y$};\draw[teal,very thick,domain=.2:11.7,samples=100] plot (\x,{1.3+cos(360*(\x-.2)/4)});\draw[amber,<->,thick] (.3,2.5)--(4.2,2.5) node[midway,above]{$T$};\draw[amber,<->,thick] (4.2,1.3)--(4.2,2.3) node[midway,right]{$A$};
+\end{tikzpicture}\end{center}\captiontext{Harmonické kmitání: amplituda A a perioda T jsou odlišné veličiny.}
+\newpage
+\feature{03 / Technický portrét}{Kyvadlo a jeho skryté předpoklady}{Jednoduchá rovnice pro periodu je užitečná právě proto, že mnoho vlastností skutečných hodin dočasně zanedbává.}
+\begin{multicols}{2}
+Matematické kyvadlo představuje bodové těleso zavěšené na nehmotném, nepružném závěsu. Předpokládáme malé úhlové výchylky, stálé tíhové zrychlení a zanedbatelné tření. Výslednou dobu kmitu určuje délka závěsu a tíhové zrychlení. Dvojnásobná délka neznamená dvojnásobnou periodu: ta roste s odmocninou délky.\src{2}
+
+Pro periodu dvě sekundy vychází při tíhovém zrychlení 9,79 m/s\textsuperscript{2} délka přibližně 0,992 m. Metrové kyvadlo tedy není přesně sekundovým kyvadlem ani při běžné gravitaci. Když porovnáváme dvě měření, je důležité říci, zda srovnáváme metrové kyvadlo na dvou místech, nebo odchylku od přesně dvousekundové reference. Tyto výsledky se liší.
+\sub{Kdy se aproximace začne projevovat}
+Skutečná tečná složka tíhové síly je úměrná sinu úhlu, nikoli přímo úhlu. Pro malé úhly vyjádřené v radiánech se jejich hodnoty téměř shodují. Při větší amplitudě je však kmit pomalejší, než předpokládá jednoduchá rovnice. Pokud má kyvadlo měřit čas velmi přesně, i malá odchylka způsobená amplitudou je důležitá.
+
+U skutečného závěsu navíc závaží není bodem. Rozložení hmotnosti určuje moment setrvačnosti fyzického kyvadla a poloha těžiště určuje velikost vratného momentu. Stejná délka viditelné tyče proto ještě nemusí znamenat stejnou efektivní délku. Tato skutečnost je zvlášť důležitá u mechanismů s několika závažími, například u metronomu.
+
+Kdyby závěs tvořila pružná nit, mohla by se jeho délka během kyvu nepatrně měnit. Do problému by vstoupil další druh kmitání. Při větší přesnosti už proto nezáleží jen na správné rovnici, ale také na tom, zda je zvolený model konkrétnímu zařízení přiměřený.
+\begin{warn}{Častý omyl }
+ Nezávislost periody matematického kyvadla na hmotnosti neznamená, že hmotnost nehraje roli u každého reálného hodinového mechanismu.
+\end{warn}
+\end{multicols}
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round]
+\draw[navy,thick] (2,2.8)--(7,2.8);\fill[navy] (4.5,2.8) circle(.07);\draw[muted,dashed] (4.5,2.8)--(4.5,.3);\draw[teal,very thick] (4.5,2.8)--(3.1,.75) node[midway,left]{$l$};\fill[amber] (3.1,.75) circle(.21);\draw[muted,dashed] (3.1,.75) arc (235:305:2.48);\draw[navy,thick,-{Latex}] (3.1,.75)--(3.1,.05) node[below]{$mg$};\draw[teal,thick,-{Latex}] (3.1,.75)--(3.75,.3);\node[font=\sffamily\small] at (8.4,1.8){návrat k rovnováze};
+\end{tikzpicture}\end{center}\captiontext{Tíha působí dolů; její tečná složka směřuje k nejnižšímu bodu dráhy.}
+\newpage
+\feature{04 / Krajina a měření}{Hora, která zpomaluje hodiny}{Tíhové zrychlení není na zemském povrchu všude stejné a přesné kyvadlo se může stát měřidlem místních podmínek.}
+\begin{multicols}{2}
+Na vrcholu hory jsme dále od středu Země než u mořské hladiny. Gravitace má proto v jednoduchém kulovém modelu menší velikost. Skutečné tíhové zrychlení navíc ovlivňuje rotace Země, její zploštění i nerovnoměrné rozložení hornin. Z tohoto důvodu se fyzikální měření provedená na různých místech mohou mírně odlišovat.
+
+Při změně hodnoty g z 9,81 na 9,79 m/s\textsuperscript{2} se perioda stejně dlouhého kyvadla zvětší přibližně o jednu tisícinu. Pokud by hodiny byly přesně seřízené na první hodnotu a všechny ostatní podmínky zůstaly stejné, zpozdily by se přibližně o 88 sekund za den. V simulaci LAB 21 je však použitá také absolutní dvousekundová reference. Odchylku od ní nelze přisoudit pouze změně gravitace.
+\sub{Jak lze využít drobnou odchylku}
+Přesné měření délky a doby kmitání umožňuje z periody odhadnout tíhové zrychlení. V geofyzice takové měření vedlo k vývoji přístrojů pro sledování regionálních rozdílů gravitačního pole. V současnosti se používají i jiné principy, například gravimetry s pružinovým mechanismem nebo optické měření volného pádu. Odlišná hustota hornin se může projevit jako velmi malá gravitační anomálie.
+
+Ani kvalitní měření samo neřekne, jak přesně pod povrchem vypadají jednotlivé vrstvy. Více odlišných rozložení hmotnosti může vytvářet podobný naměřený účinek. Geofyzik proto kombinuje gravitační data s geologickými mapami a jinými měřeními. To je příklad inverzní úlohy: z účinku odvozujeme možnou příčinu.
+
+Rozdíly v tíhovém poli je vhodné uvádět vzhledem k určitému referenčnímu modelu Země. Kdybychom bez korekce porovnali měření v rovníkové oblasti s měřením ve vysoké zeměpisné šířce, mohli bychom mylně připsat změnu pouze místním horninám. Samostatnou úlohou je proto určení polohy, nadmořské výšky a referenční hodnoty. Teprve odchylku po zohlednění známých vlivů lze zkoumat jako informaci o další příčině.
+\begin{note}{Měřicí poznámka }
+ Při určování periody bývá vhodné měřit několik desítek kmitů a celkový čas vydělit jejich počtem. Sníží se relativní význam reakční doby obsluhy.
+\end{note}
+\end{multicols}
+\newpage
+\feature{05 / Z dílny hodináře}{Léto uvnitř hodinového stroje}{Změna teploty, kterou jsme sledovali v termice, může být rozhodující i u mechanického měření času.}
+\begin{multicols}{2}
+Kovová tyč kyvadla se obvykle při ohřevu prodlužuje. Pokud zůstane geometrie hodin jinak stejná, prodlouží se doba jejich kyvu a hodiny mají tendenci se opožďovat. V LAB 16 jsme roztažnost pozorovali u mostní konstrukce, zde je stejný jev patrný ve zcela jiném měřítku. Hodinář musí přitom zvažovat nejen velikost změny, ale její dlouhodobý součet.
+
+Při délce jednoho metru, součiniteli délkové roztažnosti přibližně 12 miliontin na kelvin a ohřevu o 20 K vzroste délka o 0,24 mm. Relativní změna periody je přibližně poloviční, asi 0,00012. Pokud by se nic jiného nezměnilo, odpovídalo by to více než deseti sekundám za den. U přesných hodin je to významná chyba, ačkoli prodloužení tyče okem téměř nepoznáme.
+\sub{Kompenzace jako konstrukční nápad}
+Hodináři využívali různé soustavy kovových tyčí s rozdílnou teplotní roztažností. V takzvaném roštovém kyvadle mohou změny délek jednotlivých částí působit proti sobě a udržovat polohu těžiště přibližně stálou. Jiným řešením je použití materiálu s malou roztažností, například invaru. Kompenzace však neřeší automaticky každý vliv teploty na tření nebo vlastnosti maziva.
+
+Zajímavé je, že nejpřesnější mechanické hodiny často potřebují stabilní prostředí. Kolísání tlaku vzduchu mění odpor prostředí a vztlak na závaží; mechanické vibrace budovy mohou do kmitání zasahovat. Regulátor nelze posuzovat odděleně od skříně, upevnění, pohonu a způsobu odečítání času.
+
+Problém se netýká pouze samotného závěsu. S teplotou se mohou měnit rozměry pouzdra, vlastnosti maziva i síly v krokovém ústrojí. Přesná kompenzace je proto kompromis více vlivů. Nestačí vybrat tyč s vhodným součinitelem roztažnosti a předpokládat, že žádná další změna nenastane. Kvalitní hodinový stroj se posuzuje dlouhodobým srovnáváním s nezávislou referencí, ideálně v zaznamenaných okolních podmínkách.
+\begin{note}{Spojení s LAB 16 }
+ Roztažnost mostu a nepřesnost hodin jsou důsledky stejné materiálové vlastnosti. Rozhoduje, jak citlivá je na ni celá soustava.
+\end{note}
+\end{multicols}
+\newpage
+\feature{06 / Fyzika v pohybu}{Pružina se učí počítat sekundy}{Pružinový oscilátor přináší jiný druh závislosti než kyvadlo: jeho rytmus určuje hmotnost a tuhost.}
+\begin{multicols}{2}
+Robert Hooke popsal zákon pružné deformace, jehož lineární podoba se používá při výpočtech jednoduchého oscilátoru. Pokud pružina zůstává v oblasti pružných deformací, prodloužení roste přímo úměrně působící síle. Ve svislé soustavě se závaží ustálí v poloze, kde pružná síla vyrovnává tíhu. Tato poloha je výchozím bodem pro popis drobných kmitů.
+
+Přidání zátěže posune rovnovážnou polohu níže. Zároveň vzroste setrvačnost, a tedy doba kmitu. Pokud hmotnost zvětšíme čtyřikrát a tuhost zůstane stejná, perioda se zdvojnásobí. Na rozdíl od matematického kyvadla je zde hmotnost přímo součástí vztahu pro periodu.\src{1}
+\sub{Seismograf jako kalibrovaná soustava}
+V modelu LAB 21 má závaží hmotnost 2,50 kg a pružina tuhost přibližně 24,67 N/m. Vlastní perioda je pak dvě sekundy. Statické prodloužení pružiny by při běžném g dosáhlo téměř jednoho metru; amplituda kolem rovnovážné polohy je však jiný údaj. Konstrukce skutečného přístroje může být prostorově úspornější díky vhodné geometrii či zvláštním pružinám.
+
+Lineární tuhost je idealizace. V reálné pružině mají význam její vlastní hmotnost, vnitřní ztráty, geometrie závitů a mez pružnosti. Pokud pružinu zatížíme mimo její provozní rozsah, může se trvale deformovat. Při návrhu oscilátoru proto nejde jen o získání požadované periody, ale o to, aby byla stabilní a opakovatelná.
+
+Uvažujme dva stejné pružinové oscilátory, z nichž jeden nese čtyřnásobnou hmotnost. V lineárním modelu bude jeho perioda dvojnásobná. Pokud bychom místo toho při stejné hmotnosti použili čtyřikrát tužší pružinu, perioda by klesla na polovinu. Tato možnost nezávisle měnit dva parametry je pro konstrukci výhodná: vhodnou kombinací můžeme určit potřebnou frekvenci, ale zároveň musíme respektovat prostor pro výchylku a největší přípustné síly.
+\begin{note}{Víte, že… }
+ Vlastní perioda jednoduché svislé pružinové soustavy není přímo závislá na g, pokud je k konstantní. Tíha určuje především rovnovážnou polohu.
+\end{note}
+\end{multicols}
+\newpage
+\feature{07 / Energie v pohybu}{Dva zásobníky jedné energie}{Oscilátor nám umožňuje pozorovat přeměnu mechanické energie opakovaně, nikoli jen při jediném pádu tělesa.}
+\begin{multicols}{2}
+Roztažená nebo stlačená pružina může vykonat práci, podobně jako zvednuté závaží. V okamžiku největší výchylky oscilátoru je jeho rychlost nulová a relativně k rovnováze je potenciální energie maximální. Jak se vrací k rovnováze, pružina předává energii pohybujícímu se tělesu. Uprostřed dráhy má těleso největší kinetickou energii. Potom se přeměna obrátí.
+
+V ideálním lineárním oscilátoru je celková mechanická energie úměrná druhé mocnině amplitudy. Dvojnásobná amplituda tedy představuje čtyřnásobnou energii. To vysvětluje, proč nejsou velké vibrace jen geometricky větší verzí malých vibrací: mohou znamenat mnohem vyšší energetické zatížení součástek.
+\sub{Když se část energie nevrátí}
+Skutečný oscilátor ztrácí část mechanické energie třením v závěsu, prouděním vzduchu nebo deformací materiálu. Energie nezaniká; přechází do vnitřní energie materiálu a okolí, případně do zvuku. Pokud se amplituda postupně zmenšuje, lze ze záznamu odhadovat míru těchto ztrát. V následující lekci se právě tato vlastnost stane klíčovým předmětem zkoumání.
+
+Hodinové ústrojí musí ztráty pravidelně nahrazovat. Důmyslný mechanismus dokáže předat malý impulz ve vhodném okamžiku. Stejně funguje rytmické postrkování houpačky. Pokud člověk tlačí v nevhodné fázi, může pohyb dokonce zmenšovat. Znaménko přenesené práce závisí na vzájemném směru síly a rychlosti.
+
+Při svislém kmitání se v energetické bilanci objevuje vedle energie pružiny také gravitační potenciální energie. Vyjádříme-li však výchylku od statické rovnováhy lineární pružiny, lze jejich proměnnou část sloučit do jednoduchého kvadratického členu. To vysvětluje, proč má svislý a vodorovný lineární oscilátor stejný tvar energetického grafu.
+\begin{note}{Připomeň si }
+ Energie a výkon nejsou zaměnitelné. U hodin může být příkon velmi malý, pokud jsou ztráty na každý cyklus malé.
+\end{note}
+\end{multicols}
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round]
+\draw[muted,-{Latex}] (0,0)--(12,0) node[right]{$t$};\draw[muted,-{Latex}] (.1,0)--(.1,2.4) node[above]{$E$};\draw[teal,very thick,domain=.2:11.5,samples=100] plot (\x,{1.8*(cos(180*(\x-.2)/4))^2});\draw[amber,very thick,domain=.2:11.5,samples=100] plot (\x,{1.8*(sin(180*(\x-.2)/4))^2});\draw[navy,dashed,thick] (.2,1.8)--(11.5,1.8);\node[above,font=\sffamily\small] at (6,1.8){celková energie};\node[font=\sffamily\small,text=teal] at (2.2,1.1){potenciální};\node[font=\sffamily\small,text=amber] at (6.2,.7){kinetická};
+\end{tikzpicture}\end{center}\captiontext{V ideálním oscilátoru se energie periodicky přelévá mezi dvěma formami; součet je stálý.}
+\newpage
+\feature{08 / Reportáž ze seismologické stanice}{Čára, která zachytila zemětřesení}{Setrvačnost umožňuje vytvořit měřidlo i tehdy, když se společně se zemí pohybuje celá laboratoř.}
+\begin{multicols}{2}
+Seismometr obsahuje hmotu spojenou s rámem pružným závěsem. Rám sleduje pohyb zemského povrchu, zatímco hmota se vlivem setrvačnosti nepohybuje úplně stejně. Přístroj může zaznamenat relativní pohyb. Historické přístroje jej kreslily na posouvající se papír; dnes se běžně převádí na elektrický signál a digitální data.\src{5}
+
+Představa, že závaží zůstává za všech okolností nehybné, je však pouze názorným zjednodušením. Při pomalém pohybu podloží může hmota sledovat rám, zatímco u rychlých změn se projeví výraznější relativní pohyb. Frekvenční odezva přístroje závisí na vlastní periodě, tlumení a způsobu snímání. Nelze tedy jednoduše prohlásit každou výchylku papírového záznamu za přesnou kopii posunu země.
+\sub{Co může přečíst geofyzik}
+Seismické vlny zahrnují podélné P-vlny, příčné S-vlny a další vlny šířící se podél povrchu. Jejich rozdílné rychlosti a vlastnosti pomáhají zjišťovat vzdálenost zdroje, geologickou strukturu i průběh zemětřesení. Síť stanic umožňuje spojit měření z více míst a určit pravděpodobnou oblast původu otřesů.
+
+Moderní seismometry mohou využívat zpětnovazební systémy, které udržují hmotu téměř v rovnovážné poloze a měří potřebný zásah. Přístroj je pak současně mechanickou, elektronickou a softwarovou soustavou. Kalibrace umožní převést digitální hodnoty na fyzikální veličiny s příslušnou nejistotou.\src{5}
+
+Na rozdíl od obyčejného záznamu videozáběru může seismologická stanice uchovávat časovou řadu prakticky nepřetržitě. Pro identifikaci události je důležité porovnávat záznamy více stanic se známou polohou. Různé typy seismických vln přicházejí v odlišných okamžicích a pod různými úhly. Tak lze získat mnohem víc informací než z pouhého zjištění, že se země na jediném místě pohnula. Každý snímač přitom vyžaduje znalost své frekvenční odezvy.
+\begin{note}{Čtení záznamu }
+ Seismogram obsahuje časovou osu, jednotku nebo měřítko signálu a informaci o přístroji. Samotná vysoká čára ještě neurčuje velikost zemětřesení.
+\end{note}
+\end{multicols}
+\newpage
+\feature{09 / Věda a muzeum}{Podlaha pod kyvadlem se otáčí}{Foucaultovo kyvadlo umožňuje pozorovat jeden z důsledků rotace Země přímo v budově.}
+\begin{multicols}{2}
+Léon Foucault v roce 1851\src{10} předvedl v pařížském Panthéonu experiment s dlouhým kyvadlem. Pozorovatelé sledovali, jak se směr jeho kmitání vůči podlaze postupně mění. V ideálním popisu má rovina kyvu tendenci zachovávat orientaci vzhledem k inerciální soustavě; pod ní se však otáčí Země. Na různých zeměpisných šířkách se proto změna směru vůči podlaze projevuje jinou rychlostí.
+
+Na pólu by se rovina kyvu vůči podlaze otočila přibližně jednou za hvězdný den. Na rovníku v ideálním případě tato složka změny mizí. V mezilehlých šířkách je její velikost úměrná sinu zeměpisné šířky. Na šířce 50 stupňů vychází doba úplného otočení přibližně 31 hodin. Je to zcela odlišná veličina než několikasekundová perioda jednotlivých kyvů.
+\sub{Proč jsou exponáty velké}
+Dlouhý závěs umožňuje dobře viditelný pohyb a relativně pomalé jednotlivé kyvy. Experiment je však citlivý na asymetrie upevnění, vzdušné proudy a nežádoucí eliptický pohyb. Muzejní zařízení často používají mechanismus, který dodává ztracenou energii, aniž by měl určovat orientaci kmitání.
+
+Záznam pohybu může vznikat například sledováním bodů, kolem nichž kyvadlo prochází, nebo optickým měřením. Směr jednotlivého kyvu nestačí: potřebujeme porovnat orientaci v delším časovém úseku. Foucaultův pokus ukazuje, že jeden mechanický pohyb může současně obsahovat informaci o dvou velmi odlišných časových měřítkách.
+
+V idealizovaném popisu se rychlost stáčení roviny kyvu vzhledem k podlaze mění se sinem zeměpisné šířky. Na pólu vykoná rovina vůči Zemi úplnou otáčku přibližně za hvězdný den, na rovníku v tomto modelu vůbec. Mezi těmito krajními případy je rychlost stáčení menší než na pólu. Není tedy správné očekávat, že všechna muzejní kyvadla mají stejnou dobu úplného otočení roviny. Při interpretaci je zapotřebí znát jejich zeměpisnou polohu.
+\begin{note}{Muzejní tip }
+ Sleduj u skutečného Foucaultova kyvadla orientaci vůči značkám na podlaze a zvlášť si všímej délky jednotlivého kmitu.
+\end{note}
+\end{multicols}
+\newpage
+\feature{10 / Hudba a praxe}{Takt, který nepovolí}{Mechanický metronom vytváří časové značky pomocí fyzického kyvadla s nastavitelným rozložením hmotnosti.}
+\begin{multicols}{2}
+Hudebník nechce pokaždé znovu odhadovat délku doby. Metronom proto poskytuje pravidelný zvukový nebo světelný puls. U klasického mechanického metronomu se pohybuje páka se závažím, které lze posouvat. Změna polohy závaží mění vratný moment a moment setrvačnosti celého mechanismu. Vhodně navržená soustava umožňuje poměrně široký rozsah tempa.
+
+Při tempu 120 BPM zazní 120 časových značek za minutu, tedy dvě za sekundu. Jedna hudební doba trvá půl sekundy. Pokud mechanismus vydává zvuk při každém průchodu vhodnou polohou, může mít jeden úplný kmit dvě slyšitelné značky. Není správné dosazovat hodnotu BPM bez rozmyslu jako počet úplných cyklů za minutu.
+\sub{Strojový čas a lidská interpretace}
+Elektronický metronom může vytvářet zvuk podle časovače. Program se nemusí řídit mechanickým kmitáním páky, ale časování stejně vychází z nějaké fyzikální reference. U mobilní aplikace je důležité plánování zvukových událostí; nepravidelné překreslování grafiky nemusí být vhodnou základnou pro přesnou zvukovou sekvenci.
+
+Hudebníci se metronomem učí udržovat tempo, avšak skutečná interpretace může záměrně měnit délky jednotlivých dob. Rubato není porucha hodin, ale hudební vyjadřovací prostředek. Z hlediska fyziky lze změny tempa zaznamenat; z hlediska hudby posuzujeme, zda odpovídají výrazu skladby. Přesná měřicí reference a umělecká interpretace si tedy nekonkurují.
+
+Údaj 120 úderů za minutu říká hudebníkovi, že základní časový interval má půl sekundy. Rytmická struktura skladby ale může používat jeho zlomky i násobky. Metronom proto není přímým obrazem všech tónů. Je to referenční rytmus, vůči němuž lze hodnotit jejich časové umístění. Při práci s digitálním sekvencerem se podobně odděluje tempo projektu a skutečné časové rozložení jednotlivých hudebních událostí.
+\begin{note}{Bezpečné pozorování }
+ Porovnej při klidném poslechu mechanické a elektronické časové značky. Zkus rozlišit jednotlivý tik a návrat pohybující se páky do původního stavu.
+\end{note}
+\end{multicols}
+\newpage
+\feature{11 / Informatika a přístroje}{Z kyvadla do procesoru}{Moderní elektronika rovněž potřebuje opakovatelný časový rytmus, často založený na mechanickém kmitání krystalu.}
+\begin{multicols}{2}
+Křemenný krystal má piezoelektrické vlastnosti. Mechanická deformace je spojena s elektrickými účinky a vhodně přivedené napětí může krystal deformovat. Když se výbrus krystalu zapojí do vhodného elektronického oscilátoru, získáme signál s poměrně stabilní frekvencí. U běžných quartzových hodin se často používá frekvence 32 768 Hz, což je patnáctá mocnina dvojky. Opakovaným dělením dvěma získáme puls s frekvencí jeden hertz.\src{4}
+
+Tím se historie kyvadlového ústrojí vrací v nové podobě. Krystal určuje časovou základnu, elektronické obvody počítají cykly a displej nebo motorek převádí výsledek na údaj času. I zde však vlastnosti rezonátoru ovlivňuje teplota, stárnutí a konstrukční provedení. Pro přesnější aplikace se používají kompenzované nebo stabilizované oscilátory.
+\sub{Časová základna počítače}
+Mikroprocesor používá taktovací signály pro koordinaci vnitřních činností. Frekvence v gigahertzích sama o sobě neudává počet dokončených instrukcí za sekundu. Architektura procesoru, paralelní zpracování, přístup do paměti a další vlivy mění skutečný výkon. Takt je především rytmus, podle kterého jsou určité operace organizovány.
+
+Síťová synchronizace přidává další vrstvu: místní hodiny mohou mít stabilní rytmus, ale vykazovat časový posun vůči jiné referenci. Pro záznam událostí ze vzdálených senzorů je nutné rozlišovat stabilitu frekvence, přesnost času a zpoždění při přenosu dat. To je stejný druh problému, jaký Nina řešila na observatoři při porovnání dvou hodin.
+
+Křemenný oscilátor může být přesným zdrojem krátkodobého rytmu, přesto však jeho frekvence podléhá změnám teploty, stárnutí a konstrukčním tolerancím. Síťová synchronizace počítačového času má proto jinou úlohu než samotný hardwarový oscilátor: porovnává čas s vnějšími referencemi a koriguje jeho odchylky. Přesné časování je výsledkem spolupráce několika vrstev systému, nikoliv jediného dokonale pravidelného krystalu.
+\begin{note}{Další krok: atomové hodiny }
+ Sekunda je definována frekvencí přechodu cesia 133: 9 192 631 770 Hz. Atomová odezva slouží k řízení frekvence oscilátoru.\src{6}
+\end{note}
+\begin{note}{Číselná zajímavost }
+ Krystal s frekvencí 32 768 Hz provede za jednu sekundu 32 768 cyklů; digitální dělič je převádí na pomalejší časové značky.
+\end{note}
+\end{multicols}
+\newpage
+\feature{12 / Literatura, film a umění}{Kyvadlo jako obraz času}{Pravidelný pohyb se v kultuře často mění ve znamení čekání, neúprosného času nebo lidské posedlosti měřením.}
+\begin{multicols}{2}
+Edgar Allan Poe v povídce Jáma a kyvadlo využil pravidelně se pohybující zařízení jako zdroj napětí. Fyzika kyvadla zde není vědeckým tématem, ale součástí vypravěčského prostoru. Opakovaný pohyb čtenáři umožňuje vnímat čas a postupnou změnu situace. Literatura dokáže přetvořit známý fyzikální jev v prostředek působící na lidské vnímání.
+
+Umberto Eco nazval jeden ze svých románů Foucaultovo kyvadlo. V knize má význam motiv spojování údajů, hledání skrytých souvislostí a interpretace. Samotný fyzikální exponát může představovat kontrast k představám, které se obtížně opírají o ověřitelné důkazy. Pravidelný pohyb kyvadla nelze vysvětlit libovolným příběhem; měření omezuje množství přijatelných vysvětlení.
+\sub{Pohyb jako výtvarný materiál}
+Kinetické umění využívá skutečný pohyb objektů, jejich měnící se stíny nebo změnu vzájemné polohy. Závěsné objekty Alexandera Caldera mohou reagovat na nepatrné proudění vzduchu. Nejsou obvykle jednoduchými harmonickými oscilátory: mají více pohyblivých částí, navzájem vázané otáčení a proměnlivé síly. Právě tato složitost může být součástí výtvarného záměru.
+
+Ve filmu může pravidelný zvuk hodin fungovat jako prostředek rytmizace střihu. Zrychlené tikání zvyšuje napětí, zatímco zpomalený pohyb vyvolává dojem prodlouženého čekání. Pokud film záměrně změní tempo záznamu, nemění se tím fyzikální perioda původního děje. Mění se jeho audiovizuální reprezentace.
+
+Dílo kinetického umění může využívat i pohyby, které nejsou periodické. Například zavěšená soustava několika lehkých prvků reaguje na proudění vzduchu a jednotlivé části se přitom navzájem ovlivňují. Divák v ní hledá pravidelnosti, ale jejich existence nemusí znamenat, že lze celý objekt popsat jednou sinusovkou. Umělecký účinek často pramení právě z kombinace předvídatelného rytmu a nepravidelných změn.
+\begin{note}{Čtenářský tip }
+ Umberto Eco: Foucaultovo kyvadlo. Při četbě zkus rozlišovat mezi skutečným důkazem, domněnkou a příběhem, který byl dodatečně vytvořen ze zdánlivých shod.
+\end{note}
+\end{multicols}
+\newpage
+\feature{13 / Epilog a čtenářské tipy}{Dvě hodiny, jedna otázka}{Odchylka od očekávaného rytmu může být závadou, ale také zdrojem cenné informace o prostředí.}
+\begin{multicols}{2}
+Nina s Viktorem se vrátili k hodinám. Zjistili, že změna g může ovlivnit periodu, ale není jedinou příčinou nepřesnosti. Důležitá je délka kyvadla, amplituda, teplota a mechanismus počítající kyvy. Při kalibraci pružinového seismografu museli naopak věnovat pozornost tuhosti, hmotnosti i způsobu měření relativního pohybu. Podobné rovnice tak pomohly popsat dva odlišné přístroje.
+
+Při práci s modelem je vhodné rozlišit parametry, které mění rovnovážnou polohu, ty, které mění periodu, a ty, které mění amplitudu. Někdy lze vliv jednoho parametru izolovat, jindy je více vlastností spojeno. Experiment, ve kterém měníme několik veličin současně, může poskytnout správný výsledek, ale obtížně se z něj poznává příčina změny.
+\sub{Pozorovat a měřit}
+Kmitání lze hledat i v běžném světě: na houpačce, v hudebním nástroji nebo na záznamu akcelerometru. Měření opakovaných cyklů je často přesnější než odhad jednoho. Graf pohybu má smysl opatřit časovou osou a uvést, co znamená svislá veličina. Ze stejných dat se dá určovat amplituda, perioda, rychlost či postupný útlum, ale každá z těchto charakteristik vypovídá o něčem jiném.
+
+V ideálním oscilátoru kmitání pokračuje neomezeně. V reálném světě se energie rozptyluje a soustavu mohou současně ovlivňovat vnější periodické síly. V dalším čísle se právě tato zdánlivá komplikace ukáže jako základ návrhu tlumičů, ochrany konstrukcí a citlivých měřicích přístrojů.
+
+K porovnávání oscilátorů je výhodné uchovat nejen výslednou periodu, ale také počáteční podmínky, způsob měření a časový záznam. Pokud následující pokus přinese jiný výsledek, máme šanci rozlišit změnu přístroje od změny okolností. Stejná zásada platí pro program, který kmitání numericky simuluje. Výpočet bez informace o parametrech a časovém kroku se obtížně opakuje. Vědecká dokumentace tak umožňuje měření používat i mimo okamžik jeho vzniku.
+\begin{note}{Další fyzikální zastávka }
+ LAB 22 sleduje, co se stane, když se kmitající soustavě energie současně dodává a odebírá. V centru zájmu bude rezonance.
+\end{note}
+\end{multicols}
+\newpage
+\feature{Prameny / Další čtení}{Odkud víme, co víme}{Úvodní reportáž navazuje na fiktivní rámec LAB 21. Následující prameny a čtenářské tipy rozšiřují fyzikální výklad a jeho souvislosti.}
+{\fontsize{10.5}{13}\selectfont\begin{multicols}{2}\rubric{Fyzika, historie a technika}
+\entry{1}{OpenStax. University Physics, 15.1 Simple Harmonic Motion.}{https://openstax.org/books/university-physics-volume-1/pages/15-1-simple-harmonic-motion}
+\entry{2}{OpenStax. University Physics, 15.4 Pendulums.}{https://openstax.org/books/university-physics-volume-1/pages/15-4-pendulums}
+\entry{3}{NIST. A Walk Through Time – Early Clocks.}{https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-early-clocks}
+\entry{4}{NIST. Timekeeping and clocks FAQs.}{https://www.nist.gov/pml/time-and-frequency-division/timekeeping-and-clocks-faqs}
+\entry{5}{USGS. Seismographs – Keeping Track of Earthquakes.}{https://www.usgs.gov/programs/earthquake-hazards/seismographs-keeping-track-earthquakes}
+\entry{6}{NIST. How Do You Measure a Second?}{https://www.nist.gov/how-do-you-measure-it/how-do-you-measure-second}
+\entry{7}{NIST. A Brief History of Atomic Time.}{https://www.nist.gov/atomic-clocks/brief-history-atomic-time}
+\entry{8}{OpenStax. University Physics, 15.5 Damped Oscillations.}{https://openstax.org/books/university-physics-volume-1/pages/15-5-damped-oscillations}
+\entry{9}{MacTutor. Christiaan Huygens.}{https://mathshistory.st-andrews.ac.uk/Biographies/Huygens/}
+\entry{10}{Smithsonian Institution. Foucault Pendulum.}{https://www.si.edu/spotlight/foucault-pendulum}
+\rubric{Východisko laboratorního příběhu}
+\textbf{LAB 21 – Pružinový oscilátor a matematické kyvadlo.} Dodaná výuková stránka a interaktivní simulace. V textu jsou jejich modelové situace odděleny od popisu skutečných zařízení.
+\rubric{Jak číst prameny}
+Učebnicové vztahy platí za uvedených předpokladů. Při čtení technických příkladů je třeba odlišovat výpočet idealizované soustavy od projektování skutečného zařízení. Literatura a film jsou předmětem interpretace, nikoli zdrojem technických parametrů.
+\end{multicols}}
+\vfill
+\captiontext{ITWORKSHOP – Čtení o fyzice. Původní vektorové ilustrace. Doplňkové populárně-naučné čtení, nikoli laboratorní protokol ani provozní návod.}
+\end{document}

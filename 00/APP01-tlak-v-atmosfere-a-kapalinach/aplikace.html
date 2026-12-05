@@ -87,8 +87,19 @@
       border-radius: 3px;
     }
   </style>
-<link rel="stylesheet" href="../../assets/lab-navigation.css"></head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200"><nav class="global-lab-nav global-app-nav" aria-label="Navigace projektu"><a class="global-lab-home" href="../../index.html" target="_top"><span class="global-lab-mark" aria-hidden="true">φ</span><span>Virtuální fyzikální laboratoř</span></a><div class="global-app-links"><a class="global-lab-chapter" href="index.html" target="_top"><span aria-hidden="true">←</span> Zpět k lekci</a><a class="global-lab-chapter" href="../index.html" target="_top">Svět kolem nás</a></div></nav>
+  <link rel="stylesheet" href="../../assets/lab-navigation.css" />
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <nav class="global-lab-nav global-app-nav" aria-label="Navigace projektu">
+    <a class="global-lab-home" href="../../index.html" target="_top">
+      <span class="global-lab-mark" aria-hidden="true">φ</span>
+      <span>Virtuální fyzikální laboratoř</span>
+    </a>
+    <div class="global-app-links">
+      <a class="global-lab-chapter" href="index.html" target="_top"><span aria-hidden="true">←</span> Zpět k lekci</a>
+      <a class="global-lab-chapter" href="../index.html" target="_top">Svět kolem nás</a>
+    </div>
+  </nav>
 
   <!-- HORNÍ PŘÍSTROJOVÁ LIŠTA -->
   <header class="sticky top-0 z-30 bg-[#070b14]/90 backdrop-blur-md border-b border-slate-800/90 px-4 sm:px-6 py-3">
@@ -105,7 +116,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
-              Mechanika tekutin &amp; Atmosféra • Přístrojová deska
+              Mechanika tekutin &amp; USSA 1976 / IAPWS-IF97
             </span>
             <span class="text-xs text-slate-400 font-mono">−11 000 m (Mariánský příkop) → +100 000 m (Kármánova hranice)</span>
           </div>
@@ -115,19 +126,19 @@
         </div>
       </div>
 
-      <!-- Živá telemetrie v hlavičce -->
+      <!-- Živá telemetrie sondy v hlavičce -->
       <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
         <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-sky-400/40 text-slate-200">
-          Poloha: <strong id="hdrAltitude" class="text-sky-300 text-sm">0 m (hladina moře)</strong>
+          Sonda: <strong id="hdrAltitude" class="text-sky-300 text-sm">0 m (hladina moře)</strong>
         </div>
         <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-amber-400/40 text-slate-200">
-          Tlak p: <strong id="hdrPressureHpa" class="text-amber-300 text-sm">1 013,25 hPa</strong>
+          Tlak p(h): <strong id="hdrPressureHpa" class="text-amber-300 text-sm">1 013,25 hPa</strong>
         </div>
         <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-emerald-400/35 text-slate-300 hidden md:block">
           Bod varu H₂O: <strong id="hdrBoilingC" class="text-emerald-300">100,0 °C</strong>
         </div>
         <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-purple-400/35 text-slate-300 hidden lg:block">
-          Sloupec Hg: <strong id="hdrMmhg" class="text-purple-300">760,0 mmHg</strong>
+          Sloupec Hg: <strong id="hdrHgPhys" class="text-purple-300">762,5 mm</strong>
         </div>
       </div>
     </div>
@@ -136,7 +147,7 @@
   <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
   <main class="flex-1 max-w-[1580px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-    <!-- HORNÍ SEKCE: 1. PROFIL ATMOSFÉRY A OCEÁNU (5 sl.) | 2. TORRICELLIHO SLOUPEC & ANALOGOVÝ BAROMETR (4 sl.) | 3. PŘEVODNÍK JEDNOTEK (3 sl.) -->
+    <!-- HORNÍ SEKCE: 1. PROFIL ATMOSFÉRY A OCEÁNU (5 sl.) | 2. TORRICELLIHO SLOUPEC & ANALOGOVÝ BAROMETR (4 sl.) | 3. SAMOSTATNÝ PŘEVODNÍK JEDNOTEK (3 sl.) -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 
       <!-- 1. LEVÝ PANEL (5 sloupců): VERTIKÁLNÍ PROFIL VÝŠKOMĚRU A HLOUBKOMĚRU -->
@@ -147,7 +158,7 @@
               <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
               <span>Výškoměr &amp; Hloubkoměr (Průřez)</span>
             </h2>
-            <p class="text-[11px] text-slate-400">Táhněte sondou v řezu atmosférou a oceánem nebo zvolte milník</p>
+            <p class="text-[11px] text-slate-400">Spojitý model USSA 1976 (0–100 km) &amp; hydrostatika pod hladinou</p>
           </div>
           <span id="zoneBadge" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
             Hladina moře (1 atm)
@@ -170,7 +181,6 @@
             </div>
           </div>
 
-          <!-- Nelineární slider (-1000 .. +1000 mapovaný na -11 000 m .. +100 000 m) -->
           <input id="sliderAltitudeNonlin" type="range" min="-1000" max="1000" step="1" value="0" class="w-full" />
 
           <!-- 9 ikonických výškových a hloubkových milníků -->
@@ -214,14 +224,14 @@
               <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
               <span>Torricelliho trubice &amp; Manometr</span>
             </h2>
-            <p class="text-[11px] text-slate-400">Porovnání výšky sloupce rtuti (Hg) a zvolené kapaliny</p>
+            <p class="text-[11px] text-slate-400">Fyzikální výška sloupce $h = p / (\rho g_{\text{ef}})$ při zvolené gravitaci</p>
           </div>
           <span id="gaugeOverpressureBadge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">
             Δp = 0,0 hPa
           </span>
         </div>
 
-        <!-- Výběr kapaliny a tíhového zrychlení g pro hydrostatiku a sloupce -->
+        <!-- Výběr kapaliny a tíhového zrychlení g -->
         <div class="grid grid-cols-2 gap-2 text-xs">
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2 space-y-1">
             <label for="selectFluid" class="block text-[10px] font-bold uppercase tracking-wider text-sky-300">Kapalina (hustota ρ)</label>
@@ -238,7 +248,7 @@
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2 space-y-1">
             <label for="selectGravity" class="block text-[10px] font-bold uppercase tracking-wider text-amber-300">Gravitace g [m/s²]</label>
             <select id="selectGravity" class="w-full px-2 py-1 text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-white">
-              <option value="9.80665" selected>Země (9,81 m/s²)</option>
+              <option value="9.80665" selected>Země (g₀ = 9,81 m/s² + g(h))</option>
               <option value="1.62">Měsíc (1,62 m/s²)</option>
               <option value="3.72">Mars (3,72 m/s²)</option>
               <option value="1.35">Titan (1,35 m/s²)</option>
@@ -248,35 +258,54 @@
         </div>
 
         <!-- Plátno: Dvojitý sloupcový manometr (Hg vs. kapalina) + Analogový ručkový barometr -->
-        <div class="w-full h-[360px] rounded-2xl bg-[#04070f] border border-slate-800 overflow-hidden">
+        <div class="w-full h-[350px] rounded-2xl bg-[#04070f] border border-slate-800 overflow-hidden">
           <canvas id="manometerCanvas" class="w-full h-full block"></canvas>
         </div>
 
-        <!-- Přesné odečty výšek sloupců h = p / (ρ·g) -->
+        <!-- Přesné odečty fyzikálních výšek sloupců h = p / (ρ·g_ef) vs. pevná jednotka mmHg -->
         <div class="grid grid-cols-2 gap-2 font-mono text-xs">
-          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-            <div class="text-[10px] font-sans text-slate-400">Výška rtuťového sloupce (Hg)</div>
-            <div id="readoutHgHeight" class="font-extrabold text-amber-300 text-sm mt-0.5">760,0 mm (0,760 m)</div>
+          <div class="bg-slate-900/90 border border-amber-400/30 rounded-xl p-2.5">
+            <div class="text-[10px] font-sans text-amber-300 font-bold">Fyzikální sloupec Hg: p / (ρ<sub>Hg</sub>·g<sub>ef</sub>)</div>
+            <div id="readoutHgHeight" class="font-extrabold text-amber-200 text-sm mt-0.5">762,5 mm (0,763 m)</div>
+            <div id="readoutMmhgUnitNote" class="text-[10px] text-slate-400 mt-0.5">Jednotka Torr: 760,0 mmHg • g<sub>ef</sub> = 9,807 m/s²</div>
           </div>
-          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-            <div class="text-[10px] font-sans text-slate-400">Ekvivalentní vodní/kapalný sloupec</div>
-            <div id="readoutFluidHeight" class="font-extrabold text-sky-300 text-sm mt-0.5">10,08 m</div>
+          <div class="bg-slate-900/90 border border-sky-400/30 rounded-xl p-2.5">
+            <div class="text-[10px] font-sans text-sky-300 font-bold">Sloupec kapaliny: p / (ρ·g<sub>ef</sub>)</div>
+            <div id="readoutFluidHeight" class="font-extrabold text-sky-200 text-sm mt-0.5">10,08 m</div>
+            <div id="readoutFluidSubNote" class="text-[10px] text-slate-400 mt-0.5">Při ρ = 1 025 kg/m³</div>
           </div>
         </div>
       </section>
 
-      <!-- 3. PRAVÝ PANEL (3 sloupce): UNIVERZÁLNÍ OBOUSMĚRNÝ PŘEVODNÍK TLAKOVÝCH JEDNOTEK -->
-      <section class="xl:col-span-3 bg-[#0c1324] border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3.5">
-        <div class="border-b border-slate-800 pb-2.5">
-          <h2 class="font-display text-base font-extrabold text-white flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-            <span>Převodník tlakových jednotek</span>
-          </h2>
-          <p class="text-[11px] text-slate-400">Zadejte hodnotu do libovolné jednotky</p>
+      <!-- 3. PRAVÝ PANEL (3 sloupce): SAMOSTATNÝ PŘEVODNÍK TLAKOVÝCH JEDNOTEK -->
+      <section class="xl:col-span-3 bg-[#0c1324] border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3">
+        <div class="border-b border-slate-800 pb-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+              <span>Převodník jednotek</span>
+            </h2>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+              Nezávislý nástroj
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400">Převádí libovolný tlak samostatně bez posunu sondy.</p>
+
+          <!-- Explicitní tlačítka pro přenos mezi sondou a převodníkem -->
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5 font-mono text-[10px]">
+            <button id="btnLoadFromProbe" type="button"
+              class="py-1.5 px-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 font-bold transition-all text-center">
+              ↓ Načíst tlak ze sondy
+            </button>
+            <button id="btnPushToProbe" type="button"
+              class="py-1.5 px-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-bold transition-all text-center">
+              ↑ Přenést tlak na sondu
+            </button>
+          </div>
         </div>
 
         <!-- 8 synchronizovaných vstupních polí -->
-        <div class="space-y-2 font-mono text-xs">
+        <div class="space-y-1.5 font-mono text-xs">
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
             <label for="uPa" class="font-sans font-bold text-slate-300 text-xs">Pascal (SI)</label>
             <div class="flex items-center gap-1.5">
@@ -344,7 +373,7 @@
 
         <!-- Rychlá srovnání tlaku z praxe -->
         <div class="space-y-1.5 pt-1 border-t border-slate-800">
-          <div class="text-[11px] font-bold text-slate-300">Referenční tlaky z praxe (klikněte):</div>
+          <div class="text-[11px] font-bold text-slate-300">Referenční tlaky v převodníku:</div>
           <div class="grid grid-cols-2 gap-1 font-mono text-[10px]">
             <button type="button" data-pa="16000" class="ref-p-btn py-1 px-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-rose-300 text-left truncate">
               🩸 Krevní tlak: 120 mmHg
@@ -363,6 +392,94 @@
       </section>
     </div>
 
+    <!-- STŘEDNÍ PÁS: INTERAKTIVNÍ GRAF p(h) & SROVNÁVAČ BODŮ A / B -->
+    <section class="bg-[#0c1324] border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="font-display text-base font-extrabold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+            <span>Graf závislosti tlaku p(h) &amp; Porovnání dvou stavů (Bod A vs. Bod B)</span>
+          </h2>
+          <p class="text-xs text-slate-400">Kliknutím do grafu přesunete sondu; tlačítky uložíte aktuální stav sondy do bodu A nebo B pro přímé srovnání</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center text-xs font-mono">
+            <button id="btnChartLog" type="button" class="px-2.5 py-1 rounded-lg font-bold bg-sky-500/20 text-sky-200 border border-sky-400/60">
+              Log osa p
+            </button>
+            <button id="btnChartLin" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white">
+              Lin osa p
+            </button>
+          </div>
+
+          <button id="btnSavePointA" type="button"
+            class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400 text-xs font-mono font-bold text-sky-200 transition-all">
+            📌 Uložit sondu jako Bod A
+          </button>
+          <button id="btnSavePointB" type="button"
+            class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400 text-xs font-mono font-bold text-amber-200 transition-all">
+            📌 Uložit sondu jako Bod B
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Interaktivní graf p(h) -->
+        <div class="lg:col-span-7 bg-[#04070f] border border-slate-800 rounded-2xl h-[270px] overflow-hidden">
+          <canvas id="pressureChartCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+        </div>
+
+        <!-- Tabulka porovnání A vs. B -->
+        <div class="lg:col-span-5 bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- Bod A -->
+            <div class="bg-slate-900/90 border border-sky-400/40 rounded-xl p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-extrabold text-sky-300">BOD A</span>
+                <button id="btnJumpToA" type="button" class="text-[10px] font-mono text-sky-400 hover:underline">Přejít →</button>
+              </div>
+              <div id="compAAlt" class="font-mono font-bold text-white">0 m (Hladina moře)</div>
+              <div id="compAPress" class="font-mono text-sky-200">1 013,25 hPa (1,00 atm)</div>
+              <div id="compABoil" class="font-mono text-[11px] text-slate-400">Var H₂O: 100,0 °C</div>
+            </div>
+
+            <!-- Bod B -->
+            <div class="bg-slate-900/90 border border-amber-400/40 rounded-xl p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-extrabold text-amber-300">BOD B</span>
+                <button id="btnJumpToB" type="button" class="text-[10px] font-mono text-amber-400 hover:underline">Přejít →</button>
+              </div>
+              <div id="compBAlt" class="font-mono font-bold text-white">8 849 m (Mt. Everest)</div>
+              <div id="compBPress" class="font-mono text-amber-200">314,3 hPa (0,31 atm)</div>
+              <div id="compBBoil" class="font-mono text-[11px] text-slate-400">Var H₂O: 70,1 °C</div>
+            </div>
+          </div>
+
+          <!-- Rozdíly a poměry A vs. B -->
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-1.5 font-mono">
+            <div class="text-[10px] font-sans uppercase tracking-wider text-emerald-300 font-bold">Rozdíl a poměr stavů (B vůči A)</div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Výškový / hloubkový rozdíl Δh:</span>
+              <strong id="compDeltaH" class="text-white">+8 849 m</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Tlakový rozdíl Δp = p<sub>B</sub> − p<sub>A</sub>:</span>
+              <strong id="compDeltaP" class="text-amber-300">−698,9 hPa (−69,9 kPa)</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Poměr tlaků p<sub>B</sub> / p<sub>A</sub>:</span>
+              <strong id="compRatioP" class="text-sky-300">0,310 ×</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Rozdíl výšky rtuťového sloupce Δh<sub>Hg</sub>:</span>
+              <strong id="compDeltaHg" class="text-purple-300">−526,0 mm</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- SPODNÍ PÁS FYZIKÁLNÍCH SOUVISLOSTÍ A ROVNIC (KaTeX) -->
     <section class="bg-[#0c1324] border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
@@ -376,28 +493,52 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
-        <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3 space-y-1">
-          <div class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Tlaková síla na plochu</div>
-          <div class="font-mono text-sm font-extrabold text-white" id="force1m2">F (1 m²) = 101 325 N</div>
-          <div class="font-mono text-[11px] text-slate-400" id="forcePalm">Na dlaň (100 cm²): 1 013 N (~103 kg)</div>
+        <!-- Karta 1: Rozlišení jednostranné (absolutní) a výsledné (diferenciální) tlakové síly -->
+        <div class="bg-slate-950/85 border border-sky-400/30 rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Tlaková síla na plochu S</span>
+            <select id="selectForceArea" class="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-slate-900 border border-slate-700 rounded text-sky-200">
+              <option value="0.0001">1 cm² (prst)</option>
+              <option value="0.01" selected>100 cm² (dlaň)</option>
+              <option value="0.05">0,05 m² (průzor)</option>
+              <option value="1">1,00 m² (deska)</option>
+            </select>
+          </div>
+          <div class="font-mono text-xs font-extrabold text-white" id="forceOneSided">
+            Jednostranná F<sub>abs</sub> = p·S: 1 013 N
+          </div>
+          <div class="font-mono text-xs font-bold text-emerald-300" id="forceNetDiff">
+            Výsledná F<sub>výsl</sub> = |p−p₀|·S: 0 N
+          </div>
+          <p class="text-[10px] text-slate-400 leading-snug" id="forceExplanation">
+            Zevnitř působí 1 atm (101,3 kPa), proto je výsledná síla na otevřenou dlaň nulová.
+          </p>
         </div>
 
+        <!-- Karta 2: Hustota prostředí, teplota a gravitace g(h) -->
         <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3 space-y-1">
-          <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Hustota prostředí ρ &amp; Teplota</div>
+          <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Hustota ρ, Teplota T &amp; Gravitace</div>
           <div class="font-mono text-sm font-extrabold text-white" id="envDensityReadout">ρ = 1,225 kg/m³</div>
-          <div class="font-mono text-[11px] text-slate-400" id="envTempReadout">Okolní teplota: +15,0 °C</div>
+          <div class="font-mono text-[11px] text-slate-300" id="envTempReadout">Teplota: +15,0 °C (288,15 K)</div>
+          <div class="font-mono text-[10px] text-slate-400" id="envGravityReadout">g<sub>ef</sub> = 9,807 m/s² • Geopot. H = 0 m</div>
         </div>
 
-        <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3 space-y-1">
-          <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Bod varu vody T_var</div>
+        <!-- Karta 3: Bod varu vody podle IAPWS-IF97 -->
+        <div class="bg-slate-950/85 border border-amber-400/30 rounded-xl p-3 space-y-1">
+          <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Bod varu vody (IAPWS-IF97)</div>
           <div class="font-mono text-sm font-extrabold text-white" id="boilingPointReadout">100,0 °C (373,15 K)</div>
-          <div class="text-[11px] text-slate-400" id="boilingNoteReadout">Normální var za tlaku 1 atm.</div>
+          <p class="text-[11px] text-slate-400 leading-snug" id="boilingNoteReadout">
+            Normální var za tlaku 101,325 kPa (kapalná fáze mezi 611,7 Pa a 22,064 MPa).
+          </p>
         </div>
 
+        <!-- Karta 4: Přetlak / podtlak vůči hladině moře -->
         <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3 space-y-1">
-          <div class="text-[10px] uppercase tracking-wider text-purple-300 font-bold">Přetlak / Podtlak Δp</div>
+          <div class="text-[10px] uppercase tracking-wider text-purple-300 font-bold">Přetlak / Podtlak Δp = p − p₀</div>
           <div class="font-mono text-sm font-extrabold text-white" id="gaugeDeltaReadout">0,00 kPa (0,00 bar)</div>
-          <div class="text-[11px] text-slate-400" id="gaugeTypeReadout">Rovnováha s atmosférou</div>
+          <p class="text-[11px] text-slate-400 leading-snug" id="gaugeTypeReadout">
+            Rovnováha se standardní atmosférou p₀ = 101,325 kPa.
+          </p>
         </div>
       </div>
 
@@ -406,12 +547,12 @@
         <div>
           • <strong>Hydrostatický tlak:</strong> $p = p_0 + h \rho g$
           &nbsp;&nbsp;|&nbsp;&nbsp;
-          <strong>Barometrická rovnice:</strong> $p(h) = p_0 \exp\!\left(-\dfrac{M g h}{R T}\right)$
+          <strong>USSA 1976:</strong> $H = \dfrac{R_E h}{R_E + h},\; p(H) = p_b \left(\dfrac{T_b}{T_b + L_b \Delta H}\right)^{\frac{g_0 M}{R L_b}}$
           &nbsp;&nbsp;|&nbsp;&nbsp;
-          <strong>Torricelliho sloupec:</strong> $h = \dfrac{p}{\rho g}$
+          <strong>Sloupec:</strong> $h = \dfrac{p}{\rho g_{\text{ef}}}$
         </div>
         <div id="liveSubstitutedFormula" class="font-mono text-xs text-sky-300">
-          p = 101 325 Pa • h(Hg) = 0,760 m • h(H₂O) = 10,33 m
+          p = 101 325 Pa • h(Hg) = 0,762 m • h(kapalina) = 10,08 m
         </div>
       </div>
     </section>
@@ -420,41 +561,77 @@
 
   <!-- PATIČKA -->
   <footer class="bg-[#070b14] border-t border-slate-800/80 py-3 px-4 text-center text-xs text-slate-400 mt-auto">
-    Barometr a hloubkoměr • Interaktivní fyzikální přístrojová deska pro atmosféru i kapaliny
+    Barometr a hloubkoměr • Spojitý model USSA 1976 / ISO 2533 &amp; korelace bodu varu IAPWS-IF97
   </footer>
 
-  <!-- JAVASCRIPT ENGINE (ISA ATMOSFÉRA, HYDROSTATIKA, TORRICELLIHO SLOUPCE, ANALOGOVÝ BAROMETR A PŘEVODNÍK) -->
+  <!-- JAVASCRIPT ENGINE -->
   <script>
     (function () {
       "use strict";
 
+      // Fyzikální konstanty (SI)
       const P0_PA = 101325.0;          // Standardní atmosférický tlak na hladině moře [Pa]
+      const T0_K = 288.15;             // Standardní teplota na hladině moře [K]
       const RHO_HG = 13546.0;          // Hustota rtuti při 20 °C [kg/m^3]
-      const RHO_H2O_PURE = 1000.0;     // Hustota čisté vody [kg/m^3]
-      const G_EARTH = 9.80665;         // Normální tíhové zrychlení Země [m/s^2]
+      const G0_EARTH = 9.80665;        // Normální tíhové zrychlení Země [m/s^2]
+      const R_EARTH = 6356766.0;       // Efektivní poloměr Země pro geopotenciální výšku [m]
+      const R_GAS = 8.3144598;         // Univerzální plynová konstanta [J/(mol·K)]
+      const M_AIR = 0.0289644;         // Molární hmotnost suchého vzduchu [kg/mol]
+
+      // 1. SPOJITÝ VRSTVENÝ MODEL STANDARDNÍ ATMOSFÉRY (USSA 1976 / ISO 2533)
+      // Vrstvy definované podle geopotenciální výšky H [m], teploty T_b [K] a teplotního gradientu L_b [K/m]
+      const USSA_LAYERS = [
+        { hBase: 0,     hTop: 11000, tBase: 288.15, lapse: -0.0065 }, // Troposféra
+        { hBase: 11000, hTop: 20000, tBase: 216.65, lapse:  0.0    }, // Tropopauza / spodní stratosféra
+        { hBase: 20000, hTop: 32000, tBase: 216.65, lapse:  0.0010 }, // Střední stratosféra
+        { hBase: 32000, hTop: 47000, tBase: 228.65, lapse:  0.0028 }, // Horní stratosféra
+        { hBase: 47000, hTop: 51000, tBase: 270.65, lapse:  0.0    }, // Stratopauza
+        { hBase: 51000, hTop: 71000, tBase: 270.65, lapse: -0.0028 }, // Spodní mezosféra
+        { hBase: 71000, hTop: 84852, tBase: 214.65, lapse: -0.0020 }, // Horní mezosféra
+        { hBase: 84852, hTop: 105000, tBase: 186.946, lapse: 0.0030 } // Spodní termosféra (hladké navázání do 100 km)
+      ];
+
+      // Předpočítáme spojité hraniční tlaky pBase na rozhraní každé vrstvy
+      USSA_LAYERS[0].pBase = P0_PA;
+      for (let i = 0; i < USSA_LAYERS.length - 1; i++) {
+        const lay = USSA_LAYERS[i];
+        const dh = lay.hTop - lay.hBase;
+        if (Math.abs(lay.lapse) < 1e-12) {
+          USSA_LAYERS[i + 1].pBase = lay.pBase * Math.exp((-G0_EARTH * M_AIR * dh) / (R_GAS * lay.tBase));
+        } else {
+          const tTop = lay.tBase + lay.lapse * dh;
+          const exponent = (G0_EARTH * M_AIR) / (R_GAS * lay.lapse);
+          USSA_LAYERS[i + 1].pBase = lay.pBase * Math.pow(lay.tBase / tTop, exponent);
+        }
+      }
 
       // Významné výškové a hloubkové milníky
       const LANDMARKS = [
-        { alt: -10920, name: "Mariánský příkop (Challenger Deep)", zone: "Hadální zóna oceánu", note: "Tlak přes 1 100 bar drtí běžné ponorky; speciální batysf éry mají titanové kulové kabiny." },
+        { alt: -10920, name: "Mariánský příkop (Challenger Deep)", zone: "Hadální zóna oceánu", note: "Tlak přes 1 100 bar (~110 MPa, nad kritickým bodem vody) drtí běžné ponorky." },
         { alt: -3800, name: "Vrak RMS Titanic (3 800 m)", zone: "Batypelagická / Abysální zóna", note: "Úplná tma, teplota vody kolem +2 °C a tlak ~38,2 MPa (377 atmosfér)." },
         { alt: -1000, name: "Hranice slunečního světla (1 000 m)", zone: "Mezopelagická (šerá) zóna", note: "Pod touto hloubkou již neproniká žádné viditelné sluneční světlo; tlak přes 10 MPa." },
-        { alt: -40, name: "Limit rekreačního potápění (40 m)", zone: "Epipelagická (osluněná) zóna", note: "Celkový tlak činí 5 atmosfér (1 atm vzduch + 4 atm vodní sloupec)." },
-        { alt: 0, name: "Hladina světového oceánu (0 m)", zone: "Standardní atmosféra ISA", note: "Referenční tlak 101 325 Pa = 1 013,25 hPa = 760 mmHg; bod varu vody 100,0 °C." },
+        { alt: -40, name: "Limit rekreačního potápění (40 m)", zone: "Epipelagická (osluněná) zóna", note: "Celkový tlak činí ~5 atmosfér (1 atm vzduch + 4 atm vodní sloupec)." },
+        { alt: 0, name: "Hladina světového oceánu (0 m)", zone: "Standardní atmosféra USSA 1976", note: "Referenční tlak 101 325 Pa = 1 013,25 hPa = 760 Torr; bod varu vody 100,0 °C." },
         { alt: 1603, name: "Sněžka — nejvyšší hora ČR (1 603 m)", zone: "Troposféra", note: "Tlak klesá na ~835 hPa; voda zde vře již při přibližně 94,7 °C." },
         { alt: 4808, name: "Mont Blanc (4 808 m)", zone: "Střední troposféra", note: "Tlak je zhruba poloviční oproti hladině moře (~554 hPa); nutná aklimatizace." },
-        { alt: 8849, name: "Mount Everest (8 849 m)", zone: "Horní troposféra (zóna smrti)", note: "Tlak pouhých ~314 hPa (třetina hladiny moře); voda vře při ~70 °C." },
-        { alt: 11000, name: "Letová hladina dopravních letadel (11 km)", zone: "Tropopauza", note: "Venkovní teplota −56,5 °C a tlak ~226 hPa; kabina letadla je přetlakována na ~750 hPa." },
-        { alt: 19000, name: "Armstrongův limit (19 km)", zone: "Spodní stratosféra", note: "Tlak klesá pod 6,3 kPa (47 mmHg) — tělesné tekutiny bez přetlakového skafandru vřou při 37 °C." },
-        { alt: 39000, name: "Stratosférický seskok F. Baumgartnera (39 km)", zone: "Střední stratosféra", note: "Tlak je menší než 0,3 % tlaku u země (~3,2 hPa); obloha je temně černá." },
-        { alt: 100000, name: "Kármánova hranice vesmíru (100 km)", zone: "Termosféra / Kosmický prostor", note: "Mezinárodně uznávaná hranice kosmu; tlak ~0,03 Pa (téměř dokonalé vakuum)." }
+        { alt: 8849, name: "Mount Everest (8 849 m)", zone: "Horní troposféra (zóna smrti)", note: "Tlak pouhých ~314 hPa (třetina hladiny moře); voda vře při ~70,1 °C." },
+        { alt: 11000, name: "Tropopauza / Letová hladina (11 km)", zone: "Tropopauza (USSA vrstva 2)", note: "Teplota se ustálí na −56,5 °C (216,65 K), tlak je 226,3 hPa." },
+        { alt: 19000, name: "Armstrongův limit (19 km)", zone: "Spodní stratosféra", note: "Tlak klesá pod 6,28 kPa — tělesné tekutiny bez přetlakového skafandru vřou při 37 °C." },
+        { alt: 39000, name: "Stratosférický seskok (39 km)", zone: "Horní stratosféra (USSA vrstva 4)", note: "Tlak je menší než 0,3 % tlaku u země (~3,2 hPa); obloha je temně černá." },
+        { alt: 100000, name: "Kármánova hranice vesmíru (100 km)", zone: "Spodní termosféra / Kosmos", note: "Mezinárodně uznávaná hranice kosmu; tlak ~0,03 Pa (pod trojným bodem vody)." }
       ];
 
       // Centrální stav aplikace
       const state = {
-        altitudeM: 0,             // Výška (+) nebo hloubka (-) v metrech [-11000 .. +100000]
-        pressurePa: P0_PA,        // Aktuální absolutní tlak v pascalech
+        altitudeM: 0,             // Aktuální poloha sondy [m] (-11000 .. +100000)
+        pressurePa: P0_PA,        // Aktuální tlak sondy [Pa]
+        converterPa: P0_PA,       // Nezávislá hodnota v samostatném převodníku jednotek [Pa]
         fluidRho: 1025,           // Hustota zvolené kapaliny [kg/m^3]
-        gravityG: G_EARTH,        // Zvolené tíhové zrychlení [m/s^2]
+        gravityMode: "9.80665",   // Výběr tělesa v selectu
+        forceAreaM2: 0.01,        // Plocha S pro výpočet tlakové síly [m^2]
+        chartLogScale: true,      // Logaritmická nebo lineární osa tlaku v grafu p(h)
+        pointA: { altM: 0, label: "Hladina moře" },
+        pointB: { altM: 8849, label: "Mt. Everest" },
         draggingProfile: false,
         wavePhase: 0
       };
@@ -474,100 +651,161 @@
         return `${mant.toFixed(2).replace(".", ",")} × 10^${exp}`;
       }
 
+      // Efektivní tíhové zrychlení g_ef [m/s^2] (na Zemi klesá s výškou podle g(h) = g0 * (R_E / (R_E + h))^2)
+      function getEffectiveGravity(altM = state.altitudeM) {
+        const baseG = parseFloat(state.gravityMode) || G0_EARTH;
+        if (Math.abs(baseG - G0_EARTH) < 1e-4) {
+          if (altM > 0) {
+            const ratio = R_EARTH / (R_EARTH + altM);
+            return G0_EARTH * ratio * ratio;
+          }
+          return G0_EARTH;
+        }
+        return baseG;
+      }
+
       /* =======================================================================
-         1. FYZIKÁLNÍ MODEL ATMOSFÉRY (ISA) A HYDROSTATICKÉHO TLAKU
+         1. SPOJITÝ ATMOSFÉRICKÝ MODEL USSA 1976 & HYDROSTATIKA
          ======================================================================= */
-      function computeEnvironmentAtAltitude(altM, fluidRho = state.fluidRho, g = state.gravityG) {
+      function computeEnvironmentAtAltitude(altM, fluidRho = state.fluidRho) {
+        const gEff = getEffectiveGravity(altM);
+
         if (altM < 0) {
-          // Pod hladinou kapaliny: hydrostatický tlak p = p0 + |h| * rho * g
+          // Pod hladinou kapaliny: p = p0 + |h| * rho * g_ef
           const depthM = Math.abs(altM);
-          const pPa = P0_PA + depthM * fluidRho * g;
-          // Teplotní profil oceánu od +15 °C u hladiny po +1,5 °C v hlubinách
+          const pPa = P0_PA + depthM * fluidRho * gEff;
           const tempC = 1.5 + 13.5 * Math.exp(-depthM / 650);
           return {
             pPa,
             rhoEnv: fluidRho,
             tempC,
+            tempK: tempC + 273.15,
+            geopotentialH: altM,
+            gEff,
+            layerName: "Hydrostatický sloupec kapaliny",
             isUnderwater: true
           };
         } else {
-          // Nad hladinou moře: mezinárodní standardní atmosféra (ISA) po vrstvách
-          let pPa = P0_PA;
-          let tempK = 288.15;
-
-          if (altM <= 11000) {
-            // Troposféra: lineární pokles teploty o 6,5 K/km
-            const L = 0.0065;
-            tempK = 288.15 - L * altM;
-            pPa = P0_PA * Math.pow(tempK / 288.15, G_EARTH / (287.058 * L));
-          } else if (altM <= 20000) {
-            // Spodní izotermická stratosféra (T = 216,65 K)
-            const p11 = 22632.1;
-            tempK = 216.65;
-            pPa = p11 * Math.exp((-G_EARTH * (altM - 11000)) / (287.058 * tempK));
-          } else if (altM <= 47000) {
-            // Horní stratosféra (ohřev ozonovou vrstvou)
-            const p20 = 5474.89;
-            tempK = 216.65 + 0.0018 * (altM - 20000);
-            pPa = p20 * Math.exp((-G_EARTH * (altM - 20000)) / (287.058 * 235));
-          } else {
-            // Mezosféra a termosféra až po Kármánovu hranici (100 km)
-            const p47 = 110.9;
-            tempK = Math.max(185, 270.65 - 0.002 * (altM - 47000));
-            pPa = p47 * Math.exp((-G_EARTH * (altM - 47000)) / (287.058 * 220));
+          // Převod geometrické výšky h na geopotenciální výšku H = (R_E * h) / (R_E + h)
+          const H = (R_EARTH * altM) / (R_EARTH + altM);
+          let lay = USSA_LAYERS[USSA_LAYERS.length - 1];
+          for (let i = 0; i < USSA_LAYERS.length; i++) {
+            if (H <= USSA_LAYERS[i].hTop || i === USSA_LAYERS.length - 1) {
+              lay = USSA_LAYERS[i];
+              break;
+            }
           }
 
-          const rhoAir = pPa / (287.058 * tempK);
+          const dh = Math.max(0, H - lay.hBase);
+          let tempK = lay.tBase;
+          let pPa = lay.pBase;
+
+          if (Math.abs(lay.lapse) < 1e-12) {
+            tempK = lay.tBase;
+            pPa = lay.pBase * Math.exp((-G0_EARTH * M_AIR * dh) / (R_GAS * tempK));
+          } else {
+            tempK = lay.tBase + lay.lapse * dh;
+            const exponent = (G0_EARTH * M_AIR) / (R_GAS * lay.lapse);
+            pPa = lay.pBase * Math.pow(lay.tBase / tempK, exponent);
+          }
+
+          const rhoAir = (pPa * M_AIR) / (R_GAS * tempK);
           return {
-            pPa: Math.max(0.01, pPa),
+            pPa: Math.max(1e-4, pPa),
             rhoEnv: rhoAir,
             tempC: tempK - 273.15,
+            tempK,
+            geopotentialH: H,
+            gEff,
+            layerName: `USSA 1976 (H = ${Math.round(H).toLocaleString("cs-CZ")} m)`,
             isUnderwater: false
           };
         }
       }
 
-      // Inverzní odhad výšky/hloubky ze zadaného tlaku v pascalech
-      function estimateAltitudeFromPressure(pPa, fluidRho = state.fluidRho, g = state.gravityG) {
-        if (pPa >= P0_PA) {
-          const depthM = (pPa - P0_PA) / (fluidRho * g);
+      // Numerická inverze (bisekce) ze zadaného tlaku pPa na přesnou výšku/hloubku v modelu USSA 1976 / hydrostatice
+      function estimateAltitudeFromPressure(targetPa, fluidRho = state.fluidRho) {
+        if (targetPa >= P0_PA) {
+          const gEff = getEffectiveGravity(0);
+          const depthM = (targetPa - P0_PA) / (fluidRho * gEff);
           return -Math.min(11000, depthM);
-        } else {
-          if (pPa >= 22632.1) {
-            const L = 0.0065;
-            const ratio = Math.pow(pPa / P0_PA, (287.058 * L) / G_EARTH);
-            return (288.15 * (1 - ratio)) / L;
-          } else if (pPa >= 5474.89) {
-            return 11000 - ((287.058 * 216.65) / G_EARTH) * Math.log(pPa / 22632.1);
-          } else if (pPa >= 110.9) {
-            return Math.min(47000, 20000 - ((287.058 * 235) / G_EARTH) * Math.log(pPa / 5474.89));
+        }
+        let lo = 0;
+        let hi = 100000;
+        for (let iter = 0; iter < 42; iter++) {
+          const mid = 0.5 * (lo + hi);
+          const pMid = computeEnvironmentAtAltitude(mid, fluidRho).pPa;
+          if (pMid > targetPa) {
+            lo = mid;
           } else {
-            return Math.min(100000, 47000 - ((287.058 * 220) / G_EARTH) * Math.log(Math.max(0.01, pPa) / 110.9));
+            hi = mid;
           }
         }
-      }
-
-      // Odhad bodu varu vody [°C] při tlaku p [Pa] podle Clausiovy-Clapeyronovy rovnice
-      function computeWaterBoilingPointC(pPa) {
-        if (pPa < 611.657) return null; // Pod trojným bodem voda neexistuje v kapalném stavu (sublimuje)
-        const dHvap = 40660; // J/mol
-        const R = 8.31446;
-        const invT = 1 / 373.15 - (R / dHvap) * Math.log(pPa / P0_PA);
-        if (invT <= 0) return 374.0;
-        const tK = 1 / invT;
-        return Math.min(374.0, tK - 273.15);
+        return Math.round(0.5 * (lo + hi));
       }
 
       /* =======================================================================
-         2. NELINEÁRNÍ MAPOVÁNÍ VÝŠKY / HLOUBKY NA SLIDER A PLÁTNO
+         2. KORELACE IAPWS-IF97 / WAGNER-PRUSS PRO BOD VARU VODY T_var(p)
+         ======================================================================= */
+      // Přesná rovnice tlaku nasycených par vody (Wagner & Pruss, IAPWS-IF97) od trojného bodu po kritický bod
+      function iapwsSaturationPressurePa(tempK) {
+        const Tc = 647.096;      // Kritická teplota vody [K]
+        const Pc = 22.064e6;     // Kritický tlak vody [Pa]
+        if (tempK >= Tc) return Pc;
+        const tau = 1 - tempK / Tc;
+        const a1 = -7.85951783;
+        const a2 =  1.84408259;
+        const a3 = -11.7866497;
+        const a4 =  22.6807411;
+        const a5 = -15.9618719;
+        const a6 =  1.80122502;
+
+        const lnPr = (Tc / tempK) * (
+          a1 * tau +
+          a2 * Math.pow(tau, 1.5) +
+          a3 * Math.pow(tau, 3) +
+          a4 * Math.pow(tau, 3.5) +
+          a5 * Math.pow(tau, 4) +
+          a6 * Math.pow(tau, 7.5)
+        );
+        return Pc * Math.exp(lnPr);
+      }
+
+      // Inverze IAPWS-IF97 pomocí bisekce na intervalu [273.16 K, 647.096 K]
+      function computeWaterBoilingIAPWS(pPa) {
+        const P_TRIPLE = 611.657;    // Trojný bod vody [Pa] (0,01 °C)
+        const P_CRIT = 22.064e6;     // Kritický bod vody [Pa] (373,946 °C)
+
+        if (pPa < P_TRIPLE) {
+          return { state: "sublimation", tempC: null, tempK: null };
+        }
+        if (pPa >= P_CRIT) {
+          return { state: "supercritical", tempC: 373.946, tempK: 647.096 };
+        }
+
+        let loK = 273.16;
+        let hiK = 647.096;
+        for (let i = 0; i < 44; i++) {
+          const midK = 0.5 * (loK + hiK);
+          const pSat = iapwsSaturationPressurePa(midK);
+          if (pSat < pPa) {
+            loK = midK;
+          } else {
+            hiK = midK;
+          }
+        }
+        const resK = 0.5 * (loK + hiK);
+        return { state: "boiling", tempC: resK - 273.15, tempK: resK };
+      }
+
+      /* =======================================================================
+         3. MAPOVÁNÍ VÝŠKY / HLOUBKY NA SLIDER A PLÁTNA
          ======================================================================= */
       function altitudeToSlider(altM) {
         if (altM <= 0) {
-          // [-11000 .. 0] -> [-1000 .. 0] (odmocninové roztažení pro jemnost u hladiny)
           const norm = Math.min(1, Math.abs(altM) / 11000);
           return -Math.round(Math.pow(norm, 0.55) * 1000);
         } else {
-          // [0 .. 100000] -> [0 .. +1000]
           const norm = Math.min(1, altM / 100000);
           return Math.round(Math.pow(norm, 0.55) * 1000);
         }
@@ -584,7 +822,6 @@
         }
       }
 
-      // Převod výšky/hloubky na svislou souřadnici Y v průzoru (hladina moře 0 m je v 56 % výšky plátna)
       function altitudeToProfileY(altM, topY, botY) {
         const seaY = topY + (botY - topY) * 0.56;
         if (altM >= 0) {
@@ -608,7 +845,7 @@
       }
 
       /* =======================================================================
-         3. VYKRESLOVÁNÍ PRŮŘEZU ATMOSFÉROU A OCEÁNEM (CANVAS 1)
+         4. VYKRESLOVÁNÍ PLÁTEN (1. PRŮŘEZ, 2. MANOMETR, 3. GRAF p(h))
          ======================================================================= */
       const profileCanvas = document.getElementById("profileCanvas");
       const pctx = profileCanvas.getContext("2d");
@@ -617,18 +854,23 @@
       const manometerCanvas = document.getElementById("manometerCanvas");
       const mctx = manometerCanvas.getContext("2d");
 
+      const chartCanvas = document.getElementById("pressureChartCanvas");
+      const cctx = chartCanvas.getContext("2d");
+
       function resizeCanvases() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        const r1 = profileStage.getBoundingClientRect();
-        profileCanvas.width = Math.max(1, Math.round(r1.width * dpr));
-        profileCanvas.height = Math.max(1, Math.round(r1.height * dpr));
-        pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const r2 = manometerCanvas.parentElement.getBoundingClientRect();
-        manometerCanvas.width = Math.max(1, Math.round(r2.width * dpr));
-        manometerCanvas.height = Math.max(1, Math.round(r2.height * dpr));
-        mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        [
+          { canvas: profileCanvas, ctx: pctx },
+          { canvas: manometerCanvas, ctx: mctx },
+          { canvas: chartCanvas, ctx: cctx }
+        ].forEach((item) => {
+          const rect = item.canvas.parentElement.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            item.canvas.width = Math.round(rect.width * dpr);
+            item.canvas.height = Math.round(rect.height * dpr);
+            item.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+        });
       }
 
       window.addEventListener("resize", () => {
@@ -647,7 +889,6 @@
 
         pctx.clearRect(0, 0, w, h);
 
-        // 1. Atmosféra nad mořem (0 až +100 km: modrá troposféra -> temná stratosféra -> vesmír)
         const skyGrad = pctx.createLinearGradient(0, topY, 0, seaY);
         skyGrad.addColorStop(0, "#02040a");
         skyGrad.addColorStop(0.32, "#09152e");
@@ -656,7 +897,6 @@
         pctx.fillStyle = skyGrad;
         pctx.fillRect(0, 0, w, seaY);
 
-        // Hvězdy v horní části stratosféry a termosféry
         pctx.fillStyle = "rgba(255, 255, 255, 0.65)";
         for (let i = 0; i < 24; i++) {
           const sx = ((i * 173 + 29) % 997) / 997 * w;
@@ -664,7 +904,6 @@
           pctx.fillRect(sx, sy, 1.4, 1.4);
         }
 
-        // Silueta horského masivu (Sněžka a Mount Everest) v pozadí
         const everestY = altitudeToProfileY(8849, topY, botY);
         const snezkaY = altitudeToProfileY(1603, topY, botY);
         pctx.fillStyle = "rgba(15, 23, 42, 0.72)";
@@ -677,7 +916,6 @@
         pctx.closePath();
         pctx.fill();
 
-        // 2. Oceán pod hladinou (0 až -11 000 m: tyrkysová -> hlubinná abysální modř)
         const seaGrad = pctx.createLinearGradient(0, seaY, 0, h);
         seaGrad.addColorStop(0, "#0284c7");
         seaGrad.addColorStop(0.35, "#0c4a6e");
@@ -686,7 +924,6 @@
         pctx.fillStyle = seaGrad;
         pctx.fillRect(0, seaY, w, h - seaY);
 
-        // Zvlněná hladina oceánu (0 m)
         pctx.strokeStyle = "#7dd3fc";
         pctx.lineWidth = 2.2;
         pctx.beginPath();
@@ -697,12 +934,11 @@
         }
         pctx.stroke();
 
-        // 3. Vodorovné rysky klíčových vrstev a milníků
         const markers = [
           { alt: 100000, label: "100 km • Kármánova hranice", col: "#c084fc" },
-          { alt: 39000, label: "39 km • Stratosféra", col: "#a5b4fc" },
+          { alt: 51000, label: "51 km • Stratopauza", col: "#a5b4fc" },
           { alt: 19000, label: "19 km • Armstrongův limit", col: "#fda4af" },
-          { alt: 11000, label: "11 km • Tropopauza / Letadla", col: "#fcd34d" },
+          { alt: 11000, label: "11 km • Tropopauza", col: "#fcd34d" },
           { alt: 8849, label: "8 849 m • Mount Everest", col: "#fde047" },
           { alt: 1603, label: "1 603 m • Sněžka", col: "#5eead4" },
           { alt: 0, label: "0 m • Hladina moře (1 013,25 hPa)", col: "#6ee7b7" },
@@ -731,11 +967,25 @@
           pctx.fillText(mk.label, w - 16, my - 7);
         });
 
-        // 4. Pohyblivá sonda (raketa / letadlo / horolezec / batyskaf) v aktuální výšce/hloubce
-        const probeY = altitudeToProfileY(state.altitudeM, topY, botY);
-        const probeX = 68;
+        // Značky uložených bodů A a B v řezu
+        const drawSavedPin = (altM, letter, col) => {
+          const py = altitudeToProfileY(altM, topY, botY);
+          pctx.fillStyle = col;
+          pctx.beginPath();
+          pctx.arc(22, py, 7, 0, Math.PI * 2);
+          pctx.fill();
+          pctx.fillStyle = "#04070f";
+          pctx.font = "800 9px JetBrains Mono, monospace";
+          pctx.textAlign = "center";
+          pctx.fillText(letter, 22, py + 0.5);
+        };
+        drawSavedPin(state.pointA.altM, "A", "#38bdf8");
+        drawSavedPin(state.pointB.altM, "B", "#fbbf24");
 
-        // Vodorovný zaměřovací paprsek sondy
+        // Aktivní měřicí sonda
+        const probeY = altitudeToProfileY(state.altitudeM, topY, botY);
+        const probeX = 76;
+
         pctx.strokeStyle = "#fbbf24";
         pctx.lineWidth = 1.8;
         pctx.beginPath();
@@ -743,7 +993,6 @@
         pctx.lineTo(w - 14, probeY);
         pctx.stroke();
 
-        // Tělo měřicí sondy
         pctx.save();
         pctx.translate(probeX, probeY);
         pctx.fillStyle = "#091122";
@@ -752,7 +1001,7 @@
         pctx.shadowColor = "rgba(251, 191, 36, 0.7)";
         pctx.shadowBlur = 12;
         pctx.beginPath();
-        pctx.roundRect(-24, -12, 48, 24, 12);
+        pctx.roundRect(-26, -12, 52, 24, 12);
         pctx.fill();
         pctx.stroke();
         pctx.shadowBlur = 0;
@@ -764,9 +1013,6 @@
         pctx.restore();
       }
 
-      /* =======================================================================
-         4. TORRICELLIHO SLOUPEC RTUTI/VODY & ANALOGOVÝ BAROMETR (CANVAS 2)
-         ======================================================================= */
       function renderManometerCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = manometerCanvas.width / dpr;
@@ -774,27 +1020,27 @@
 
         mctx.clearRect(0, 0, w, h);
 
-        // Levá polovina: Dvojitá Torricelliho manometrická trubice (Rtuť Hg vs. Kapalina)
         const colAreaW = w * 0.52;
         const topTubeY = 34;
         const botTubeY = h - 46;
         const tubeH = botTubeY - topTubeY;
 
-        // 1. Trubice rtuti (Hg): logaritmické měřítko od 0,1 mmHg po 1 000 000 mmHg (s ryskou 760 mmHg)
         const hgX = colAreaW * 0.30;
         const fluidX = colAreaW * 0.72;
         const tubeW = 20;
 
-        const mmHg = state.pressurePa / 133.3223874;
-        const fluidHeightM = state.pressurePa / (state.fluidRho * state.gravityG);
+        // Fyzikální výšky sloupců h = p / (rho * g_ef)
+        const gEff = getEffectiveGravity(state.altitudeM);
+        const hgHeightM = state.pressurePa / (RHO_HG * gEff);
+        const hgHeightMm = hgHeightM * 1000;
+        const fluidHeightM = state.pressurePa / (state.fluidRho * gEff);
 
-        // Mapování výšky sloupce na trubici (log10 stupnice tak, aby 1 atm = 65 % výšky trubice)
-        const logRatio = Math.log10(Math.max(1, state.pressurePa) / P0_PA);
-        const fillFrac = Math.max(0.02, Math.min(0.98, 0.62 + logRatio * 0.22));
+        // Logaritmická stupnice pro sloupec rtuti (0,762 m = 62 % výšky) a pro zvolenou kapalinu (10,08 m = 62 % výšky)
+        const hgFillFrac = Math.max(0.02, Math.min(0.98, 0.62 + Math.log10(Math.max(1e-5, hgHeightM) / 0.7625) * 0.22));
+        const fluidFillFrac = Math.max(0.02, Math.min(0.98, 0.62 + Math.log10(Math.max(1e-4, fluidHeightM) / 10.08) * 0.22));
 
-        const drawColumnTube = (cx, fillColor, glowColor, titleStr, valStr, refStr) => {
+        const drawColumnTube = (cx, fillFrac, fillColor, glowColor, titleStr, valStr) => {
           mctx.save();
-          // Skleněná trubice
           mctx.fillStyle = "rgba(15, 23, 42, 0.85)";
           mctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
           mctx.lineWidth = 1.8;
@@ -803,19 +1049,16 @@
           mctx.fill();
           mctx.stroke();
 
-          // Vakuum nad sloupcem
           mctx.fillStyle = "#64748b";
           mctx.font = "600 8.5px JetBrains Mono, monospace";
           mctx.textAlign = "center";
           mctx.fillText("VAKUUM", cx, topTubeY + 12);
 
-          // Nádržka dole
           mctx.fillStyle = fillColor;
           mctx.beginPath();
           mctx.roundRect(cx - tubeW * 1.15, botTubeY, tubeW * 2.3, 18, 5);
           mctx.fill();
 
-          // Sloupec kapaliny uvnitř trubice
           const fillH = fillFrac * (tubeH - 18);
           const fillY = botTubeY - fillH;
           mctx.fillStyle = fillColor;
@@ -824,7 +1067,6 @@
           mctx.fillRect(cx - tubeW * 0.36, fillY, tubeW * 0.72, fillH);
           mctx.shadowBlur = 0;
 
-          // Ryska 1 atm (62 % výšky)
           const atmY = botTubeY - 0.62 * (tubeH - 18);
           mctx.strokeStyle = "#10b981";
           mctx.setLineDash([3, 2]);
@@ -834,7 +1076,6 @@
           mctx.stroke();
           mctx.setLineDash([]);
 
-          // Nadpis a hodnota
           mctx.fillStyle = "#e2e8f0";
           mctx.font = "700 10px Inter, sans-serif";
           mctx.fillText(titleStr, cx, 18);
@@ -842,35 +1083,34 @@
           mctx.fillStyle = fillColor;
           mctx.font = "800 9.5px JetBrains Mono, monospace";
           mctx.fillText(valStr, cx, h - 10);
-
           mctx.restore();
         };
 
         drawColumnTube(
           hgX,
+          hgFillFrac,
           "#fbbf24",
           "rgba(251, 191, 36, 0.5)",
           "Sloupec Hg",
-          mmHg >= 1000 ? `${fmtNum(mmHg / 1000, 2)} m` : `${fmtNum(mmHg, 1)} mm`,
-          "760 mm"
+          hgHeightMm >= 1000 ? `${fmtNum(hgHeightM, 2)} m` : `${fmtNum(hgHeightMm, 1)} mm`
         );
 
         drawColumnTube(
           fluidX,
+          fluidFillFrac,
           "#38bdf8",
           "rgba(56, 189, 248, 0.5)",
           "Kapalina",
-          fluidHeightM >= 1 ? `${fmtNum(fluidHeightM, 2)} m` : `${fmtNum(fluidHeightM * 100, 1)} cm`,
-          "10,3 m"
+          fluidHeightM >= 1 ? `${fmtNum(fluidHeightM, 2)} m` : `${fmtNum(fluidHeightM * 100, 1)} cm`
         );
 
-        // Pravá polovina: Analogový ručkový aneroidní barometr / manometr
+        // Analogový ručkový aneroidní barometr vpravo
         const dialCx = colAreaW + (w - colAreaW) * 0.5;
         const dialCy = h * 0.48;
         const dialR = Math.min((w - colAreaW) * 0.43, h * 0.36);
+        const logRatio = Math.log10(Math.max(0.01, state.pressurePa) / P0_PA);
 
         mctx.save();
-        // Pouzdro ciferníku
         mctx.beginPath();
         mctx.arc(dialCx, dialCy, dialR, 0, Math.PI * 2);
         mctx.fillStyle = "#091122";
@@ -879,7 +1119,6 @@
         mctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
         mctx.stroke();
 
-        // Stupnice ciferníku (-135° až +135° mapuje log10(p / P0))
         const startAng = Math.PI * 0.75;
         const spanAng = Math.PI * 1.5;
 
@@ -897,7 +1136,6 @@
           mctx.stroke();
         }
 
-        // Popisky na ciferníku (Podtlak / 1 atm / Přetlak)
         mctx.fillStyle = "#94a3b8";
         mctx.font = "700 8.5px JetBrains Mono, monospace";
         mctx.textAlign = "center";
@@ -907,7 +1145,6 @@
         mctx.fillStyle = "#fbbf24";
         mctx.fillText("PŘETLAK", dialCx + dialR * 0.42, dialCy + dialR * 0.45);
 
-        // Ručička barometru (střed ciferníku = 1013,25 hPa = 1 atm)
         const normNeedle = Math.max(0, Math.min(1, 0.5 + (logRatio / 3.2) * 0.5));
         const needleAng = startAng + normNeedle * spanAng;
 
@@ -923,7 +1160,6 @@
         mctx.fillStyle = "#fbbf24";
         mctx.fill();
 
-        // Digitální okénko pod středem ciferníku
         const atmVal = state.pressurePa / P0_PA;
         mctx.fillStyle = "#e2e8f0";
         mctx.font = "800 10.5px JetBrains Mono, monospace";
@@ -932,69 +1168,199 @@
         mctx.fillStyle = "#94a3b8";
         mctx.font = "700 10px Inter, sans-serif";
         mctx.fillText("Aneroidní barometr", dialCx, 18);
-
         mctx.restore();
+      }
+
+      // 6. INTERAKTIVNÍ GRAF ZÁVISLOSTI TLAKU p(h) OD -11 000 m PO +100 000 m
+      function renderPressureChart() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = chartCanvas.width / dpr;
+        const h = chartCanvas.height / dpr;
+
+        cctx.clearRect(0, 0, w, h);
+
+        const padL = 62;
+        const padR = 18;
+        const padT = 24;
+        const padB = 34;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        // Vodorovná osa X: nelineární stupnice výšky/hloubky [-11000 .. +100000] shodná se sliderem
+        const altToX = (altM) => {
+          const s = altitudeToSlider(altM); // [-1000 .. +1000]
+          return padL + ((s + 1000) / 2000) * plotW;
+        };
+
+        // Svislá osa Y: tlak p [Pa] v logaritmickém (0,01 Pa .. 2e8 Pa) nebo lineárním (0 .. 1,15e8 Pa) měřítku
+        const pToY = (pPa) => {
+          if (state.chartLogScale) {
+            const minLog = -2;   // 0,01 Pa
+            const maxLog = 8.2;  // ~158 MPa
+            const u = (Math.log10(Math.max(0.01, pPa)) - minLog) / (maxLog - minLog);
+            return padT + plotH - Math.max(0, Math.min(1, u)) * plotH;
+          } else {
+            const maxLin = 1.15e8; // 115 MPa
+            const u = Math.min(1, pPa / maxLin);
+            return padT + plotH - u * plotH;
+          }
+        };
+
+        // Mřížka a osy
+        cctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        cctx.lineWidth = 1;
+        cctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Svislá čára hladiny moře (0 m)
+        const seaX = altToX(0);
+        cctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
+        cctx.setLineDash([4, 3]);
+        cctx.beginPath();
+        cctx.moveTo(seaX, padT);
+        cctx.lineTo(seaX, padT + plotH);
+        cctx.stroke();
+        cctx.setLineDash([]);
+
+        cctx.fillStyle = "#34d399";
+        cctx.font = "700 9px JetBrains Mono, monospace";
+        cctx.textAlign = "center";
+        cctx.fillText("0 m (hladina)", seaX, padT - 7);
+
+        // Popisky osy X
+        cctx.fillStyle = "#94a3b8";
+        [
+          { alt: -10920, lbl: "−11 km" },
+          { alt: -2000, lbl: "−2 km" },
+          { alt: 0, lbl: "0 m" },
+          { alt: 11000, lbl: "11 km" },
+          { alt: 40000, lbl: "40 km" },
+          { alt: 100000, lbl: "100 km" }
+        ].forEach((tk) => {
+          const tx = altToX(tk.alt);
+          cctx.fillText(tk.lbl, tx, h - 10);
+        });
+
+        // Popisky osy Y
+        cctx.textAlign = "right";
+        cctx.textBaseline = "middle";
+        if (state.chartLogScale) {
+          [
+            { p: 0.1, lbl: "0,1 Pa" },
+            { p: 100, lbl: "1 hPa" },
+            { p: 101325, lbl: "1 atm" },
+            { p: 1e6, lbl: "10 bar" },
+            { p: 1e8, lbl: "100 MPa" }
+          ].forEach((yk) => {
+            const ty = pToY(yk.p);
+            cctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+            cctx.beginPath();
+            cctx.moveTo(padL, ty);
+            cctx.lineTo(padL + plotW, ty);
+            cctx.stroke();
+
+            cctx.fillStyle = yk.p === 101325 ? "#34d399" : "#94a3b8";
+            cctx.fillText(yk.lbl, padL - 6, ty);
+          });
+        } else {
+          [0, 25e6, 50e6, 75e6, 100e6].forEach((pv) => {
+            const ty = pToY(pv);
+            cctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+            cctx.beginPath();
+            cctx.moveTo(padL, ty);
+            cctx.lineTo(padL + plotW, ty);
+            cctx.stroke();
+
+            cctx.fillStyle = "#94a3b8";
+            cctx.fillText(`${Math.round(pv / 1e6)} MPa`, padL - 6, ty);
+          });
+        }
+
+        // Křivka profilu tlaku p(h)
+        cctx.strokeStyle = "#38bdf8";
+        cctx.lineWidth = 2.6;
+        cctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const sVal = -1000 + (i / 180) * 2000;
+          const alt = sliderToAltitude(sVal);
+          const p = computeEnvironmentAtAltitude(alt, state.fluidRho).pPa;
+          const px = padL + (i / 180) * plotW;
+          const py = pToY(p);
+          if (i === 0) cctx.moveTo(px, py);
+          else cctx.lineTo(px, py);
+        }
+        cctx.stroke();
+
+        // Body A, B a aktivní sonda na křivce
+        const drawMarkerOnCurve = (altM, label, color, radius) => {
+          const p = computeEnvironmentAtAltitude(altM, state.fluidRho).pPa;
+          const mx = altToX(altM);
+          const my = pToY(p);
+
+          cctx.fillStyle = color;
+          cctx.beginPath();
+          cctx.arc(mx, my, radius, 0, Math.PI * 2);
+          cctx.fill();
+          cctx.strokeStyle = "#04070f";
+          cctx.lineWidth = 1.6;
+          cctx.stroke();
+
+          cctx.fillStyle = color;
+          cctx.font = "800 10px JetBrains Mono, monospace";
+          cctx.textAlign = "center";
+          cctx.fillText(label, mx, Math.max(padT + 10, my - 11));
+        };
+
+        drawMarkerOnCurve(state.pointA.altM, "A", "#38bdf8", 5.5);
+        drawMarkerOnCurve(state.pointB.altM, "B", "#fbbf24", 5.5);
+        drawMarkerOnCurve(state.altitudeM, "SONDA", "#f43f5e", 6.5);
       }
 
       function renderAllCanvases() {
         renderProfileCanvas();
         renderManometerCanvas();
+        renderPressureChart();
       }
 
       /* =======================================================================
-         5. HLAVNÍ SYNCHRONIZACE VŠECH VSTUPŮ, JEDNOTEK A SOUVISLOSTÍ
+         5. AKTUALIZACE SONDY, PŘEVODNÍKU, SÍLY, BODU VARU A POROVNÁNÍ A/B
          ======================================================================= */
       function setFromAltitude(altM) {
         const clampedAlt = Math.max(-11000, Math.min(100000, Number(altM) || 0));
         state.altitudeM = clampedAlt;
 
-        const env = computeEnvironmentAtAltitude(clampedAlt, state.fluidRho, state.gravityG);
+        const env = computeEnvironmentAtAltitude(clampedAlt, state.fluidRho);
         state.pressurePa = env.pPa;
 
         document.getElementById("inpAltitudeM").value = Math.round(clampedAlt);
         document.getElementById("sliderAltitudeNonlin").value = altitudeToSlider(clampedAlt);
 
-        syncAllPressureUnits(null);
-        updateContextPanel(env);
+        updateProbeTelemetry(env);
+        updateComparatorAB();
         renderAllCanvases();
       }
 
-      function setFromPressurePa(pPa, sourceInputId = null) {
-        const p = Math.max(0.01, Number(pPa) || P0_PA);
-        state.pressurePa = p;
-
-        // Odhad odpovídající výšky/hloubky
-        const estAlt = estimateAltitudeFromPressure(p, state.fluidRho, state.gravityG);
-        state.altitudeM = Math.round(estAlt);
-        document.getElementById("inpAltitudeM").value = state.altitudeM;
-        document.getElementById("sliderAltitudeNonlin").value = altitudeToSlider(state.altitudeM);
-
-        const env = computeEnvironmentAtAltitude(state.altitudeM, state.fluidRho, state.gravityG);
-        syncAllPressureUnits(sourceInputId);
-        updateContextPanel(env);
-        renderAllCanvases();
-      }
-
-      function syncAllPressureUnits(skipId) {
-        const p = state.pressurePa;
-        const hpa = p / 100;
-        const kpa = p / 1000;
-        const mpa = p / 1e6;
-        const bar = p / 1e5;
-        const atm = p / P0_PA;
-        const mmhg = p / 133.3223874;
-        const psi = p / 6894.757293;
+      // Samostatná aktualizace nezávislého převodníku tlakových jednotek
+      function setStandaloneConverterPa(pPa, skipId = null) {
+        const p = Math.max(1e-4, Number(pPa) || P0_PA);
+        state.converterPa = p;
 
         const fmtField = (v) => (v >= 0.01 && v < 1e7 ? Number(v.toPrecision(6)).toString() : v.toExponential(3));
 
         if (skipId !== "uPa") document.getElementById("uPa").value = fmtField(p);
-        if (skipId !== "uHpa") document.getElementById("uHpa").value = fmtField(hpa);
-        if (skipId !== "uKpa") document.getElementById("uKpa").value = fmtField(kpa);
-        if (skipId !== "uMpa") document.getElementById("uMpa").value = fmtField(mpa);
-        if (skipId !== "uBar") document.getElementById("uBar").value = fmtField(bar);
-        if (skipId !== "uAtm") document.getElementById("uAtm").value = fmtField(atm);
-        if (skipId !== "uMmhg") document.getElementById("uMmhg").value = fmtField(mmhg);
-        if (skipId !== "uPsi") document.getElementById("uPsi").value = fmtField(psi);
+        if (skipId !== "uHpa") document.getElementById("uHpa").value = fmtField(p / 100);
+        if (skipId !== "uKpa") document.getElementById("uKpa").value = fmtField(p / 1000);
+        if (skipId !== "uMpa") document.getElementById("uMpa").value = fmtField(p / 1e6);
+        if (skipId !== "uBar") document.getElementById("uBar").value = fmtField(p / 1e5);
+        if (skipId !== "uAtm") document.getElementById("uAtm").value = fmtField(p / P0_PA);
+        if (skipId !== "uMmhg") document.getElementById("uMmhg").value = fmtField(p / 133.3223874);
+        if (skipId !== "uPsi") document.getElementById("uPsi").value = fmtField(p / 6894.757293);
+      }
+
+      function updateProbeTelemetry(env) {
+        const p = state.pressurePa;
+        const hpa = p / 100;
+        const deltaP = p - P0_PA;
+        const gEff = env.gEff;
 
         // Hlavička
         const altStr =
@@ -1005,58 +1371,88 @@
             : `−${Math.abs(state.altitudeM).toLocaleString("cs-CZ")} m (hloubka)`;
         document.getElementById("hdrAltitude").textContent = altStr;
         document.getElementById("hdrPressureHpa").textContent =
-          hpa >= 10000 ? `${fmtNum(bar, 2)} bar` : `${fmtNum(hpa, 2)} hPa`;
-        document.getElementById("hdrMmhg").textContent =
-          mmhg >= 10000 ? `${fmtNum(mmhg / 1000, 2)} mHg` : `${fmtNum(mmhg, 1)} mmHg`;
-      }
+          hpa >= 10000 ? `${fmtNum(p / 1e5, 2)} bar` : `${fmtNum(hpa, 2)} hPa`;
 
-      function updateContextPanel(env) {
-        const p = state.pressurePa;
-        const deltaP = p - P0_PA;
+        // 3. Fyzikální výška sloupce rtuti h_Hg = p / (rho_Hg * g_ef) vs. jednotka Torr (mmHg)
+        const hgHeightM = p / (RHO_HG * gEff);
+        const hgHeightMm = hgHeightM * 1000;
+        const torrVal = p / 133.3223874;
+        const fluidM = p / (state.fluidRho * gEff);
+
+        document.getElementById("hdrHgPhys").textContent =
+          hgHeightMm >= 1000 ? `${fmtNum(hgHeightM, 2)} m` : `${fmtNum(hgHeightMm, 1)} mm`;
+
+        document.getElementById("readoutHgHeight").textContent =
+          hgHeightMm >= 1000 ? `${fmtNum(hgHeightM, 2)} m (${fmtNum(hgHeightMm, 0)} mm)` : `${fmtNum(hgHeightMm, 1)} mm (${fmtNum(hgHeightM, 3)} m)`;
+        document.getElementById("readoutMmhgUnitNote").textContent =
+          `Jednotka Torr: ${fmtNum(torrVal, 1)} mmHg • g_ef = ${fmtNum(gEff, 3)} m/s²`;
+
+        document.getElementById("readoutFluidHeight").textContent =
+          fluidM >= 1 ? `${fmtNum(fluidM, 2)} m` : `${fmtNum(fluidM * 100, 1)} cm`;
+        document.getElementById("readoutFluidSubNote").textContent =
+          `Při ρ = ${state.fluidRho.toLocaleString("cs-CZ")} kg/m³`;
 
         // Přetlak / podtlak
         const sign = deltaP >= 0 ? "+" : "";
         document.getElementById("gaugeOverpressureBadge").textContent =
-          Math.abs(deltaP) >= 1e5
-            ? `Δp = ${sign}${fmtNum(deltaP / 1e5, 2)} bar`
-            : `Δp = ${sign}${fmtNum(deltaP / 100, 1)} hPa`;
-
+          Math.abs(deltaP) >= 1e5 ? `Δp = ${sign}${fmtNum(deltaP / 1e5, 2)} bar` : `Δp = ${sign}${fmtNum(deltaP / 100, 1)} hPa`;
         document.getElementById("gaugeDeltaReadout").textContent =
           `${sign}${fmtNum(deltaP / 1000, 2)} kPa (${sign}${fmtNum(deltaP / 1e5, 2)} bar)`;
         document.getElementById("gaugeTypeReadout").textContent =
-          Math.abs(deltaP) < 50 ? "Rovnováha s atmosférou (1 atm)" : deltaP > 0 ? "Přetlak nad okolní atmosférou" : "Podtlak pod úrovní hladiny moře";
+          Math.abs(deltaP) < 50
+            ? "Rovnováha se standardní atmosférou p₀ = 101,325 kPa."
+            : deltaP > 0
+            ? "Přetlak nad úrovní hladiny moře (vyžaduje tlakovou odolnost)."
+            : "Podtlak pod úrovní hladiny moře (částečné vakuum).";
 
-        // Výška sloupců Hg a zvolené kapaliny
-        const mmHg = p / 133.3223874;
-        const fluidM = p / (state.fluidRho * state.gravityG);
-        document.getElementById("readoutHgHeight").textContent =
-          mmHg >= 1000 ? `${fmtNum(mmHg / 1000, 2)} m (${fmtNum(mmHg, 0)} mm)` : `${fmtNum(mmHg, 1)} mm (${fmtNum(mmHg / 1000, 3)} m)`;
-        document.getElementById("readoutFluidHeight").textContent =
-          fluidM >= 1 ? `${fmtNum(fluidM, 2)} m` : `${fmtNum(fluidM * 100, 1)} cm`;
+        // 5. Rozlišení jednostranné (absolutní) a výsledné (diferenciální) tlakové síly
+        const S = state.forceAreaM2;
+        const fAbs = p * S;
+        const fNet = Math.abs(p - P0_PA) * S;
 
-        // Síla na plochu 1 m^2 a na dlaň (100 cm^2 = 0,01 m^2)
-        const force1m2 = p;
-        const forcePalm = p * 0.01;
-        document.getElementById("force1m2").textContent = `F (1 m²) = ${fmtNum(force1m2, 0)} N`;
-        document.getElementById("forcePalm").textContent = `Na dlaň (100 cm²): ${fmtNum(forcePalm, 1)} N (~${fmtNum(forcePalm / G_EARTH, 1)} kg)`;
+        const fmtForce = (fn) => (fn >= 1e6 ? `${fmtNum(fn / 1e6, 2)} MN` : fn >= 1e4 ? `${fmtNum(fn / 1000, 2)} kN` : `${fmtNum(fn, 1)} N`);
 
-        // Hustota prostředí a teplota
-        document.getElementById("envDensityReadout").textContent =
-          env.rhoEnv >= 1 ? `ρ = ${fmtNum(env.rhoEnv, 2)} kg/m³` : `ρ = ${fmtNum(env.rhoEnv, 4)} kg/m³`;
-        document.getElementById("envTempReadout").textContent =
-          `Okolní teplota: ${env.tempC >= 0 ? "+" : ""}${fmtNum(env.tempC, 1)} °C`;
+        document.getElementById("forceOneSided").innerHTML = `Jednostranná F<sub>abs</sub> = p·S: <strong>${fmtForce(fAbs)}</strong>`;
+        document.getElementById("forceNetDiff").innerHTML = `Výsledná F<sub>výsl</sub> = |p−p₀|·S: <strong>${fmtForce(fNet)}</strong>`;
 
-        // Bod varu vody
-        const boilC = computeWaterBoilingPointC(p);
-        if (boilC === null) {
-          document.getElementById("hdrBoilingC").textContent = "Sublimace (< 0 °C)";
-          document.getElementById("boilingPointReadout").textContent = "Pod trojným bodem!";
-          document.getElementById("boilingNoteReadout").textContent = "Tlak < 612 Pa: kapalná voda okamžitě vře a mrzne.";
+        const expEl = document.getElementById("forceExplanation");
+        if (Math.abs(p - P0_PA) < 50) {
+          expEl.textContent = "Z obou stran působí 1 atm (101,3 kPa), proto je výsledná deformační síla F_výsl = 0 N.";
+        } else if (p > P0_PA) {
+          expEl.textContent = `Pokud je uvnitř kabiny / průzoru tlak 1 atm, zvenčí působí výsledná přetlaková síla ${fmtForce(fNet)}.`;
         } else {
-          document.getElementById("hdrBoilingC").textContent = `${fmtNum(boilC, 1)} °C`;
-          document.getElementById("boilingPointReadout").textContent = `${fmtNum(boilC, 1)} °C (${fmtNum(boilC + 273.15, 1)} K)`;
+          expEl.textContent = `Pokud je uvnitř uzavřené nádoby 1 atm, přetlak zevnitř tlačí ven výslednou silou ${fmtForce(fNet)}.`;
+        }
+
+        // Hustota prostředí, teplota a gravitace
+        document.getElementById("envDensityReadout").textContent =
+          env.rhoEnv >= 1 ? `ρ = ${fmtNum(env.rhoEnv, 2)} kg/m³` : `ρ = ${fmtNum(env.rhoEnv, 5)} kg/m³`;
+        document.getElementById("envTempReadout").textContent =
+          `Teplota: ${env.tempC >= 0 ? "+" : ""}${fmtNum(env.tempC, 1)} °C (${fmtNum(env.tempK, 1)} K)`;
+        document.getElementById("envGravityReadout").textContent =
+          `g_ef = ${fmtNum(gEff, 3)} m/s² • ${env.layerName}`;
+
+        // 2. Bod varu vody podle IAPWS-IF97
+        const boil = computeWaterBoilingIAPWS(p);
+        if (boil.state === "sublimation") {
+          document.getElementById("hdrBoilingC").textContent = "Sublimace (< 612 Pa)";
+          document.getElementById("boilingPointReadout").textContent = "Pod trojným bodem!";
           document.getElementById("boilingNoteReadout").textContent =
-            boilC < 99.5 ? "Snížený bod varu v podtlaku / nadmořské výšce." : boilC > 100.5 ? "Zvýšený bod varu pod tlakem (papinův hrnec)." : "Normální bod varu za tlaku 1 atm.";
+            "Tlak < 611,66 Pa: kapalná voda nemůže existovat, led přímo sublimuje v páru.";
+        } else if (boil.state === "supercritical") {
+          document.getElementById("hdrBoilingC").textContent = "Nadkritická tekutina";
+          document.getElementById("boilingPointReadout").textContent = "Nadkritický stav (> 373,9 °C)";
+          document.getElementById("boilingNoteReadout").textContent =
+            "Tlak > 22,064 MPa (hloubka > 2,2 km): mizí fázové rozhraní mezi kapalinou a plynem.";
+        } else {
+          document.getElementById("hdrBoilingC").textContent = `${fmtNum(boil.tempC, 1)} °C`;
+          document.getElementById("boilingPointReadout").textContent = `${fmtNum(boil.tempC, 2)} °C (${fmtNum(boil.tempK, 2)} K)`;
+          document.getElementById("boilingNoteReadout").textContent =
+            boil.tempC < 99.5
+              ? "Snížený bod varu v podtlaku / nadmořské výšce (korelace IAPWS-IF97)."
+              : boil.tempC > 100.5
+              ? "Zvýšený bod varu pod tlakem (korelace IAPWS-IF97 až do 22,06 MPa)."
+              : "Normální bod varu za tlaku 101,325 kPa.";
         }
 
         // Nejbližší milník
@@ -1069,13 +1465,71 @@
         document.getElementById("zoneBadge").textContent = nearest.zone;
         document.getElementById("contextMilestoneTag").textContent = `${nearest.name} — ${nearest.note}`;
 
-        // Živé KaTeX dosazení
         document.getElementById("liveSubstitutedFormula").textContent =
-          `p = ${fmtNum(p, 0)} Pa • h(Hg) = ${fmtNum(mmHg / 1000, 3)} m • h(kapalina) = ${fmtNum(fluidM, 2)} m`;
+          `p = ${fmtNum(p, 0)} Pa • h(Hg) = ${fmtNum(hgHeightM, 3)} m • h(kapalina) = ${fmtNum(fluidM, 2)} m`;
+      }
+
+      // 6. AKTUALIZACE SROVNÁVAČE BODŮ A / B
+      function updateComparatorAB() {
+        const formatPointSummary = (pt) => {
+          const env = computeEnvironmentAtAltitude(pt.altM, state.fluidRho);
+          const boil = computeWaterBoilingIAPWS(env.pPa);
+          const hgM = env.pPa / (RHO_HG * env.gEff);
+          const altTxt = pt.altM === 0 ? "0 m" : pt.altM > 0 ? `+${pt.altM.toLocaleString("cs-CZ")} m` : `−${Math.abs(pt.altM).toLocaleString("cs-CZ")} m`;
+          const pressTxt = env.pPa >= 1e6 ? `${fmtNum(env.pPa / 1e6, 2)} MPa` : env.pPa >= 100 ? `${fmtNum(env.pPa / 100, 1)} hPa` : `${fmtNum(env.pPa, 2)} Pa`;
+          const boilTxt =
+            boil.state === "sublimation"
+              ? "Sublimace"
+              : boil.state === "supercritical"
+              ? "Nadkritická"
+              : `${fmtNum(boil.tempC, 1)} °C`;
+          return { env, hgM, altTxt, pressTxt, boilTxt };
+        };
+
+        const infoA = formatPointSummary(state.pointA);
+        const infoB = formatPointSummary(state.pointB);
+
+        document.getElementById("compAAlt").textContent = `${infoA.altTxt} (${state.pointA.label})`;
+        document.getElementById("compAPress").textContent = `${infoA.pressTxt} (${fmtNum(infoA.env.pPa / P0_PA, 2)} atm)`;
+        document.getElementById("compABoil").textContent = `Var H₂O: ${infoA.boilTxt} • Hg: ${fmtNum(infoA.hgM * 1000, 1)} mm`;
+
+        document.getElementById("compBAlt").textContent = `${infoB.altTxt} (${state.pointB.label})`;
+        document.getElementById("compBPress").textContent = `${infoB.pressTxt} (${fmtNum(infoB.env.pPa / P0_PA, 2)} atm)`;
+        document.getElementById("compBBoil").textContent = `Var H₂O: ${infoB.boilTxt} • Hg: ${fmtNum(infoB.hgM * 1000, 1)} mm`;
+
+        const dH = state.pointB.altM - state.pointA.altM;
+        const dP = infoB.env.pPa - infoA.env.pPa;
+        const ratioP = infoB.env.pPa / Math.max(1e-6, infoA.env.pPa);
+        const dHgMm = (infoB.hgM - infoA.hgM) * 1000;
+
+        document.getElementById("compDeltaH").textContent = `${dH >= 0 ? "+" : "−"}${Math.abs(dH).toLocaleString("cs-CZ")} m`;
+        const dPSign = dP >= 0 ? "+" : "−";
+        const absDP = Math.abs(dP);
+        document.getElementById("compDeltaP").textContent =
+          absDP >= 1e6
+            ? `${dPSign}${fmtNum(absDP / 1e6, 2)} MPa`
+            : `${dPSign}${fmtNum(absDP / 100, 1)} hPa (${dPSign}${fmtNum(absDP / 1000, 2)} kPa)`;
+
+        document.getElementById("compRatioP").textContent =
+          ratioP >= 100 || ratioP < 0.01 ? `${fmtNum(ratioP, 2)} ×` : `${fmtNum(ratioP, 3)} ×`;
+
+        const dHgSign = dHgMm >= 0 ? "+" : "−";
+        document.getElementById("compDeltaHg").textContent =
+          Math.abs(dHgMm) >= 1000 ? `${dHgSign}${fmtNum(Math.abs(dHgMm) / 1000, 2)} m` : `${dHgSign}${fmtNum(Math.abs(dHgMm), 1)} mm`;
+      }
+
+      function getNearestLabelForAlt(altM) {
+        let best = LANDMARKS[0];
+        let minD = Infinity;
+        for (const lm of LANDMARKS) {
+          const d = Math.abs(lm.alt - altM);
+          if (d < minD) { minD = d; best = lm; }
+        }
+        return minD < 400 ? best.name.split(" (")[0] : altM >= 0 ? "Atmosféra" : "Hloubka";
       }
 
       /* =======================================================================
-         6. PROPOJENÍ VŠECH VSTUPŮ A TAŽENÍ SONDY
+         6. PROPOJENÍ VŠECH VSTUPŮ A INTERAKCÍ
          ======================================================================= */
       const sliderAlt = document.getElementById("sliderAltitudeNonlin");
       sliderAlt.addEventListener("input", () => {
@@ -1099,31 +1553,87 @@
       });
 
       document.getElementById("selectGravity").addEventListener("change", (e) => {
-        state.gravityG = parseFloat(e.target.value);
+        state.gravityMode = e.target.value;
         setFromAltitude(state.altitudeM);
       });
 
-      // Převodník jednotek
-      const bindUnitInput = (id, toPaFn) => {
+      document.getElementById("selectForceArea").addEventListener("change", (e) => {
+        state.forceAreaM2 = parseFloat(e.target.value);
+        updateProbeTelemetry(computeEnvironmentAtAltitude(state.altitudeM, state.fluidRho));
+      });
+
+      // Samostatný převodník tlakových jednotek (bez pohybu sondy)
+      const bindStandaloneUnit = (id, toPaFn) => {
         document.getElementById(id).addEventListener("input", (e) => {
           const v = parseFloat(String(e.target.value).trim().replace(",", "."));
-          if (isFinite(v) && v > 0) setFromPressurePa(toPaFn(v), id);
+          if (isFinite(v) && v > 0) setStandaloneConverterPa(toPaFn(v), id);
         });
       };
 
-      bindUnitInput("uPa", (v) => v);
-      bindUnitInput("uHpa", (v) => v * 100);
-      bindUnitInput("uKpa", (v) => v * 1000);
-      bindUnitInput("uMpa", (v) => v * 1e6);
-      bindUnitInput("uBar", (v) => v * 1e5);
-      bindUnitInput("uAtm", (v) => v * P0_PA);
-      bindUnitInput("uMmhg", (v) => v * 133.3223874);
-      bindUnitInput("uPsi", (v) => v * 6894.757293);
+      bindStandaloneUnit("uPa", (v) => v);
+      bindStandaloneUnit("uHpa", (v) => v * 100);
+      bindStandaloneUnit("uKpa", (v) => v * 1000);
+      bindStandaloneUnit("uMpa", (v) => v * 1e6);
+      bindStandaloneUnit("uBar", (v) => v * 1e5);
+      bindStandaloneUnit("uAtm", (v) => v * P0_PA);
+      bindStandaloneUnit("uMmhg", (v) => v * 133.3223874);
+      bindStandaloneUnit("uPsi", (v) => v * 6894.757293);
 
       document.querySelectorAll(".ref-p-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          setFromPressurePa(parseFloat(btn.dataset.pa), null);
+          setStandaloneConverterPa(parseFloat(btn.dataset.pa), null);
         });
+      });
+
+      document.getElementById("btnLoadFromProbe").addEventListener("click", () => {
+        setStandaloneConverterPa(state.pressurePa, null);
+      });
+
+      document.getElementById("btnPushToProbe").addEventListener("click", () => {
+        const estAlt = estimateAltitudeFromPressure(state.converterPa, state.fluidRho);
+        setFromAltitude(estAlt);
+      });
+
+      // Přepínání Log / Lin osy grafu a uložení bodů A/B
+      document.getElementById("btnChartLog").addEventListener("click", () => {
+        state.chartLogScale = true;
+        document.getElementById("btnChartLog").className = "px-2.5 py-1 rounded-lg font-bold bg-sky-500/20 text-sky-200 border border-sky-400/60";
+        document.getElementById("btnChartLin").className = "px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white";
+        renderPressureChart();
+      });
+
+      document.getElementById("btnChartLin").addEventListener("click", () => {
+        state.chartLogScale = false;
+        document.getElementById("btnChartLin").className = "px-2.5 py-1 rounded-lg font-bold bg-sky-500/20 text-sky-200 border border-sky-400/60";
+        document.getElementById("btnChartLog").className = "px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white";
+        renderPressureChart();
+      });
+
+      document.getElementById("btnSavePointA").addEventListener("click", () => {
+        state.pointA = { altM: state.altitudeM, label: getNearestLabelForAlt(state.altitudeM) };
+        updateComparatorAB();
+        renderAllCanvases();
+      });
+
+      document.getElementById("btnSavePointB").addEventListener("click", () => {
+        state.pointB = { altM: state.altitudeM, label: getNearestLabelForAlt(state.altitudeM) };
+        updateComparatorAB();
+        renderAllCanvases();
+      });
+
+      document.getElementById("btnJumpToA").addEventListener("click", () => setFromAltitude(state.pointA.altM));
+      document.getElementById("btnJumpToB").addEventListener("click", () => setFromAltitude(state.pointB.altM));
+
+      // Kliknutí do grafu p(h) přesune sondu na zvolenou výšku/hloubku
+      chartCanvas.addEventListener("mousedown", (e) => {
+        const rect = chartCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const padL = 62;
+        const padR = 18;
+        const plotW = Math.max(1, rect.width - padL - padR);
+        const u = Math.max(0, Math.min(1, (px - padL) / plotW));
+        const sVal = -1000 + u * 2000;
+        setFromAltitude(sliderToAltitude(sVal));
       });
 
       // Tažení sondy na plátně průřezu
@@ -1156,7 +1666,6 @@
       }, { passive: true });
       profileCanvas.addEventListener("touchend", () => { state.draggingProfile = false; });
 
-      // Jemná animace vlnění hladiny oceánu
       let lastTs = performance.now();
       function animate(now) {
         const dt = (now - lastTs) / 1000;
@@ -1169,11 +1678,12 @@
       window.onload = function () {
         resizeCanvases();
         if (window.renderMathInElement) {
-          renderMathInElement(document.getElementById("katexFormulaStrip"), {
+          renderMathInElement(document.body, {
             delimiters: [{ left: "$", right: "$", display: false }],
             throwOnError: false
           });
         }
+        setStandaloneConverterPa(P0_PA, null);
         setFromAltitude(0);
         requestAnimationFrame(animate);
       };

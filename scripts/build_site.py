@@ -284,12 +284,56 @@ def chapter_lesson_item(chapter: dict[str, str], lesson: dict[str, str], positio
         </li>"""
 
 
+def lesson_game_info(lesson_dir: Path) -> tuple[str, str] | None:
+    page = lesson_dir / "game" / "index.html"
+    if not page.is_file():
+        return None
+    source = page.read_text(encoding="utf-8-sig")
+    title = re.search(r"<title>(.*?)</title>", source, re.I | re.S)
+    description = re.search(r'<meta name="description" content="([^"]*)"', source, re.I)
+    if not title or not description:
+        raise ValueError(f"Chybí název či popis hry: {page.relative_to(ROOT)}")
+    return text_only(title.group(1).split(" | ")[0]), html.unescape(description.group(1))
+
+
+def chapter_games(lessons: list[dict[str, str]]) -> str:
+    cards = []
+    for lesson in lessons:
+        folder = Path(lesson["href"]).parent
+        game = lesson_game_info(ROOT / folder)
+        if not game:
+            continue
+        title, description = map(html.escape, game)
+        n = lesson["number"]
+        cards.append(f"""
+        <li><a class="chapter-game" href="{folder.name}/game/index.html">
+          <span class="chapter-game-cover cover-{n}" aria-hidden="true"></span>
+          <span class="game-link-label">LAB {n}</span>
+          <strong>{title}</strong><span class="game-link-summary">{description}</span>
+          <span class="game-link-open" aria-hidden="true">Hrát ↗</span>
+        </a></li>""")
+    if not cards:
+        return ""
+    return f"""
+    <section class="chapter-games" id="hry" aria-labelledby="hry-nadpis">
+      <h2 id="hry-nadpis">Hry z mechaniky</h2>
+      <ul>{"".join(cards)}
+      </ul>
+    </section>"""
+
+
 def render_chapter(chapter: dict[str, str], lessons: list[dict[str, str]], total: int) -> str:
     number = chapter["number"]
     title = html.escape(chapter["title"])
     description = html.escape(chapter["description"])
     items = "".join(chapter_lesson_item(chapter, lesson, i) for i, lesson in enumerate(lessons, 1))
-    return f"""{shared_head(f"Kapitola {number}: {chapter['title']}", chapter['description'], "../")}
+    games = chapter_games(lessons)
+    head = shared_head(f"Kapitola {number}: {chapter['title']}", chapter['description'], "../")
+    games_nav = ""
+    if games:
+        head = head.replace("</head>", '  <link rel="stylesheet" href="../assets/games/links.css">\n</head>')
+        games_nav = '<a href="#hry">Hry</a>'
+    return f"""{head}
 <body data-page="chapter">
   <a class="skip-link" href="#lekce">Přeskočit na lekce</a>
   <header class="site-header">
@@ -297,7 +341,7 @@ def render_chapter(chapter: dict[str, str], lessons: list[dict[str, str]], total
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="13" stroke="currentColor" stroke-width="1.5"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(-32 20 20)" stroke="currentColor" stroke-width="1.5"/><circle cx="33" cy="12" r="3" fill="currentColor"/></svg></span>
       <span><strong>VIRTUÁLNÍ</strong><small>FYZIKÁLNÍ LABORATOŘ</small></span>
     </a>
-    <nav class="site-nav" aria-label="Drobečková navigace"><a href="../">Všechny oblasti</a><span aria-hidden="true">/</span><span>Kapitola {number}</span></nav>
+    <nav class="site-nav" aria-label="Drobečková navigace"><a href="../">Všechny oblasti</a><span aria-hidden="true">/</span><span>Kapitola {number}</span>{games_nav}</nav>
   </header>
   <main id="obsah">
     <section class="chapter-hero accent-{number}">
@@ -319,7 +363,7 @@ def render_chapter(chapter: dict[str, str], lessons: list[dict[str, str]], total
         <p id="no-results" class="no-results" hidden>V této kapitole takovou lekci nenajdeme. Zkus jiný výraz.</p>
       </div>
       <a class="back-link" href="../"><span aria-hidden="true">←</span> Zpět na všechny oblasti</a>
-    </section>
+    </section>{games}
   </main>
   <footer class="site-footer"><a class="brand brand-small" href="../"><span class="brand-mark" aria-hidden="true">φ</span><span><strong>VIRTUÁLNÍ</strong><small>FYZIKÁLNÍ LABORATOŘ</small></span></a><p>Kapitola {number} · {title}</p><span>Virtuální fyzikální laboratoř</span></footer>
 </body>
@@ -347,6 +391,36 @@ def ensure_recommended_materials(lesson_dir: Path) -> None:
             source = source.replace("</head>", stylesheet + "</head>", 1)
     else:
         source = source.replace(stylesheet, "")
+    if source != original:
+        page.write_text(source, encoding="utf-8")
+
+
+def ensure_game_link(lesson_dir: Path) -> None:
+    game = lesson_game_info(lesson_dir)
+    if not game:
+        return
+    page = lesson_dir / "index.html"
+    original = page.read_text(encoding="utf-8")
+    source = re.sub(
+        r'\n?<section class="lesson-game-link"[^>]*>.*?</section>\n?', "", original, flags=re.S
+    )
+    title, summary = map(html.escape, game)
+    _, _, end = section_bounds(source, "uvod")
+    supplement = re.match(r'\s*<section class="recommended-materials".*?</section>', source[end:], re.S)
+    if supplement:
+        end += supplement.end()
+    link = f"""
+<section class="lesson-game-link" id="hra" aria-labelledby="herni-ukol">
+  <div><p class="game-link-label">Počítačová hra</p><h2 id="herni-ukol">{title}</h2><p>{summary}</p></div>
+  <a href="game/index.html">Spustit hru <span aria-hidden="true">↗</span></a>
+</section>
+"""
+    source = source[:end] + link + source[end:]
+    stylesheet = '<link rel="stylesheet" href="../../assets/games/links.css">'
+    if stylesheet not in source:
+        source = source.replace("</head>", stylesheet + "</head>", 1)
+    if '<a href="#hra">Hra</a>' not in source:
+        source = source.replace('>Experiment</a>', '>Experiment</a><a href="#hra">Hra</a>', 1)
     if source != original:
         page.write_text(source, encoding="utf-8")
 
@@ -457,6 +531,7 @@ def main() -> None:
         for lesson_dir in sorted((ROOT / chapter["number"]).glob("LAB*")):
             ensure_lesson_navigation(lesson_dir)
             ensure_recommended_materials(lesson_dir)
+            ensure_game_link(lesson_dir)
     (ROOT / "index.html").write_text(
         render_home(lessons_by_chapter, assistants), encoding="utf-8"
     )

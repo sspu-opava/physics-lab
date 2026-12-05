@@ -65,7 +65,7 @@
     }
   </style>
 <link rel="stylesheet" href="../../assets/lab-navigation.css"></head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-amber-400/30 selection:text-amber-200"><nav class="global-lab-nav global-app-nav" aria-label="Navigace projektu"><a class="global-lab-home" href="../../index.html" target="_top"><span class="global-lab-mark" aria-hidden="true">φ</span><span>Virtuální fyzikální laboratoř</span></a><a class="global-lab-chapter" href="../index.html" target="_top"><span aria-hidden="true">←</span> Pomocníci</a></nav>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-400/30 selection:text-amber-200"><nav class="global-lab-nav global-app-nav" aria-label="Navigace projektu"><a class="global-lab-home" href="../../index.html" target="_top"><span class="global-lab-mark" aria-hidden="true">φ</span><span>Virtuální fyzikální laboratoř</span></a><div class="global-app-links"><a class="global-lab-chapter" href="index.html" target="_top"><span aria-hidden="true">←</span> Zpět k lekci</a><a class="global-lab-chapter" href="../index.html" target="_top">Svět kolem nás</a></div></nav>
 
   <!-- HORNÍ OBSERVATORNÍ LIŠTA -->
   <header class="sticky top-0 z-30 bg-[#070d1b]/90 backdrop-blur-md border-b border-slate-800/90 px-4 sm:px-6 py-3">
@@ -487,6 +487,14 @@
       /* =======================================================================
          2. VÝPOČTY CIVILIZAČNÍCH A HISTORICKÝCH KALENDÁŘŮ
          ======================================================================= */
+      function formatUtcOffset(hours) {
+        const totalMinutes = Math.round(Math.abs(hours) * 60);
+        const minutes = totalMinutes % 60;
+        const sign = hours < 0 ? "−" : "+";
+        const suffix = minutes ? ":" + String(minutes).padStart(2, "0") : "";
+        return "UTC" + sign + Math.floor(totalMinutes / 60) + suffix;
+      }
+
       function getLocalPartsForOffset(dateObj, utcOffsetHours, tzName) {
         if (tzName) {
           try {
@@ -498,20 +506,25 @@
               hour: "2-digit",
               minute: "2-digit",
               second: "2-digit",
-              hour12: false,
+              hourCycle: "h23",
+              timeZoneName: "longOffset",
             }).formatToParts(dateObj);
             const map = {};
-            for (const p of parts) if (p.type !== "literal") map[p.type] = parseInt(p.value, 10);
+            for (const p of parts) {
+              if (p.type !== "literal" && p.type !== "timeZoneName") map[p.type] = parseInt(p.value, 10);
+            }
+            const offset = parts.find((p) => p.type === "timeZoneName")?.value;
             const wdShort = new Intl.DateTimeFormat("en-US", { timeZone: tzName, weekday: "short" }).format(dateObj);
             const wdMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
             return {
               year: map.year,
               month: map.month,
               day: map.day,
-              hour: map.hour === 24 ? 0 : map.hour,
+              hour: map.hour,
               minute: map.minute,
               second: map.second,
               weekday: wdMap[wdShort] ?? 0,
+              offset: offset?.replace(/^GMT/, "UTC") || formatUtcOffset(utcOffsetHours),
             };
           } catch (e) {}
         }
@@ -524,6 +537,7 @@
           minute: shifted.getUTCMinutes(),
           second: shifted.getUTCSeconds(),
           weekday: shifted.getUTCDay(),
+          offset: formatUtcOffset(utcOffsetHours),
         };
       }
 
@@ -1306,8 +1320,7 @@
         document.getElementById("czechFullDate").textContent = `${wd} ${local.day}. ${mGen} ${local.year}`;
         document.getElementById("panelLocalTime").textContent = clockStr;
 
-        const offSign = state.selectedUtcOff >= 0 ? `+${state.selectedUtcOff}` : `${state.selectedUtcOff}`;
-        document.getElementById("utcOffsetBadge").textContent = `UTC${offSign}${state.selectedTz ? ` (${state.selectedTz})` : ""}`;
+        document.getElementById("utcOffsetBadge").textContent = local.offset + (state.selectedTz ? ` (${state.selectedTz})` : "");
 
         const dH = Math.floor(solarInfo.dayHours);
         const dM = Math.round((solarInfo.dayHours - dH) * 60);
@@ -1397,7 +1410,6 @@
         grid.innerHTML = WORLD_CITIES.map((c) => {
           const p = getLocalPartsForOffset(nowDate, c.utcOff, c.tz);
           const isSel = Math.abs(c.lat - state.selectedLat) < 0.2 && Math.abs(c.lon - state.selectedLon) < 0.2;
-          const offStr = c.utcOff >= 0 ? `UTC+${c.utcOff}` : `UTC${c.utcOff}`;
           const hf = p.hour + p.minute / 60;
           const icon = hf >= 6 && hf < 18 ? "☀️" : "🌙";
           return `
@@ -1409,7 +1421,7 @@
               }">
               <div>
                 <div class="text-xs font-bold">${c.name}</div>
-                <div class="text-[10px] font-mono text-slate-400">${c.country} • ${offStr}</div>
+                <div class="text-[10px] font-mono text-slate-400">${c.country} • ${p.offset}</div>
               </div>
               <div class="text-right font-mono">
                 <div class="text-xs font-extrabold text-sky-300">${pad2(p.hour)}:${pad2(p.minute)}</div>

@@ -1,0 +1,465 @@
+"""Czech lesson content for the interactive instruments in chapter 00."""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Experiment:
+    title: str
+    goal: str
+    tool: str
+    steps: tuple[str, ...]
+    readings: tuple[str, ...]
+    runs: tuple[str, ...]
+    output: str
+    check: str
+
+
+@dataclass(frozen=True)
+class Question:
+    prompt: str
+    options: tuple[str, ...]
+    correct: int
+    explanation: str
+
+
+@dataclass(frozen=True)
+class Lesson:
+    folder: str
+    instrument: str
+    title: str
+    field: str
+    symbol: str
+    group: str
+    summary: str
+    mission: str
+    prediction: str
+    goals: tuple[str, ...]
+    formula: str
+    theory: tuple[tuple[str, str], ...]
+    experiments: tuple[Experiment, Experiment]
+    conclusion: str
+    limit: str
+    challenge: str
+    quiz: tuple[Question, ...]
+    related: tuple[str, ...]
+
+
+GROUPS = (
+    ("mereni", "Měření a mechanika"),
+    ("energie", "Teplo, vlny a obvody"),
+    ("vesmir", "Země a vesmír"),
+)
+
+LESSONS = (
+    Lesson(
+        folder="APP01-tlak-v-atmosfere-a-kapalinach",
+        instrument="Barometr a hloubkoměr",
+        title="Kolik přidá deset metrů vody?",
+        field="Tlak v kapalině a atmosféře",
+        symbol="p",
+        group="mereni",
+        summary="Porovnej tlak na horách a pod hladinou a rozliš absolutní tlak od přetlaku.",
+        mission="Sonda měří na hladině, pod vodou i během výstupu na horu. Na displeji má stále tutéž jednotku, ale nula hloubky neznamená nulový tlak. Připrav tabulku, podle které posádka pozná, co přístroj skutečně ukazuje.",
+        prediction="Přidá dalších 10 m vody stejný přírůstek všude? Čekáš stejný výsledek pro dva stejně vysoké úseky v atmosféře?",
+        goals=("Převést tlak z Pa na kPa nebo hPa bez změny fyzikální hodnoty.", "Odvodit hydrostatický přetlak z odečtu absolutního tlaku.", "Porovnat, jak se mění tlak ve vodě a ve vzduchu."),
+        formula="p = p₀ + ρgh",
+        theory=(
+            ("Co čte tlakový snímač", "Absolutní tlak p se vztahuje k vakuu. Pod volnou hladinou je součtem tlaku na hladině p₀ a hydrostatického přetlaku ρgh. Hloubku h dosazuj v metrech, hustotu ρ v kg/m³ a g v m/s². Výsledek vyjde v Pa."),
+            ("Proč ve vzduchu nevznikne stejná přímka", "Kapalinu zde považujeme za téměř nestlačitelnou. Hustota vzduchu obvykle s výškou klesá. Ve vyšších vrstvách proto stejný výškový rozdíl znamená menší pokles tlaku."),
+        ),
+        experiments=(
+            Experiment("Tlak pod hladinou", "Najít přírůstek tlaku na každých 10 m sestupu.", "Výškoměr a hloubkoměr, volba kapaliny a gravitace",
+                ("Vyber sladkou vodu a Zemi. V poli výška/hloubka zadej postupně 0, −10 a −20 m. Záporné znaménko označuje polohu pod hladinou.",
+                 "Odečti absolutní tlak v kPa. Od každé hodnoty odečti tlak na hladině a výsledek ulož jako přetlak.",
+                 "Porovnej rozdíly mezi sousedními odečty a přepočítej jeden přírůstek ze vztahu ρgh."),
+                ("Absolutní tlak (kPa)", "Přetlak (kPa)"), ("0 m", "−10 m", "−20 m"),
+                "Uveď přírůstek v kPa na 10 m a rozhodni, jestli se tlak s hloubkou mění lineárně.",
+                "Přibližně 101,3, 199,4 a 297,5 kPa. Přetlak roste o 98,1 kPa na každých 10 m."),
+            Experiment("Tlak při výstupu", "Porovnat pokles v prvním a druhém kilometru.", "Výškoměr a hloubkoměr, údaj absolutního tlaku",
+                ("Ponech gravitaci Země a zadej výšku 0, 1 000 a 2 000 m nad mořem.",
+                 "Opět odečti tlak v kPa. U každé vyšší polohy zapiš rozdíl proti předchozí hodnotě jako kladný pokles.",
+                 "Porovnej oba poklesy mezi sebou a s přírůstkem z pokusu pod vodou."),
+                ("Tlak (kPa)", "Pokles od předchozí výšky (kPa)"), ("0 m", "1 000 m", "2 000 m"),
+                "Jednou větou vysvětli, proč kilometrový výstup nemá v obou případech stejný účinek.",
+                "Standardní model dává přibližně 101,3, 89,9 a 79,5 kPa. Druhý pokles je menší."),
+        ),
+        conclusion="Vysvětli posádce, co znamená údaj 199 kPa v desetimetrové hloubce a kolik z něj tvoří vodní sloupec. Použij vlastní odečty a uveď jednotky.",
+        limit="Model používá standardní atmosféru, klidnou kapalinu a zadanou hustotu. Barometr v terénu ovlivňuje i počasí. Uvedené hodnoty slouží k porovnání modelů.",
+        challenge="Zopakuj odečet v 20 m pro mořskou vodu. Předem odhadni, zda se změní celý absolutní tlak o 2,5 %, nebo jen příspěvek vodního sloupce.",
+        quiz=(
+            Question("Jaký je v modelu přetlak na hladině?", ("Nulový", "Přibližně 101 kPa", "Závisí pouze na hustotě vody"), 0, "Přetlak vůči hladině je zde nulový. Absolutní tlak na hladině je v modelu 101 325 Pa."),
+            Question("Co se stane s hydrostatickým přetlakem ve stejné vodě při dvojnásobné hloubce?", ("Čtyřikrát vzroste", "Zdvojnásobí se", "Zůstane stejný"), 1, "Při konstantní hustotě a g je ρgh přímo úměrné hloubce."),
+        ),
+        related=("11", "15"),
+    ),
+    Lesson(
+        folder="APP02-kapesni-metrologicky-atlas",
+        instrument="Kapesní metrologický atlas",
+        title="Stejná veličina, jiné číslo",
+        field="Převody a soustava SI",
+        symbol="SI",
+        group="mereni",
+        summary="Sjednoť rychlosti a spotřebu energie z různých měřicích přístrojů a ověř převody výpočtem.",
+        mission="Do jednoho protokolu přišly údaje z GPS v km/h, ze senzoru v m/s a z anglického záznamu v mph. Druhý záznam udává výkon spotřebiče ve wattech a energii v kilowatthodinách. Připrav společné jednotky, aby šly údaje porovnat.",
+        prediction="Co je větší: 72 km/h, nebo 25 m/s? A kolik joulů přibližně představuje 1 kWh?",
+        goals=("Převádět rychlost mezi m/s, km/h a mph.", "Vysvětlit, jak vznikne jednotka energie ze součinu výkonu a času.", "Rozlišit přesný převodní faktor od nejistoty měření."),
+        formula="1 km/h = 1 000 m / 3 600 s    •    1 J = 1 W·s",
+        theory=(
+            ("Při převodu se mění stupnice", "72 km/h označuje tutéž rychlost jako 20 m/s. U složených jednotek převeď zvlášť čitatel i jmenovatel. Míle má přesně 1 609,344 m, hodina 3 600 s."),
+            ("Výkon a energie v protokolu", "Watt říká, kolik energie se přenese za sekundu. Kilowatthodina udává energii odpovídající výkonu 1 kW po jednu hodinu. Desetinná místa, která zobrazí převodník, nezvyšují přesnost vstupního měření."),
+        ),
+        experiments=(
+            Experiment("Srovnání rychlostí", "Seřadit tři údaje GPS podle stejné jednotky.", "Univerzální převodník odvozených jednotek → Rychlost",
+                ("Pro první běh zadej číslo do řádku km/h. V dalších bězích zadej číslo vždy do řádku příslušné jednotky.",
+                 "Pro každý vstup odečti rychlost v m/s. Zapiš také hodnotu v km/h a zaokrouhli na desetinu.",
+                 "Ručně převeď 72 km/h. Vysvětli, proč se změnilo číslo na displeji, přestože jde o stejnou rychlost."),
+                ("Rychlost (m/s)", "Rychlost (km/h)"), ("72 km/h", "25 m/s", "50 mph"),
+                "Seřaď záznamy od nejpomalejšího. Uveď rozdíl mezi dvěma nejrychlejšími v m/s.",
+                "20,0 < 22,4 < 25,0 m/s. Rozdíl mezi dvěma nejrychlejšími je asi 2,6 m/s."),
+            Experiment("Energie ze zásuvky", "Převést energii a zkontrolovat ji součinem P·t.", "Univerzální převodník odvozených jednotek → Energie a práce",
+                ("Do řádku kWh zadej jednotlivé hodnoty. U každé zapiš převod na J a kJ.",
+                 "Výsledek 0,5 kWh ověř: spotřebič s výkonem 1 kW běžel 30 min. Napiš výkon ve W a čas v s.",
+                 "Vymysli ještě jinou dvojici výkonu a času pro stejnou energii."),
+                ("Energie (J)", "Energie (kJ)"), ("0,5 kWh", "1 kWh", "2 kWh"),
+                "Porovnej dvojnásobný příkon po poloviční dobu s původním případem.",
+                "0,5 kWh = 1 800 kJ. Dvojnásobný výkon při poloviční době dodá stejnou energii."),
+        ),
+        conclusion="Připrav dvě věty do protokolu. V první uveď nejrychlejší záznam v m/s i km/h. Ve druhé vysvětli, jak může spotřebič s větším příkonem spotřebovat stejnou energii.",
+        limit="Převodník počítá z hodnoty, kterou zadáš. Pokud GPS ukazuje rychlost s nejistotou 1 km/h, převodem se tato nejistota pouze vyjádří v jiné jednotce.",
+        challenge="V převodníku předpon zkus 0,003 jednotky bez předpony převést na mili a mikro. U obou výsledků ověř řád pomocí mocnin deseti.",
+        quiz=(
+            Question("Kolik je 36 km/h v m/s?", ("3,6", "10", "129,6"), 1, "S dělitelem 3,6 vychází 36 ÷ 3,6 = 10 m/s."),
+            Question("Jakou veličinu udává kWh?", ("Výkon", "Dobu", "Energii"), 2, "Po vynásobení výkonu dobou získáš energii."),
+        ),
+        related=("08", "28"),
+    ),
+    Lesson(
+        folder="APP03-fotonovy-kompas-a-spektroskop",
+        instrument="Fotonový kompas a spektroskop",
+        title="Jakou energii nese jeden foton?",
+        field="Elektromagnetické spektrum",
+        symbol="λ",
+        group="energie",
+        summary="Prozkoumej vztah mezi vlnovou délkou, frekvencí a energií od rádia k ultrafialovému záření.",
+        mission="Pro výstavu vybíráš tři příklady světelných zdrojů: infračervenou diodu, zelenou LED a ultrafialový zdroj. Návštěvníkovi vysvětli, který jednotlivý foton nese více energie a proč z toho ještě nepoznáme výkon zdroje.",
+        prediction="Jak se změní energie jednoho fotonu, když vlnovou délku zkrátíš na polovinu?",
+        goals=("Odečíst a porovnat frekvenci a energii fotonu v různých pásmech.", "Použít převrácenou úměrnost mezi λ a E.", "Rozlišit energii fotonu a celkový výkon záření."),
+        formula="c = λf    •    E = hf = hc / λ",
+        theory=(
+            ("Dva popisy záření", "Vlnová délka λ udává vzdálenost mezi sousedními body ve stejné fázi. Frekvence f říká, kolik kmitů proběhne za sekundu. Ve vakuu součin λf odpovídá rychlosti světla c."),
+            ("Co říká elektronvolt", "Energie jednotlivého fotonu je součin Planckovy konstanty h a frekvence. U světla je praktická jednotka eV, přibližně 1,602 × 10⁻¹⁹ J. Zářivý výkon zdroje závisí i na počtu fotonů vyslaných za sekundu."),
+        ),
+        experiments=(
+            Experiment("Tři zdroje ve stejném převodníku", "Ověřit, že poloviční λ znamená dvojnásobnou f i E.", "Obousměrný fotonový převodník",
+                ("U vlnové délky vyber nm, u frekvence THz a u energie eV.",
+                 "Zadej postupně 1 000, 500 a 250 nm. Odečti frekvenci a energii. U každého bodu na ose pojmenuj pásmo spektra.",
+                 "Porovnej poměr energií a frekvencí sousedních řádků a posuď svou předpověď."),
+                ("Frekvence (THz)", "Energie (eV)"), ("1 000 nm", "500 nm", "250 nm"),
+                "Vysvětli, co se stane s energií jednoho fotonu při každém kroku k poloviční λ.",
+                "Frekvence přibližně 300, 600, 1 200 THz. Energie přibližně 1,24, 2,48 a 4,96 eV."),
+            Experiment("Od přijímače ke světelnému čidlu", "Najít vlnovou délku z frekvence a porovnat pásma.", "Fotonový převodník a popis zdrojů a detektorů",
+                ("Přepni frekvenci na MHz a zadej 100. Vlnovou délku čti v m. V popisu pásma najdi příklad přijímače.",
+                 "Přepni frekvenci na THz a zadej 600. Vlnovou délku přepni na nm. Hledej příklad optického detektoru.",
+                 "Obě délky převeď na metry a spočítej jejich poměr. Popiš, proč jde o odlišné přístroje."),
+                ("Vlnová délka (m)", "Pásmo a příklad detektoru"), ("100 MHz", "600 THz"),
+                "Sestav dva popisky do výstavy. U každého spoj frekvenci, vlnovou délku a přístroj.",
+                "100 MHz odpovídá asi 3 m, 600 THz asi 5 × 10⁻⁷ m. Poměr je 6 milionů."),
+        ),
+        conclusion="Seřaď tři zdroje podle energie jednoho fotonu. Dolož pořadí čísly a vysvětli, proč z něj nelze seřadit zdroje podle výkonu.",
+        limit="Pásma spektra mají prakticky stanovené hranice a reálné zdroje mohou vyzařovat v širším rozsahu. Animace zobrazuje vlnu schematicky.",
+        challenge="Zvol pro výstavní štítek 2 eV. Převodníkem najdi příslušnou vlnovou délku a ověř odhad pomocí λ [nm] ≈ 1 240 / E [eV].",
+        quiz=(
+            Question("Který foton má ve vakuu největší energii?", ("1 000 nm", "500 nm", "250 nm"), 2, "Energie roste při klesající vlnové délce."),
+            Question("Co mají rádiová vlna a zelené světlo ve vakuu společné?", ("Frekvenci", "Rychlost šíření", "Vlnovou délku"), 1, "Ve vakuu se všechna elektromagnetická záření šíří rychlostí c."),
+        ),
+        related=("33", "35"),
+    ),
+    Lesson(
+        folder="APP04-materialova-laborator",
+        instrument="Materiálová laboratoř",
+        title="Co unese hladina a co pohltí teplo?",
+        field="Hustota, vztlak a kalorimetrie",
+        symbol="ρ",
+        group="mereni",
+        summary="Vyber materiál pro plovák a ověř, proč stejné množství různých látek vyžaduje odlišnou energii k ohřevu.",
+        mission="Pro školní jezírko vybíráš materiál plováku a pro čidlo tepelnou náplň. Údaje z katalogu ověř v modelové lázni a kalorimetru. Každou volbu zdůvodni jinou fyzikální veličinou.",
+        prediction="Co se stane s ledem ve vodě a v olivovém oleji? Který kilogram ohřeješ snáz, vodu, nebo hliník?",
+        goals=("Předpovědět plování ze srovnání hustot.", "Použít vztah Q = mcΔT pro ohřev bez změny skupenství.", "Doporučit materiál podle účelu a doložit volbu odečtem."),
+        formula="ρ = m / V    •    Fᵥ = ρₖVₚg    •    Q = mcΔT",
+        theory=(
+            ("Plovoucí těleso vytlačuje kapalinu", "Vztlak odpovídá tíze vytlačené kapaliny. V rovnici je ρₖ hustota kapaliny a Vₚ ponořený objem tělesa. U homogenního plovoucího tělesa podíl ponořeného objemu odpovídá poměru hustot tělesa a kapaliny."),
+            ("Ohřev závisí na materiálu", "Měrná tepelná kapacita c udává energii potřebnou k ohřátí jednoho kilogramu o 1 K. Při stejné hmotnosti a změně teploty spotřebuje víc energie látka s vyšší hodnotou c."),
+        ),
+        experiments=(
+            Experiment("Led na rozhraní", "Najít kapalinu, ve které led změní chování.", "Katalog látek a Archimédova zkušební lázeň",
+                ("Zvol led jako vzorek A a suché dubové dřevo jako vzorek B. V katalogu si poznamenej jejich hustoty.",
+                 "Ve zkušební lázni vyzkoušej postupně destilovanou vodu, olivový olej a ethanol. Po každé změně pozoruj oba vzorky.",
+                 "Zapiš plave/klesá. U ledu spočítej poměr jeho hustoty a hustoty kapaliny a najdi přechod přes hodnotu 1."),
+                ("Led", "Dubové dřevo"), ("Voda · 1 000 kg/m³", "Olivový olej · 915 kg/m³", "Ethanol · 789 kg/m³"),
+                "Doporuč z těchto vzorků materiál plováku a uveď důvod. Vysvětli hraniční výsledek ledu v oleji.",
+                "Dub plave ve všech třech. Led (917 kg/m³) modelově plave ve vodě a klesá v oleji i ethanolu."),
+            Experiment("Stejný ohřev tří materiálů", "Porovnat energii potřebnou na změnu teploty o 40 °C.", "Katalog a záložka Kalorimetrie",
+                ("Vol postupně vodu, hliník a měď jako vzorek A. U každého nastav 1 kg, 20 → 60 °C a stejný výkon 2 kW.",
+                 "Odečti celkovou energii a čas ohřevu. Z katalogu opiš měrnou tepelnou kapacitu pro příslušné skupenství.",
+                 "U jednoho materiálu vypočti Q ručně. Zkontroluj čas vztahem t = Q/P a zkontroluj převod jednotek."),
+                ("Energie (kJ)", "Čas (s)"), ("Voda", "Hliník", "Měď"),
+                "Seřaď materiály podle energie, kterou dokážou přijmout při stejném zvýšení teploty.",
+                "Přibližně 167,4 kJ pro vodu, 35,9 kJ pro hliník a 15,4 kJ pro měď."),
+        ),
+        conclusion="Doporuč materiál plováku a tepelnou náplň. Ke každé volbě doplň jednu naměřenou hodnotu nebo srovnání a uveď důležitý předpoklad.",
+        limit="Hustoty a měrné kapacity jsou modelové. U ledu a oleje vychází rozdíl jen asi 2 kg/m³, takže v reálném pokusu může záležet na teplotě, složení i bublinách. Kalorimetr neuvažuje ztráty.",
+        challenge="Zkus předvolbu Led −20 °C → pára 120 °C. Najdi úseky, kdy se dodává energie za přibližně stejné teploty, a vysvětli jejich původ.",
+        quiz=(
+            Question("Jak se podle modelu chová těleso o hustotě 720 kg/m³ ve vodě?", ("Plave a ponoří přibližně 72 % objemu", "Klesne ke dnu", "Plave zcela bez ponoření"), 0, "Poměr hustot tělesa a vody je 0,72, takže ponořená část odpovídá 72 % objemu."),
+            Question("Co se stane s potřebnou energií, když při stejném ohřevu zdvojnásobíš hmotnost?", ("Klesne na polovinu", "Zdvojnásobí se", "Zůstane stejná"), 1, "Při stejném c a ΔT roste Q přímo úměrně hmotnosti."),
+        ),
+        related=("12", "17", "18"),
+    ),
+    Lesson(
+        folder="APP05-vektorovy-kompas-a-kinematicky-pult",
+        instrument="Vektorový kompas a kinematický pult",
+        title="Proud unáší člun. Kam dopluje?",
+        field="Vektory a kinematika",
+        symbol="v⃗",
+        group="mereni",
+        summary="Sečti rychlost člunu s proudem a z grafů pohybu zjisti, co udělá stálé zrychlení.",
+        mission="Na mapě řeky míří příď přímo k protějšímu břehu. Pozorovatel na břehu sleduje jiný směr pohybu. Nejdřív zakresli správnou stopu a pak v kinematickém pultu porovnej záznamy rovnoměrného a zrychleného pohybu.",
+        prediction="Jak se změní směr a velikost výsledné rychlosti, když proud zesílí a člun stále míří přímo napříč?",
+        goals=("Sečíst dva vektory po složkách.", "Přečíst velikost a směr výsledného vektoru.", "Vysvětlit vztah mezi grafy s(t), v(t) a a(t)."),
+        formula="v⃗ = u⃗ + w⃗    •    v = v₀ + at    •    s = s₀ + v₀t + ½at²",
+        theory=(
+            ("Složky odpovídají směrům na mapě", "Ve zvolené mapě osa x míří po proudu a osa y přes řeku. Rychlost člunu vůči břehu je součet rychlosti vůči vodě a rychlosti vody vůči břehu. Složky sčítej samostatně."),
+            ("Graf zachytí rychlost změny", "Sklon grafu polohy je okamžitá rychlost a sklon grafu rychlosti je zrychlení. Při konstantním a je v(t) přímka a s(t) má kvadratický člen."),
+        ),
+        experiments=(
+            Experiment("Tři síly proudu", "Změřit výslednou rychlost při stejném příčném pohybu.", "Vektorový kompas, pole x a y pro oba vektory",
+                ("Vypni třetí vektor, pokud je zapnutý. Nastav vektor u na (0; 4) a vektor v nejprve na (0; 0). Jednotkou složek v této úloze je m/s.",
+                 "Měň jen složku x vektoru v na 0, 3 a 6. Odečti velikost a úhel výslednice od kladné osy x.",
+                 "Pro proud 3 m/s ručně vypočti velikost výslednice a porovnej se zobrazenou hodnotou."),
+                ("Velikost výslednice (m/s)", "Úhel od osy x (°)"), ("Proud 0 m/s", "Proud 3 m/s", "Proud 6 m/s"),
+                "Popiš, jak se mění směr a která složka zůstává stejná.",
+                "Očekávej 4,0, 5,0 a 7,2 m/s. Směrový úhel klesá z 90° přes 53° na 34°, příčná složka zůstává 4 m/s."),
+            Experiment("Poloha po čtyřech sekundách", "Při stejné počáteční rychlosti změnit pouze a.", "Kinematický pult",
+                ("Nastav s₀ = 0 m, v₀ = 2 m/s a čas 4 s. Nejprve zvol rovnoměrný pohyb, potom režim s konstantním zrychlením.",
+                 "Použij a = 0, 1 a 2 m/s². Odečti koncovou polohu a rychlost. Porovnej tvar grafů polohy a rychlosti.",
+                 "Pro a = 1 m/s² vypočti posunutí také z průměru počáteční a koncové rychlosti krát čas."),
+                ("Koncová poloha (m)", "Koncová rychlost (m/s)"), ("a = 0 m/s²", "a = 1 m/s²", "a = 2 m/s²"),
+                "Vysvětli, proč graf polohy se zrychlením mění sklon.",
+                "Po 4 s vychází poloha 8, 16 a 24 m a rychlost 2, 6 a 10 m/s."),
+        ),
+        conclusion="Napiš kapitánovi, proč příď a skutečný směr pohybu nemusí souhlasit. Doplň velikost a směr rychlosti pro proud 3 m/s. Popiš, jak by změnu rychlosti ukázal graf.",
+        limit="Proud v modelové úloze je stejný v celé řece a člun okamžitě drží zadanou rychlost vůči vodě. Kinematický pult předpokládá stálé zrychlení po zvolený čas.",
+        challenge="Řeka je široká 80 m. Ze složek rychlosti spočítej dobu přeplutí a posun po proudu při 3 m/s. Která ze složek určuje čas přeplutí?",
+        quiz=(
+            Question("Jaká je velikost výslednice kolmých složek 3 a 4 m/s?", ("7 m/s", "5 m/s", "1 m/s"), 1, "Pro kolmé složky platí Pythagorova věta."),
+            Question("Jak poznáš stálé nenulové zrychlení na grafu v(t)?", ("Vodorovná přímka", "Parabola", "Přímka s nenulovým sklonem"), 2, "Sklon grafu rychlosti je zrychlení."),
+        ),
+        related=("01", "04"),
+    ),
+    Lesson(
+        folder="APP06-teplotni-kompas-a-fazovy-teplomer",
+        instrument="Teplotní kompas a fázový teploměr",
+        title="Co o látce prozradí teplota?",
+        field="Skupenství a tepelné záření",
+        symbol="T",
+        group="energie",
+        summary="Převeď údaje z teploměru, sleduj skupenství vody a najdi maximum tepelného záření.",
+        mission="Na školní výstavě chceš spojit informace z běžného teploměru a z infračerveného čidla. Připrav vysvětlení, co ukazuje teplotní stupnice, a určuj, jak se s rostoucí teplotou změní záření tělesa.",
+        prediction="Posune se maximum tepelného záření při dvojnásobné teplotě v kelvinech k delším, nebo ke kratším vlnám?",
+        goals=("Převést stupně Celsia na kelviny a rozlišit teplotu od jejího rozdílu.", "Určit skupenství vody v modelu při daném tlaku.", "Použít Wienův posunovací zákon."),
+        formula="T [K] = t [°C] + 273,15    •    λₘₐₓT ≈ 2 898 µm·K",
+        theory=(
+            ("Teplota a stav látky", "Kelvin a stupeň Celsia mají stejně velký dílek stupnice. Posunutá je nula. Skupenství určuje vedle teploty také tlak. Trojný bod vody nastává při 273,16 K a výrazně nižším tlaku než běžný atmosférický tlak."),
+            ("Jak teplota mění spektrum", "Ideální černé těleso září v širokém pásmu. Maximum spektrálního rozdělení podle vlnové délky se s teplotou posouvá ke kratším vlnám. Do Wienova vztahu patří termodynamická teplota v K."),
+        ),
+        experiments=(
+            Experiment("Tři stavy vody", "Spojit změnu skupenství s údaji na dvou stupnicích.", "Souběžný odečet a tabulka Skupenství látek (101,3 kPa)",
+                ("Zadej −20 °C do pole Stupeň Celsia a odečti hodnotu v K. V tabulce najdi vodu a ověř skupenství.",
+                 "Stejně postupuj pro 20 a 120 °C. Udržuj tlak podle záhlaví tabulky.",
+                 "Porovnej rozdíl mezi −20 a 20 °C s rozdílem stejných odečtů v kelvinech."),
+                ("Teplota (K)", "Skupenství vody"), ("−20 °C", "20 °C", "120 °C"),
+                "Vysvětli rozdíl mezi převodem samotné teploty a převodem teplotního přírůstku.",
+                "253,15 K (pevné), 293,15 K (kapalné), 393,15 K (plynné). Rozdíl 40 °C odpovídá 40 K."),
+            Experiment("Kam se posune maximum?", "Najít poměr mezi teplotou a vlnovou délkou maxima.", "Pole Kelvin a panel Tepelné záření",
+                ("Zadej 1 000 K a odečti λ maxima. Převeď na µm, pokud aplikace použije jinou jednotku.",
+                 "Zopakuj totéž pro 2 000 K a 4 000 K. Pozoruj, jak se mění graf.",
+                 "Ke každému odečtu spočítej součin λₘₐₓT. Porovnej ho s konstantou z teorie."),
+                ("λ maxima (µm)", "Součin λₘₐₓT (µm·K)"), ("1 000 K", "2 000 K", "4 000 K"),
+                "Použij alespoň dvě hodnoty a rozhodni, jestli je posun přímo nebo nepřímo úměrný teplotě.",
+                "Přibližně 2,90, 1,45 a 0,724 µm. Při dvojnásobné termodynamické teplotě klesá vlnová délka maxima na polovinu."),
+        ),
+        conclusion="Vysvětli, jakým směrem se posouvá maximum při zahřívání a proč k výpočtu používáš K. Připoj dvojici odečtů z druhého pokusu.",
+        limit="Tabulka při pevném tlaku neposkytuje fázový diagram. Wienův vztah je zde použit pro ideální černé těleso. Skutečné povrchy mají různou emisivitu a mohou odrážet okolní záření.",
+        challenge="V části Tepelná roztažnost nastav ocelovou tyč délky 25 m a změnu z 0 na 40 °C. Odečti prodloužení a vysvětli účel mezery v dlouhé konstrukci.",
+        quiz=(
+            Question("Kolik kelvinů odpovídá zvýšení teploty o 10 °C?", ("10 K", "283,15 K", "263,15 K"), 0, "Stupnice mají stejně velký krok. Posun o 273,15 se týká absolutních hodnot na stupnici."),
+            Question("Jak se změní λ maxima, když teplota v K vzroste čtyřikrát?", ("Vzroste čtyřikrát", "Klesne na čtvrtinu", "Nezmění se"), 1, "Wienův zákon stanoví konstantní součin λₘₐₓT."),
+        ),
+        related=("16", "18", "43"),
+    ),
+    Lesson(
+        folder="APP07-akusticky-laboratorni-pult",
+        instrument="Akustický laboratorní pult",
+        title="Proč neladící struny pulzují?",
+        field="Zvuk, vlnová délka a rázy",
+        symbol="f",
+        group="energie",
+        summary="Porovnej délku zvukové vlny v různých prostředích a odhadni frekvenci rázů.",
+        mission="Dva hudebníci ladí stejný tón. Když hrají společně, zvuk střídavě zesiluje a slábne. Najdi souvislost mezi touto změnou a rozdílem frekvencí. Potom prozkoumej, jak se táž frekvence šíří v různých prostředích.",
+        prediction="Co se stane s rychlostí kolísání, když přiblížíš frekvence obou tónů k sobě?",
+        goals=("Spojit rychlost šíření, frekvenci a vlnovou délku.", "Rozpoznat rázy a odvodit jejich frekvenci.", "Odlišit výšku tónu od kolísání jeho amplitudy."),
+        formula="λ = c / f    •    fᵣ = |f₂ − f₁|    •    Tᵣ = 1 / fᵣ",
+        theory=(
+            ("Tón a prostředí", "Zdroj nastaví frekvenci f. Když se při stejné frekvenci změní rychlost šíření c, změní se vlnová délka. U zvuku se c mění s prostředím a jeho podmínkami."),
+            ("Jak vznikají rázy", "Dva blízké tóny se chvíli sčítají a chvíli částečně ruší. Obálka amplitudy má maxima v pravidelných intervalech. Počet maxim za sekundu odpovídá rozdílu frekvencí."),
+        ),
+        experiments=(
+            Experiment("Jeden tón ve třech médiích", "Porovnat λ při pevné frekvenci.", "Generátor a panel Podélné vlnění s volbou prostředí",
+                ("Nastav sinus a 440 Hz, režim rázů nech vypnutý. K práci s modelem zvuk pouštět nemusíš.",
+                 "Zvol vzduch při 20 °C, sladkou vodu a ocel. Opisuj údaj z panelu vybraného prostředí. Záhlaví aplikace uvádí λ ve vzduchu.",
+                 "Převeď všechny vlnové délky na metry a přepočítej je jako c/f."),
+                ("Rychlost (m/s)", "Vlnová délka (m)"), ("Vzduch · 20 °C", "Sladká voda", "Ocel"),
+                "Seřaď výsledky podle λ a vysvětli, proč zůstává stejná frekvence.",
+                "Vychází asi 0,78 m, 3,36 m a 11,59 m."),
+            Experiment("Ladění dvou tónů", "Změřit interval mezi maximy obálky pro různá Δf.", "Režim RÁZY / ZÁZNĚJE a osciloskop",
+                ("Ponech základní sinus 440 Hz a zapni rázy. Nastav Δf postupně 1, 2 a 4 Hz.",
+                 "Zapiš druhou frekvenci a vypočti Tᵣ. Pozoruj střídání zesílení v osciloskopu. Při poslechu začni s nízkou hlasitostí.",
+                 "U dvou nastavení porovnej pozorovaný rytmus s výpočtem. Při zpomaleném zobrazení porovnávej relativní rytmus, protože čas animace běží pomaleji."),
+                ("Druhý tón (Hz)", "Perioda rázů (s)"), ("Δf = 1 Hz", "Δf = 2 Hz", "Δf = 4 Hz"),
+                "Vysvětli, jak hudebník pozná, že se blíží stejnému naladění.",
+                "Druhý tón má 441, 442 a 444 Hz. Perioda rázů je 1, 0,5 a 0,25 s. Při dolaďování se maxima vzdalují."),
+        ),
+        conclusion="Popiš rozdíl mezi frekvencí obou tónů a frekvencí rázů. Navrhni, kterým směrem měnit druhý tón, je-li vyšší než 440 Hz.",
+        limit="Generátor a grafy pracují s ideálními tóny. V simulaci změna prostředí mění výpočet a animaci. Reproduktor dál přehrává zvuk do okolního vzduchu. Řízení hlasitosti neslouží jako kalibrovaný hlukoměr.",
+        challenge="Porovnej sinus a obdélník při jedné frekvenci. V FFT najdi další složky a vysvětli, proč slyšíš rozdílnou barvu tónu.",
+        quiz=(
+            Question("Kolikrát za sekundu zesílí rázy tónů 440 a 443 Hz?", ("3krát", "440krát", "883krát"), 0, "Frekvence rázů odpovídá rozdílu frekvencí, tedy 3 Hz."),
+            Question("Jak se při stejné frekvenci změní λ, když c vzroste?", ("Zkrátí se", "Prodlouží se", "Nezmění se"), 1, "Podle λ = c/f se s rostoucí rychlostí šíření vlnová délka prodlužuje."),
+        ),
+        related=("23", "25"),
+    ),
+    Lesson(
+        folder="APP08-ohmuv-multimetr-a-kalkulator-obvodu",
+        instrument="Multimetr a Ohmův kalkulátor obvodů",
+        title="Kudy a kolik proudu poteče?",
+        field="Napětí, odpor a elektrické obvody",
+        symbol="U",
+        group="energie",
+        summary="Změř proud při změně napětí a porovnej dva rezistory v sérii a paralelně.",
+        mission="Dostaneš dva stejné rezistory a modelový zdroj. Navrhni zapojení, které odebírá nejmenší proud, a výsledek dolož údaji ze schématu. Vyzkoušej si také, kam připojit voltmetr a ampérmetr.",
+        prediction="Při stejném napětí zdroje poteče větší celkový proud v sérii, nebo v paralelním obvodu?",
+        goals=("Vyzkoušet přímou úměrnost I a U u rezistoru.", "Porovnat ekvivalentní odpory a celkové proudy.", "Vybrat vhodné zapojení měřicího přístroje."),
+        formula="I = U / R    •    Rₛ = R₁ + R₂    •    1/Rₚ = 1/R₁ + 1/R₂",
+        theory=(
+            ("Rozdíl mezi sérií a větvemi", "V sérii protéká oběma rezistory stejný proud. Celkové napětí se rozdělí mezi oba prvky. V paralelním zapojení mají prvky stejné napětí a celkový proud je součet proudů větví."),
+            ("Jak číst obvod multimetrem", "Napětí je rozdíl potenciálů mezi dvěma body, takže voltmetr připoj paralelně. Proud měř v sérii s větví. Odpor se měří u obvodu bez napájení. Tady měříš na virtuálním zdroji."),
+        ),
+        experiments=(
+            Experiment("Proud při třech napětích", "Změnit U při stejném R a ověřit Ohmův vztah.", "Schéma Základní Zdroj + R₁",
+                ("Zvol jednoduchý obvod se sepnutým spínačem. Nastav R₁ = 100 Ω a napětí zdroje postupně 3, 6 a 9 V.",
+                 "Zapiš proud ze schématu. Převáděj na mA. Pokud měříš multimetrem, použij režim A= a měřicí místa pro měření proudu v sérii.",
+                 "U každého běhu vypočti U/I. Před dělením převeď proud na A."),
+                ("Proud (mA)", "U/I (Ω)"), ("3 V", "6 V", "9 V"),
+                "Odhadni proud při 12 V a vysvětli, proč ho lze získat z prvních tří hodnot.",
+                "Proudy jsou 30, 60 a 90 mA, U/I zůstává 100 Ω. Při 12 V vyjde 120 mA."),
+            Experiment("Dva rezistory ve dvou zapojeních", "Najít zapojení s nejmenším odběrem.", "Interaktivní schémata, volba topologie",
+                ("Nastav 6 V a R₁ = 100 Ω v jednoduchém obvodu. Zapiš celkový odpor a proud.",
+                 "Přepni na Sériové a nastav i R₂ = 100 Ω. Zopakuj v režimu Paralelní, pokaždé zkontroluj hodnoty.",
+                 "V sérii ověř napětí na jednotlivých rezistorech. Paralelně porovnej proud jednou větví s celkovým proudem."),
+                ("Ekvivalentní odpor (Ω)", "Celkový proud (mA)"), ("Jeden rezistor", "Dva sériově", "Dva paralelně"),
+                "Vysvětli, proč přidání druhého rezistoru jednou proud sníží a jindy zvýší.",
+                "Odpory 100, 200 a 50 Ω dávají 60, 30 a 120 mA. V sérii vyjdou na každém 3 V, paralelně každou větví protéká 60 mA."),
+        ),
+        conclusion="Doporuč zapojení s nejmenším odběrem. Uveď odpor a proud ve všech konfiguracích a označ místo, kde bys měřil/a celkový proud.",
+        limit="Simulace pracuje s ideálním napájením a rezistory. Při reálném měření se projeví vnitřní odpor zdroje, zahřívání a rozsah přístroje. Úlohy prováděj ve virtuálním obvodu.",
+        challenge="Pro stejné paralelní zapojení spočítej celkový příkon při 6 V a při 12 V. Použij P = UI a urč faktor růstu.",
+        quiz=(
+            Question("Které zapojení má nižší odpor než každý jednotlivý rezistor?", ("Sériové", "Paralelní", "Obě"), 1, "Připojením paralelní větve přibude cesta pro proud."),
+            Question("Jak připojíš voltmetr k rezistoru?", ("Sériově s rezistorem", "Místo zdroje", "Mezi oba vývody rezistoru"), 2, "Voltmetr porovnává potenciály na obou koncích rezistoru."),
+        ),
+        related=("27", "28"),
+    ),
+    Lesson(
+        folder="APP09-moderni-fyzikalni-orloj",
+        instrument="Moderní fyzikální orloj",
+        title="Jedna chvíle, různé hodiny",
+        field="Časová pásma a fáze Měsíce",
+        symbol="t",
+        group="vesmir",
+        summary="Naplánuj pozorování ve třech městech a sleduj, jak se mění osvětlená část Měsíce.",
+        mission="Školy v Praze, Londýně a Tokiu plánují společný večer o obloze. Musí mluvit o témže okamžiku a počítat s různým místním časem. Připrav časový rozpis a další pozorování Měsíce v odstupu jednoho a dvou týdnů.",
+        prediction="Mají Praha a Tokio ve stejném okamžiku nejen jiné hodiny, ale i jinou fázi Měsíce?",
+        goals=("Porovnat místní časy pomocí odchylek od UTC.", "Zachytit změnu fáze Měsíce v modelu.", "Rozlišit denní rotaci Země a cyklus měsíčních fází."),
+        formula="místní čas = UTC + posun pásma    •    cyklus fází ≈ 29,5 dne",
+        theory=(
+            ("Časový údaj závisí na místě", "Země se otáčí a sluneční poledne nastává na různých polednících v různou dobu. Občanská časová pásma mají správní hranice a místní čas se může sezonně posouvat."),
+            ("Proč se mění osvětlená část", "Slunce běžně osvětluje polovinu Měsíce. Z pohledu Země vidíme různé podíly této osvětlené poloviny podle vzájemné polohy Země, Slunce a Měsíce. Stín Země do běžného cyklu fází nevstupuje."),
+        ),
+        experiments=(
+            Experiment("Hodiny kolem světa", "Spočítat místní časy pro jediný okamžik.", "Pauza a Světová města a časová pásma",
+                ("Stiskni Teď a pozastav běh orloje. Zapiš datum. Pro Londýn, Prahu a Tokio čti hodiny i zobrazený posun od UTC.",
+                 "Od každého místního času odečti příslušný posun, a pokud překročíš půlnoc, uprav datum. Všechny výsledky mají popisovat tentýž okamžik UTC.",
+                 "Přepni mezi městy, aniž posuneš čas. Zkontroluj údaj o fázi Měsíce."),
+                ("Místní čas a datum", "Posun od UTC"), ("Londýn", "Praha / Opava", "Tokio"),
+                "Připrav rozpis a vysvětli, proč někdy vyjde v různých městech jiné datum.",
+                "Jednotlivé odečty závisí na okamžiku pokusu. Rozdíly odpovídají právě zobrazeným posunům pásma. Fáze se pouhou volbou města nezmění."),
+            Experiment("Dva týdny s Měsícem", "Sledovat fázi do přibližně poloviny synodického cyklu.", "Pauza, tlačítko +1 den a panel Fáze Měsíce",
+                ("Ponech orloj v pauze a pro výchozí den zapiš fázi a procento osvětlené části.",
+                 "Sedmkrát stiskni +1 den, znovu odečti fázi i osvětlení. Potom přidej dalších sedm dní.",
+                 "Porovnej krajní polohy Měsíce v nákresu. Popiš, zda osvětlení v průběhu období jen rostlo, jen klesalo, nebo se trend změnil."),
+                ("Fáze", "Osvětlená část (%)"), ("Výchozí den", "Po 7 dnech", "Po 14 dnech"),
+                "Spoj sled změn s tím, že se geometrie změní přibližně na opačnou za polovinu cyklu.",
+                "Výsledky závisejí na startu. Po 14 dnech je měsíční fáze přibližně opačná, například z okolí novu se posune do okolí úplňku."),
+        ),
+        conclusion="Připrav časový rozpis pro tři města a krátkou předpověď, co se stane s fází Měsíce za týden. Dolož předpověď odečty a rozliš fázi od místní viditelnosti nad obzorem.",
+        limit="Astronomická vizualizace zjednodušuje dráhy a proporce. Předpověď skutečné viditelnosti závisí i na poloze Měsíce nad obzorem, pozorovacím místě a počasí.",
+        challenge="Posuň orloj o jeden den a porovnej změnu fáze s posunem o měsíc. Proč občanský měsíc nebývá shodný s dobou mezi dvěma stejnými fázemi?",
+        quiz=(
+            Question("Když zvolíš jiné město a nezměníš okamžik, co se může změnit?", ("Místní čas", "Skutečná poloha Měsíce na jeho dráze", "Fáze z novu na úplněk"), 0, "Posun časového pásma přepíše místní čas, zatímco geometrie soustavy zůstane stejná."),
+            Question("Co je hlavní příčinou pravidelného střídání fází?", ("Stín Země na Měsíci každý týden", "Měnící se poloha Měsíce vzhledem k Zemi a Slunci", "Střídání ročních období"), 1, "Země pozoruje různý podíl Sluncem osvětlené poloviny Měsíce."),
+        ),
+        related=("42",),
+    ),
+    Lesson(
+        folder="APP10-meritko-vesmiru-a-delky",
+        instrument="Měřítko vesmíru a komparátor délek",
+        title="Od atomu k dráze Země",
+        field="Řády velikosti a délky ve vesmíru",
+        symbol="10ˣ",
+        group="vesmir",
+        summary="Převeď délky na společnou jednotku a zjisti, kolika násobky a řády se liší.",
+        mission="Pro výstavu se snažíš na jeden panel vměstnat atom i vzdálenost Země od Slunce. Vyzkoušej, co se ztratí na lineární stupnici, a připrav srovnání na stupnici logaritmické.",
+        prediction="Která dvojice se liší o více řádů: Země a vzdálenost Země–Měsíc, nebo atom a Země?",
+        goals=("Převést astronomické i mikroskopické délky na metry.", "Vyjádřit srovnání poměrem i rozdílem řádů.", "Zvolit vhodný popisek pro průměr a pro vzdálenost."),
+        formula="poměr = Lₓ / Lᵧ    •    rozdíl řádů = log₁₀(Lₓ / Lᵧ)",
+        theory=(
+            ("Stejný krok na logaritmické ose", "Přechod z 1 na 10 m a z 1 na 10 km představuje na logaritmické ose stejný krok. Jde o desetkrát větší délku. Číslo před mocninou deseti se při přesném výpočtu poměru rovněž projeví."),
+            ("Jaký rozměr vlastně srovnáváš", "Průměr tělesa, poloměr dráhy i vzdálenost dvou těles mají rozměr délky. Každý číselný údaj potřebuje popisek. Jednotka AU je vhodná pro rozměry Sluneční soustavy, nanometr pro atomární měřítko."),
+        ),
+        experiments=(
+            Experiment("Kolik Zemí mezi Zemí a Měsícem?", "Určit poměr skutečných délek.", "Komparátor délek, volby Objekt X a Objekt Y",
+                ("Pro první běh zvol jako X vzdálenost Země–Měsíc a jako Y průměr Země. Zapiš poměr X/Y a rozdíl řádů.",
+                 "Pro druhý běh zvol 1 AU jako X a vzdálenost Země–Měsíc jako Y. Pro třetí běh ponech 1 AU a zvol průměr Země.",
+                 "Vynásob první dva poměry a porovnej s třetím. U řádů místo násobení ověř součet."),
+                ("Poměr X/Y", "Rozdíl řádů"), ("Země–Měsíc / průměr Země", "1 AU / Země–Měsíc", "1 AU / průměr Země"),
+                "Vytvoř analogii. Kdyby měla Země na modelu průměr 1 cm, kam umístíš střed Měsíce a jak dlouhá bude 1 AU?",
+                "Poměry vycházejí asi 30, 389 a 11 700. V modelu odpovídají asi 30 cm k Měsíci a 117 m pro 1 AU."),
+            Experiment("Měřítko, na které oko nestačí", "Převést délky a zjistit, co se na lineární ose ztratí.", "Převodník jednotek délky a logaritmický průzor",
+                ("Zadej 0,106 nm (modelový průměr atomu vodíku) a výsledek převeď na metry. Zapiš číslo vědeckým zápisem.",
+                 "Podobně převeď 1 cm a 12 742 km. Najdi všechny tři oblasti na logaritmické stupnici nebo pomocí nejbližších předvoleb.",
+                 "Vypočti poměr průměru Země a atomu. Představ si, kde by obě hodnoty ležely na lineární ose od nuly k průměru Země."),
+                ("Délka (m)", "Exponent ve vědeckém zápisu"), ("0,106 nm", "1 cm", "12 742 km"),
+                "Vysvětli na hodnotě poměru, proč je logaritmická stupnice pro výstavu užitečná.",
+                "1,06 × 10⁻¹⁰ m, 1 × 10⁻² m, 1,2742 × 10⁷ m. Mezi atomem a Zemí je asi 17 řádů."),
+        ),
+        conclusion="Navrhni tři body na panelu a ke každému napiš, co délka znamená. Přidej jedno srovnání v násobcích a jedno v řádech.",
+        limit="Rozměr atomu závisí na zvoleném modelu a velikost dráhy na tom, kterou vzdálenost uvádíš. Obrázky v průzoru ilustrují typické rozměry. Velikost kresby na obrazovce odpovídá zvolené vizualizaci.",
+        challenge="Převeď 1 světelný rok na km. Z délky dráhy a rychlosti světla vysvětli, proč světelný rok i přes název vyjadřuje délku.",
+        quiz=(
+            Question("Kolik řádů dělí dvě délky v poměru 1 000 : 1?", ("1", "3", "100"), 1, "Tisíc je 10³. Každý řád představuje jeden faktor deset."),
+            Question("Kolik metrů má jeden nanometr?", ("10⁻⁶ m", "10⁹ m", "10⁻⁹ m"), 2, "Předpona nano znamená miliardtinu základní jednotky."),
+        ),
+        related=("42", "44"),
+    ),
+)

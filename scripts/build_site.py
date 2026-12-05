@@ -10,6 +10,9 @@ import shutil
 from urllib.parse import quote
 from pathlib import Path
 
+from assistant_lessons import GROUPS, LESSONS, Lesson
+from assistant_pages import lesson_groups, render_lesson
+
 ROOT = Path(__file__).resolve().parents[1]
 
 CHAPTERS = (
@@ -31,139 +34,6 @@ CHAPTERS = (
      "description": "Spektrální čáry, radioaktivní přeměny, energie jádra i využití záření."},
     {"number": "09", "title": "Vesmír a gravitace", "field": "Astrofyzika", "symbol": "✦",
      "description": "Relativita, oběžné dráhy, život hvězd a stopy po vzdálených galaxiích."},
-)
-
-ASSISTANTS = (
-    {
-        "folder": "APP01-tlak-v-atmosfere-a-kapalinach",
-        "match": "Barometr",
-        "name": "Barometr a hloubkoměr",
-        "field": "Tlak · atmosféra · kapaliny",
-        "symbol": "p",
-        "summary": "Sleduj, jak se mění tlak při výstupu do atmosféry i sestupu pod hladinu.",
-        "relation": "p = F / S  ·  Δp = ρgh  ·  p(h) ≈ p₀e^(−h/H)",
-        "idea": "Tlak je síla rozložená na plochu. V klidné kapalině roste s hloubkou; v atmosféře se mění s výškou a hustotou vzduchu.",
-        "question": "Jaký rozdíl ukáže přístroj, když se přesuneš ze dna příkopu na jeho hladinu?",
-        "steps": ["Nastav výšku nebo hloubku a pozoruj změnu tlaku.", "Porovnej hodnotu v Pa, hPa nebo jiné jednotce.", "Vysvětli, zda čteš absolutní tlak, nebo rozdíl vůči okolí."],
-        "limit": "Výpočet používá zjednodušený model atmosféry a klidné kapaliny. Nezachycuje počasí, proudění ani místní změny hustoty.",
-    },
-    {
-        "folder": "APP02-kapesni-metrologicky-atlas",
-        "match": "Kapesní metrologický atlas",
-        "name": "Kapesní metrologický atlas",
-        "field": "Měření · soustava SI",
-        "symbol": "SI",
-        "summary": "Převáděj jednotky, prozkoumávej konstanty a sleduj, jak jsou fyzikální veličiny svázané.",
-        "relation": "7 základních jednotek SI  ·  c = 299 792 458 m·s⁻¹  ·  h = 6,626 070 15 × 10⁻³⁴ J·s",
-        "idea": "Jednotka říká, jakou měřicí stupnicí vyjadřujeme veličinu. Odvozené jednotky vznikají skládáním základních, například 1 N = 1 kg·m·s⁻².",
-        "question": "Které základní jednotky se skrývají v joulu, pascalu nebo wattu?",
-        "steps": ["Vyber veličinu nebo konstantu a nejprve odhadni její řád.", "Převeď hodnotu mezi předponami či jednotkovými soustavami.", "Zkontroluj rozměrovou skladbu výsledku."],
-        "limit": "Konstanty a převody jsou referenční hodnoty; počet zobrazených číslic není totéž co nejistota konkrétního měření.",
-    },
-    {
-        "folder": "APP03-fotonovy-kompas-a-spektroskop",
-        "match": "Fotonový kompas",
-        "name": "Fotonový kompas a spektroskop",
-        "field": "Elektromagnetické vlnění",
-        "symbol": "λ",
-        "summary": "Procházej elektromagnetickým spektrem a porovnávej vlnovou délku, frekvenci i energii fotonu.",
-        "relation": "c = λf  ·  E = hf = hc / λ",
-        "idea": "Ve vakuu mají všechny elektromagnetické vlny rychlost světla. Kratší vlnová délka znamená vyšší frekvenci a větší energii jednoho fotonu.",
-        "question": "Kolikrát se změní energie fotonu, když se vlnová délka zkrátí na polovinu?",
-        "steps": ["Posuň se od rádiových vln k viditelnému světlu a záření gama.", "Porovnej frekvenci a energii při několika vlnových délkách.", "Vyber typ záření a zjisti jeho zdroj, detektor i využití."],
-        "limit": "Spektrum je spojité; názvy pásem jsou užitečné oblasti, ne fyzikální přepážky. Interaktivní zobrazení samo neměří skutečné záření.",
-    },
-    {
-        "folder": "APP04-materialova-laborator",
-        "match": "Materiálová laboratoř",
-        "name": "Materiálová laboratoř",
-        "field": "Vlastnosti látek",
-        "symbol": "ρ",
-        "summary": "Porovnávej hustotu, hmotnost, vztlak i tepelné vlastnosti různých materiálů.",
-        "relation": "ρ = m / V  ·  Fᵥ = ρₖVₚg  ·  Q = mcΔT",
-        "idea": "Hustota popisuje, kolik hmotnosti připadá na jednotku objemu. Vztlak závisí na objemu vytlačené kapaliny; ohřev zase na hmotnosti, měrné tepelné kapacitě a změně teploty.",
-        "question": "Který vzorek bude plavat a kolik energie potřebuje k zahřátí o stejný počet stupňů?",
-        "steps": ["Vyber materiál a změň hmotnost nebo objem vzorku.", "Porovnej výsledek s hustotou okolní kapaliny.", "Ověř tepelnou bilanci nebo skupenskou energii."],
-        "limit": "Tabulkové vlastnosti jsou přibližné a závisí na teplotě, čistotě i skupenství. Model nepopisuje všechny materiály a podmínky.",
-    },
-    {
-        "folder": "APP05-vektorovy-kompas-a-kinematicky-pult",
-        "match": "Vektorový kompas",
-        "name": "Vektorový kompas a kinematický pult",
-        "field": "Vektory · kinematika",
-        "symbol": "v⃗",
-        "summary": "Rozkládej vektory, převáděj souřadnice a sleduj pohyb pomocí grafů a rovnic.",
-        "relation": "x = r cos φ  ·  y = r sin φ  ·  v = Δs / Δt",
-        "idea": "Vektor má velikost i směr. Kinematika popisuje, jak se poloha mění v čase; sama o sobě neurčuje příčinu pohybu.",
-        "question": "Jak se změní složky rychlosti, když tentýž vektor popíšeš v jiné soustavě souřadnic?",
-        "steps": ["Přesuň vektor nebo změň jeho velikost a směr.", "Porovnej kartézské a polární souřadnice i výslednici.", "Sleduj grafy s(t), v(t) a a(t) a popiš jejich význam."],
-        "limit": "Grafy vycházejí z idealizovaného modelu a zvolených počátečních podmínek; neobsahují měřicí šum ani odpor prostředí, pokud je aplikace výslovně nezapne.",
-    },
-    {
-        "folder": "APP06-teplotni-kompas-a-fazovy-teplomer",
-        "match": "Fázový teploměr",
-        "name": "Teplotní kompas a fázový teploměr",
-        "field": "Teplota · termodynamika",
-        "symbol": "T",
-        "summary": "Převáděj teplotní stupnice a zkoumej skupenské přeměny i tepelné záření.",
-        "relation": "T(K) = t(°C) + 273,15  ·  Q = mcΔT  ·  λₘₐₓT ≈ 2,898 × 10⁻³ m·K",
-        "idea": "Teplota souvisí s mikroskopickým pohybem částic, zatímco teplo je energie předávaná mezi tělesy. Při změně skupenství může látka přijímat energii bez růstu teploty.",
-        "question": "Proč se při tání dodává teplo, i když teploměr během přeměny téměř stojí?",
-        "steps": ["Přepni mezi teplotními stupnicemi a porovnej stejný stav.", "Sleduj, kdy energie mění teplotu a kdy skupenství.", "Změň teplotu zářiče a pozoruj posun maxima spektra."],
-        "limit": "Vztahy pro ideální zářič a fázové přeměny jsou modely. Skutečné látky mají tepelné ztráty a vlastnosti závislé na tlaku i složení.",
-    },
-    {
-        "folder": "APP07-akusticky-laboratorni-pult",
-        "match": "Akustický laboratorní pult",
-        "name": "Zvukový syntezátor a akustický ladič",
-        "field": "Zvuk · vlnění",
-        "symbol": "f",
-        "summary": "Vytvářej tóny, porovnávej frekvence a zkoumej spektrum i hladinu zvuku.",
-        "relation": "λ = c / f  ·  fᵣ = |f₁ − f₂|  ·  L = 10 log₁₀(I / I₀)",
-        "idea": "Výška tónu souvisí s frekvencí, barva zvuku s jeho spektrálním složením a hlasitost s intenzitou. Decibelová stupnice je logaritmická.",
-        "question": "Co uslyšíš, když spojíš dva tóny s téměř stejnou frekvencí?",
-        "steps": ["Spusť tón a měň jeho frekvenci i tvar vlny.", "Porovnej základní tón s harmonickými složkami.", "Zkus dva blízké tóny a sleduj vznik rázů."],
-        "limit": "Počítačový reproduktor nemusí přesně přehrát celé slyšitelné pásmo. Číselná hladina není kalibrované měření skutečné hlasitosti v místnosti.",
-    },
-    {
-        "folder": "APP08-ohmuv-multimetr-a-kalkulator-obvodu",
-        "match": "Ohmův kalkulátor",
-        "name": "Multimetr a Ohmův kalkulátor obvodů",
-        "field": "Elektřina · obvody",
-        "symbol": "U",
-        "summary": "Propojuj napětí, proud a odpor, čti schémata a ověřuj zapojení rezistorů.",
-        "relation": "U = RI  ·  P = UI  ·  Rₛ = ΣR  ·  1/Rₚ = Σ(1/R)",
-        "idea": "Napětí vyjadřuje rozdíl elektrických potenciálů, proud tok náboje a odpor omezení proudu. U ideálního rezistoru jsou napětí a proud přímo úměrné.",
-        "question": "Jak se změní proud, když při stejném odporu zdvojnásobíš napětí?",
-        "steps": ["Nastav dvě známé veličiny a dopočítej třetí.", "Sestav sériové nebo paralelní zapojení a porovnej ekvivalentní odpor.", "Při práci s reálným multimetrem měř napětí paralelně a proud sériově."],
-        "limit": "Ohmův zákon platí pro ohmické prvky v daném rozsahu. Simulace nechrání před chybným zapojením skutečného přístroje ani neudává reálnou přesnost.",
-    },
-    {
-        "folder": "APP09-moderni-fyzikalni-orloj",
-        "match": "Moderní fyzikální orloj",
-        "name": "Moderní fyzikální orloj",
-        "field": "Čas · Země · vesmír",
-        "symbol": "t",
-        "summary": "Propojuj kalendáře, časová pásma, fáze Měsíce, roční období a kosmické časové škály.",
-        "relation": "1 den ≈ 24 h  ·  oběh Země ≈ 1 rok  ·  synodický měsíc ≈ 29,5 dne",
-        "idea": "Den souvisí s rotací Země, rok s jejím oběhem kolem Slunce a fáze Měsíce s měnící se geometrií Slunce–Země–Měsíc. Roční období způsobuje sklon zemské osy.",
-        "question": "Proč mají dvě místa na Zemi současně odlišný místní čas a proč se během roku mění délka dne?",
-        "steps": ["Změň datum a porovnej kalendářní systémy.", "Vyber města v různých časových pásmech.", "Sleduj fázi Měsíce, osvětlení Země a časovou škálu."],
-        "limit": "Kalendářní a astronomické cykly se neskládají do přesných celých dnů; kalendáře používají pravidla vyrovnání. Vizualizace zjednodušuje měřítka a oběžné dráhy.",
-    },
-    {
-        "folder": "APP10-meritko-vesmiru-a-delky",
-        "match": "Komparátor délek",
-        "name": "Měřítko vesmíru a komparátor délek",
-        "field": "Rozměry · kosmologie",
-        "symbol": "10ˣ",
-        "summary": "Přecházej od mikrosvěta ke galaxiím a porovnávej délky přes mnoho řádů velikosti.",
-        "relation": "log₁₀(L₂ / L₁)  ·  pozorovatelný vesmír ≈ 8,8 × 10²⁶ m",
-        "idea": "Logaritmická osa zachovává poměr, nikoli rozdíl: stejně dlouhý krok může znamenat desetinásobnou změnu na libovolném měřítku.",
-        "question": "Kolik řádů velikosti dělí atomové jádro od Země nebo pozorovatelného vesmíru?",
-        "steps": ["Vyber objekt z mikrosvěta, běžného života nebo kosmu.", "Přepni měřítko a přečti mocninu deseti.", "Porovnej dva objekty poměrem jejich délek."],
-        "limit": "Rozměry částic a hranice pozorovatelného vesmíru jsou modelové či odvozené hodnoty s nejistotou. Grafické měřítko není lineární.",
-    },
 )
 
 MATERIAL_LEADS = {
@@ -215,25 +85,21 @@ def discover_lessons() -> dict[str, list[dict[str, str]]]:
     return result
 
 
-def discover_assistants() -> list[dict[str, str]]:
-    apps: list[dict[str, str]] = []
-    for data in ASSISTANTS:
-        folder = ROOT / "00" / data["folder"]
+def discover_assistants() -> tuple[Lesson, ...]:
+    for lesson in LESSONS:
+        folder = ROOT / "00" / lesson.folder
         application = folder / "aplikace.html"
         if not application.is_file():
             raise SystemExit(f"Chybí aplikace v podsložce {folder.relative_to(ROOT)}.")
-        source = application.read_text(encoding="utf-8-sig")
-        match = re.search(r"<title[^>]*>(.*?)</title>", source, re.I | re.S)
-        original_title = text_only(match.group(1)) if match else data["name"]
-        apps.append({
-            **data,
-            "title": original_title,
-            "href": f"00/{data['folder']}/index.html",
-        })
-    return apps
+    return LESSONS
 
 
-def shared_head(title: str, description: str, prefix: str = "") -> str:
+def shared_head(
+    title: str, description: str, prefix: str = "", *, assistants: bool = False, lesson: bool = False
+) -> str:
+    assets = f'  <link rel="stylesheet" href="{prefix}assets/assistant.css">\n' if assistants else ""
+    if lesson:
+        assets += f'  <script src="{prefix}assets/assistant.js" defer></script>\n'
     return f"""<!doctype html>
 <html lang="cs">
 <head>
@@ -244,7 +110,7 @@ def shared_head(title: str, description: str, prefix: str = "") -> str:
   <title>{html.escape(title)} | Virtuální fyzikální laboratoř</title>
   <link rel="stylesheet" href="{prefix}assets/portal.css">
   <script src="{prefix}assets/portal.js" defer></script>
-</head>"""
+{assets}</head>"""
 
 
 def chapter_card(chapter: dict[str, str], lessons: list[dict[str, str]]) -> str:
@@ -259,23 +125,14 @@ def chapter_card(chapter: dict[str, str], lessons: list[dict[str, str]]) -> str:
       </a>"""
 
 
-def assistant_card(app: dict[str, str], href: str) -> str:
-    return f"""
-      <a class="assistant-card" href="{href}">
-        <span class="assistant-card-top"><span>{html.escape(app['field'])}</span><span>{app['folder'][:5]}</span></span>
-        <span class="assistant-symbol" aria-hidden="true">{html.escape(app['symbol'])}</span>
-        <span class="assistant-card-name">{html.escape(app['name'])}</span>
-        <span class="assistant-card-summary">{html.escape(app['summary'])}</span>
-        <span class="assistant-card-bottom">Otevřít pomůcku <span aria-hidden="true">↗</span></span>
-      </a>"""
-
-
-def home_lesson_item(chapter: dict[str, str], lesson: dict[str, str]) -> str:
-    search = f"{chapter['title']} {chapter['field']} LAB {lesson['number']} {lesson['title']}"
+def home_lesson_item(
+    chapter: dict[str, str], lesson: dict[str, str], number_prefix: str = "LAB"
+) -> str:
+    search = f"{chapter['title']} {chapter['field']} {number_prefix} {lesson['number']} {lesson['title']}"
     return f"""
       <li data-search-item data-search="{html.escape(search, quote=True)}">
         <a class="search-result" href="{lesson['href']}">
-          <span class="search-result-number">LAB {lesson['number']}</span>
+          <span class="search-result-number">{number_prefix} {lesson['number']}</span>
           <span class="search-result-title">{html.escape(lesson['title'])}</span>
           <span class="search-result-chapter">{html.escape(chapter['title'])}</span>
           <span aria-hidden="true" class="search-result-arrow">↗</span>
@@ -285,7 +142,7 @@ def home_lesson_item(chapter: dict[str, str], lesson: dict[str, str]) -> str:
 
 def render_home(
     lessons_by_chapter: dict[str, list[dict[str, str]]],
-    assistants: list[dict[str, str]],
+    assistants: tuple[Lesson, ...],
 ) -> str:
     total = sum(len(items) for items in lessons_by_chapter.values())
     cards = "".join(chapter_card(c, lessons_by_chapter[c["number"]]) for c in CHAPTERS)
@@ -294,11 +151,13 @@ def render_home(
         for chapter in CHAPTERS
         for lesson in lessons_by_chapter[chapter["number"]]
     )
-    assistant_cards = "".join(
-        assistant_card(app, app["href"]) for app in assistants
-    )
+    results += "".join(home_lesson_item(
+        {"title": "Svět kolem nás", "field": f"{app.field} {app.instrument} {app.summary}"},
+        {"number": app.folder[3:5], "title": app.title, "href": f"00/{app.folder}/index.html"},
+        number_prefix="APP",
+    ) for app in assistants)
     description = f"Vstupní portál do virtuální fyzikální laboratoře: {len(CHAPTERS)} oblastí a {total} interaktivních výukových lekcí."
-    return f"""{shared_head("Virtuální fyzikální laboratoř", description)}
+    return f"""{shared_head("Virtuální fyzikální laboratoř", description, assistants=True)}
 <body data-page="home">
   <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
   <header class="site-header">
@@ -306,7 +165,7 @@ def render_home(
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="13" stroke="currentColor" stroke-width="1.5"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(-32 20 20)" stroke="currentColor" stroke-width="1.5"/><circle cx="33" cy="12" r="3" fill="currentColor"/></svg></span>
       <span><strong>VIRTUÁLNÍ</strong><small>FYZIKÁLNÍ LABORATOŘ</small></span>
     </a>
-    <nav class="site-nav" aria-label="Hlavní navigace"><a href="#kapitoly">Kapitoly</a><a href="#hledat">Najít lekci</a></nav>
+    <nav class="site-nav lab-site-nav" aria-label="Hlavní navigace"><a href="#kapitoly">Kapitoly</a><a href="#svet-kolem-nas">Svět kolem nás</a><a href="#hledat">Najít lekci</a></nav>
   </header>
   <main id="obsah">
     <section class="home-hero">
@@ -348,18 +207,17 @@ def render_home(
       <div class="chapter-grid">{cards}
       </div>
     </section>
-    <section class="assistant-section" id="svet-kolem-nas">
-      <div class="section-heading">
-        <div><p class="eyebrow">MALÉ NÁSTROJE · VELKÉ SOUVISLOSTI</p><h2>Svět kolem nás</h2><p class="assistant-subtitle">Interaktivní pomocníci</p></div>
-        <p>Od tlaku pod hladinou po měřítko vesmíru: deset samostatných laboratoří k rychlému zkoumání i výpočtům.</p>
+    <section class="assistant-section" id="svet-kolem-nas" aria-labelledby="svet-nadpis">
+      <div class="assistant-section-head">
+        <div><h2 id="svet-nadpis">Svět kolem nás</h2><p class="assistant-subtitle">Interaktivní pomocníci</p></div>
+        <div><p>Proč neladící struny pulzují? Co ukáže hloubkoměr pod vodou? V každé z deseti lekcí si otázku ověříš dvěma pokusy v aplikaci.</p>
+        <a class="button button-quiet" href="00/index.html">Otevřít katalog lekcí <span aria-hidden="true">→</span></a></div>
       </div>
-      <div class="assistant-grid">{assistant_cards}
-      </div>
-      <a class="assistant-directory-link" href="00/index.html">Otevřít přehled všech pomocníků <span aria-hidden="true">↗</span></a>
+{lesson_groups(assistants, "00/")}
     </section>
     <section class="search-section" id="hledat">
       <div class="search-copy"><p class="eyebrow">MÁŠ KONKRÉTNÍ OTÁZKU?</p><h2>Najdi svou lekci</h2><p>Hledej podle tématu, čísla laboratoře nebo fyzikální oblasti.</p></div>
-      <label class="search-box"><span aria-hidden="true">⌕</span><input id="lesson-search" type="search" placeholder="např. rezonance, tlak, LAB 27…" autocomplete="off" aria-controls="home-results"></label>
+      <label class="search-box"><span aria-hidden="true">⌕</span><input id="lesson-search" type="search" aria-label="Hledat lekci" placeholder="např. rezonance, tlak, LAB 27…" autocomplete="off" aria-controls="home-results"></label>
       <div class="search-panel" id="home-results" hidden>
         <div class="search-panel-head"><span id="search-count" aria-live="polite"></span><span>Vyber lekci a začni zkoumat <span aria-hidden="true">↗</span></span></div>
         <ul class="search-results">{results}
@@ -373,87 +231,41 @@ def render_home(
 </html>"""
 
 
-def render_assistant_catalog(assistants: list[dict[str, str]]) -> str:
-    cards = "".join(
-        assistant_card(app, f"{app['folder']}/index.html") for app in assistants
+def assistant_header(prefix: str, in_catalog: bool = False) -> str:
+    current = (
+        '<span class="lab-crumb" aria-current="page">Svět kolem nás</span>' if in_catalog
+        else '<a href="../index.html">Svět kolem nás</a>'
     )
-    return f"""{shared_head("Svět kolem nás: Interaktivní pomocníci", "Deset interaktivních fyzikálních pomůcek pro měření, převody, modelování a objevování.", "../")}
+    return f"""
+  <header class="site-header">
+    <a class="brand" href="{prefix}index.html" aria-label="Virtuální fyzikální laboratoř – úvod">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="13" stroke="currentColor" stroke-width="1.5"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(-32 20 20)" stroke="currentColor" stroke-width="1.5"/><circle cx="33" cy="12" r="3" fill="currentColor"/></svg></span>
+      <span><strong>VIRTUÁLNÍ</strong><small>FYZIKÁLNÍ LABORATOŘ</small></span>
+    </a>
+    <nav class="site-nav lab-site-nav" aria-label="Drobečková navigace"><a href="{prefix}index.html">Domů</a>{current}</nav>
+  </header>"""
+
+
+def render_assistant_catalog(assistants: tuple[Lesson, ...]) -> str:
+    topics = "".join(f'<a href="#temata-{group}">{html.escape(label)}</a>' for group, label in GROUPS)
+    title = "Svět kolem nás"
+    description = "Deset lekcí se simulacemi, pokusy, záznamy měření a ověřením porozumění."
+    return f"""{shared_head(title, description, "../", assistants=True)}
 <body data-page="assistant-catalog">
-  <a class="skip-link" href="#pomucky">Přeskočit na pomůcky</a>
-  <header class="site-header">
-    <a class="brand" href="../" aria-label="Virtuální fyzikální laboratoř – úvod">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="13" stroke="currentColor" stroke-width="1.5"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(-32 20 20)" stroke="currentColor" stroke-width="1.5"/><circle cx="33" cy="12" r="3" fill="currentColor"/></svg></span>
-      <span><strong>VIRTUÁLNÍ</strong><small>FYZIKÁLNÍ LABORATOŘ</small></span>
-    </a>
-    <nav class="site-nav" aria-label="Drobečková navigace"><a href="../">Domů</a><span aria-hidden="true">/</span><span>Interaktivní pomocníci</span></nav>
-  </header>
-  <main id="pomucky">
-    <section class="assistant-directory-hero">
-      <p class="eyebrow">SVĚT KOLEM NÁS</p><h1>Interaktivní pomocníci</h1>
-      <p class="hero-lede">Prohlédni si fyzikální nástroje, vyber si otázku a rovnou měň hodnoty v aplikaci.</p>
-      <div class="chapter-facts"><span><strong>{len(assistants):02d}</strong> samostatných aplikací</span><span><strong>10</strong> oblastí každodenní i kosmické fyziky</span></div>
+  <a class="skip-link" href="#pomucky">Přeskočit na výběr lekcí</a>
+{assistant_header("../", in_catalog=True)}
+  <main class="assistant-catalog">
+    <header class="assistant-section-head">
+      <div><h1>{title}</h1><p class="assistant-subtitle">Interaktivní pomocníci</p></div>
+      <p class="hero-lede">{description} Zvol otázku, vyslov předpověď a porovnej ji s tím, co ukáže přístroj.</p>
+    </header>
+    <nav class="lab-jump catalog-jump" aria-label="Témata v katalogu">{topics}</nav>
+    <section id="pomucky" aria-labelledby="vyber-lekce">
+      <h2 id="vyber-lekce">Vyber si lekci</h2>
+{lesson_groups(assistants)}
     </section>
-    <section class="assistant-directory-grid">{cards}</section>
-    <a class="back-link" href="../"><span aria-hidden="true">←</span> Zpět na hlavní portál</a>
   </main>
-  <footer class="site-footer"><a class="brand brand-small" href="../"><span class="brand-mark" aria-hidden="true">φ</span><span><strong>VIRTUÁLNÍ</strong><small>FYZIKÁLNÍ LABORATOŘ</small></span></a><p>Svět kolem nás · Interaktivní pomocníci</p><span>Virtuální fyzikální laboratoř</span></footer>
-</body>
-</html>"""
-
-
-def render_assistant_page(app: dict[str, str]) -> str:
-    steps = "".join(
-        f'<li><span class="assistant-step-number">{index:02d}</span><span>{html.escape(step)}</span></li>'
-        for index, step in enumerate(app["steps"], start=1)
-    )
-    title = html.escape(app["name"])
-    head = shared_head(app["name"], app["summary"], "../../")
-    head = head.replace(
-        "</head>",
-        '<link rel="stylesheet" href="../../assets/assistant.css">\n'
-        '<script src="../../assets/assistant.js" defer></script>\n</head>',
-    )
-    return f"""{head}
-<body data-page="assistant">
-  <a class="skip-link" href="#aplikace">Přeskočit k aplikaci</a>
-  <header class="site-header">
-    <a class="brand" href="../../" aria-label="Virtuální fyzikální laboratoř – úvod">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="13" stroke="currentColor" stroke-width="1.5"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(-32 20 20)" stroke="currentColor" stroke-width="1.5"/><circle cx="33" cy="12" r="3" fill="currentColor"/></svg></span>
-      <span><strong>VIRTUÁLNÍ</strong><small>FYZIKÁLNÍ LABORATOŘ</small></span>
-    </a>
-    <nav class="site-nav" aria-label="Drobečková navigace"><a href="../../">Domů</a><span aria-hidden="true">/</span><a href="../index.html">Interaktivní pomocníci</a></nav>
-  </header>
-  <main>
-    <section class="assistant-page-hero">
-      <p class="eyebrow">SVĚT KOLEM NÁS <span class="eyebrow-divider">/</span> {app['folder'][:5]}</p>
-      <h1>{title}</h1>
-      <p class="hero-lede">{html.escape(app['summary'])}</p>
-      <div class="assistant-topic">{html.escape(app['field'])}</div>
-    </section>
-    <section class="assistant-context" aria-label="Fyzikální souvislosti">
-      <article class="assistant-info-card formula-card"><p class="eyebrow">VZTAH PRO BADATELE</p><p class="assistant-formula"><code>{html.escape(app['relation'])}</code></p></article>
-      <article class="assistant-info-card"><p class="eyebrow">DŮLEŽITÁ SOUVISLOST</p><p>{html.escape(app['idea'])}</p></article>
-      <article class="assistant-info-card question-card"><p class="eyebrow">ZKUS NEJDŘÍV ODHAD</p><p>{html.escape(app['question'])}</p></article>
-    </section>
-    <section class="assistant-steps">
-      <div><p class="eyebrow">BADATELSKÝ POSTUP</p><h2>Nejdřív předpověď, potom pokus</h2></div>
-      <ol>{steps}</ol>
-    </section>
-    <section class="assistant-workspace" id="aplikace">
-      <div class="assistant-workspace-head">
-        <div><p class="eyebrow">INTERAKTIVNÍ APLIKACE</p><h2>Otevři přístrojovou desku</h2></div>
-        <a class="button button-primary" href="aplikace.html" target="_blank" rel="noopener">Otevřít samostatně <span aria-hidden="true">↗</span></a>
-      </div>
-      <iframe class="assistant-frame" id="assistant-frame" src="aplikace.html" title="{title} — interaktivní aplikace" loading="lazy" allow="fullscreen"></iframe>
-      <p class="assistant-frame-note">Aplikace běží přímo v prohlížeči. Pokud se nenačte nebo potřebuješ větší pracovní plochu, otevři ji samostatně.</p>
-    </section>
-    <section class="assistant-takeaway">
-      <div><p class="eyebrow">CO SI ODNÉST</p><h2>Model pomáhá přemýšlet. Měření rozhoduje.</h2></div>
-      <p>{html.escape(app['limit'])}</p>
-    </section>
-    <a class="back-link" href="../index.html"><span aria-hidden="true">←</span> Zpět na všechny interaktivní pomocníky</a>
-  </main>
-  <footer class="site-footer"><a class="brand brand-small" href="../../"><span class="brand-mark" aria-hidden="true">φ</span><span><strong>VIRTUÁLNÍ</strong><small>FYZIKÁLNÍ LABORATOŘ</small></span></a><p>{title}</p><a href="../index.html">Interaktivní pomocníci</a></footer>
+  <footer class="site-footer"><p>{title}</p><a href="../index.html#svet-kolem-nas">Zpět na hlavní portál</a></footer>
 </body>
 </html>"""
 
@@ -696,17 +508,23 @@ def ensure_lesson_navigation(lesson_dir: Path) -> None:
 def ensure_assistant_source_navigation(app_dir: Path) -> None:
     application = app_dir / "aplikace.html"
     source = application.read_text(encoding="utf-8")
-    if "global-app-nav" not in source:
+    nav = (
+        '<nav class="global-lab-nav global-app-nav" aria-label="Navigace projektu">'
+        '<a class="global-lab-home" href="../../index.html" target="_top">'
+        '<span class="global-lab-mark" aria-hidden="true">φ</span>'
+        '<span>Virtuální fyzikální laboratoř</span></a>'
+        '<div class="global-app-links">'
+        '<a class="global-lab-chapter" href="index.html" target="_top">'
+        '<span aria-hidden="true">←</span> Zpět k lekci</a>'
+        '<a class="global-lab-chapter" href="../index.html" target="_top">Svět kolem nás</a>'
+        '</div></nav>'
+    )
+    existing = re.search(r'<nav class="global-lab-nav global-app-nav"[^>]*>.*?</nav>', source, re.S)
+    if existing:
+        source = source[:existing.start()] + nav + source[existing.end():]
+    else:
         body = re.search(r"<body\b[^>]*>", source, re.I)
         if body:
-            nav = (
-                '<nav class="global-lab-nav global-app-nav" aria-label="Navigace projektu">'
-                '<a class="global-lab-home" href="../../index.html" target="_top">'
-                '<span class="global-lab-mark" aria-hidden="true">φ</span>'
-                '<span>Virtuální fyzikální laboratoř</span></a>'
-                '<a class="global-lab-chapter" href="../index.html" target="_top">'
-                '<span aria-hidden="true">←</span> Pomocníci</a></nav>'
-            )
             source = source[:body.end()] + nav + source[body.end():]
     if "lab-navigation.css" not in source:
         source = source.replace(
@@ -748,11 +566,18 @@ def main() -> None:
     (ROOT / "00" / "index.html").write_text(
         render_assistant_catalog(assistants), encoding="utf-8"
     )
-    for app in assistants:
-        app_dir = ROOT / "00" / app["folder"]
+    lessons_by_number = {
+        lesson["number"]: lesson for lessons in lessons_by_chapter.values() for lesson in lessons
+    }
+    for index, app in enumerate(assistants, start=1):
+        app_dir = ROOT / "00" / app.folder
         ensure_assistant_source_navigation(app_dir)
+        head = shared_head(app.title, app.summary, "../../", assistants=True, lesson=True)
+        related = [lessons_by_number[number] for number in app.related]
+        next_lesson = assistants[index] if index < len(assistants) else None
         (app_dir / "index.html").write_text(
-            render_assistant_page(app), encoding="utf-8"
+            render_lesson(app, head, assistant_header("../../"), related, next_lesson),
+            encoding="utf-8",
         )
     for chapter in CHAPTERS:
         (ROOT / chapter["number"] / "index.html").write_text(

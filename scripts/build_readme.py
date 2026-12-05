@@ -93,17 +93,17 @@ def build_readme() -> str:
     lines += [
         "## Svět kolem nás · Interaktivní pomocníci",
         "",
-        "Deset samostatných aplikací nabízí bezpečné prostředí pro zkoumání fyzikálních vztahů. U každé najdeš stručný výklad, otázku k ověření a doporučený postup práce.",
+        "Deset lekcí vychází z otázek z běžného života. Každá obsahuje aplikaci, dva pokusy, záznam měření, ověření porozumění a odkazy na související laboratorní lekce.",
         "",
         f"[Otevřít katalog interaktivních pomocníků]({PAGES}00/)",
         "",
-        "| Pomocník | Co můžeš zkoumat | Vstup |",
+        "| Lekce | Co můžeš zkoumat | Nástroj |",
         "|---|---|---|",
     ]
     for app in apps:
-        app_url = f"{PAGES}00/{app['folder']}/"
+        app_url = f"{PAGES}00/{app.folder}/"
         lines.append(
-            f"| **{markdown_safe(app['name'])}** | {markdown_safe(app['summary'])} | [Otevřít aplikaci]({app_url}) |"
+            f"| [{markdown_safe(app.title)}]({app_url}) | {markdown_safe(app.summary)} | {markdown_safe(app.instrument)} |"
         )
 
     lines += [

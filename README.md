@@ -142,22 +142,22 @@ Vyber oblast a otevři libovolnou lekci. Každá kapitola má vlastní vstupní 
 
 ## Svět kolem nás · Interaktivní pomocníci
 
-Deset samostatných aplikací nabízí bezpečné prostředí pro zkoumání fyzikálních vztahů. U každé najdeš stručný výklad, otázku k ověření a doporučený postup práce.
+Deset lekcí vychází z otázek z běžného života. Každá obsahuje aplikaci, dva pokusy, záznam měření, ověření porozumění a odkazy na související laboratorní lekce.
 
 [Otevřít katalog interaktivních pomocníků](https://sspu-opava.github.io/physics-lab/00/)
 
-| Pomocník | Co můžeš zkoumat | Vstup |
+| Lekce | Co můžeš zkoumat | Nástroj |
 |---|---|---|
-| **Barometr a hloubkoměr** | Sleduj, jak se mění tlak při výstupu do atmosféry i sestupu pod hladinu. | [Otevřít aplikaci](https://sspu-opava.github.io/physics-lab/00/APP01-tlak-v-atmosfere-a-kapalinach/) |
-| **Kapesní metrologický atlas** | Převáděj jednotky, prozkoumávej konstanty a sleduj, jak jsou fyzikální veličiny svázané. | [Otevřít aplikaci](https://sspu-opava.github.io/physics-lab/00/APP02-kapesni-metrologicky-atlas/) |
-| **Fotonový kompas a spektroskop** | Procházej elektromagnetickým spektrem a porovnávej vlnovou délku, frekvenci i energii fotonu. | [Otevřít aplikaci](https://sspu-opava.github.io/physics-lab/00/APP03-fotonovy-kompas-a-spektroskop/) |
-| **Materiálová laboratoř** | Porovnávej hustotu, hmotnost, vztlak i tepelné vlastnosti různých materiálů. | [Otevřít aplikaci](https://sspu-opava.github.io/physics-lab/00/APP04-materialova-laborator/) |
-| **Vektorový kompas a kinematický pult** | Rozkládej vektory, převáděj souřadnice a sleduj pohyb pomocí grafů a rovnic. | [Otevřít aplikaci](https://sspu-opava.github.io/physics-lab/00/APP05-vektorovy-kompas-a-kinematicky-pult/) |
-| **Teplotní kompas a fázový teploměr** | Převáděj teplotní stupnice a zkoumej skupenské přeměny i tepelné záření. | [Otevřít aplikaci](https://sspu-opava.github.io/physics-lab/00/APP06-teplotni-kompas-a-fazovy-teplomer/) |
-| **Zvukový syntezátor a akustický ladič** | Vytvářej tóny, porovnávej frekvence a zkoumej spektrum i hladinu zvuku. | [Otevřít aplikaci](https://sspu-opava.github.io/physics-lab/00/APP07-akusticky-laboratorni-pult/) |
-| **Multimetr a Ohmův kalkulátor obvodů** | Propojuj napětí, proud a odpor, čti schémata a ověřuj zapojení rezistorů. | [Otevřít aplikaci](https://sspu-opava.github.io/physics-lab/00/APP08-ohmuv-multimetr-a-kalkulator-obvodu/) |
-| **Moderní fyzikální orloj** | Propojuj kalendáře, časová pásma, fáze Měsíce, roční období a kosmické časové škály. | [Otevřít aplikaci](https://sspu-opava.github.io/physics-lab/00/APP09-moderni-fyzikalni-orloj/) |
-| **Měřítko vesmíru a komparátor délek** | Přecházej od mikrosvěta ke galaxiím a porovnávej délky přes mnoho řádů velikosti. | [Otevřít aplikaci](https://sspu-opava.github.io/physics-lab/00/APP10-meritko-vesmiru-a-delky/) |
+| [Kolik přidá deset metrů vody?](https://sspu-opava.github.io/physics-lab/00/APP01-tlak-v-atmosfere-a-kapalinach/) | Porovnej tlak na horách a pod hladinou a rozliš absolutní tlak od přetlaku. | Barometr a hloubkoměr |
+| [Stejná veličina, jiné číslo](https://sspu-opava.github.io/physics-lab/00/APP02-kapesni-metrologicky-atlas/) | Sjednoť rychlosti a spotřebu energie z různých měřicích přístrojů a ověř převody výpočtem. | Kapesní metrologický atlas |
+| [Jakou energii nese jeden foton?](https://sspu-opava.github.io/physics-lab/00/APP03-fotonovy-kompas-a-spektroskop/) | Prozkoumej vztah mezi vlnovou délkou, frekvencí a energií od rádia k ultrafialovému záření. | Fotonový kompas a spektroskop |
+| [Co unese hladina a co pohltí teplo?](https://sspu-opava.github.io/physics-lab/00/APP04-materialova-laborator/) | Vyber materiál pro plovák a ověř, proč stejné množství různých látek vyžaduje odlišnou energii k ohřevu. | Materiálová laboratoř |
+| [Proud unáší člun. Kam dopluje?](https://sspu-opava.github.io/physics-lab/00/APP05-vektorovy-kompas-a-kinematicky-pult/) | Sečti rychlost člunu s proudem a z grafů pohybu zjisti, co udělá stálé zrychlení. | Vektorový kompas a kinematický pult |
+| [Co o látce prozradí teplota?](https://sspu-opava.github.io/physics-lab/00/APP06-teplotni-kompas-a-fazovy-teplomer/) | Převeď údaje z teploměru, sleduj skupenství vody a najdi maximum tepelného záření. | Teplotní kompas a fázový teploměr |
+| [Proč neladící struny pulzují?](https://sspu-opava.github.io/physics-lab/00/APP07-akusticky-laboratorni-pult/) | Porovnej délku zvukové vlny v různých prostředích a odhadni frekvenci rázů. | Akustický laboratorní pult |
+| [Kudy a kolik proudu poteče?](https://sspu-opava.github.io/physics-lab/00/APP08-ohmuv-multimetr-a-kalkulator-obvodu/) | Změř proud při změně napětí a porovnej dva rezistory v sérii a paralelně. | Multimetr a Ohmův kalkulátor obvodů |
+| [Jedna chvíle, různé hodiny](https://sspu-opava.github.io/physics-lab/00/APP09-moderni-fyzikalni-orloj/) | Naplánuj pozorování ve třech městech a sleduj, jak se mění osvětlená část Měsíce. | Moderní fyzikální orloj |
+| [Od atomu k dráze Země](https://sspu-opava.github.io/physics-lab/00/APP10-meritko-vesmiru-a-delky/) | Převeď délky na společnou jednotku a zjisti, kolika násobky a řády se liší. | Měřítko vesmíru a komparátor délek |
 
 ## Jak je projekt uspořádaný
 

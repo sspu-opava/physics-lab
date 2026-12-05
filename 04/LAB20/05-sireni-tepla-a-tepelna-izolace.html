@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Šíření tepla a tepelná izolace – Návrh pasivního domu</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js (v4) pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX pro matematickou sazbu fyzikálních vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro plynulé ovládání myší i na dotykové tabuli */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    input[type="range"]:disabled::-webkit-slider-thumb {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ LIŠTA: NÁZEV MISE, PŘEPÍNAČ 3 BADATELSKÝCH MISÍ A PŘÍBĚH -->
+  <header class="bg-gradient-to-r from-slate-950 via-slate-900 to-sky-950 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center shrink-0 text-amber-300 shadow-inner">
+            <!-- SVG ikona řezu domem a tepelného toku -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1v-9.5z" />
+              <path stroke-linecap="round" d="M7 14h10m0 0l-2.5-2m2.5 2l-2.5 2" class="text-rose-400" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                Termika a molekulová fyzika • Experiment #5
+              </span>
+              <span class="text-xs text-slate-400 font-mono">P = λ·S·ΔT / d • R = d / λ • U = 1 / R_celk</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white mt-0.5">
+              Šíření tepla a tepelná izolace – Návrh pasivního domu
+            </h1>
+            <p class="text-xs sm:text-sm text-sky-200/85">
+              Fourierův zákon vedení tepla, tepelný odpor vícevrstvé stěny a energetické úspory budov
+            </p>
+          </div>
+        </div>
+
+        <!-- Rychlý odkaz na teoretický přehled a badatelský úkol -->
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="#theoryAndTaskSection"
+            class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs sm:text-sm transition-all">
+            📖 Teorie a úkol pro žáky ↓
+          </a>
+        </div>
+      </div>
+
+      <!-- Motivační příběh architekta -->
+      <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-extrabold shrink-0">
+            PŘÍBĚH Z PRAXE
+          </span>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Architekt navrhuje zateplení obvodové zdi staršího cihlového domu, aby v zimním období minimalizoval tepelné ztráty a náklady na vytápění. Porovnává různé tloušťky a druhy izolantů a hledá optimální tloušťku zateplení, při které se tepelný tok stěnou sníží <strong>alespoň na čtvrtinu (úspora &ge; 75 %)</strong> a splní požadavek na pasivní dům (<strong>U &le; 0,15 W/(m²·K)</strong>).
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-700 shrink-0 text-slate-300">
+          <div>Cíl úspory: <strong class="text-emerald-300">&ge; 75 % (1/4 P<sub>před</sub>)</strong></div>
+          <div>Pasivní dům: <strong class="text-sky-300">U &le; 0,15 W/(m²·K)</strong></div>
+        </div>
+      </div>
+
+      <!-- Přepínač 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-sky-400 bg-sky-500/15 transition-all shadow">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-300">Mise 1: Cihlový dům a EPS 16 cm</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/25 text-sky-200">Úspora 92,4 %</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            Plná cihla d₁ = 30 cm (λ₁ = 0,80) + EPS d₂ = 16 cm (λ₂ = 0,035), t<sub>in</sub> = 21 °C, t<sub>out</sub> = &minus;5 °C, S = 120 m².
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/85 hover:bg-slate-800 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-300">Mise 2: Standard pasivního domu</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">U &le; 0,15</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            Pórobeton d₁ = 30 cm (λ₁ = 0,14) + minerální vata (λ₂ = 0,038), t<sub>in</sub> = 21 °C, t<sub>out</sub> = &minus;10 °C, S = 140 m². Najdi min. d₂ (<strong>18 cm</strong>)!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/85 hover:bg-slate-800 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-300">Mise 3: Porovnání izolantů na betonu</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-200">PIR vs. Dřevovlákno</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            Železobeton d₁ = 25 cm (λ₁ = 1,40), t<sub>in</sub> = 22 °C, t<sub>out</sub> = &minus;8 °C, S = 100 m². Porovnej PIR (0,022) a dřevovlákno (0,045) při 14 cm.
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA (DVOUSLOUPCOVÉ ROZVRŽENÍ) -->
+  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- 3 & 4. LEVÝ SLOUPEC (8 sloupců): INTERAKTIVNÍ HTML5 CANVAS + ŽIVÉ GRAFY CHART.JS -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta plátna s legendou -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold">
+                Architektonický řez obvodovou stěnou (Interiér → Zdivo → Izolace → Exteriér)
+              </span>
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-slate-600">
+                <span class="w-3 h-0.5 bg-rose-600 inline-block"></span> Profil teploty t(x)
+              </span>
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-slate-600">
+                <span class="w-3 h-1 rounded bg-amber-500 inline-block"></span> Tepelný tok P
+              </span>
+            </div>
+
+            <div class="text-xs font-mono text-slate-500">
+              Rozdíl teplot &Delta;T = <strong id="canvasDeltaT" class="text-slate-800">26,0 K</strong>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas (60 FPS, HiDPI) -->
+          <div class="canvas-container bg-slate-900">
+            <canvas id="wallCanvas" class="block w-full h-[430px] sm:h-[480px] lg:h-[510px]"></canvas>
+          </div>
+
+          <!-- INFORMAČNÍ LIŠTA PŘÍMO POD PLÁTNEM S KLÍČOVÝMI UKAZATELI A ODZNAKY -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Tepelný tok P</div>
+              <div class="text-sm sm:text-base font-extrabold text-rose-800 mt-0.5"><span id="hudP">631</span> <span class="text-xs font-normal text-slate-500">W</span></div>
+              <div class="text-[10px] text-slate-400">(<span id="hudPKw">0,63</span> kW)</div>
+            </div>
+
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Bez izolace P<sub>před</sub></div>
+              <div class="text-sm sm:text-base font-bold text-slate-700 mt-0.5"><span id="hudPPre">8 320</span> <span class="text-xs font-normal text-slate-500">W</span></div>
+              <div class="text-[10px] text-slate-400">(<span id="hudPPreKw">8,32</span> kW)</div>
+            </div>
+
+            <div class="p-2.5 text-center" id="hudSavingsBox">
+              <div class="text-[10px] uppercase tracking-wider font-sans font-bold opacity-80">Úspora tepla</div>
+              <div class="text-sm sm:text-base font-extrabold mt-0.5"><span id="hudSavingsPct">92,4</span> <span class="text-xs font-normal">%</span></div>
+              <div class="text-[10px] font-bold" id="hudSavingsBadge">✓ SNÍŽENO POD 1/4</div>
+            </div>
+
+            <div class="p-2.5 text-center" id="hudUBox">
+              <div class="text-[10px] uppercase tracking-wider font-sans font-bold opacity-80">Prostup tepla U</div>
+              <div class="text-sm sm:text-base font-extrabold mt-0.5"><span id="hudU">0,202</span> <span class="text-xs font-normal">W/(m²·K)</span></div>
+              <div class="text-[10px] font-bold" id="hudPassiveBadge">STANDARDNÍ ZATEPLENÍ</div>
+            </div>
+
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-amber-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Roční úspora</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="hudSavedCzk">174 446</span> <span class="text-[11px] font-normal">Kč/rok</span></div>
+              <div class="text-[10px] text-amber-700"><span id="hudSavedKwh">38 766</span> kWh/rok</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. ŽIVÉ GRAFY (Chart.js) POD PLÁTNEM SE 2 ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Teplotní profil stěnou t(x)
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Průběh teploty (°C) napříč vrstvami stěny od interiéru (x = 0 cm) přes rozhraní zdivo/izolace až po exteriér
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center gap-1">
+                <button type="button" data-chart="profile" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all">
+                  Teplotní profil stěnou t(x)
+                </button>
+                <button type="button" data-chart="thickness" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                  Vliv tloušťky izolace P(d₂) a úspora
+                </button>
+              </div>
+
+              <button id="btnClearGhost" type="button"
+                class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-semibold text-xs">
+                Smazat uloženou
+              </button>
+            </div>
+          </div>
+
+          <div id="ghostLegendBar" class="hidden px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
+            Uložená referenční křivka (čárkovaně): <strong id="ghostLabelText" class="font-mono text-indigo-700"></strong>
+          </div>
+
+          <div class="w-full h-64 relative">
+            <canvas id="thermalWallChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. PRAVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PRVKY SIMULACE -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+              <span>Parametry stěny a prostředí</span>
+            </h2>
+            <button id="btnSaveGhost" type="button"
+              class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-xs transition-all">
+              + Uložit křivku pro porovnání
+            </button>
+          </div>
+
+          <!-- 1. Vnitřní teplota t_in (15 až 26 °C, krok 0,5 °C) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderTin" class="font-semibold text-slate-700">Vnitřní teplota v místnosti t<sub>in</sub></label>
+              <div class="flex items-center gap-1">
+                <input id="inputTin" type="number" min="15" max="26" step="0.5" value="21.0"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg text-rose-700" />
+                <span class="text-xs text-slate-500 w-6">°C</span>
+              </div>
+            </div>
+            <input id="sliderTin" type="range" min="15" max="26" step="0.5" value="21.0" class="w-full" />
+          </div>
+
+          <!-- 2. Venkovní zimní teplota t_out (-25 až +10 °C, krok 0,5 °C) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderTout" class="font-semibold text-slate-700">Venkovní zimní teplota t<sub>out</sub></label>
+              <div class="flex items-center gap-1">
+                <input id="inputTout" type="number" min="-25" max="10" step="0.5" value="-5.0"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg text-sky-700" />
+                <span class="text-xs text-slate-500 w-6">°C</span>
+              </div>
+            </div>
+            <input id="sliderTout" type="range" min="-25" max="10" step="0.5" value="-5.0" class="w-full" />
+          </div>
+
+          <!-- 3. Plocha obvodové stěny S (40 až 250 m^2, krok 5 m^2) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderArea" class="font-semibold text-slate-700">Plocha obvodové stěny S</label>
+              <div class="flex items-center gap-1">
+                <input id="inputArea" type="number" min="40" max="250" step="5" value="120"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">m²</span>
+              </div>
+            </div>
+            <input id="sliderArea" type="range" min="40" max="250" step="5" value="120" class="w-full" />
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 4. Materiál nosného zdiva + tloušťka d1 (10 až 60 cm, krok 1 cm) -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="selectWallMat" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Nosné zdivo</label>
+              <span class="text-[11px] font-mono font-bold text-slate-800">λ₁ = <span id="lblLambda1">0,80</span> W/(m·K)</span>
+            </div>
+
+            <select id="selectWallMat"
+              class="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+              <option value="brick" selected>Plná pálená cihla (λ = 0,80 W/(m·K))</option>
+              <option value="concrete">Železobeton (λ = 1,40 W/(m·K))</option>
+              <option value="ytong">Pórobeton Ytong (λ = 0,14 W/(m·K))</option>
+              <option value="wood">Dřevo smrk (λ = 0,13 W/(m·K))</option>
+            </select>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderD1" class="font-semibold text-slate-700">Tloušťka nosného zdiva d₁</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputD1" type="number" min="10" max="60" step="1" value="30"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-slate-300 bg-white rounded-lg" />
+                  <span class="text-slate-500 w-6">cm</span>
+                </div>
+              </div>
+              <input id="sliderD1" type="range" min="10" max="60" step="1" value="30" class="w-full" />
+              <div class="text-right text-[11px] font-mono text-slate-500">
+                Tepelný odpor zdiva R₁: <strong id="lblR1" class="text-slate-800">0,375</strong> m²·K/W
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Druh tepelné izolace + tloušťka d2 (0 až 36 cm, krok 1 cm) -->
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="selectInsMat" class="text-xs font-extrabold uppercase tracking-wider text-amber-950">2. Tepelná izolace</label>
+              <span class="text-[11px] font-mono font-bold text-amber-900">λ₂ = <span id="lblLambda2">0,035</span> W/(m·K)</span>
+            </div>
+
+            <select id="selectInsMat"
+              class="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-amber-300 rounded-lg text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              <option value="none">Bez izolace (d₂ = 0 cm)</option>
+              <option value="eps" selected>Pěnový polystyren EPS (λ = 0,035 W/(m·K))</option>
+              <option value="wool">Minerální vata (λ = 0,038 W/(m·K))</option>
+              <option value="woodfiber">Dřevovláknitá deska (λ = 0,045 W/(m·K))</option>
+              <option value="pir">PIR/PUR deska (λ = 0,022 W/(m·K))</option>
+            </select>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderD2" class="font-semibold text-slate-700">Tloušťka izolační vrstvy d₂</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputD2" type="number" min="0" max="36" step="1" value="16"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-amber-300 bg-white rounded-lg" />
+                  <span class="text-slate-500 w-6">cm</span>
+                </div>
+              </div>
+              <input id="sliderD2" type="range" min="0" max="36" step="1" value="16" class="w-full" />
+              <div class="flex justify-between text-[11px] font-mono text-amber-900">
+                <span>Odpor R₂: <strong id="lblR2">4,571</strong> m²·K/W</span>
+                <span>Rozhraní t₁₂: <strong id="lblT12">+19,0 °C</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Roční topná sezóna a cena energie -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label for="inputDays" class="block text-[11px] font-semibold text-slate-600 mb-1">Topná sezóna [dní/rok]</label>
+              <input id="inputDays" type="number" min="90" max="300" step="5" value="210"
+                class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-slate-50 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label for="inputEnergyPrice" class="block text-[11px] font-semibold text-slate-600 mb-1">Cena energie [Kč/kWh]</label>
+              <input id="inputEnergyPrice" type="number" min="1" max="15" step="0.1" value="4.50"
+                class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-slate-50 border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <!-- 7. Přepínače zobrazení na plátně -->
+          <div class="pt-2 border-t border-slate-100 space-y-2 text-xs font-semibold text-slate-700">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="chkShowTempCurve" type="checkbox" checked class="w-4 h-4 rounded accent-rose-600" />
+              <span>Zobrazit teplotní křivku t(x) přes řez stěny</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="chkShowHeatFlow" type="checkbox" checked class="w-4 h-4 rounded accent-amber-500" />
+              <span>Zobrazit animovaný tok tepelné energie</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="chkShowThermalGrad" type="checkbox" checked class="w-4 h-4 rounded accent-sky-600" />
+              <span>Zobrazit termovizní barevný přechod</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 5. INTERAKTIVNÍ KALKULAČKA (2 REŽIMY) + TEORETICKÝ ZÁKLAD A BADATELSKÝ ÚKOL -->
+    <section id="theoryAndTaskSection" class="space-y-5">
+      <!-- Interaktivní dvourežimová kalkulačka -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300 font-mono font-bold">
+              ∑
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">Fyzikální kalkulačka tepelného toku a izolace</h2>
+              <p class="text-xs text-slate-400">Vypočítej odpor R, součinitel U a roční úsporu nebo navrhni minimální tloušťku izolace d₂</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex flex-wrap items-center gap-1">
+            <button id="tabCalcA" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+              Režim A: Výpočet tepelného toku, odporu R a roční úspory
+            </button>
+            <button id="tabCalcB" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+              Režim B: Návrh potřebné tloušťky izolace d₂
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-6">
+          <!-- REŽIM A: VÝPOČET TEPELNÉHO TOKU, ODPORU R A ROČNÍ ÚSPORY -->
+          <div id="panelCalcA" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">Vstupní údaje konstrukce</h3>
+                <button id="btnSyncCalcA" type="button"
+                  class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-semibold text-sky-800">
+                  ↓ Načíst ze simulace
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Zdivo d₁ [cm]</label>
+                  <input id="caD1" type="number" step="1" min="1" value="30"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Vodivost λ₁</label>
+                  <input id="caL1" type="number" step="0.01" min="0.01" value="0.80"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-amber-800 mb-1">Izolace d₂ [cm]</label>
+                  <input id="caD2" type="number" step="1" min="0" value="16"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-amber-800 mb-1">Vodivost λ₂</label>
+                  <input id="caL2" type="number" step="0.001" min="0.005" value="0.035"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teplota t<sub>in</sub> [°C]</label>
+                  <input id="caTin" type="number" step="0.5" value="21"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teplota t<sub>out</sub> [°C]</label>
+                  <input id="caTout" type="number" step="0.5" value="-5"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Plocha S [m²]</label>
+                  <input id="caS" type="number" step="5" min="1" value="120"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cena [Kč/kWh]</label>
+                  <input id="caPrice" type="number" step="0.1" min="0.5" value="4.50"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+              </div>
+
+              <button id="btnApplyCalcAToSim" type="button"
+                class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                Přenést hodnoty do simulace →
+              </button>
+            </div>
+
+            <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+              <h3 class="text-sm font-extrabold text-slate-800">Krok za krokem: Tepelné odpory, součinitel U, pokles toku a roční úspora</h3>
+              <div id="calcAOutput" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+            </div>
+          </div>
+
+          <!-- REŽIM B: NÁVRH POTŘEBNÉ TLOUŠŤKY IZOLACE d2 -->
+          <div id="panelCalcB" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">Návrh tloušťky zateplení</h3>
+                <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px]">
+                  <button id="btnGoalModeSavings" type="button" class="px-2 py-1 rounded font-bold bg-emerald-600 text-white">Cíl: Úspora [%]</button>
+                  <button id="btnGoalModePassive" type="button" class="px-2 py-1 rounded font-semibold text-slate-600">Cíl: Pasivní U</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Zdivo d₁ [cm]</label>
+                  <input id="cbD1" type="number" step="1" min="5" value="30"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Vodivost zdiva λ₁</label>
+                  <input id="cbL1" type="number" step="0.01" min="0.05" value="0.80"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-[11px] font-semibold text-amber-800 mb-1">Typ tepelné izolace</label>
+                  <select id="cbInsMat" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-amber-300 rounded-lg">
+                    <option value="eps" selected>Pěnový polystyren EPS (λ₂ = 0,035 W/(m·K))</option>
+                    <option value="wool">Minerální vata (λ₂ = 0,038 W/(m·K))</option>
+                    <option value="woodfiber">Dřevovláknitá deska (λ₂ = 0,045 W/(m·K))</option>
+                    <option value="pir">PIR/PUR deska (λ₂ = 0,022 W/(m·K))</option>
+                  </select>
+                </div>
+                <div id="cbSavingsWrap" class="col-span-2">
+                  <label class="block text-[11px] font-semibold text-emerald-800 mb-1">Požadovaný pokles tepelného toku [%] (75 % = na 1/4)</label>
+                  <input id="cbTargetSavings" type="number" step="1" min="10" max="98" value="75"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-emerald-400 rounded-lg text-emerald-900" />
+                </div>
+                <div id="cbUWrap" class="hidden col-span-2">
+                  <label class="block text-[11px] font-semibold text-sky-800 mb-1">Cílový součinitel prostupu U<sub>cíl</sub> [W/(m²·K)] (pasivní: 0,15)</label>
+                  <input id="cbTargetU" type="number" step="0.01" min="0.05" max="1.0" value="0.15"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-sky-400 rounded-lg text-sky-900" />
+                </div>
+              </div>
+
+              <button id="btnApplyCalcBToSim" type="button"
+                class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                Aplikovat návrh v simulaci →
+              </button>
+            </div>
+
+            <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+              <h3 class="text-sm font-extrabold text-slate-800">Výpočet minimální potřebné tloušťky d<sub>2,min</sub> a obchodní tloušťky</h3>
+              <div id="calcBOutput" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEORETICKÝ ZÁKLAD A BADATELSKÝ ÚKOL PRO ŽÁKY -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+            <span>Teoretický základ – Fourierův zákon vedení tepla a sériové vrstvy</span>
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+              <div class="font-bold text-sky-900">1. Fourierův zákon a tepelný odpor</div>
+              <div>$$P = \lambda \cdot S \cdot \frac{\Delta T}{d} = \frac{S \cdot \Delta T}{R}$$</div>
+              <div>• Tepelný odpor vrstvy: $R = \dfrac{d}{\lambda}\;[\text{m}^2\cdot\text{K}\cdot\text{W}^{-1}]$</div>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+              <div class="font-bold text-emerald-900">2. Vícevrstvá stěna a teplota rozhraní $t_{12}$</div>
+              <div>$$R_{\text{celk}} = R_1 + R_2 = \frac{d_1}{\lambda_1} + \frac{d_2}{\lambda_2}, \quad U = \frac{1}{R_{\text{celk}}}$$</div>
+              <div>• Teplota rozhraní: $t_{12} = t_{\text{in}} - \dfrac{R_1}{R_{\text{celk}}} (t_{\text{in}} - t_{\text{out}})$</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-amber-50/90 rounded-2xl shadow-sm border border-amber-200 p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-amber-950">Ověření úspory zateplení</h2>
+          </div>
+          <p class="text-xs text-amber-950 leading-relaxed">
+            Vypočítej, o kolik procent klesne tepelný tok cihlovou zdí o tloušťce $30\text{ cm}$ ($\lambda_1 = 0{,}80\text{ W}\cdot\text{m}^{-1}\cdot\text{K}^{-1}$), když ji zateplíme vrstvou fasádního polystyrenu o tloušťce $16\text{ cm}$ ($\lambda_2 = 0{,}035\text{ W}\cdot\text{m}^{-1}\cdot\text{K}^{-1}$). Jaká bude teplota $t_{12}$ na rozhraní mezi cihlou a polystyrenem při $t_{\text{in}} = 21\,^\circ\text{C}$ a $t_{\text{out}} = -5\,^\circ\text{C}$?
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Šíření tepla a tepelná izolace – Návrh pasivního domu
+  </footer>
+
+  <!-- JAVASCRIPT FYZIKÁLNÍ ENGINE FOURIEROVA ZÁKONA, 60FPS CANVAS (ARCHITEKTONICKÝ ŘEZ STĚNOU), GRAFY A KALKULAČKA -->
+  <script>
+    // Materiály nosného zdiva (lambda1 [W/(m·K)])
+    const WALL_MATERIALS = {
+      brick: { name: 'Plná pálená cihla', lambda: 0.80, color: '#0284c7' },
+      concrete: { name: 'Železobeton', lambda: 1.40, color: '#64748b' },
+      ytong: { name: 'Pórobeton Ytong', lambda: 0.14, color: '#10b981' },
+      wood: { name: 'Dřevo smrk', lambda: 0.13, color: '#b45309' },
+    };
+
+    // Izolační materiály (lambda2 [W/(m·K)])
+    const INSULATION_MATERIALS = {
+      none: { name: 'Bez izolace', lambda: 0.035, color: '#94a3b8' },
+      eps: { name: 'Pěnový polystyren EPS', lambda: 0.035, color: '#0284c7' },
+      wool: { name: 'Minerální vata', lambda: 0.038, color: '#f59e0b' },
+      woodfiber: { name: 'Dřevovláknitá deska', lambda: 0.045, color: '#b45309' },
+      pir: { name: 'PIR/PUR deska', lambda: 0.022, color: '#10b981' },
+    };
+
+    // České formátování čísel s desetinnou čárkou
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function fmtSigned(num, digits = 1) {
+      const sign = num > 0.0001 ? '+' : '';
+      return sign + fmt(num, digits);
+    }
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      tIn: 21.0,          // vnitřní teplota v místnosti [°C] (15..26)
+      tOut: -5.0,         // venkovní zimní teplota [°C] (-25..+10)
+      areaS: 120,         // plocha obvodové stěny [m^2] (40..250)
+      wallMat: 'brick',   // materiál nosného zdiva
+      d1Cm: 30,           // tloušťka nosného zdiva [cm] (10..60)
+      insMat: 'eps',      // druh tepelné izolace
+      d2Cm: 16,           // tloušťka izolační vrstvy [cm] (0..36)
+      heatingDays: 210,   // délka topné sezóny [dní]
+      energyPrice: 4.50,  // cena energie [Kč/kWh]
+
+      // Přepínače zobrazení na plátně
+      showTempCurve: true,
+      showHeatFlow: true,
+      showThermalGrad: true,
+
+      // Animované sněhové vločky a tepelné pulzy
+      snowflakes: [],
+      heatPulses: [],
+
+      // Grafy a kalkulačka
+      chartTab: 'profile', // 'profile' | 'thickness'
+      ghostCurve: null,
+      calcBGoalType: 'savings', // 'savings' | 'passiveU'
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      wallCanvas: document.getElementById('wallCanvas'),
+      thermalWallChart: document.getElementById('thermalWallChart'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      canvasDeltaT: document.getElementById('canvasDeltaT'),
+      hudP: document.getElementById('hudP'),
+      hudPKw: document.getElementById('hudPKw'),
+      hudPPre: document.getElementById('hudPPre'),
+      hudPPreKw: document.getElementById('hudPPreKw'),
+      hudSavingsBox: document.getElementById('hudSavingsBox'),
+      hudSavingsPct: document.getElementById('hudSavingsPct'),
+      hudSavingsBadge: document.getElementById('hudSavingsBadge'),
+      hudUBox: document.getElementById('hudUBox'),
+      hudU: document.getElementById('hudU'),
+      hudPassiveBadge: document.getElementById('hudPassiveBadge'),
+      hudSavedCzk: document.getElementById('hudSavedCzk'),
+      hudSavedKwh: document.getElementById('hudSavedKwh'),
+
+      btnSaveGhost: document.getElementById('btnSaveGhost'),
+      btnClearGhost: document.getElementById('btnClearGhost'),
+      ghostLegendBar: document.getElementById('ghostLegendBar'),
+      ghostLabelText: document.getElementById('ghostLabelText'),
+
+      sliderTin: document.getElementById('sliderTin'),
+      inputTin: document.getElementById('inputTin'),
+      sliderTout: document.getElementById('sliderTout'),
+      inputTout: document.getElementById('inputTout'),
+      sliderArea: document.getElementById('sliderArea'),
+      inputArea: document.getElementById('inputArea'),
+
+      selectWallMat: document.getElementById('selectWallMat'),
+      lblLambda1: document.getElementById('lblLambda1'),
+      sliderD1: document.getElementById('sliderD1'),
+      inputD1: document.getElementById('inputD1'),
+      lblR1: document.getElementById('lblR1'),
+
+      selectInsMat: document.getElementById('selectInsMat'),
+      lblLambda2: document.getElementById('lblLambda2'),
+      sliderD2: document.getElementById('sliderD2'),
+      inputD2: document.getElementById('inputD2'),
+      lblR2: document.getElementById('lblR2'),
+      lblT12: document.getElementById('lblT12'),
+
+      inputDays: document.getElementById('inputDays'),
+      inputEnergyPrice: document.getElementById('inputEnergyPrice'),
+
+      chkShowTempCurve: document.getElementById('chkShowTempCurve'),
+      chkShowHeatFlow: document.getElementById('chkShowHeatFlow'),
+      chkShowThermalGrad: document.getElementById('chkShowThermalGrad'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný fyzikální výpočet tepelného toku podle Fourierova zákona pro sériovou dvouvrstvou stěnu
+     */
+    function computeWallHeatPhysics(
+      d1Cm = state.d1Cm,
+      lambda1 = WALL_MATERIALS[state.wallMat].lambda,
+      d2Cm = state.insMat === 'none' ? 0 : state.d2Cm,
+      lambda2 = INSULATION_MATERIALS[state.insMat].lambda,
+      tIn = state.tIn,
+      tOut = state.tOut,
+      areaS = state.areaS,
+      days = state.heatingDays,
+      priceCzk = state.energyPrice
+    ) {
+      const deltaT = Math.max(0, tIn - tOut);
+      const d1M = d1Cm / 100;
+      const d2M = d2Cm / 100;
+
+      const r1 = d1M / lambda1;
+      const r2 = d2M > 0 ? d2M / lambda2 : 0;
+      const rTotal = r1 + r2;
+
+      const uPre = 1 / r1;
+      const uCurr = 1 / rTotal;
+
+      const pPreW = (areaS * deltaT) / r1;
+      const pCurrW = (areaS * deltaT) / rTotal;
+
+      // Teplota t12 na rozhraní zdivo / izolace
+      const t12 = tIn - (r1 / rTotal) * deltaT;
+
+      const savingsPct = pPreW > 0 ? ((pPreW - pCurrW) / pPreW) * 100 : 0;
+      const isQuarterReached = savingsPct >= 75.0 - 1e-6;
+      const isPassiveStandard = uCurr <= 0.15 + 1e-6;
+
+      // Roční energetická a finanční bilance (24 hodin × počet dní topné sezóny)
+      const hoursPerSeason = days * 24;
+      const annualPreKwh = (pPreW / 1000) * hoursPerSeason;
+      const annualCurrKwh = (pCurrW / 1000) * hoursPerSeason;
+      const annualSavedKwh = Math.max(0, annualPreKwh - annualCurrKwh);
+      const annualSavedCzk = annualSavedKwh * priceCzk;
+
+      return {
+        deltaT,
+        d1Cm,
+        d2Cm,
+        lambda1,
+        lambda2,
+        r1,
+        r2,
+        rTotal,
+        uPre,
+        uCurr,
+        pPreW,
+        pCurrW,
+        t12,
+        savingsPct,
+        isQuarterReached,
+        isPassiveStandard,
+        annualPreKwh,
+        annualCurrKwh,
+        annualSavedKwh,
+        annualSavedCzk,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initVisualParticles();
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateCalcA();
+      updateCalcB();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function initVisualParticles() {
+      state.snowflakes = [];
+      for (let i = 0; i < 34; i++) {
+        state.snowflakes.push({
+          xFrac: Math.random(),
+          yFrac: Math.random(),
+          r: 1.5 + Math.random() * 2.5,
+          vy: 0.08 + Math.random() * 0.14,
+          drift: Math.random() * Math.PI * 2,
+        });
+      }
+
+      state.heatPulses = [];
+      for (let i = 0; i < 30; i++) {
+        state.heatPulses.push({
+          xFrac: Math.random(),
+          laneFrac: (i % 6 + 0.5) / 6,
+        });
+      }
+    }
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // 3 badatelské mise
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Posuvníky teplot a plochy
+      bindSliderPair(dom.sliderTin, dom.inputTin, 15, 26, 1, (v) => {
+        state.tIn = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderTout, dom.inputTout, -25, 10, 1, (v) => {
+        state.tOut = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderArea, dom.inputArea, 40, 250, 0, (v) => {
+        state.areaS = v;
+        refreshAll();
+      });
+
+      // Nosné zdivo
+      dom.selectWallMat.addEventListener('change', () => {
+        state.wallMat = dom.selectWallMat.value;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderD1, dom.inputD1, 10, 60, 0, (v) => {
+        state.d1Cm = v;
+        refreshAll();
+      });
+
+      // Izolační vrstva
+      dom.selectInsMat.addEventListener('change', () => {
+        state.insMat = dom.selectInsMat.value;
+        if (state.insMat === 'none') {
+          state.d2Cm = 0;
+          dom.sliderD2.value = 0;
+          dom.inputD2.value = 0;
+          dom.sliderD2.disabled = true;
+          dom.inputD2.disabled = true;
+        } else {
+          dom.sliderD2.disabled = false;
+          dom.inputD2.disabled = false;
+          if (state.d2Cm === 0) {
+            state.d2Cm = 14;
+            dom.sliderD2.value = 14;
+            dom.inputD2.value = 14;
+          }
+        }
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderD2, dom.inputD2, 0, 36, 0, (v) => {
+        state.d2Cm = v;
+        if (v === 0) {
+          state.insMat = 'none';
+          dom.selectInsMat.value = 'none';
+        } else if (state.insMat === 'none') {
+          state.insMat = 'eps';
+          dom.selectInsMat.value = 'eps';
+        }
+        refreshAll();
+      });
+
+      // Roční topná sezóna a cena energie
+      dom.inputDays.addEventListener('change', () => {
+        state.heatingDays = Math.max(30, Math.min(365, parseInt(dom.inputDays.value, 10) || 210));
+        dom.inputDays.value = state.heatingDays;
+        refreshAll();
+      });
+      dom.inputEnergyPrice.addEventListener('change', () => {
+        state.energyPrice = Math.max(0.5, Math.min(30, parseFloat(dom.inputEnergyPrice.value) || 4.5));
+        dom.inputEnergyPrice.value = state.energyPrice.toFixed(2);
+        refreshAll();
+      });
+
+      // Přepínače vrstev na plátně
+      dom.chkShowTempCurve.addEventListener('change', () => {
+        state.showTempCurve = dom.chkShowTempCurve.checked;
+      });
+      dom.chkShowHeatFlow.addEventListener('change', () => {
+        state.showHeatFlow = dom.chkShowHeatFlow.checked;
+      });
+      dom.chkShowThermalGrad.addEventListener('change', () => {
+        state.showThermalGrad = dom.chkShowThermalGrad.checked;
+      });
+
+      // Uložení srovnávací křivky do grafu
+      dom.btnSaveGhost.addEventListener('click', saveCurrentAsGhost);
+      dom.btnClearGhost.addEventListener('click', () => {
+        state.ghostCurve = null;
+        dom.ghostLegendBar.classList.add('hidden');
+        dom.btnClearGhost.classList.add('hidden');
+        updateChart();
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    /**
+     * Aplikace jedné ze 3 badatelských misí jedním kliknutím
+     */
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/85 hover:bg-slate-800 transition-all';
+      });
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-sky-400 bg-sky-500/15 transition-all shadow';
+        state.wallMat = 'brick';
+        state.d1Cm = 30;
+        state.insMat = 'eps';
+        state.d2Cm = 16;
+        state.tIn = 21.0;
+        state.tOut = -5.0;
+        state.areaS = 120;
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 transition-all shadow';
+        state.wallMat = 'ytong';
+        state.d1Cm = 30;
+        state.insMat = 'wool';
+        state.d2Cm = 18;
+        state.tIn = 21.0;
+        state.tOut = -10.0;
+        state.areaS = 140;
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-amber-400 bg-amber-500/15 transition-all shadow';
+        state.wallMat = 'concrete';
+        state.d1Cm = 25;
+        state.insMat = 'pir';
+        state.d2Cm = 14;
+        state.tIn = 22.0;
+        state.tOut = -8.0;
+        state.areaS = 100;
+      }
+
+      syncInputsFromState();
+      refreshAll();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderTin.value = state.tIn.toFixed(1);
+      dom.inputTin.value = state.tIn.toFixed(1);
+      dom.sliderTout.value = state.tOut.toFixed(1);
+      dom.inputTout.value = state.tOut.toFixed(1);
+      dom.sliderArea.value = state.areaS;
+      dom.inputArea.value = state.areaS;
+
+      dom.selectWallMat.value = state.wallMat;
+      dom.sliderD1.value = state.d1Cm;
+      dom.inputD1.value = state.d1Cm;
+
+      dom.selectInsMat.value = state.insMat;
+      dom.sliderD2.value = state.d2Cm;
+      dom.inputD2.value = state.d2Cm;
+      const isNone = state.insMat === 'none';
+      dom.sliderD2.disabled = isNone;
+      dom.inputD2.disabled = isNone;
+    }
+
+    function saveCurrentAsGhost() {
+      const phys = computeWallHeatPhysics();
+      const wName = WALL_MATERIALS[state.wallMat].name;
+      const iName = state.insMat === 'none' ? 'Bez izolace' : `${INSULATION_MATERIALS[state.insMat].name} ${state.d2Cm} cm`;
+
+      state.ghostCurve = {
+        d1Cm: state.d1Cm,
+        lambda1: phys.lambda1,
+        d2Cm: state.insMat === 'none' ? 0 : state.d2Cm,
+        lambda2: phys.lambda2,
+        tIn: state.tIn,
+        tOut: state.tOut,
+        areaS: state.areaS,
+        label: `${wName} ${state.d1Cm} cm + ${iName} (U = ${fmt(phys.uCurr, 3)} W/(m²·K))`,
+      };
+
+      dom.ghostLabelText.textContent = state.ghostCurve.label;
+      dom.ghostLegendBar.classList.remove('hidden');
+      dom.btnClearGhost.classList.remove('hidden');
+      updateChart();
+    }
+
+    /**
+     * Aktualizace všech textů, odznaků a grafů
+     */
+    function refreshAll() {
+      const phys = computeWallHeatPhysics();
+
+      dom.canvasDeltaT.textContent = `${fmt(phys.deltaT, 1)} K`;
+      dom.lblLambda1.textContent = fmt(phys.lambda1, 2);
+      dom.lblLambda2.textContent = fmt(phys.lambda2, 3);
+      dom.lblR1.textContent = fmt(phys.r1, 3);
+      dom.lblR2.textContent = fmt(phys.r2, 3);
+      dom.lblT12.textContent = `${fmtSigned(phys.t12, 1)} °C`;
+
+      // HUD ukazatele pod plátnem
+      dom.hudP.textContent = Math.round(phys.pCurrW).toLocaleString('cs-CZ');
+      dom.hudPKw.textContent = fmt(phys.pCurrW / 1000, 2);
+      dom.hudPPre.textContent = Math.round(phys.pPreW).toLocaleString('cs-CZ');
+      dom.hudPPreKw.textContent = fmt(phys.pPreW / 1000, 2);
+
+      dom.hudSavingsPct.textContent = fmt(phys.savingsPct, 1);
+      if (phys.isQuarterReached) {
+        dom.hudSavingsBox.className = 'p-2.5 text-center bg-emerald-50 text-emerald-950';
+        dom.hudSavingsBadge.textContent = '✓ SNÍŽENO POD 1/4 (≥ 75 %)';
+        dom.hudSavingsBadge.className = 'text-[10px] font-bold text-emerald-700';
+      } else {
+        dom.hudSavingsBox.className = 'p-2.5 text-center bg-amber-50/70 text-amber-950';
+        dom.hudSavingsBadge.textContent = 'CÍL ÚSPORY: ALESPOŇ 75 %';
+        dom.hudSavingsBadge.className = 'text-[10px] font-bold text-amber-700';
+      }
+
+      dom.hudU.textContent = fmt(phys.uCurr, 3);
+      if (phys.isPassiveStandard) {
+        dom.hudUBox.className = 'p-2.5 text-center bg-emerald-50 text-emerald-950';
+        dom.hudPassiveBadge.textContent = '✓ PASIVNÍ STANDARD (≤ 0,15)';
+        dom.hudPassiveBadge.className = 'text-[10px] font-extrabold text-emerald-700';
+      } else {
+        dom.hudUBox.className = 'p-2.5 text-center bg-slate-50 text-slate-900';
+        dom.hudPassiveBadge.textContent = 'LIMIT PASIVNÍHO DOMU: 0,15';
+        dom.hudPassiveBadge.className = 'text-[10px] font-semibold text-slate-500';
+      }
+
+      dom.hudSavedCzk.textContent = Math.round(phys.annualSavedCzk).toLocaleString('cs-CZ');
+      dom.hudSavedKwh.textContent = Math.round(phys.annualSavedKwh).toLocaleString('cs-CZ');
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka (sněhové vločky v exteriéru + světelné tepelné pulzy)
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      const phys = computeWallHeatPhysics();
+
+      // Animace sněhových vloček
+      state.snowflakes.forEach((sf) => {
+        sf.yFrac += sf.vy * dt;
+        sf.drift += 1.8 * dt;
+        if (sf.yFrac > 1.0) {
+          sf.yFrac = 0;
+          sf.xFrac = Math.random();
+        }
+      });
+
+      // Animace tepelných pulzů (rychlost přímo úměrná okamžitému tepelnému toku P)
+      const pulseSpeed = 0.06 + Math.min(0.85, phys.pCurrW / 8500);
+      state.heatPulses.forEach((hp) => {
+        hp.xFrac += pulseSpeed * dt;
+        if (hp.xFrac > 1.0) {
+          hp.xFrac -= 1.0;
+        }
+      });
+
+      renderWallCanvas(ts * 0.001, phys);
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 3. VYKRESLENÍ DETAILNÍHO ARCHITEKTONICKÉHO ŘEZU OBVODOVOU STĚNOU NA HTML5 CANVAS
+     */
+    function renderWallCanvas(timeSec, phys) {
+      const canvas = dom.wallCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      const floorY = height - 42;
+      const ceilingY = 34;
+      const wallH = floorY - ceilingY;
+
+      // Vizuální šířky vrstev stěny (úměrné skutečným tloušťkám d1 a d2)
+      const pxPerCm = Math.min(3.4, (width * 0.44) / 96);
+      const d1Px = Math.max(36, phys.d1Cm * pxPerCm);
+      const d2Px = phys.d2Cm > 0 ? Math.max(12, phys.d2Cm * pxPerCm) : 0;
+      const plasterPx = 7; // tenká vnější fasádní omítka
+
+      const totalWallPx = d1Px + d2Px + plasterPx;
+      const wallStartX = Math.max(135, (width - totalWallPx) * 0.48);
+      const interfaceX = wallStartX + d1Px;
+      const insEndX = interfaceX + d2Px;
+      const wallEndX = insEndX + plasterPx;
+
+      // 1. Vlevo: Vyhřátý interiér (teplé pozadí, radiátor, pokojový teploměr t_in)
+      const intGrad = ctx.createLinearGradient(0, ceilingY, wallStartX, floorY);
+      intGrad.addColorStop(0, '#fff7ed');
+      intGrad.addColorStop(1, '#fed7aa');
+      ctx.fillStyle = intGrad;
+      ctx.fillRect(0, 0, wallStartX, height);
+
+      drawInteriorRadiatorAndThermometer(ctx, wallStartX, floorY, ceilingY, state.tIn, timeSec);
+
+      // 2. Vpravo: Zimní exteriér (chladné modré zimní pozadí, animované vločky, teploměr t_out)
+      const extGrad = ctx.createLinearGradient(wallEndX, ceilingY, width, floorY);
+      extGrad.addColorStop(0, '#0c4a6e');
+      extGrad.addColorStop(1, '#0284c7');
+      ctx.fillStyle = extGrad;
+      ctx.fillRect(wallEndX, 0, width - wallEndX, height);
+
+      drawExteriorSnowAndThermometer(ctx, wallEndX, width, floorY, ceilingY, state.tOut);
+
+      // Podlaha a strop
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, floorY, width, height - floorY);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 0, width, ceilingY);
+
+      // 3. Uprostřed: Vrstva nosného zdiva (d1) s texturou cihel/betonu/pórobetonu/dřeva
+      drawStructuralWallLayer(ctx, wallStartX, ceilingY, d1Px, wallH, state.wallMat);
+
+      // 4. Navazující vrstva tepelné izolace (d2) s texturou EPS/vaty/dřevovlákna/PIR
+      if (d2Px > 0) {
+        drawInsulationLayer(ctx, interfaceX, ceilingY, d2Px, wallH, state.insMat);
+      }
+
+      // Tenká vnější omítka
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.fillRect(insEndX, ceilingY, plasterPx, wallH);
+      ctx.strokeRect(insEndX, ceilingY, plasterPx, wallH);
+
+      // 5. Termovizní barevný přechod přes celou tloušťku stěny (volitelný)
+      if (state.showThermalGrad) {
+        const thermGrad = ctx.createLinearGradient(wallStartX, 0, wallEndX, 0);
+        const midStop = d1Px / totalWallPx;
+        thermGrad.addColorStop(0, 'rgba(239, 68, 68, 0.42)');
+        thermGrad.addColorStop(midStop, getTempColorRgba(phys.t12, state.tIn, state.tOut, 0.42));
+        thermGrad.addColorStop(1, 'rgba(2, 132, 199, 0.48)');
+
+        ctx.fillStyle = thermGrad;
+        ctx.fillRect(wallStartX, ceilingY, totalWallPx, wallH);
+      }
+
+      // 6. Kótovací čáry tlouštěk d1 a d2 v cm dole pod řezem stěny
+      drawDimensionLines(ctx, wallStartX, interfaceX, insEndX, floorY + 18, phys.d1Cm, phys.d2Cm);
+
+      // 7. Animovaný tok tepelné energie podle Fourierova zákona (pulzy a šipky P)
+      if (state.showHeatFlow && phys.deltaT > 0.1) {
+        drawAnimatedHeatFlow(ctx, wallStartX - 24, wallEndX + 24, ceilingY + 26, wallH - 52, phys);
+      }
+
+      // 8. Přesně vykreslený lomený graf teplotního profilu t(x) přímo přes vrstvy stěny včetně t_12
+      if (state.showTempCurve) {
+        drawOverlayTemperatureProfile(
+          ctx,
+          wallStartX,
+          interfaceX,
+          wallEndX,
+          ceilingY + 24,
+          floorY - 24,
+          state.tIn,
+          phys.t12,
+          state.tOut,
+          phys.d2Cm > 0
+        );
+      }
+    }
+
+    function getTempColorRgba(t, tMax, tMin, alpha) {
+      const f = tMax > tMin ? Math.min(1, Math.max(0, (t - tMin) / (tMax - tMin))) : 0.5;
+      const r = Math.round(2 + f * 237);
+      const g = Math.round(132 - f * 64);
+      const b = Math.round(199 - f * 131);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function drawInteriorRadiatorAndThermometer(ctx, wallX, floorY, ceilingY, tIn, timeSec) {
+      ctx.save();
+      // Stylizovaný otopný radiátor uvnitř místnosti
+      const radW = Math.min(64, wallX * 0.48);
+      const radH = 68;
+      const radX = Math.max(12, wallX * 0.14);
+      const radY = floorY - radH - 12;
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.6;
+      const ribs = 6;
+      const ribW = radW / ribs;
+      for (let i = 0; i < ribs; i++) {
+        ctx.beginPath();
+        ctx.roundRect(radX + i * ribW + 1, radY, ribW - 2, radH, 3);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Teplý stoupající vzduch nad radiátorem
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+      ctx.lineWidth = 1.6;
+      for (let w = 0; w < 3; w++) {
+        const wx = radX + 10 + w * 18;
+        ctx.beginPath();
+        for (let dy = 0; dy < 32; dy += 4) {
+          const ox = Math.sin(timeSec * 5 + dy * 0.25 + w) * 3;
+          if (dy === 0) ctx.moveTo(wx + ox, radY - 6 - dy);
+          else ctx.lineTo(wx + ox, radY - 6 - dy);
+        }
+        ctx.stroke();
+      }
+
+      // Pokojový teploměr se sloupcem
+      const thX = wallX - 28;
+      const thTopY = ceilingY + 24;
+      const thBotY = ceilingY + 125;
+      drawMiniThermometer(ctx, thX, thTopY, thBotY, tIn, '#dc2626', 'INTERIÉR');
+      ctx.restore();
+    }
+
+    function drawExteriorSnowAndThermometer(ctx, wallEndX, width, floorY, ceilingY, tOut) {
+      ctx.save();
+      const extW = width - wallEndX;
+
+      // Animované sněhové vločky v exteriéru
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      state.snowflakes.forEach((sf) => {
+        const sx = wallEndX + 8 + sf.xFrac * Math.max(10, extW - 16) + Math.sin(sf.drift) * 4;
+        const sy = ceilingY + sf.yFrac * (floorY - ceilingY);
+        ctx.beginPath();
+        ctx.arc(sx, sy, sf.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Venkovní teploměr
+      const thX = wallEndX + 28;
+      const thTopY = ceilingY + 24;
+      const thBotY = ceilingY + 125;
+      drawMiniThermometer(ctx, thX, thTopY, thBotY, tOut, '#38bdf8', 'EXTERIÉR');
+      ctx.restore();
+    }
+
+    function drawMiniThermometer(ctx, x, topY, botY, tempVal, col, title) {
+      ctx.save();
+      const frac = Math.min(1, Math.max(0.08, (tempVal + 25) / 55));
+      const fillTopY = botY - frac * (botY - topY);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x - 5, topY, 10, botY - topY, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = col;
+      ctx.fillRect(x - 2.5, fillTopY, 5, botY - fillTopY - 2);
+      ctx.beginPath();
+      ctx.arc(x, botY + 4, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawCanvasTag(ctx, x, topY - 12, title, '#0f172a', '#e2e8f0');
+      drawCanvasTag(ctx, x, botY + 22, `${fmtSigned(tempVal, 1)} °C`, col, '#ffffff');
+      ctx.restore();
+    }
+
+    function drawStructuralWallLayer(ctx, x, y, w, h, matKey) {
+      ctx.save();
+      if (matKey === 'brick') {
+        ctx.fillStyle = '#b91c1c';
+        ctx.fillRect(x, y, w, h);
+        // Vzor pálených cihel
+        ctx.strokeStyle = 'rgba(254, 226, 226, 0.35)';
+        ctx.lineWidth = 1.2;
+        const rowH = 14;
+        let row = 0;
+        for (let ry = y + rowH; ry < y + h; ry += rowH) {
+          ctx.beginPath();
+          ctx.moveTo(x, ry);
+          ctx.lineTo(x + w, ry);
+          ctx.stroke();
+          const off = (row % 2) * 14;
+          for (let cx = x + 12 + off; cx < x + w - 4; cx += 28) {
+            ctx.beginPath();
+            ctx.moveTo(cx, ry - rowH);
+            ctx.lineTo(cx, ry);
+            ctx.stroke();
+          }
+          row++;
+        }
+      } else if (matKey === 'concrete') {
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(x, y, w, h);
+        // Textura kameniva v betonu
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+        for (let bx = x + 6; bx < x + w - 4; bx += 14) {
+          for (let by = y + 8; by < y + h - 6; by += 16) {
+            ctx.fillRect(bx, by, 3, 3);
+          }
+        }
+      } else if (matKey === 'ytong') {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(x, y, w, h);
+        // Póry v pórobetonu
+        ctx.fillStyle = 'rgba(100, 116, 139, 0.35)';
+        for (let bx = x + 5; bx < x + w - 3; bx += 10) {
+          for (let by = y + 6; by < y + h - 4; by += 12) {
+            ctx.beginPath();
+            ctx.arc(bx, by, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else {
+        // Dřevo smrk (letokruhy)
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = 'rgba(120, 53, 15, 0.35)';
+        ctx.lineWidth = 1.4;
+        for (let wx = x + 6; wx < x + w - 3; wx += 9) {
+          ctx.beginPath();
+          ctx.moveTo(wx, y);
+          ctx.lineTo(wx, y + h);
+          ctx.stroke();
+        }
+      }
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, y, w, h);
+      ctx.restore();
+    }
+
+    function drawInsulationLayer(ctx, x, y, w, h, insKey) {
+      ctx.save();
+      if (insKey === 'eps') {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x, y, w, h);
+        // Kuličková struktura EPS
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+        ctx.lineWidth = 1;
+        for (let ix = x + 5; ix < x + w - 3; ix += 9) {
+          for (let iy = y + 6; iy < y + h - 4; iy += 9) {
+            ctx.beginPath();
+            ctx.arc(ix, iy, 3.2, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      } else if (insKey === 'wool') {
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(x, y, w, h);
+        // Vlnitá vlákna minerální vaty
+        ctx.strokeStyle = 'rgba(180, 83, 9, 0.45)';
+        ctx.lineWidth = 1.2;
+        for (let iy = y + 8; iy < y + h - 6; iy += 10) {
+          ctx.beginPath();
+          ctx.moveTo(x + 2, iy);
+          ctx.quadraticCurveTo(x + w * 0.5, iy - 4, x + w - 2, iy);
+          ctx.stroke();
+        }
+      } else if (insKey === 'woodfiber') {
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(x, y, w, h);
+      } else {
+        // PIR / PUR pěna
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(x, y, w, h);
+      }
+
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, y, w, h);
+      ctx.restore();
+    }
+
+    function drawDimensionLines(ctx, xStart, xMid, xEnd, y, d1Cm, d2Cm) {
+      ctx.save();
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 1.5;
+
+      // Kóta d1
+      ctx.beginPath();
+      ctx.moveTo(xStart, y - 5);
+      ctx.lineTo(xStart, y + 5);
+      ctx.moveTo(xMid, y - 5);
+      ctx.lineTo(xMid, y + 5);
+      ctx.moveTo(xStart, y);
+      ctx.lineTo(xMid, y);
+      ctx.stroke();
+      drawCanvasTag(ctx, (xStart + xMid) * 0.5, y + 12, `d₁=${d1Cm}cm`, '#0f172a', '#e2e8f0');
+
+      // Kóta d2
+      if (d2Cm > 0 && xEnd - xMid > 8) {
+        ctx.beginPath();
+        ctx.moveTo(xEnd, y - 5);
+        ctx.lineTo(xEnd, y + 5);
+        ctx.moveTo(xMid, y);
+        ctx.lineTo(xEnd, y);
+        ctx.stroke();
+        drawCanvasTag(ctx, (xMid + xEnd) * 0.5, y + 12, `d₂=${d2Cm}cm`, '#b45309', '#ffffff');
+      }
+      ctx.restore();
+    }
+
+    function drawAnimatedHeatFlow(ctx, startX, endX, topY, spanH, phys) {
+      ctx.save();
+      // Počet aktivních drah a tloušťka šipek odpovídá velikosti tepelného toku P
+      const activeLanes = phys.pCurrW > 4500 ? 6 : phys.pCurrW > 1800 ? 4 : 2;
+      const pulseRadius = phys.pCurrW > 4500 ? 5.2 : phys.pCurrW > 1800 ? 4.0 : 3.0;
+
+      state.heatPulses.forEach((hp, idx) => {
+        if (idx % 6 >= activeLanes) return;
+        const px = startX + hp.xFrac * (endX - startX);
+        const py = topY + hp.laneFrac * spanH;
+
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.9)';
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(px, py, pulseRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Šipka směru tepelného toku
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.8)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(px - 8, py);
+        ctx.lineTo(px + 6, py);
+        ctx.lineTo(px + 2, py - 3);
+        ctx.moveTo(px + 6, py);
+        ctx.lineTo(px + 2, py + 3);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    /**
+     * Lomený graf teplotního profilu t(x) vykreslený přímo přes jednotlivé vrstvy stěny včetně t_12
+     */
+    function drawOverlayTemperatureProfile(ctx, x1, x2, x3, topY, botY, tIn, t12, tOut, hasIns) {
+      ctx.save();
+      const tMinScale = -25;
+      const tMaxScale = 28;
+      const tToY = (t) => botY - ((t - tMinScale) / (tMaxScale - tMinScale)) * (botY - topY);
+
+      const yIn = tToY(tIn);
+      const y12 = tToY(t12);
+      const yOut = tToY(tOut);
+
+      // Bílé podbarvení křivky pro perfektní kontrast přes cihly i izolaci
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.lineWidth = 6;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1 - 14, yIn);
+      ctx.lineTo(x1, yIn);
+      if (hasIns) {
+        ctx.lineTo(x2, y12);
+      }
+      ctx.lineTo(x3, yOut);
+      ctx.lineTo(x3 + 14, yOut);
+      ctx.stroke();
+
+      // Hlavní červená teplotní křivka t(x)
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+
+      // Kroužek a popisek teploty na rozhraní zdivo/izolace t_12
+      if (hasIns) {
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x2, y12, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        drawCanvasTag(ctx, x2, y12 - 16, `t₁₂ = ${fmtSigned(t12, 1)} °C`, '#0f172a', '#fde047');
+      }
+
+      ctx.restore();
+    }
+
+    function drawCanvasTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px ui-monospace, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 4. ŽIVÉ GRAFY (Chart.js) SE 2 ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.thermalWallChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const phys = computeWallHeatPhysics();
+
+      if (state.chartTab === 'profile') {
+        dom.chartMainTitle.textContent = 'Záložka 1: Teplotní profil stěnou t(x)';
+        dom.chartMainSubtitle.textContent =
+          'Průběh teploty (°C) napříč vrstvami stěny od interiéru (x = 0 cm) přes rozhraní zdivo/izolace až po exteriér';
+
+        const totalThick = phys.d1Cm + phys.d2Cm;
+        const insulatedPts = [{ x: 0, y: state.tIn }];
+        if (phys.d2Cm > 0) {
+          insulatedPts.push({ x: phys.d1Cm, y: Number(phys.t12.toFixed(1)) });
+        }
+        insulatedPts.push({ x: totalThick, y: state.tOut });
+
+        const uninsulatedPts = [
+          { x: 0, y: state.tIn },
+          { x: phys.d1Cm, y: state.tOut },
+        ];
+
+        const datasets = [
+          {
+            label: 'Aktuální zateplená stěna t(x) [°C]',
+            data: insulatedPts,
+            borderColor: '#dc2626',
+            backgroundColor: '#dc2626',
+            borderWidth: 3,
+            pointRadius: 5,
+          },
+          {
+            label: 'Původní nezateplená zeď (jen d₁) [°C]',
+            data: uninsulatedPts,
+            borderColor: '#94a3b8',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 4,
+          },
+        ];
+
+        if (state.ghostCurve) {
+          const g = state.ghostCurve;
+          const gPhys = computeWallHeatPhysics(g.d1Cm, g.lambda1, g.d2Cm, g.lambda2, g.tIn, g.tOut, g.areaS);
+          const gPts = [{ x: 0, y: g.tIn }];
+          if (g.d2Cm > 0) {
+            gPts.push({ x: g.d1Cm, y: Number(gPhys.t12.toFixed(1)) });
+          }
+          gPts.push({ x: g.d1Cm + g.d2Cm, y: g.tOut });
+
+          datasets.push({
+            label: `Uložený pokus (${g.label})`,
+            data: gPts,
+            borderColor: '#6366f1',
+            borderWidth: 2.2,
+            borderDash: [4, 4],
+            pointRadius: 4,
+          });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            suggestedMax: Math.max(40, totalThick + 4),
+            title: { display: true, text: 'Hloubka ve stěně x od vnitřního líce [cm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            title: { display: true, text: 'Teplota t(x) [°C]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+        chartInstance.data.datasets = datasets;
+        chartInstance.update();
+      } else {
+        // Záložka 2: Vliv tloušťky izolace P(d2) a úspora (%) pro d2 = 0..36 cm
+        dom.chartMainTitle.textContent = 'Záložka 2: Vliv tloušťky izolace P(d₂) a úspora (%)';
+        dom.chartMainSubtitle.textContent =
+          'Závislost tepelného toku P [kW] a procentuální úspory [%] na tloušťce zvoleného izolantu (0–36 cm) s hranicí úspory 75 %';
+
+        const activeLambda2 = state.insMat === 'none' ? INSULATION_MATERIALS.eps.lambda : INSULATION_MATERIALS[state.insMat].lambda;
+        const pCurve = [];
+        const sCurve = [];
+        const target75Line = [];
+
+        for (let d2 = 0; d2 <= 36; d2 += 2) {
+          const p = computeWallHeatPhysics(state.d1Cm, phys.lambda1, d2, activeLambda2, state.tIn, state.tOut, state.areaS);
+          pCurve.push({ x: d2, y: Number((p.pCurrW / 1000).toFixed(2)) });
+          sCurve.push({ x: d2, y: Number(p.savingsPct.toFixed(1)) });
+          target75Line.push({ x: d2, y: 75.0 });
+        }
+
+        const currPoint = [{ x: phys.d2Cm, y: Number((phys.pCurrW / 1000).toFixed(2)) }];
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 36,
+            title: { display: true, text: 'Tloušťka tepelné izolace d₂ [cm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 4, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            position: 'left',
+            beginAtZero: true,
+            title: { display: true, text: 'Tepelný tok P [kW]', color: '#dc2626', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            min: 0,
+            max: 100,
+            grid: { drawOnChartArea: false },
+            title: { display: true, text: 'Úspora tepla [%]', color: '#059669', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální tloušťka d₂ = ${phys.d2Cm} cm`,
+            data: currPoint,
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Tepelný tok stěnou P(d₂) [kW]',
+            data: pCurve,
+            borderColor: '#dc2626',
+            borderWidth: 2.6,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Úspora tepelných ztrát [%]',
+            data: sCurve,
+            borderColor: '#059669',
+            borderWidth: 2.6,
+            pointRadius: 0,
+            yAxisID: 'y1',
+          },
+          {
+            label: 'Cílová úspora 75 % (snížení na 1/4)',
+            data: target75Line,
+            borderColor: '#10b981',
+            borderWidth: 1.8,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            yAxisID: 'y1',
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 5. INTERAKTIVNÍ KALKULAČKA (2 REŽIMY) S KATEX VZORCI A PŘENOSEM DO SIMULACE
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+        updateCalcA();
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+        updateCalcB();
+      });
+
+      // Režim A: Načtení ze simulace a přenos do simulace
+      document.getElementById('btnSyncCalcA').addEventListener('click', () => {
+        const phys = computeWallHeatPhysics();
+        document.getElementById('caD1').value = state.d1Cm;
+        document.getElementById('caL1').value = phys.lambda1.toFixed(2);
+        document.getElementById('caD2').value = phys.d2Cm;
+        document.getElementById('caL2').value = phys.lambda2.toFixed(3);
+        document.getElementById('caTin').value = state.tIn.toFixed(1);
+        document.getElementById('caTout').value = state.tOut.toFixed(1);
+        document.getElementById('caS').value = state.areaS;
+        document.getElementById('caPrice').value = state.energyPrice.toFixed(2);
+        updateCalcA();
+      });
+
+      ['caD1', 'caL1', 'caD2', 'caL2', 'caTin', 'caTout', 'caS', 'caPrice'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      document.getElementById('btnApplyCalcAToSim').addEventListener('click', () => {
+        state.d1Cm = Math.max(10, Math.min(60, Math.round(parseFloat(document.getElementById('caD1').value) || 30)));
+        state.d2Cm = Math.max(0, Math.min(36, Math.round(parseFloat(document.getElementById('caD2').value) || 16)));
+        state.tIn = Math.max(15, Math.min(26, Number((parseFloat(document.getElementById('caTin').value) || 21).toFixed(1))));
+        state.tOut = Math.max(-25, Math.min(10, Number((parseFloat(document.getElementById('caTout').value) || -5).toFixed(1))));
+        state.areaS = Math.max(40, Math.min(250, Math.round((parseFloat(document.getElementById('caS').value) || 120) / 5) * 5));
+        state.energyPrice = Math.max(0.5, Math.min(30, Number((parseFloat(document.getElementById('caPrice').value) || 4.5).toFixed(2))));
+
+        // Přiřazení nejbližšího materiálu podle zadané lambdy
+        const l1 = parseFloat(document.getElementById('caL1').value) || 0.80;
+        const l2 = parseFloat(document.getElementById('caL2').value) || 0.035;
+        state.wallMat = findClosestMaterialKey(WALL_MATERIALS, l1);
+        state.insMat = state.d2Cm === 0 ? 'none' : findClosestMaterialKey(INSULATION_MATERIALS, l2, ['none']);
+
+        dom.inputEnergyPrice.value = state.energyPrice.toFixed(2);
+        syncInputsFromState();
+        refreshAll();
+        dom.wallCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Režim B: Přepínač cíle (Úspora % vs. Pasivní U)
+      const btnSav = document.getElementById('btnGoalModeSavings');
+      const btnPas = document.getElementById('btnGoalModePassive');
+      btnSav.addEventListener('click', () => {
+        state.calcBGoalType = 'savings';
+        btnSav.className = 'px-2 py-1 rounded font-bold bg-emerald-600 text-white';
+        btnPas.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('cbSavingsWrap').classList.remove('hidden');
+        document.getElementById('cbUWrap').classList.add('hidden');
+        updateCalcB();
+      });
+      btnPas.addEventListener('click', () => {
+        state.calcBGoalType = 'passiveU';
+        btnPas.className = 'px-2 py-1 rounded font-bold bg-sky-600 text-white';
+        btnSav.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('cbUWrap').classList.remove('hidden');
+        document.getElementById('cbSavingsWrap').classList.add('hidden');
+        updateCalcB();
+      });
+
+      ['cbD1', 'cbL1', 'cbInsMat', 'cbTargetSavings', 'cbTargetU'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+
+      document.getElementById('btnApplyCalcBToSim').addEventListener('click', () => {
+        const res = computeCalcBValues();
+        state.d1Cm = Math.max(10, Math.min(60, Math.round(res.d1Cm)));
+        state.wallMat = findClosestMaterialKey(WALL_MATERIALS, res.l1);
+        state.insMat = res.insKey;
+        state.d2Cm = Math.max(0, Math.min(36, res.commercialD2Cm));
+
+        syncInputsFromState();
+        refreshAll();
+        dom.wallCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function findClosestMaterialKey(dict, targetLambda, excludeKeys = []) {
+      let bestKey = Object.keys(dict).find((k) => !excludeKeys.includes(k));
+      let bestDiff = Infinity;
+      Object.entries(dict).forEach(([k, val]) => {
+        if (excludeKeys.includes(k)) return;
+        const diff = Math.abs(val.lambda - targetLambda);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestKey = k;
+        }
+      });
+      return bestKey;
+    }
+
+    function updateCalcA() {
+      const d1 = Math.max(1, parseFloat(document.getElementById('caD1').value) || 30);
+      const l1 = Math.max(0.01, parseFloat(document.getElementById('caL1').value) || 0.80);
+      const d2 = Math.max(0, parseFloat(document.getElementById('caD2').value) || 16);
+      const l2 = Math.max(0.005, parseFloat(document.getElementById('caL2').value) || 0.035);
+      const tIn = parseFloat(document.getElementById('caTin').value) || 21;
+      const tOut = parseFloat(document.getElementById('caTout').value) || -5;
+      const areaS = Math.max(1, parseFloat(document.getElementById('caS').value) || 120);
+      const price = Math.max(0, parseFloat(document.getElementById('caPrice').value) || 4.50);
+
+      const res = computeWallHeatPhysics(d1, l1, d2, l2, tIn, tOut, areaS, state.heatingDays, price);
+      const out = document.getElementById('calcAOutput');
+
+      out.innerHTML = `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1 text-xs">
+          <div>• Tepelné odpory: $R_1 = \\frac{d_1}{\\lambda_1} = \\mathbf{${fmt(res.r1, 3)}}\\,\\text{m}^2\\text{K/W}$, &nbsp; $R_2 = \\frac{d_2}{\\lambda_2} = \\mathbf{${fmt(res.r2, 3)}}\\,\\text{m}^2\\text{K/W}$</div>
+          <div>• Celkový odpor a prostup: $R_{\\text{celk}} = R_1 + R_2 = \\mathbf{${fmt(res.rTotal, 3)}}\\,\\text{m}^2\\text{K/W} \\implies U = \\frac{1}{R_{\\text{celk}}} = \\mathbf{${fmt(res.uCurr, 3)}\\text{ W/(m}^2\\cdot\\text{K)}}$</div>
+          <div>• Teplota na rozhraní zdivo/izolace: $t_{12} = t_{\\text{in}} - \\frac{R_1}{R_{\\text{celk}}}\\Delta T = \\mathbf{${fmtSigned(res.t12, 1)}\\,^\\circ\\text{C}}$</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 text-rose-950">
+            <span class="text-[11px] block opacity-80">Tepelný tok po zateplení:</span>
+            <strong class="font-mono text-sm">P = ${Math.round(res.pCurrW).toLocaleString('cs-CZ')} W</strong>
+            <span class="block text-[10px] opacity-80">(předtím ${Math.round(res.pPreW).toLocaleString('cs-CZ')} W)</span>
+          </div>
+          <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 text-emerald-950">
+            <span class="text-[11px] block opacity-80">Procentuální pokles ztrát:</span>
+            <strong class="font-mono text-sm">&minus;${fmt(res.savingsPct, 1)} %</strong>
+            <span class="block text-[10px] opacity-80">(zbývá ${fmt(100 - res.savingsPct, 1)} % původního toku)</span>
+          </div>
+          <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200 text-amber-950">
+            <span class="text-[11px] block opacity-80">Roční úspora (${state.heatingDays} dní):</span>
+            <strong class="font-mono text-sm">${Math.round(res.annualSavedCzk).toLocaleString('cs-CZ')} Kč/rok</strong>
+            <span class="block text-[10px] opacity-80">(${Math.round(res.annualSavedKwh).toLocaleString('cs-CZ')} kWh/rok)</span>
+          </div>
+        </div>
+      `;
+      renderMathIn(out);
+    }
+
+    function computeCalcBValues() {
+      const d1Cm = Math.max(1, parseFloat(document.getElementById('cbD1').value) || 30);
+      const l1 = Math.max(0.01, parseFloat(document.getElementById('cbL1').value) || 0.80);
+      const insKey = document.getElementById('cbInsMat').value;
+      const l2 = INSULATION_MATERIALS[insKey].lambda;
+
+      const r1 = (d1Cm / 100) / l1;
+      let rTotalGoal;
+
+      if (state.calcBGoalType === 'savings') {
+        const savPct = Math.max(1, Math.min(99, parseFloat(document.getElementById('cbTargetSavings').value) || 75));
+        const remainRatio = 1 - savPct / 100;
+        rTotalGoal = r1 / remainRatio;
+      } else {
+        const uGoal = Math.max(0.02, parseFloat(document.getElementById('cbTargetU').value) || 0.15);
+        rTotalGoal = 1 / uGoal;
+      }
+
+      const r2Min = Math.max(0, rTotalGoal - r1);
+      const d2MinCm = r2Min * l2 * 100;
+      // Obchodní tloušťka izolantu (zaokrouhleno nahoru na sudé centimetry)
+      const commercialD2Cm = Math.ceil(d2MinCm / 2) * 2;
+
+      return { d1Cm, l1, insKey, l2, r1, rTotalGoal, r2Min, d2MinCm, commercialD2Cm };
+    }
+
+    function updateCalcB() {
+      const res = computeCalcBValues();
+      const out = document.getElementById('calcBOutput');
+
+      out.innerHTML = `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5 text-xs">
+          <div>• Tepelný odpor samotného zdiva: $R_1 = \\dfrac{d_1}{\\lambda_1} = \\mathbf{${fmt(res.r1, 3)}}\\,\\text{m}^2\\text{K/W}$</div>
+          <div>• Požadovaný celkový tepelný odpor: $R_{\\text{celk,cíl}} = \\mathbf{${fmt(res.rTotalGoal, 3)}}\\,\\text{m}^2\\text{K/W}$ &nbsp;&rarr;&nbsp; nutný odpor izolace $R_{2,\\min} = \\mathbf{${fmt(res.r2Min, 3)}}\\,\\text{m}^2\\text{K/W}$</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-sky-50 p-3 rounded-xl border border-sky-200 text-sky-950">
+            <span class="text-xs font-bold block">Minimální teoretická tloušťka $d_{2,\\min} = R_{2,\\min} \\cdot \\lambda_2$:</span>
+            <strong class="font-mono text-base mt-0.5 block">${fmt(res.d2MinCm, 1)} cm</strong>
+          </div>
+          <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-emerald-950">
+            <span class="text-xs font-bold block">Doporučená obchodní tloušťka desek:</span>
+            <strong class="font-mono text-base mt-0.5 block">${res.commercialD2Cm} cm</strong>
+          </div>
+        </div>
+      `;
+      renderMathIn(out);
+    }
+  </script>
+</body>
+</html>

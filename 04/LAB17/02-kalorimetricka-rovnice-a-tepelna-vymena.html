@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Kalorimetrická rovnice a tepelná výměna – Kovářská kalírna a směšovací nádrž</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX pro matematickou sazbu vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro desktop i dotykové obrazovky */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #d97706;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #b45309;
+    }
+    input[type="range"]:disabled::-webkit-slider-thumb {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HLAVIČKA A PŘÍBĚHOVÉ MISE -->
+  <header class="bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center shrink-0 text-amber-300 shadow-inner">
+            <!-- SVG ikona kalicí kádě a rozžhavené čepele -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M5 10h14v9a2 2 0 01-2 2H7a2 2 0 01-2-2v-9z" />
+              <path stroke-linecap="round" d="M12 3v11" class="text-rose-400" stroke="currentColor" />
+              <path stroke-linecap="round" d="M9 6l3-3 3 3" class="text-amber-300" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                Termika a molekulová fyzika • Experiment #2
+              </span>
+              <span class="text-xs text-slate-400 font-mono">Q₁ = Q₂ + Qₖ • m₁c₁(t₁ − t) = m₂c₂(t − t₂) + Cₖ(t − t₂)</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white mt-0.5">
+              Kalorimetrická rovnice a tepelná výměna: Kovářská kalírna a směšovací nádrž
+            </h1>
+            <p class="text-xs sm:text-sm text-amber-200/85">
+              Tepelná výměna mezi tělesem, kapalinou a kalorimetrem v makroskopickém i mikroskopickém pohledu
+            </p>
+          </div>
+        </div>
+
+        <!-- Rychlý odkaz na teoretický přehled -->
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="#theoryAndCalcSection"
+            class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs sm:text-sm transition-all">
+            📖 Vzorce a kalkulačka ↓
+          </a>
+        </div>
+      </div>
+
+      <!-- 3 badatelské mise -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-amber-400 bg-amber-500/15 transition-all shadow">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-300">Mise 1 (Výchozí): Kovářská kalírna</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/25 text-amber-200">Limit ≤ 65 °C</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            Ocelová čepel (m₁ = 4,5 kg, t₁ = 820 °C) ve vodě (t₂ = 18 °C, výchozí m₂ = 5,0 kg → přetopení na 102 °C!). Urči min. hmotnost vody m₂ (<strong>7,96 kg</strong>).
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/85 hover:bg-slate-800 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-300">Mise 2: Směšovací bojler</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-200">Cíl t = 42 °C</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            Horká voda ze solárního zásobníku (m₁ = 30 kg, t₁ = 78 °C) + studená voda ze studny (t₂ = 12 °C, výchozí m₂ = 20 kg). Spočítej m₂ (<strong>36,0 kg</strong>).
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/85 hover:bg-slate-800 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-300">Mise 3: Kalení v oleji a vliv nádoby Cₖ</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">Cₖ = 1200 J/K</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            Měděný ingot (m₁ = 3,0 kg, t₁ = 600 °C) v kalicím oleji (m₂ = 6,0 kg, t₂ = 20 °C) v masivní nádobě Cₖ = 1 200 J/K. Porovnej vliv Cₖ!
+          </p>
+        </button>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span id="missionTag" class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-extrabold shrink-0">
+            MISE 1 • KALÍRNA
+          </span>
+          <p id="missionStoryText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Umělecký kovář kalí rozžhavenou ocelovou čepel (<strong>m₁ = 4,5 kg</strong>, <strong>t₁ = 820 °C</strong>) jejím ponořením do kádě s vodou (<strong>t₂ = 18 °C</strong>), aby získala požadovanou tvrdost, aniž by teplota lázně překročila bezpečný limit <strong>65 °C</strong> (a voda se nezačala vařit). Nyní je v kádi jen <strong>m₂ = 5,0 kg</strong> vody — sleduj přehřátí lázně a v kalkulačce (Režim B) spočítej potřebnou hmotnost vody!
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-700 shrink-0 text-slate-300">
+          <div>Cílový limit: <strong id="badgeTargetLimit" class="text-amber-300">t ≤ 65,0 °C</strong></div>
+          <div>Rovnovážná t: <strong id="badgeEqTemp" class="text-rose-400">102,4 °C</strong></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- 2. INTERAKTIVNÍ SCÉNA NA CANVASU + OVLÁDACÍ PANEL + GRAFY -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ ČÁST (8 sloupců): CANVAS (KALORIMETR + MIKROSKOPICKÁ LUPA), OVLÁDÁNÍ PRŮBĚHU, TELEMETRIE A GRAFY -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta plátna -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span id="sceneSubtitlePill" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold">
+                Řez izolovanou kalicí kádí (62 %) + Mikroskopické rozhraní (38 %)
+              </span>
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-slate-600">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Atomy tělesa / teplejší složky (t₁)
+              </span>
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-slate-600">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span> Molekuly kapaliny (t₂)
+              </span>
+            </div>
+
+            <!-- Stavový štítek průběhu tepelné výměny -->
+            <div id="thermalStatePill"
+              class="px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800 transition-all">
+              PŘIPRAVENO K PONOŘENÍ
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas (60 FPS, Retina/HiDPI) -->
+          <div class="canvas-container bg-slate-900">
+            <canvas id="calorimeterCanvas" class="block w-full h-[410px] sm:h-[465px] lg:h-[495px]"></canvas>
+
+            <!-- Plovoucí varování nebo potvrzení po ustálení rovnováhy -->
+            <div id="outcomeBanner" class="hidden absolute bottom-3 left-3 max-w-md rounded-2xl shadow-2xl border-2 px-4 py-3 backdrop-blur-md transition-all z-10">
+              <div class="flex items-start gap-3">
+                <div id="outcomeIcon" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-lg"></div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 id="outcomeTitle" class="font-extrabold text-xs sm:text-sm uppercase tracking-wide"></h3>
+                    <button id="btnCloseOutcome" type="button" class="text-slate-500 hover:text-slate-800 text-xs font-bold px-1 rounded">✕</button>
+                  </div>
+                  <p id="outcomeDesc" class="text-xs mt-0.5 leading-snug"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ovládací lišta simulace pod plátnem -->
+          <div class="p-3 sm:px-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnStartPause" type="button"
+                class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition-all flex items-center gap-1.5">
+                <span id="btnStartPauseText">▶ Spustit výměnu</span>
+              </button>
+
+              <button id="btnFinishEquilibrium" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition-all">
+                ⏭ Dokončit do rovnováhy
+              </button>
+
+              <button id="btnReset" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs sm:text-sm transition-all">
+                ↺ Resetovat pokus
+              </button>
+            </div>
+
+            <!-- Přepínač rychlosti simulace (1×, 2×, 5×) -->
+            <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
+              <span class="text-xs text-slate-400 px-1.5 hidden sm:inline">Rychlost:</span>
+              <button type="button" data-speed="1" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-amber-500 text-slate-950">1×</button>
+              <button type="button" data-speed="2" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white">2×</button>
+              <button type="button" data-speed="5" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white">5×</button>
+            </div>
+          </div>
+
+          <!-- TELEMETRICKÝ PANEL ŽIVÝCH HODNOT -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Čas děje &tau;</div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5"><span id="telTau">0,0</span> <span class="text-xs font-normal text-slate-500">s</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Teplota tělesa t₁(&tau;)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-700 mt-0.5"><span id="telT1">820,0</span> <span class="text-xs font-normal text-slate-500">°C</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Teplota lázně t₂(&tau;)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-800 mt-0.5"><span id="telT2">18,0</span> <span class="text-xs font-normal text-slate-500">°C</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Rovnovážná t</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-900 mt-0.5"><span id="telTeq">102,4</span> <span class="text-xs font-normal text-amber-700">°C</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-700 font-sans font-bold">Odevzdané Q₁</div>
+              <div class="text-xs sm:text-sm font-bold text-emerald-800 mt-0.5"><span id="telQ1">0,0</span> <span class="text-xs font-normal text-slate-500">kJ</span></div>
+              <div class="text-[10px] text-slate-400">celkem <span id="telQ1Goal">1485,3</span> kJ</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Přijaté Q₂ + Qₖ</div>
+              <div class="text-xs sm:text-sm font-bold text-indigo-800 mt-0.5"><span id="telQ2k">0,0</span> <span class="text-xs font-normal text-slate-500">kJ</span></div>
+              <div class="text-[10px] text-slate-400">Qₖ = <span id="telQkGoal">0,0</span> kJ</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Časový průběh vyrovnávání teplot t₁(&tau;) a t₂(&tau;)
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Exponenciální přibližování teplot obou složek k výsledné rovnovážné teplotě t (vodorovná přerušovaná čára)
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center shrink-0">
+              <button type="button" data-chart="tempTime" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 shadow-2xs transition-all">
+                Vyrovnávání teplot t₁(&tau;), t₂(&tau;)
+              </button>
+              <button type="button" data-chart="energyBalance" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Energetická bilance Q₁ = Q₂ + Qₖ
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 sm:h-64 relative">
+            <canvas id="calorimetryChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PRAVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL SIMULACE -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <span>Parametry kalorimetrické soustavy</span>
+            </h2>
+            <span id="boilStatusPill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">
+              LIMIT PŘEKROČEN
+            </span>
+          </div>
+
+          <!-- TEPLÉ TĚLESO / TEPLEJŠÍ SLOŽKA (1) -->
+          <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="selectBodyMat" class="text-xs font-extrabold uppercase tracking-wider text-rose-950">
+                1. Vložené těleso / teplejší složka
+              </label>
+              <span class="text-[11px] font-mono font-bold text-rose-800">c₁ = <span id="lblC1">460</span> J/(kg·K)</span>
+            </div>
+
+            <select id="selectBodyMat"
+              class="w-full px-3 py-1.5 text-xs font-bold bg-white border border-rose-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-rose-500 focus:outline-none">
+              <option value="steel" selected>Ocel (c₁ = 460 J/(kg·K))</option>
+              <option value="copper">Měď (c₁ = 385 J/(kg·K))</option>
+              <option value="aluminum">Hliník (c₁ = 900 J/(kg·K))</option>
+              <option value="granite">Žula (c₁ = 840 J/(kg·K))</option>
+              <option value="hotwater">Horká voda (c₁ = 4 180 J/(kg·K))</option>
+            </select>
+
+            <!-- Hmotnost m1 (0,5 až 50 kg) -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderM1" class="font-semibold text-slate-700">Hmotnost m₁</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputM1" type="number" min="0.5" max="50" step="0.1" value="4.5"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-rose-300 bg-white rounded-lg" />
+                  <span class="text-slate-500 w-5">kg</span>
+                </div>
+              </div>
+              <input id="sliderM1" type="range" min="0.5" max="50" step="0.1" value="4.5" class="w-full" />
+            </div>
+
+            <!-- Počáteční teplota t1 (20 až 950 °C) -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderT1" class="font-semibold text-slate-700">Počáteční teplota t₁</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputT1" type="number" min="20" max="950" step="1" value="820"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-rose-300 bg-white rounded-lg" />
+                  <span class="text-slate-500 w-5">°C</span>
+                </div>
+              </div>
+              <input id="sliderT1" type="range" min="20" max="950" step="1" value="820" class="w-full" />
+            </div>
+          </div>
+
+          <!-- KAPALINA V NÁDRŽI (2) -->
+          <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="selectBathMat" class="text-xs font-extrabold uppercase tracking-wider text-sky-950">
+                2. Kapalina v kalicí nádrži
+              </label>
+              <span class="text-[11px] font-mono font-bold text-sky-800">c₂ = <span id="lblC2">4 180</span> J/(kg·K)</span>
+            </div>
+
+            <select id="selectBathMat"
+              class="w-full px-3 py-1.5 text-xs font-bold bg-white border border-sky-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+              <option value="water" selected>Voda (c₂ = 4 180 J/(kg·K), var 100 °C)</option>
+              <option value="oil">Kalicí olej (c₂ = 1 900 J/(kg·K), var 260 °C)</option>
+            </select>
+
+            <!-- Hmotnost kapaliny m2 (1,0 až 60 kg) -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderM2" class="font-semibold text-slate-700">Hmotnost kapaliny m₂</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputM2" type="number" min="1.0" max="60" step="0.1" value="5.0"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-sky-300 bg-white rounded-lg" />
+                  <span class="text-slate-500 w-5">kg</span>
+                </div>
+              </div>
+              <input id="sliderM2" type="range" min="1.0" max="60" step="0.1" value="5.0" class="w-full" />
+            </div>
+
+            <!-- Počáteční teplota t2 (5 až 90 °C) -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderT2" class="font-semibold text-slate-700">Počáteční teplota t₂</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputT2" type="number" min="5" max="90" step="0.5" value="18"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-sky-300 bg-white rounded-lg" />
+                  <span class="text-slate-500 w-5">°C</span>
+                </div>
+              </div>
+              <input id="sliderT2" type="range" min="5" max="90" step="0.5" value="18" class="w-full" />
+            </div>
+          </div>
+
+          <!-- TEPELNÁ KAPACITA KALORIMETRU Ck (0 až 2500 J/K) -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <label for="sliderCk" class="font-bold text-slate-800">Tepelná kapacita kalorimetru C<sub>k</sub></label>
+              <div class="flex items-center gap-1">
+                <input id="inputCk" type="number" min="0" max="2500" step="20" value="0"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-slate-300 bg-white rounded-lg" />
+                <span class="text-slate-500 w-6">J/K</span>
+              </div>
+            </div>
+            <input id="sliderCk" type="range" min="0" max="2500" step="20" value="0" class="w-full" />
+
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none pt-1">
+              <input id="chkIgnoreCk" type="checkbox" checked class="w-4 h-4 rounded accent-amber-600" />
+              <span>Zanedbat tepelnou kapacitu kalorimetru (C<sub>k</sub> = 0)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Karta průběžného vyhodnocení výsledné teploty -->
+        <div id="liveSummaryCard" class="rounded-2xl shadow-sm border p-4 transition-all bg-rose-50 border-rose-300 text-rose-950">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-75">Výsledek tepelné výměny</div>
+          <div id="liveSummaryText" class="text-xs sm:text-sm font-bold mt-1 leading-snug">
+            POZOR! Výsledná teplota lázně dosáhne 100,0 °C (var vody!) a překročí bezpečný limit 65,0 °C.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 5. TEORETICKÝ PŘEHLED A KALORIMETRICKÁ KALKULAČKA (KaTeX) -->
+    <section id="theoryAndCalcSection" class="space-y-5">
+      <!-- Stručný přehled vzorců v KaTeX -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2.5 mb-3.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+          <span>Teoretický přehled – Kalorimetrická rovnice a přenos tepla</span>
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm text-slate-700">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1.5">
+            <div class="font-bold text-rose-900">1. Teplo odevzdané a přijaté</div>
+            <p class="text-xs text-slate-600">Teplo předané při změně teploty o $\Delta t$ závisí na hmotnosti a měrné tepelné kapacitě $c$:</p>
+            <div class="text-xs space-y-1 text-slate-900 pt-1">
+              <div>• Teplejší těleso ($t_1 &gt; t$): $Q_1 = m_1 \cdot c_1 \cdot (t_1 - t)$</div>
+              <div>• Chladnější kapalina ($t &gt; t_2$): $Q_2 = m_2 \cdot c_2 \cdot (t - t_2)$</div>
+              <div>• Nádoba kalorimetru: $Q_k = C_k \cdot (t - t_2) = m_k c_k (t - t_2)$</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1.5">
+            <div class="font-bold text-sky-900">2. Kalorimetrická rovnice a výsledná teplota $t$</div>
+            <p class="text-xs text-slate-600">V tepelně izolované soustavě se odevzdané teplo rovná součtu přijatých tepel ($Q_1 = Q_2 + Q_k$):</p>
+            <div class="text-xs space-y-1 text-slate-900 pt-1">
+              <div>$$m_1 c_1 (t_1 - t) = (m_2 c_2 + C_k)(t - t_2)$$</div>
+              <div>$$t = \dfrac{m_1 c_1 t_1 + (m_2 c_2 + C_k) t_2}{m_1 c_1 + m_2 c_2 + C_k}$$</div>
+            </div>
+          </div>
+
+          <div class="bg-amber-50/80 p-3.5 rounded-xl border border-amber-200 space-y-1.5">
+            <div class="font-bold text-amber-950">3. Návrh potřebné hmotnosti kapaliny $m_2$</div>
+            <p class="text-xs text-amber-900">Pro dosažení požadované cílové teploty $t_{\text{cíl}}$ vyjádříme z kalorimetrické rovnice hmotnost $m_2$:</p>
+            <div class="text-xs space-y-1 text-amber-950 pt-1">
+              <div>$$m_2 = \dfrac{m_1 c_1 (t_1 - t_{\text{cíl}}) - C_k (t_{\text{cíl}} - t_2)}{c_2 (t_{\text{cíl}} - t_2)}$$</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interaktivní dvourežimová kalkulačka -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300 font-mono font-bold">
+              ∑
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">Kalorimetrická kalkulačka</h2>
+              <p class="text-xs text-slate-400">Vypočítej výslednou rovnovážnou teplotu t nebo navrhni potřebnou hmotnost kapaliny m₂ (či m₁)</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex flex-wrap items-center gap-1">
+            <button id="tabCalcA" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all">
+              Režim A: Výpočet výsledné teploty t a tepla Q
+            </button>
+            <button id="tabCalcB" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+              Režim B: Návrh hmotnosti pro cílovou teplotu t<sub>cíl</sub>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-6">
+          <!-- REŽIM A: VÝPOČET VÝSLEDNÉ TEPLOTY t -->
+          <div id="panelCalcA" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">Vstupní údaje pokusu</h3>
+                <button id="btnSyncCalcA" type="button"
+                  class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-xs font-semibold text-amber-900">
+                  ↓ Načíst ze simulátoru
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Materiál 1</label>
+                  <select id="caMat1" class="w-full px-2 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                    <option value="steel">Ocel (460)</option>
+                    <option value="copper">Měď (385)</option>
+                    <option value="aluminum">Hliník (900)</option>
+                    <option value="granite">Žula (840)</option>
+                    <option value="hotwater">Horká voda (4180)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hmotnost m₁ [kg]</label>
+                  <input id="caM1" type="number" step="0.1" min="0.1" value="4.5"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teplota t₁ [°C]</label>
+                  <input id="caT1" type="number" step="1" value="820"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kapalina 2</label>
+                  <select id="caMat2" class="w-full px-2 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                    <option value="water">Voda (4180)</option>
+                    <option value="oil">Olej (1900)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hmotnost m₂ [kg]</label>
+                  <input id="caM2" type="number" step="0.1" min="0.1" value="5.0"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teplota t₂ [°C]</label>
+                  <input id="caT2" type="number" step="0.5" value="18"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div class="col-span-2 sm:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tepelná kapacita kalorimetru C<sub>k</sub> [J/K]</label>
+                  <input id="caCk" type="number" step="20" min="0" value="0"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+              </div>
+
+              <button id="btnApplyCalcAToSim" type="button"
+                class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition-all">
+                Přenést vypočtené hodnoty do simulátoru →
+              </button>
+            </div>
+
+            <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+              <h3 class="text-sm font-extrabold text-slate-800">Dosazení do kalorimetrické rovnice a výsledná teplota</h3>
+              <div id="calcAOutput" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+            </div>
+          </div>
+
+          <!-- REŽIM B: NÁVRH POTŘEBNÉ HMOTNOSTI m2 NEBO m1 -->
+          <div id="panelCalcB" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">Zadání cílové teploty t<sub>cíl</sub></h3>
+                <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px]">
+                  <button id="btnSolveM2" type="button" class="px-2 py-1 rounded font-bold bg-emerald-600 text-white">Hledám m₂</button>
+                  <button id="btnSolveM1" type="button" class="px-2 py-1 rounded font-semibold text-slate-600">Hledám m₁</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Materiál 1</label>
+                  <select id="cbMat1" class="w-full px-2 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                    <option value="steel" selected>Ocel (460)</option>
+                    <option value="copper">Měď (385)</option>
+                    <option value="aluminum">Hliník (900)</option>
+                    <option value="granite">Žula (840)</option>
+                    <option value="hotwater">Horká voda (4180)</option>
+                  </select>
+                </div>
+                <div id="cbM1Wrap">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hmotnost m₁ [kg]</label>
+                  <input id="cbM1" type="number" step="0.1" min="0.1" value="4.5"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teplota t₁ [°C]</label>
+                  <input id="cbT1" type="number" step="1" value="820"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kapalina 2</label>
+                  <select id="cbMat2" class="w-full px-2 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                    <option value="water" selected>Voda (4180)</option>
+                    <option value="oil">Olej (1900)</option>
+                  </select>
+                </div>
+                <div id="cbM2Wrap" class="hidden">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hmotnost m₂ [kg]</label>
+                  <input id="cbM2" type="number" step="0.1" min="0.1" value="36.0"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teplota t₂ [°C]</label>
+                  <input id="cbT2" type="number" step="0.5" value="18"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-emerald-800 mb-1">Cílová t<sub>cíl</sub> [°C]</label>
+                  <input id="cbTgoal" type="number" step="0.5" value="65"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-emerald-400 rounded-lg text-emerald-900" />
+                </div>
+                <div class="col-span-2 sm:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tepelná kapacita kalorimetru C<sub>k</sub> [J/K]</label>
+                  <input id="cbCk" type="number" step="20" min="0" value="0"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+              </div>
+
+              <button id="btnApplyCalcBToSim" type="button"
+                class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition-all">
+                Přenést vypočtené hodnoty do simulátoru →
+              </button>
+            </div>
+
+            <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+              <h3 class="text-sm font-extrabold text-slate-800">Výpočet potřebné hmotnosti pro dosažení teploty t<sub>cíl</sub></h3>
+              <div id="calcBOutput" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Kalorimetrická rovnice a tepelná výměna – Kovářská kalírna a směšovací nádrž
+  </footer>
+
+  <!-- JAVASCRIPT FYZIKÁLNÍ ENGINE TEPELNÉ VÝMĚNY, 60FPS CANVAS (KALORIMETR + LUPA), GRAFY A KALKULAČKA -->
+  <script>
+    // Materiálové konstanty vkládaného tělesa / teplejší složky (měrná tepelná kapacita c1 [J/(kg·K)])
+    const BODY_MATERIALS = {
+      steel: { name: 'Ocel', c: 460, isLiquid: false, baseHex: '#64748b' },
+      copper: { name: 'Měď', c: 385, isLiquid: false, baseHex: '#d97706' },
+      aluminum: { name: 'Hliník', c: 900, isLiquid: false, baseHex: '#cbd5e1' },
+      granite: { name: 'Žula', c: 840, isLiquid: false, baseHex: '#94a3b8' },
+      hotwater: { name: 'Horká voda', c: 4180, isLiquid: true, baseHex: '#ef4444' },
+    };
+
+    // Kapaliny v nádrži (c2 [J/(kg·K)] a teplota varu [°C])
+    const BATH_LIQUIDS = {
+      water: { name: 'Voda', c: 4180, boilC: 100.0, coolHex: '#0284c7', warmHex: '#38bdf8' },
+      oil: { name: 'Kalicí olej', c: 1900, boilC: 260.0, coolHex: '#b45309', warmHex: '#f59e0b' },
+    };
+
+    // České formátování čísel s desetinnou čárkou
+    function fmt(num, digits = 1) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Centrální stav laboratorní simulace
+     */
+    const state = {
+      mission: 'm1',
+      bodyMat: 'steel',
+      m1: 4.5,          // hmotnost vkládaného tělesa / horké vody [kg] (0,5..50)
+      t1Init: 820,      // počáteční teplota t1 [°C] (20..950)
+      bathMat: 'water',
+      m2: 5.0,          // hmotnost kapaliny v nádrži [kg] (1,0..60)
+      t2Init: 18,       // počáteční teplota t2 [°C] (5..90)
+      ck: 0,            // tepelná kapacita kalorimetru [J/K] (0..2500)
+      targetLimitC: 65, // cílová teplota / bezpečnostní limit z aktuální mise [°C]
+      targetMode: 'max',// 'max' (nesmí překročit 65 °C) | 'exact' (přesně 42 °C) | 'info'
+
+      // Okamžitý stav průběhu tepelné výměny
+      status: 'idle',   // 'idle' | 'plunging' | 'exchanging' | 'paused' | 'equilibrium'
+      pausedFrom: null,
+      speedMult: 1.0,   // rychlost simulace (1×, 2×, 5×)
+      tau: 0.0,         // čas tepelné výměny [s]
+      plungeFrac: 0.0,  // ponoření kleští s čepelí [0..1]
+      currT1: 820.0,
+      currT2: 18.0,
+
+      // Částice páry a molekuly v mikroskopické lupě
+      steamBubbles: [],
+      liquidMolecules: [],
+
+      // Grafy a kalkulačka
+      chartTab: 'tempTime', // 'tempTime' | 'energyBalance'
+      tempHistory: [],
+      solveTarget: 'm2',    // 'm2' | 'm1'
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      calorimeterCanvas: document.getElementById('calorimeterCanvas'),
+      calorimetryChart: document.getElementById('calorimetryChart'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+      missionTag: document.getElementById('missionTag'),
+      missionStoryText: document.getElementById('missionStoryText'),
+      badgeTargetLimit: document.getElementById('badgeTargetLimit'),
+      badgeEqTemp: document.getElementById('badgeEqTemp'),
+
+      sceneSubtitlePill: document.getElementById('sceneSubtitlePill'),
+      thermalStatePill: document.getElementById('thermalStatePill'),
+      outcomeBanner: document.getElementById('outcomeBanner'),
+      outcomeIcon: document.getElementById('outcomeIcon'),
+      outcomeTitle: document.getElementById('outcomeTitle'),
+      outcomeDesc: document.getElementById('outcomeDesc'),
+      btnCloseOutcome: document.getElementById('btnCloseOutcome'),
+
+      btnStartPause: document.getElementById('btnStartPause'),
+      btnStartPauseText: document.getElementById('btnStartPauseText'),
+      btnFinishEquilibrium: document.getElementById('btnFinishEquilibrium'),
+      btnReset: document.getElementById('btnReset'),
+
+      telTau: document.getElementById('telTau'),
+      telT1: document.getElementById('telT1'),
+      telT2: document.getElementById('telT2'),
+      telTeq: document.getElementById('telTeq'),
+      telQ1: document.getElementById('telQ1'),
+      telQ1Goal: document.getElementById('telQ1Goal'),
+      telQ2k: document.getElementById('telQ2k'),
+      telQkGoal: document.getElementById('telQkGoal'),
+
+      boilStatusPill: document.getElementById('boilStatusPill'),
+      selectBodyMat: document.getElementById('selectBodyMat'),
+      lblC1: document.getElementById('lblC1'),
+      sliderM1: document.getElementById('sliderM1'),
+      inputM1: document.getElementById('inputM1'),
+      sliderT1: document.getElementById('sliderT1'),
+      inputT1: document.getElementById('inputT1'),
+
+      selectBathMat: document.getElementById('selectBathMat'),
+      lblC2: document.getElementById('lblC2'),
+      sliderM2: document.getElementById('sliderM2'),
+      inputM2: document.getElementById('inputM2'),
+      sliderT2: document.getElementById('sliderT2'),
+      inputT2: document.getElementById('inputT2'),
+
+      sliderCk: document.getElementById('sliderCk'),
+      inputCk: document.getElementById('inputCk'),
+      chkIgnoreCk: document.getElementById('chkIgnoreCk'),
+
+      liveSummaryCard: document.getElementById('liveSummaryCard'),
+      liveSummaryText: document.getElementById('liveSummaryText'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný fyzikální výpočet výsledné rovnovážné teploty a vyměněných tepel
+     */
+    function computeCalorimetry(
+      mat1Key = state.bodyMat,
+      m1 = state.m1,
+      t1 = state.t1Init,
+      mat2Key = state.bathMat,
+      m2 = state.m2,
+      t2 = state.t2Init,
+      ck = state.ck
+    ) {
+      const bMat = BODY_MATERIALS[mat1Key];
+      const lMat = BATH_LIQUIDS[mat2Key];
+
+      const cap1 = m1 * bMat.c;       // tepelná kapacita tělesa 1 [J/K]
+      const cap2 = m2 * lMat.c;       // tepelná kapacita kapaliny 2 [J/K]
+      const capBathTotal = cap2 + ck; // celková tepelná kapacita lázně + nádoby [J/K]
+
+      const rawTEq = (cap1 * t1 + capBathTotal * t2) / (cap1 + capBathTotal);
+      const isBoiling = rawTEq >= lMat.boilC;
+      const effectiveTEq = Math.min(lMat.boilC, rawTEq);
+
+      // Tepla odevzdaná a přijatá při dosažení rovnovážné teploty [kJ]
+      const q1FinalKJ = (cap1 * Math.max(0, t1 - effectiveTEq)) / 1000;
+      const q2FinalKJ = (cap2 * Math.max(0, effectiveTEq - t2)) / 1000;
+      const qkFinalKJ = (ck * Math.max(0, effectiveTEq - t2)) / 1000;
+
+      // Časová konstanta vyrovnávání teplot (závisí na tepelné kapacitě soustavy)
+      const timeConstantS = Math.max(4.5, Math.min(18.0, (cap1 + capBathTotal) / 6500));
+
+      return {
+        bMat,
+        lMat,
+        cap1,
+        cap2,
+        capBathTotal,
+        rawTEq,
+        effectiveTEq,
+        isBoiling,
+        q1FinalKJ,
+        q2FinalKJ,
+        qkFinalKJ,
+        timeConstantS,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initMicroParticles();
+      bindControls();
+      initChart();
+      applyMission('m1');
+      updateCalcA();
+      updateCalcB();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function initMicroParticles() {
+      state.steamBubbles = [];
+      for (let i = 0; i < 32; i++) {
+        state.steamBubbles.push({
+          xFrac: 0.15 + Math.random() * 0.70,
+          yFrac: Math.random(),
+          r: 2 + Math.random() * 4.5,
+          speed: 0.25 + Math.random() * 0.45,
+        });
+      }
+
+      state.liquidMolecules = [];
+      for (let i = 0; i < 26; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        state.liquidMolecules.push({
+          x: 0.15 + Math.random() * 0.75, // relativně v pravé polovině mikroskopické lupy [0..1]
+          y: -0.75 + Math.random() * 1.5, // [-0.8..0.8]
+          vx: Math.cos(ang),
+          vy: Math.sin(ang),
+          flash: 0,
+        });
+      }
+    }
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // 3 badatelské mise
+      dom.btnMission1.addEventListener('click', () => applyMission('m1'));
+      dom.btnMission2.addEventListener('click', () => applyMission('m2'));
+      dom.btnMission3.addEventListener('click', () => applyMission('m3'));
+
+      // Materiály a posuvníky
+      dom.selectBodyMat.addEventListener('change', () => {
+        state.bodyMat = dom.selectBodyMat.value;
+        if (state.bodyMat === 'hotwater' && state.t1Init > 100) {
+          state.t1Init = 80;
+          dom.sliderT1.value = 80;
+          dom.inputT1.value = 80;
+        }
+        resetExperiment();
+      });
+
+      bindSliderPair(dom.sliderM1, dom.inputM1, 0.5, 50, 1, (v) => {
+        state.m1 = v;
+        resetExperiment();
+      });
+      bindSliderPair(dom.sliderT1, dom.inputT1, 20, 950, 0, (v) => {
+        state.t1Init = v;
+        resetExperiment();
+      });
+
+      dom.selectBathMat.addEventListener('change', () => {
+        state.bathMat = dom.selectBathMat.value;
+        resetExperiment();
+      });
+
+      bindSliderPair(dom.sliderM2, dom.inputM2, 1.0, 60, 1, (v) => {
+        state.m2 = v;
+        resetExperiment();
+      });
+      bindSliderPair(dom.sliderT2, dom.inputT2, 5, 90, 1, (v) => {
+        state.t2Init = v;
+        resetExperiment();
+      });
+
+      bindSliderPair(dom.sliderCk, dom.inputCk, 0, 2500, 0, (v) => {
+        state.ck = v;
+        dom.chkIgnoreCk.checked = v === 0;
+        resetExperiment();
+      });
+
+      dom.chkIgnoreCk.addEventListener('change', () => {
+        if (dom.chkIgnoreCk.checked) {
+          state.ck = 0;
+        } else if (state.ck === 0) {
+          state.ck = 800;
+        }
+        dom.sliderCk.value = state.ck;
+        dom.inputCk.value = state.ck;
+        resetExperiment();
+      });
+
+      // Tlačítka průběhu pokusu
+      dom.btnStartPause.addEventListener('click', toggleStartPause);
+      dom.btnFinishEquilibrium.addEventListener('click', jumpToEquilibrium);
+      dom.btnReset.addEventListener('click', resetExperiment);
+      dom.btnCloseOutcome.addEventListener('click', () => dom.outcomeBanner.classList.add('hidden'));
+
+      // Rychlost simulace (1×, 2×, 5×)
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            b.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white';
+          });
+          btn.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-amber-500 text-slate-950';
+          state.speedMult = parseFloat(btn.dataset.speed);
+        });
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    /**
+     * Aplikace jedné ze 3 badatelských misí
+     */
+    function applyMission(id) {
+      state.mission = id;
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/85 hover:bg-slate-800 transition-all';
+      });
+
+      if (id === 'm1') {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-amber-400 bg-amber-500/15 transition-all shadow';
+        state.bodyMat = 'steel';
+        state.m1 = 4.5;
+        state.t1Init = 820;
+        state.bathMat = 'water';
+        state.m2 = 5.0;
+        state.t2Init = 18;
+        state.ck = 0;
+        state.targetLimitC = 65;
+        state.targetMode = 'max';
+
+        dom.missionTag.textContent = 'MISE 1 • KALÍRNA';
+        dom.missionStoryText.innerHTML =
+          'Umělecký kovář kalí rozžhavenou ocelovou čepel (<strong>m₁ = 4,5 kg</strong>, <strong>t₁ = 820 °C</strong>) jejím ponořením do kádě s vodou (<strong>t₂ = 18 °C</strong>), aby teplota lázně nepřekročila limit <strong>65 °C</strong>. Nyní je v kádi jen <strong>m₂ = 5,0 kg</strong> vody — sleduj přehřátí a v kalkulačce (Režim B) spočítej minimální hmotnost vody (<strong>7,96 kg</strong>)!';
+      } else if (id === 'm2') {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-sky-400 bg-sky-500/15 transition-all shadow';
+        state.bodyMat = 'hotwater';
+        state.m1 = 30.0;
+        state.t1Init = 78;
+        state.bathMat = 'water';
+        state.m2 = 20.0;
+        state.t2Init = 12;
+        state.ck = 0;
+        state.targetLimitC = 42;
+        state.targetMode = 'exact';
+
+        dom.missionTag.textContent = 'MISE 2 • SMĚŠOVACÍ BOJLER';
+        dom.missionStoryText.innerHTML =
+          'Technik ve směšovacím bojleru míchá horkou vodu ze solárního zásobníku (<strong>m₁ = 30 kg</strong>, <strong>t₁ = 78 °C</strong>) se studenou vodou ze studny (<strong>t₂ = 12 °C</strong>, výchozí <strong>m₂ = 20 kg</strong>) na přesnou cílovou teplotu <strong>t<sub>cíl</sub> = 42,0 °C</strong>. Spočítej potřebnou hmotnost studené vody (<strong>36,0 kg</strong>)!';
+      } else if (id === 'm3') {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 transition-all shadow';
+        state.bodyMat = 'copper';
+        state.m1 = 3.0;
+        state.t1Init = 600;
+        state.bathMat = 'oil';
+        state.m2 = 6.0;
+        state.t2Init = 20;
+        state.ck = 1200;
+        state.targetLimitC = 80;
+        state.targetMode = 'info';
+
+        dom.missionTag.textContent = 'MISE 3 • KALENÍ V OLEJI';
+        dom.missionStoryText.innerHTML =
+          'Ponoření rozžhaveného měděného ingotu (<strong>m₁ = 3,0 kg</strong>, <strong>t₁ = 600 °C</strong>) do kalicího oleje (<strong>m₂ = 6,0 kg</strong>, <strong>t₂ = 20 °C</strong>, c₂ = 1 900 J/(kg·K)) v masivní kovové nádobě s tepelnou kapacitou <strong>C<sub>k</sub> = 1 200 J/K</strong>. Porovnej výslednou teplotu se zapnutým a vypnutým C<sub>k</sub>!';
+      }
+
+      syncInputsFromState();
+      resetExperiment();
+    }
+
+    function syncInputsFromState() {
+      dom.selectBodyMat.value = state.bodyMat;
+      dom.sliderM1.value = state.m1.toFixed(1);
+      dom.inputM1.value = state.m1.toFixed(1);
+      dom.sliderT1.value = state.t1Init;
+      dom.inputT1.value = state.t1Init;
+
+      dom.selectBathMat.value = state.bathMat;
+      dom.sliderM2.value = state.m2.toFixed(1);
+      dom.inputM2.value = state.m2.toFixed(1);
+      dom.sliderT2.value = state.t2Init.toFixed(1);
+      dom.inputT2.value = state.t2Init.toFixed(1);
+
+      dom.sliderCk.value = state.ck;
+      dom.inputCk.value = state.ck;
+      dom.chkIgnoreCk.checked = state.ck === 0;
+    }
+
+    /**
+     * Reset experimentu do počátečního stavu před ponořením / otevřením ventilu
+     */
+    function resetExperiment() {
+      state.status = 'idle';
+      state.pausedFrom = null;
+      state.tau = 0.0;
+      state.plungeFrac = 0.0;
+      state.currT1 = state.t1Init;
+      state.currT2 = state.t2Init;
+
+      dom.btnStartPauseText.textContent = '▶ Spustit výměnu';
+      dom.outcomeBanner.classList.add('hidden');
+
+      state.tempHistory = [
+        {
+          tau: 0,
+          t1: Number(state.t1Init.toFixed(1)),
+          t2: Number(state.t2Init.toFixed(1)),
+        },
+      ];
+
+      updateAllUI();
+      updateChart();
+    }
+
+    function toggleStartPause() {
+      if (state.status === 'equilibrium') {
+        resetExperiment();
+      }
+      if (state.status === 'idle') {
+        state.status = 'plunging';
+        dom.btnStartPauseText.textContent = '⏸ Pozastavit';
+        dom.outcomeBanner.classList.add('hidden');
+      } else if (state.status === 'paused') {
+        state.status = state.pausedFrom;
+        dom.btnStartPauseText.textContent = '⏸ Pozastavit';
+      } else if (state.status === 'plunging' || state.status === 'exchanging') {
+        state.pausedFrom = state.status;
+        state.status = 'paused';
+        dom.btnStartPauseText.textContent = '▶ Pokračovat';
+      }
+      updateAllUI();
+    }
+
+    /**
+     * Okamžité dokončení děje až do tepelné rovnováhy (doplní celou křivku v grafu)
+     */
+    function jumpToEquilibrium() {
+      const phys = computeCalorimetry();
+      state.plungeFrac = 1.0;
+
+      const totalSimDuration = phys.timeConstantS * 5.0;
+      const steps = 45;
+      state.tempHistory = [];
+
+      for (let i = 0; i <= steps; i++) {
+        const tauVal = (totalSimDuration * i) / steps;
+        const decay = Math.exp(-tauVal / phys.timeConstantS);
+        const t1Now = phys.effectiveTEq + (state.t1Init - phys.effectiveTEq) * decay;
+        const t2Now = phys.effectiveTEq - (phys.effectiveTEq - state.t2Init) * decay;
+        state.tempHistory.push({
+          tau: Number(tauVal.toFixed(1)),
+          t1: Number(t1Now.toFixed(1)),
+          t2: Number(t2Now.toFixed(1)),
+        });
+      }
+
+      state.tau = totalSimDuration;
+      state.currT1 = phys.effectiveTEq;
+      state.currT2 = phys.effectiveTEq;
+      state.status = 'equilibrium';
+      dom.btnStartPauseText.textContent = '▶ Spustit znovu';
+
+      updateAllUI();
+      updateChart();
+      showEquilibriumOutcome(phys);
+    }
+
+    function showEquilibriumOutcome(phys) {
+      dom.outcomeBanner.classList.remove('hidden');
+
+      if (phys.isBoiling) {
+        dom.outcomeBanner.className =
+          'absolute bottom-3 left-3 max-w-md rounded-2xl shadow-2xl border-2 border-rose-500 bg-rose-50/95 text-rose-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+        dom.outcomeIcon.className = 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-lg bg-rose-600 text-white';
+        dom.outcomeIcon.textContent = '♨';
+        dom.outcomeTitle.textContent = `VAR KAPALINY! (${fmt(phys.lMat.boilC, 0)} °C)`;
+        dom.outcomeDesc.textContent = `Kapalina je příliš málo — teoretická teplota (${fmt(phys.rawTEq, 1)} °C) překročila bod varu! Čepel se nezkalí rovnoměrně.`;
+      } else if (state.targetMode === 'max') {
+        const isSafe = phys.rawTEq <= state.targetLimitC + 0.15;
+        if (isSafe) {
+          dom.outcomeBanner.className =
+            'absolute bottom-3 left-3 max-w-md rounded-2xl shadow-2xl border-2 border-emerald-500 bg-emerald-50/95 text-emerald-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+          dom.outcomeIcon.className = 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-lg bg-emerald-600 text-white';
+          dom.outcomeIcon.textContent = '✓';
+          dom.outcomeTitle.textContent = `ÚSPĚCH! Rovnovážná teplota t = ${fmt(phys.rawTEq, 1)} °C ≤ ${state.targetLimitC} °C`;
+          dom.outcomeDesc.textContent = `Ocelová čepel byla bezpečně zakalena bez přehřátí lázně (Q₁ = Q₂ + Qₖ = ${fmt(phys.q1FinalKJ, 1)} kJ).`;
+        } else {
+          dom.outcomeBanner.className =
+            'absolute bottom-3 left-3 max-w-md rounded-2xl shadow-2xl border-2 border-rose-500 bg-rose-50/95 text-rose-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+          dom.outcomeIcon.className = 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-lg bg-rose-600 text-white';
+          dom.outcomeIcon.textContent = '!';
+          dom.outcomeTitle.textContent = `PŘEHŘÁTÍ LÁZNĚ! t = ${fmt(phys.rawTEq, 1)} °C > ${state.targetLimitC} °C`;
+          dom.outcomeDesc.textContent = `Výsledná teplota lázně překročila bezpečný limit ${state.targetLimitC} °C. Zvyš hmotnost vody m₂!`;
+        }
+      } else if (state.targetMode === 'exact') {
+        const diff = Math.abs(phys.rawTEq - state.targetLimitC);
+        const isExact = diff <= 0.4;
+        dom.outcomeBanner.className = isExact
+          ? 'absolute bottom-3 left-3 max-w-md rounded-2xl shadow-2xl border-2 border-emerald-500 bg-emerald-50/95 text-emerald-950 px-4 py-3 backdrop-blur-md transition-all z-10'
+          : 'absolute bottom-3 left-3 max-w-md rounded-2xl shadow-2xl border-2 border-amber-500 bg-amber-50/95 text-amber-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+        dom.outcomeIcon.className = isExact
+          ? 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-lg bg-emerald-600 text-white'
+          : 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-lg bg-amber-500 text-white';
+        dom.outcomeIcon.textContent = isExact ? '✓' : '≈';
+        dom.outcomeTitle.textContent = isExact
+          ? `PŘESNÁ TEPLOTA DOSAŽENA! t = ${fmt(phys.rawTEq, 1)} °C`
+          : `VÝSLEDNÁ TEPLOTA SMĚSI: t = ${fmt(phys.rawTEq, 1)} °C (cíl ${state.targetLimitC} °C)`;
+        dom.outcomeDesc.textContent = isExact
+          ? 'Směšovací bojler je přesně nastaven na 42,0 °C!'
+          : `Odchylka od cílové teploty 42,0 °C je ${fmt(diff, 1)} °C. Uprav hmotnost studené vody m₂.`;
+      } else {
+        dom.outcomeBanner.className =
+          'absolute bottom-3 left-3 max-w-md rounded-2xl shadow-2xl border-2 border-sky-500 bg-sky-50/95 text-sky-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+        dom.outcomeIcon.className = 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-lg bg-sky-600 text-white';
+        dom.outcomeIcon.textContent = '⚖';
+        dom.outcomeTitle.textContent = `TEPELNÁ ROVNOVÁHA: t = ${fmt(phys.rawTEq, 1)} °C`;
+        dom.outcomeDesc.textContent = `Odevzdané teplo Q₁ = ${fmt(phys.q1FinalKJ, 1)} kJ se rozdělilo na olej Q₂ = ${fmt(phys.q2FinalKJ, 1)} kJ a nádobu Qₖ = ${fmt(phys.qkFinalKJ, 1)} kJ.`;
+      }
+    }
+
+    /**
+     * Aktualizace všech textů, telemetrických karet a stavových odznaků
+     */
+    function updateAllUI() {
+      const phys = computeCalorimetry();
+
+      dom.lblC1.textContent = phys.bMat.c.toLocaleString('cs-CZ');
+      dom.lblC2.textContent = phys.lMat.c.toLocaleString('cs-CZ');
+
+      if (state.targetMode === 'max') {
+        dom.badgeTargetLimit.textContent = `t ≤ ${fmt(state.targetLimitC, 1)} °C`;
+      } else if (state.targetMode === 'exact') {
+        dom.badgeTargetLimit.textContent = `t = ${fmt(state.targetLimitC, 1)} °C`;
+      } else {
+        dom.badgeTargetLimit.textContent = `var oleje ${phys.lMat.boilC} °C`;
+      }
+
+      dom.badgeEqTemp.textContent = phys.isBoiling
+        ? `${fmt(phys.lMat.boilC, 1)} °C (VAR!)`
+        : `${fmt(phys.rawTEq, 1)} °C`;
+
+      // Telemetrický panel pod plátnem
+      dom.telTau.textContent = fmt(state.tau, 1);
+      dom.telT1.textContent = fmt(state.currT1, 1);
+      dom.telT2.textContent = fmt(state.currT2, 1);
+      dom.telTeq.textContent = fmt(phys.effectiveTEq, 1);
+
+      const q1NowKJ = (phys.cap1 * Math.max(0, state.t1Init - state.currT1)) / 1000;
+      const q2kNowKJ = (phys.capBathTotal * Math.max(0, state.currT2 - state.t2Init)) / 1000;
+
+      dom.telQ1.textContent = fmt(q1NowKJ, 1);
+      dom.telQ1Goal.textContent = fmt(phys.q1FinalKJ, 1);
+      dom.telQ2k.textContent = fmt(q2kNowKJ, 1);
+      dom.telQkGoal.textContent = fmt(phys.qkFinalKJ, 1);
+
+      // Stavový štítek nad plátnem
+      if (state.status === 'idle') {
+        dom.thermalStatePill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800';
+        dom.thermalStatePill.textContent = 'PŘIPRAVENO K PONOŘENÍ';
+      } else if (state.status === 'plunging') {
+        dom.thermalStatePill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900';
+        dom.thermalStatePill.textContent = phys.bMat.isLiquid ? 'NAPOUŠTĚNÍ HORKÉ VODY...' : 'PONOŘOVÁNÍ TĚLESA DO LÁZNĚ...';
+      } else if (state.status === 'exchanging') {
+        dom.thermalStatePill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 animate-pulse';
+        dom.thermalStatePill.textContent = 'PROBÍHÁ TEPELNÁ VÝMĚNA (Q₁ → Q₂ + Qₖ)';
+      } else if (state.status === 'paused') {
+        dom.thermalStatePill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-700 text-white';
+        dom.thermalStatePill.textContent = 'POZASTAVENO';
+      } else {
+        dom.thermalStatePill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900';
+        dom.thermalStatePill.textContent = `TEPELNÁ ROVNOVÁHA (t = ${fmt(phys.effectiveTEq, 1)} °C)`;
+      }
+
+      // Karta hodnocení v pravém panelu
+      const isOk =
+        !phys.isBoiling &&
+        (state.targetMode === 'max'
+          ? phys.rawTEq <= state.targetLimitC + 0.15
+          : state.targetMode === 'exact'
+          ? Math.abs(phys.rawTEq - state.targetLimitC) <= 0.4
+          : true);
+
+      if (phys.isBoiling) {
+        dom.boilStatusPill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 animate-pulse';
+        dom.boilStatusPill.textContent = 'VAR KAPALINY! ♨';
+        dom.liveSummaryCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-rose-50 border-rose-300 text-rose-950';
+        dom.liveSummaryText.textContent = `POZOR! Teplota lázně dosáhne bodu varu (${phys.lMat.boilC} °C) – teoreticky by vystoupala až na ${fmt(phys.rawTEq, 1)} °C!`;
+      } else if (isOk) {
+        dom.boilStatusPill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        dom.boilStatusPill.textContent = 'BEZPEČNÉ ✓';
+        dom.liveSummaryCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-emerald-50 border-emerald-200 text-emerald-950';
+        dom.liveSummaryText.textContent = `Výsledná rovnovážná teplota bude t = ${fmt(phys.rawTEq, 1)} °C (vyměněné teplo Q₁ = ${fmt(phys.q1FinalKJ, 1)} kJ).`;
+      } else {
+        dom.boilStatusPill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        dom.boilStatusPill.textContent = 'MIMO CÍL !';
+        dom.liveSummaryCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-amber-50 border-amber-300 text-amber-950';
+        dom.liveSummaryText.textContent = `Výsledná teplota bude t = ${fmt(phys.rawTEq, 1)} °C (cíl mise je ${state.targetMode === 'max' ? '≤ ' : ''}${fmt(state.targetLimitC, 1)} °C).`;
+      }
+    }
+
+    /**
+     * Krok simulace tepelné výměny v čase
+     */
+    function stepSimulation(rawDt) {
+      const phys = computeCalorimetry();
+      const dt = rawDt * state.speedMult;
+
+      if (state.status === 'plunging') {
+        state.plungeFrac = Math.min(1.0, state.plungeFrac + dt * 1.4);
+        if (state.plungeFrac >= 1.0) {
+          state.status = 'exchanging';
+        }
+        updateAllUI();
+        return;
+      }
+
+      if (state.status === 'exchanging') {
+        state.tau += dt * 2.2;
+        const decay = Math.exp(-state.tau / phys.timeConstantS);
+
+        state.currT1 = phys.effectiveTEq + (state.t1Init - phys.effectiveTEq) * decay;
+        state.currT2 = phys.effectiveTEq - (phys.effectiveTEq - state.t2Init) * decay;
+
+        // Záznam bodu do časového grafu
+        const lastPt = state.tempHistory[state.tempHistory.length - 1];
+        if (!lastPt || state.tau - lastPt.tau >= 0.25) {
+          state.tempHistory.push({
+            tau: Number(state.tau.toFixed(1)),
+            t1: Number(state.currT1.toFixed(1)),
+            t2: Number(state.currT2.toFixed(1)),
+          });
+        }
+
+        // Ukončení při dosažení tepelné rovnováhy (rozdíl teplot < 0,15 °C)
+        if (Math.abs(state.currT1 - state.currT2) < 0.15) {
+          state.currT1 = phys.effectiveTEq;
+          state.currT2 = phys.effectiveTEq;
+          state.status = 'equilibrium';
+          dom.btnStartPauseText.textContent = '▶ Spustit znovu';
+          showEquilibriumOutcome(phys);
+        }
+
+        updateAllUI();
+        if (state.chartTab === 'tempTime') updateChart();
+      }
+    }
+
+    /**
+     * 60 FPS animační smyčka (makroskopická scéna + mikroskopické kmitání atomů a molekul)
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.status === 'plunging' || state.status === 'exchanging') {
+        stepSimulation(rawDt);
+      }
+
+      updateMicroAndSteam(rawDt);
+      renderCanvas(ts * 0.001);
+      requestAnimationFrame(animationLoop);
+    }
+
+    function updateMicroAndSteam(dt) {
+      const phys = computeCalorimetry();
+      // Stoupající bublinky páry při teplotě lázně > 65 °C
+      if (state.currT2 > 65) {
+        const speedBoost = 1 + (state.currT2 - 65) / 25;
+        state.steamBubbles.forEach((b) => {
+          b.yFrac -= b.speed * speedBoost * dt;
+          if (b.yFrac < 0) {
+            b.yFrac = 1.0;
+            b.xFrac = 0.15 + Math.random() * 0.70;
+          }
+        });
+      }
+
+      // Pohyb molekul kapaliny v pravé polovině mikroskopické lupy (rychlost úměrná teplotě t2)
+      const molSpeed = 0.45 + Math.max(0, state.currT2) / 55;
+      state.liquidMolecules.forEach((m) => {
+        m.x += m.vx * molSpeed * dt;
+        m.y += m.vy * molSpeed * dt;
+        if (m.flash > 0) m.flash = Math.max(0, m.flash - dt * 2.5);
+
+        // Odraz od rozhraní tělesa (x = 0.06) — při srážce s horkými atomy získá molekula kinetickou energii!
+        if (m.x < 0.06) {
+          m.x = 0.06;
+          m.vx = Math.abs(m.vx);
+          if (state.currT1 - state.currT2 > 5 && state.plungeFrac > 0.3) {
+            m.flash = 1.0;
+          }
+        }
+        if (m.x > 0.92) {
+          m.x = 0.92;
+          m.vx = -Math.abs(m.vx);
+        }
+        if (m.y < -0.82) {
+          m.y = -0.82;
+          m.vy = Math.abs(m.vy);
+        }
+        if (m.y > 0.82) {
+          m.y = 0.82;
+          m.vy = -Math.abs(m.vy);
+        }
+      });
+    }
+
+    /**
+     * 2. VYKRESLENÍ INTERAKTIVNÍ SCÉNY NA HTML5 CANVAS (62 % KALORIMETR + 38 % MIKROSKOPICKÁ LUPA)
+     */
+    function renderCanvas(timeSec) {
+      const canvas = dom.calorimeterCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+      const phys = computeCalorimetry();
+
+      // Pozadí laboratoře
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, width, height);
+
+      // Rozdělení plátna: levá část (62 %) = izolovaný kalorimetr / kalicí káď, pravá část (38 %) = mikroskopická lupa
+      const leftW = width * 0.62;
+      const rightCenterX = leftW + (width - leftW) * 0.5;
+      const rightCenterY = height * 0.50;
+      const lensR = Math.min((width - leftW) * 0.42, height * 0.36, 138);
+
+      // Pracovní stůl v levé části
+      const tableY = height - 28;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(14, tableY, leftW - 22, height - tableY);
+
+      // 1. Řez izolovaným kalorimetrem / kalicí kádí
+      const tankOuterW = Math.min(280, leftW * 0.62);
+      const tankOuterH = Math.min(275, height * 0.60);
+      const tankCenterX = leftW * 0.48;
+      const tankBotY = tableY;
+      const tankTopY = tankBotY - tankOuterH;
+
+      const wallThick = 16;
+      const innerLeft = tankCenterX - tankOuterW * 0.5 + wallThick;
+      const innerRight = tankCenterX + tankOuterW * 0.5 - wallThick;
+      const innerW = innerRight - innerLeft;
+      const innerBotY = tankBotY - wallThick;
+      const innerTopY = tankTopY + 12;
+      const innerMaxH = innerBotY - innerTopY;
+
+      // Vnější plášť a tepelná izolace kalorimetru (šrafování)
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(tankCenterX - tankOuterW * 0.5, tankTopY, tankOuterW, tankOuterH, [4, 4, 10, 10]);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tepelně izolační vrstva (pěna/skelná vata)
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(
+        tankCenterX - tankOuterW * 0.5 + 5,
+        tankTopY + 5,
+        tankOuterW - 10,
+        tankOuterH - 10
+      );
+
+      // Vnitřní kovová nádoba kalorimetru (barva podle tepelné kapacity Ck)
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(innerLeft, innerTopY, innerW, innerMaxH);
+
+      // 2. Kapalina v nádobě (výška hladiny podle m2 + přírůstek při směšování vody)
+      const baseVolFrac = Math.min(0.75, 0.22 + (state.m2 / 60) * 0.53);
+      const addedWaterFrac = phys.bMat.isLiquid ? state.plungeFrac * Math.min(0.22, (state.m1 / 60) * 0.35) : 0;
+      const displacedSolidFrac = !phys.bMat.isLiquid ? state.plungeFrac * Math.min(0.12, (state.m1 / 50) * 0.14) : 0;
+      const totalFluidFrac = Math.min(0.95, baseVolFrac + addedWaterFrac + displacedSolidFrac);
+
+      const fluidH = totalFluidFrac * innerMaxH;
+      const fluidTopY = innerBotY - fluidH;
+
+      // Barevný tepelný přechod kapaliny podle okamžité teploty t2(tau)
+      const fluidColor = getFluidColorByTemp(state.bathMat, state.currT2);
+      ctx.fillStyle = fluidColor;
+      ctx.fillRect(innerLeft, fluidTopY, innerW, fluidH);
+
+      // Konvekční proudění uvnitř kapaliny během tepelné výměny
+      if (state.status === 'exchanging' || state.currT2 > 50) {
+        drawConvectionLoops(ctx, innerLeft, innerRight, fluidTopY, innerBotY, timeSec);
+      }
+
+      // Bublinky páry a stoupající pára při teplotě > 65 °C
+      if (state.currT2 > 65) {
+        drawSteamAndBubbles(ctx, innerLeft, innerRight, fluidTopY, innerBotY, state.currT2);
+      }
+
+      // 3. Vložené rozžhavené těleso na kovářských kleštích NEBO proud horké vody z ventilu
+      const interfaceCanvasX = tankCenterX + 16;
+      const interfaceCanvasY = fluidTopY + fluidH * 0.55;
+
+      if (!phys.bMat.isLiquid) {
+        // Ponořování pevného tělesa (čepel / ingot) do lázně
+        const startBodyY = tankTopY - 62;
+        const submergedBodyY = fluidTopY + fluidH * 0.55;
+        const currBodyY = startBodyY + state.plungeFrac * (submergedBodyY - startBodyY);
+
+        drawForgingTongsAndBlade(
+          ctx,
+          tankCenterX,
+          currBodyY,
+          state.bodyMat,
+          state.currT1,
+          state.m1
+        );
+      } else {
+        // Režim směšovacího bojleru: horní ventil solárního zásobníku + proud horké vody
+        drawHotWaterValveAndStream(
+          ctx,
+          tankCenterX,
+          tankTopY - 38,
+          fluidTopY + 12,
+          state.status === 'plunging' || (state.status === 'exchanging' && state.tau < 3.0),
+          state.t1Init
+        );
+      }
+
+      // 4. Dva digitální teploměry se sondami (t1 pro těleso a t2 pro kapalinu)
+      drawDigitalThermometer(
+        ctx,
+        innerLeft + 26,
+        tankTopY - 26,
+        fluidTopY + fluidH * 0.72,
+        't₁ (těleso)',
+        state.currT1,
+        '#f43f5e'
+      );
+      drawDigitalThermometer(
+        ctx,
+        innerRight - 26,
+        tankTopY - 26,
+        fluidTopY + fluidH * 0.42,
+        't₂ (lázeň)',
+        state.currT2,
+        '#38bdf8'
+      );
+
+      // 5. Propojovací výřez z rozhraní tělesa a kapaliny do mikroskopické lupy vpravo (38 %)
+      drawMicroscopeCallout(
+        ctx,
+        interfaceCanvasX,
+        interfaceCanvasY,
+        rightCenterX,
+        rightCenterY,
+        lensR,
+        phys.bMat.isLiquid,
+        state.currT1,
+        state.currT2,
+        timeSec
+      );
+    }
+
+    /**
+     * Plynulá barva žhnutí kovu podle okamžité teploty t1(tau):
+     * žlutobílá (>750 °C) -> oranžová (550 °C) -> třešňově červená (350 °C) -> chladná kovová (<120 °C)
+     */
+    function getMetalGlowColor(matKey, tempC) {
+      const base = BODY_MATERIALS[matKey].baseHex;
+      if (tempC <= 120) return base;
+      if (tempC >= 800) return '#fef08a'; // žlutobílý žár
+      if (tempC >= 600) {
+        const f = (tempC - 600) / 200;
+        return interpolateHex('#f97316', '#fef08a', f);
+      }
+      if (tempC >= 350) {
+        const f = (tempC - 350) / 250;
+        return interpolateHex('#dc2626', '#f97316', f);
+      }
+      const f = (tempC - 120) / 230;
+      return interpolateHex(base, '#dc2626', f);
+    }
+
+    function getFluidColorByTemp(bathKey, tempC) {
+      const l = BATH_LIQUIDS[bathKey];
+      const frac = Math.min(1, Math.max(0, (tempC - 10) / 85));
+      if (bathKey === 'water') {
+        return interpolateHex('#0284c7', '#fb7185', frac * 0.72);
+      }
+      return interpolateHex('#92400e', '#f59e0b', frac);
+    }
+
+    function interpolateHex(hex1, hex2, t) {
+      const c1 = parseInt(hex1.slice(1), 16);
+      const c2 = parseInt(hex2.slice(1), 16);
+      const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+      const r2 = (c2 >> 16) & 255, g2 = (c2 >> 8) & 255, b2 = c2 & 255;
+      const r = Math.round(r1 + (r2 - r1) * t);
+      const g = Math.round(g1 + (g2 - g1) * t);
+      const b = Math.round(b1 + (b2 - b1) * t);
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function drawForgingTongsAndBlade(ctx, cx, bodyCenterY, matKey, tempC, massKg) {
+      ctx.save();
+      const glowColor = getMetalGlowColor(matKey, tempC);
+
+      // Kovářské kleště držící čepel shora
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 8, bodyCenterY - 95);
+      ctx.lineTo(cx - 4, bodyCenterY - 24);
+      ctx.moveTo(cx + 8, bodyCenterY - 95);
+      ctx.lineTo(cx + 4, bodyCenterY - 24);
+      ctx.stroke();
+
+      // Tepelná záře kolem rozžhaveného kovu
+      if (tempC > 220) {
+        ctx.shadowColor = glowColor;
+        ctx.shadowBlur = Math.min(28, (tempC - 220) / 22);
+      }
+
+      ctx.fillStyle = glowColor;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.6;
+
+      if (matKey === 'steel') {
+        // Kovaná ocelová čepel
+        ctx.beginPath();
+        ctx.moveTo(cx - 12, bodyCenterY - 26);
+        ctx.lineTo(cx + 12, bodyCenterY - 26);
+        ctx.lineTo(cx + 10, bodyCenterY + 20);
+        ctx.lineTo(cx, bodyCenterY + 34);
+        ctx.lineTo(cx - 10, bodyCenterY + 20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Kovový ingot / žulový kvádr
+        const w = 36 + Math.min(18, massKg * 1.2);
+        const h = 44;
+        ctx.beginPath();
+        ctx.roundRect(cx - w * 0.5, bodyCenterY - h * 0.5, w, h, 5);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.shadowBlur = 0;
+      ctx.restore();
+    }
+
+    function drawHotWaterValveAndStream(ctx, cx, valveY, fluidY, isPouring, t1Init) {
+      ctx.save();
+      // Přívodní potrubí ze solárního zásobníku shora
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(cx - 8, 0, 16, valveY);
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(cx, valveY, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isPouring) {
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.85)';
+        ctx.fillRect(cx - 5, valveY + 10, 10, Math.max(10, fluidY - valveY));
+      }
+
+      drawCanvasTag(ctx, cx, valveY - 18, `SOLÁRNÍ PŘÍVOD (${t1Init} °C)`, '#991b1b', '#ffffff');
+      ctx.restore();
+    }
+
+    function drawConvectionLoops(ctx, x1, x2, topY, botY, timeSec) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 6]);
+      ctx.lineDashOffset = -timeSec * 28;
+
+      const midX = (x1 + x2) * 0.5;
+      const h = botY - topY;
+      if (h > 36) {
+        // Levá a pravá konvekční smyčka
+        ctx.beginPath();
+        ctx.ellipse(x1 + (midX - x1) * 0.48, topY + h * 0.5, (midX - x1) * 0.34, h * 0.36, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(midX + (x2 - midX) * 0.52, topY + h * 0.5, (x2 - midX) * 0.34, h * 0.36, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSteamAndBubbles(ctx, x1, x2, topY, botY, tempC) {
+      ctx.save();
+      const intensity = Math.min(1, (tempC - 65) / 35);
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + intensity * 0.45})`;
+      state.steamBubbles.forEach((b) => {
+        const bx = x1 + b.xFrac * (x2 - x1);
+        const by = topY + b.yFrac * (botY - topY);
+        ctx.beginPath();
+        ctx.arc(bx, by, b.r * (0.6 + intensity * 0.5), 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Stoupající obláčky páry nad hladinou
+      ctx.fillStyle = `rgba(226, 232, 240, ${0.18 + intensity * 0.35})`;
+      for (let i = 0; i < 5; i++) {
+        const sx = x1 + 20 + i * ((x2 - x1 - 40) / 4);
+        const sy = topY - 14 - ((performance.now() * 0.03 + i * 17) % 34);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 9 + intensity * 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawDigitalThermometer(ctx, x, headY, probeY, label, tempVal, accentColor) {
+      ctx.save();
+      // Tenká kovová sonda ponořená do kapaliny / k tělesu
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(x, headY + 12);
+      ctx.lineTo(x, probeY);
+      ctx.stroke();
+
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.arc(x, probeY, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Digitální displej teploměru nahoře
+      const boxW = 68;
+      const boxH = 28;
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(x - boxW * 0.5, headY - boxH * 0.5, boxW, boxH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 8.5px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, headY - 3);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 10.5px ui-monospace, monospace';
+      ctx.fillText(`${fmt(tempVal, 1)}°C`, x, headY + 9);
+      ctx.restore();
+    }
+
+    /**
+     * Mikroskopická lupa v pravé části plátna (kmitání atomů kovu vlevo -> nárazy do molekul kapaliny vpravo)
+     */
+    function drawMicroscopeCallout(ctx, srcX, srcY, cx, cy, r, isLiquidMix, t1, t2, timeSec) {
+      ctx.save();
+      // Propojovací kroužek na rozhraní a vodicí čára k lupě
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(srcX, srcY, 10, 0, Math.PI * 2);
+      ctx.moveTo(srcX + 10, srcY);
+      ctx.lineTo(cx - r, cy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Rámeček kruhové mikroskopické lupy
+      ctx.fillStyle = '#090d16';
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+      ctx.clip();
+
+      // Levá polovina lupy: Krystalová mřížka atomů tělesa (kmitající úměrně t1)
+      const vibAmp = 1.2 + Math.min(6.5, Math.max(0, t1) / 130);
+      const vibFreq = 8 + Math.min(20, Math.max(0, t1) / 40);
+      const atomColor = getMetalGlowColor(state.bodyMat, t1);
+
+      if (!isLiquidMix) {
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.12)';
+        ctx.fillRect(cx - r, cy - r, r, r * 2);
+
+        const cols = 3;
+        const rows = 5;
+        const spacing = (r * 1.45) / 4;
+        for (let row = 0; row < rows; row++) {
+          for (let col = 0; col < cols; col++) {
+            const phase = row * 1.9 + col * 2.7;
+            const ax = cx - r * 0.72 + col * spacing + Math.sin(timeSec * vibFreq + phase) * vibAmp;
+            const ay = cy - r * 0.68 + row * spacing + Math.cos(timeSec * (vibFreq * 0.92) + phase) * vibAmp;
+
+            ctx.fillStyle = atomColor;
+            ctx.beginPath();
+            ctx.arc(ax, ay, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else {
+        // V režimu směšování kapalin jsou vlevo rychlejší horké molekuly vody
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.14)';
+        ctx.fillRect(cx - r, cy - r, r, r * 2);
+        for (let i = 0; i < 14; i++) {
+          const mx = cx - r * 0.5 + Math.sin(timeSec * 3.5 + i * 1.4) * (r * 0.36);
+          const my = cy + Math.cos(timeSec * 3.1 + i * 2.1) * (r * 0.68);
+          ctx.fillStyle = '#fb7185';
+          ctx.beginPath();
+          ctx.arc(mx, my, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Svislá dělicí linie rozhraní
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.lineTo(cx, cy + r);
+      ctx.stroke();
+
+      // Pravá polovina lupy: Molekuly kapaliny (získávají energii při nárazu na rozhraní)
+      state.liquidMolecules.forEach((m) => {
+        const mx = cx + m.x * (r * 0.88);
+        const my = cy + m.y * (r * 0.85);
+        ctx.fillStyle = m.flash > 0.2 ? '#fde047' : '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(mx, my, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Šipka přenosu tepla Q při srážce na rozhraní
+        if (m.flash > 0.45) {
+          drawArrow(ctx, cx - 6, my, mx + 10, my, '#fde047', 2.0);
+        }
+      });
+
+      ctx.restore();
+
+      // Popisky pod a nad mikroskopickou lupou
+      drawCanvasTag(ctx, cx, cy - r - 13, 'MIKROSKOPICKÝ POHLED (PŘENOS TEPLA)', '#0f172a', '#fde047');
+      drawCanvasTag(
+        ctx,
+        cx,
+        cy + r + 14,
+        t1 - t2 > 1 ? `Tok energie: t₁ (${fmt(t1, 0)}°C) → t₂ (${fmt(t2, 0)}°C)` : 'Dosažena rovnováha středních Ek molekul',
+        '#1e293b',
+        '#e2e8f0'
+      );
+      ctx.restore();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 4) return;
+      const headLen = 7;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCanvasTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px ui-monospace, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 4. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.calorimetryChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const phys = computeCalorimetry();
+
+      if (state.chartTab === 'tempTime') {
+        dom.chartMainTitle.innerHTML = 'Záložka 1: Časový průběh vyrovnávání teplot t₁(&tau;) a t₂(&tau;)';
+        dom.chartMainSubtitle.innerHTML =
+          'Exponenciální přibližování teplot obou složek k výsledné rovnovážné teplotě t (vodorovná přerušovaná čára)';
+
+        const maxTau = Math.max(15, Math.ceil(phys.timeConstantS * 5));
+        const eqLine = [
+          { x: 0, y: Number(phys.effectiveTEq.toFixed(1)) },
+          { x: maxTau, y: Number(phys.effectiveTEq.toFixed(1)) },
+        ];
+
+        chartInstance.config.type = 'line';
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            suggestedMax: maxTau,
+            title: { display: true, text: 'Čas tepelné výměny τ [s]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            title: { display: true, text: 'Teplota t [°C]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Teplota tělesa t₁(τ) [°C]',
+            data: state.tempHistory.map((pt) => ({ x: pt.tau, y: pt.t1 })),
+            borderColor: '#e11d48',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+          {
+            label: 'Teplota kapaliny t₂(τ) [°C]',
+            data: state.tempHistory.map((pt) => ({ x: pt.tau, y: pt.t2 })),
+            borderColor: '#0284c7',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+          {
+            label: `Rovnovážná teplota t = ${fmt(phys.effectiveTEq, 1)} °C`,
+            data: eqLine,
+            borderColor: '#d97706',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Energetická bilance Q1 = Q2 + Qk (skládaný sloupcový graf)
+        dom.chartMainTitle.innerHTML = 'Záložka 2: Energetická bilance Q₁ = Q₂ + Qₖ [kJ]';
+        dom.chartMainSubtitle.innerHTML =
+          'Ověření zákona zachování energie: teplo odevzdané tělesem Q₁ se přesně rovná součtu tepla přijatého kapalinou Q₂ a kalorimetrem Qₖ';
+
+        chartInstance.config.type = 'bar';
+        chartInstance.data.labels = ['Odevzdané teplo Q₁', 'Přijaté teplo (Q₂ + Qₖ)'];
+        chartInstance.options.scales = {
+          x: {
+            stacked: true,
+            ticks: { font: { size: 11, weight: '700' } },
+            grid: { display: false },
+          },
+          y: {
+            stacked: true,
+            beginAtZero: true,
+            title: { display: true, text: 'Tepelná energie Q [kJ]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Odevzdané teplo Q₁ [kJ]',
+            data: [Number(phys.q1FinalKJ.toFixed(2)), 0],
+            backgroundColor: '#e11d48',
+            borderRadius: 6,
+          },
+          {
+            label: 'Přijaté teplo kapaliny Q₂ [kJ]',
+            data: [0, Number(phys.q2FinalKJ.toFixed(2))],
+            backgroundColor: '#0284c7',
+            borderRadius: 6,
+          },
+          {
+            label: 'Přijaté teplo kalorimetru Qₖ [kJ]',
+            data: [0, Number(phys.qkFinalKJ.toFixed(2))],
+            backgroundColor: '#f59e0b',
+            borderRadius: 6,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 5. INTERAKTIVNÍ KALORIMETRICKÁ KALKULAČKA (2 REŽIMY + KATEX + PŘENOS DO SIMULÁTORU)
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all';
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+        updateCalcA();
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+        updateCalcB();
+      });
+
+      // Režim A: Načtení ze simulace a přenos do simulátoru
+      document.getElementById('btnSyncCalcA').addEventListener('click', () => {
+        document.getElementById('caMat1').value = state.bodyMat;
+        document.getElementById('caM1').value = state.m1.toFixed(1);
+        document.getElementById('caT1').value = state.t1Init;
+        document.getElementById('caMat2').value = state.bathMat;
+        document.getElementById('caM2').value = state.m2.toFixed(1);
+        document.getElementById('caT2').value = state.t2Init.toFixed(1);
+        document.getElementById('caCk').value = state.ck;
+        updateCalcA();
+      });
+
+      ['caMat1', 'caM1', 'caT1', 'caMat2', 'caM2', 'caT2', 'caCk'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      document.getElementById('btnApplyCalcAToSim').addEventListener('click', () => {
+        state.bodyMat = document.getElementById('caMat1').value;
+        state.m1 = Math.max(0.5, Math.min(50, Number((parseFloat(document.getElementById('caM1').value) || 4.5).toFixed(1))));
+        state.t1Init = Math.max(20, Math.min(950, Math.round(parseFloat(document.getElementById('caT1').value) || 820)));
+        state.bathMat = document.getElementById('caMat2').value;
+        state.m2 = Math.max(1.0, Math.min(60, Number((parseFloat(document.getElementById('caM2').value) || 5.0).toFixed(1))));
+        state.t2Init = Math.max(5, Math.min(90, Number((parseFloat(document.getElementById('caT2').value) || 18).toFixed(1))));
+        state.ck = Math.max(0, Math.min(2500, Math.round(parseFloat(document.getElementById('caCk').value) || 0)));
+
+        syncInputsFromState();
+        resetExperiment();
+        dom.calorimeterCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Režim B: Přepínač Hledám m2 / Hledám m1
+      const btnM2 = document.getElementById('btnSolveM2');
+      const btnM1 = document.getElementById('btnSolveM1');
+      btnM2.addEventListener('click', () => {
+        state.solveTarget = 'm2';
+        btnM2.className = 'px-2 py-1 rounded font-bold bg-emerald-600 text-white';
+        btnM1.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('cbM1Wrap').classList.remove('hidden');
+        document.getElementById('cbM2Wrap').classList.add('hidden');
+        updateCalcB();
+      });
+      btnM1.addEventListener('click', () => {
+        state.solveTarget = 'm1';
+        btnM1.className = 'px-2 py-1 rounded font-bold bg-emerald-600 text-white';
+        btnM2.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('cbM2Wrap').classList.remove('hidden');
+        document.getElementById('cbM1Wrap').classList.add('hidden');
+        updateCalcB();
+      });
+
+      ['cbMat1', 'cbM1', 'cbT1', 'cbMat2', 'cbM2', 'cbT2', 'cbTgoal', 'cbCk'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+
+      document.getElementById('btnApplyCalcBToSim').addEventListener('click', () => {
+        const res = computeCalcBValues();
+        if (!res.isValid) return;
+
+        state.bodyMat = res.mat1Key;
+        state.t1Init = Math.max(20, Math.min(950, Math.round(res.t1)));
+        state.bathMat = res.mat2Key;
+        state.t2Init = Math.max(5, Math.min(90, Number(res.t2.toFixed(1))));
+        state.ck = Math.max(0, Math.min(2500, Math.round(res.ck)));
+
+        if (state.solveTarget === 'm2') {
+          state.m1 = Math.max(0.5, Math.min(50, Number(res.m1.toFixed(1))));
+          state.m2 = Math.max(1.0, Math.min(60, Number(res.solvedMass.toFixed(1))));
+        } else {
+          state.m2 = Math.max(1.0, Math.min(60, Number(res.m2.toFixed(1))));
+          state.m1 = Math.max(0.5, Math.min(50, Number(res.solvedMass.toFixed(1))));
+        }
+
+        syncInputsFromState();
+        resetExperiment();
+        dom.calorimeterCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcA() {
+      const mat1Key = document.getElementById('caMat1').value;
+      const m1 = Math.max(0.05, parseFloat(document.getElementById('caM1').value) || 4.5);
+      const t1 = parseFloat(document.getElementById('caT1').value) || 820;
+      const mat2Key = document.getElementById('caMat2').value;
+      const m2 = Math.max(0.05, parseFloat(document.getElementById('caM2').value) || 5.0);
+      const t2 = parseFloat(document.getElementById('caT2').value) || 18;
+      const ck = Math.max(0, parseFloat(document.getElementById('caCk').value) || 0);
+
+      const res = computeCalorimetry(mat1Key, m1, t1, mat2Key, m2, t2, ck);
+      const out = document.getElementById('calcAOutput');
+
+      out.innerHTML = `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5">
+          <div>
+            <strong>1. Dosazení do vzorce pro výslednou teplotu:</strong><br/>
+            $$t = \\dfrac{${fmt(m1, 1)} \\cdot ${res.bMat.c} \\cdot ${fmt(t1, 1)} + (${fmt(m2, 1)} \\cdot ${res.lMat.c} + ${ck}) \\cdot ${fmt(t2, 1)}}{${fmt(m1, 1)} \\cdot ${res.bMat.c} + ${fmt(m2, 1)} \\cdot ${res.lMat.c} + ${ck}} = \\mathbf{${fmt(res.rawTEq, 2)}\\,^\\circ\\text{C}}$$
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <div class="bg-rose-50 p-2 rounded-lg border border-rose-200 text-rose-950">
+              <span class="text-[11px] block opacity-80">Odevzdané teplo $Q_1$:</span>
+              <strong class="font-mono">${fmt(res.q1FinalKJ, 2)} kJ</strong>
+            </div>
+            <div class="bg-sky-50 p-2 rounded-lg border border-sky-200 text-sky-950">
+              <span class="text-[11px] block opacity-80">Přijaté kapalinou $Q_2$:</span>
+              <strong class="font-mono">${fmt(res.q2FinalKJ, 2)} kJ</strong>
+            </div>
+            <div class="bg-amber-50 p-2 rounded-lg border border-amber-200 text-amber-950">
+              <span class="text-[11px] block opacity-80">Přijaté nádobou $Q_k$:</span>
+              <strong class="font-mono">${fmt(res.qkFinalKJ, 2)} kJ</strong>
+            </div>
+          </div>
+        </div>
+      `;
+      renderMathIn(out);
+    }
+
+    function computeCalcBValues() {
+      const mat1Key = document.getElementById('cbMat1').value;
+      const m1 = Math.max(0.05, parseFloat(document.getElementById('cbM1').value) || 4.5);
+      const t1 = parseFloat(document.getElementById('cbT1').value) || 820;
+      const mat2Key = document.getElementById('cbMat2').value;
+      const m2 = Math.max(0.05, parseFloat(document.getElementById('cbM2').value) || 36.0);
+      const t2 = parseFloat(document.getElementById('cbT2').value) || 18;
+      const tGoal = parseFloat(document.getElementById('cbTgoal').value) || 65;
+      const ck = Math.max(0, parseFloat(document.getElementById('cbCk').value) || 0);
+
+      const c1 = BODY_MATERIALS[mat1Key].c;
+      const c2 = BATH_LIQUIDS[mat2Key].c;
+
+      if (tGoal <= t2 || tGoal >= t1) {
+        return { isValid: false, mat1Key, m1, t1, mat2Key, m2, t2, tGoal, ck, c1, c2 };
+      }
+
+      if (state.solveTarget === 'm2') {
+        const solvedM2 = (m1 * c1 * (t1 - tGoal) - ck * (tGoal - t2)) / (c2 * (tGoal - t2));
+        return { isValid: solvedM2 > 0, solvedMass: solvedM2, mat1Key, m1, t1, mat2Key, m2, t2, tGoal, ck, c1, c2 };
+      } else {
+        const solvedM1 = ((m2 * c2 + ck) * (tGoal - t2)) / (c1 * (t1 - tGoal));
+        return { isValid: solvedM1 > 0, solvedMass: solvedM1, mat1Key, m1, t1, mat2Key, m2, t2, tGoal, ck, c1, c2 };
+      }
+    }
+
+    function updateCalcB() {
+      const res = computeCalcBValues();
+      const out = document.getElementById('calcBOutput');
+
+      if (!res.isValid) {
+        out.innerHTML = `
+          <div class="bg-rose-50 p-3 rounded-xl border border-rose-200 text-rose-950 font-semibold">
+            Cílová teplota $t_{\\text{cíl}}$ musí ležet striktně mezi počáteční teplotou lázně $t_2$ a tělesa $t_1$ ($t_2 &lt; t_{\\text{cíl}} &lt; t_1$), a zároveň kapacita nádoby $C_k$ nesmí odebrat více tepla, než odevzdá těleso!
+          </div>
+        `;
+        renderMathIn(out);
+        return;
+      }
+
+      if (state.solveTarget === 'm2') {
+        out.innerHTML = `
+          <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5">
+            <div><strong>Dosazení do vzorce pro potřebnou hmotnost kapaliny $m_2$:</strong></div>
+            <div>
+              $$m_2 = \\dfrac{${fmt(res.m1, 1)} \\cdot ${res.c1} \\cdot (${fmt(res.t1, 0)} - ${fmt(res.tGoal, 1)}) - ${res.ck} \\cdot (${fmt(res.tGoal, 1)} - ${fmt(res.t2, 1)})}{${res.c2} \\cdot (${fmt(res.tGoal, 1)} - ${fmt(res.t2, 1)})} = \\mathbf{${fmt(res.solvedMass, 2)}\\text{ kg}}$$
+            </div>
+          </div>
+        `;
+      } else {
+        out.innerHTML = `
+          <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5">
+            <div><strong>Dosazení do vzorce pro potřebnou hmotnost teplejší složky $m_1$:</strong></div>
+            <div>
+              $$m_1 = \\dfrac{(${fmt(res.m2, 1)} \\cdot ${res.c2} + ${res.ck}) \\cdot (${fmt(res.tGoal, 1)} - ${fmt(res.t2, 1)})}{${res.c1} \\cdot (${fmt(res.t1, 0)} - ${fmt(res.tGoal, 1)})} = \\mathbf{${fmt(res.solvedMass, 2)}\\text{ kg}}$$
+            </div>
+          </div>
+        `;
+      }
+      renderMathIn(out);
+    }
+  </script>
+</body>
+</html>

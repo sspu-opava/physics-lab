@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř: Bezpečná nakládací rampa</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro plynulé ovládání myší i dotykem */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1d4ed8;
+    }
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    /* Vlastní jemné scrollbary */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- HORNÍ HLAVIČKA A MOTIVAČNÍ PŘÍBĚH -->
+  <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white shadow-lg border-b border-slate-700">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Název laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center shrink-0 text-blue-300 shadow-inner">
+            <!-- SVG Ikona nakloněné roviny a bedny -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 19h18L3 7v12z" />
+              <rect x="8.5" y="6.2" width="5" height="5" rx="0.8" transform="rotate(31 8.5 6.2)" class="text-amber-400" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                Virtuální laboratoř • Dynamika
+              </span>
+              <span class="text-xs text-slate-400">Pohyb tělesa po nakloněné rovině s třením</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+              Bezpečná nakládací rampa
+            </h1>
+          </div>
+        </div>
+
+        <!-- Přepínač misí + Tlačítko teoretického přehledu -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="bg-slate-950/60 p-1 rounded-xl border border-slate-700 flex flex-wrap items-center gap-1" role="group" aria-label="Výběr mise">
+            <button id="btnMissionFree" type="button"
+              class="mission-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-blue-600 text-white shadow">
+              Volná laboratoř
+            </button>
+            <button id="btnMissionIce" type="button"
+              class="mission-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+              Mise 1: Zimní námraza
+            </button>
+            <button id="btnMissionMass" type="button"
+              class="mission-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+              Mise 2: Těžká vs. lehká bedna
+            </button>
+          </div>
+
+          <button id="btnToggleTheory" type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Teorie a vzorce</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="mt-3.5 bg-slate-800/85 border border-slate-700/80 rounded-xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span id="missionBadge" class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold shrink-0">
+            LOGISTIKA
+          </span>
+          <p id="missionStoryText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Dopravní firma řeší opakované poškození křehké elektroniky při vykládce z nákladní dodávky po sklopné rampě. Když řidič nastaví rampu příliš strmě nebo povrch v zimě namrzne, bedny se samovolně rozjedou a na konci narazí. Prozkoumej, kdy bedna zůstane bezpečně v klidu a co ovlivňuje její zrychlení.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0 text-xs font-mono bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-700">
+          <span class="text-slate-400">Mezní úhel:</span>
+          <span class="text-emerald-400 font-bold">&alpha;<sub>max</sub> = <span id="headerMaxAngle">19.29</span>°</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-sky-300 font-bold">h<sub>korby</sub> = <span id="headerRampHeight">1.04</span> m</span>
+        </div>
+      </div>
+
+      <!-- Rozbalovací teoretický přehled -->
+      <div id="theoryDrawer" class="hidden mt-3 bg-slate-900/95 border border-slate-700 rounded-xl p-4 text-xs sm:text-sm text-slate-200">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3">
+          <h2 class="font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Fyzikální principy pohybu po nakloněné rovině (g = 9,81 m/s²)</span>
+          </h2>
+          <button id="btnCloseTheory" type="button" class="text-slate-400 hover:text-white font-bold px-2 py-0.5 rounded">✕ Zavřít</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-blue-300">1. Rozklad tíhové síly</div>
+            <p class="text-xs text-slate-300">Tíhová síla <span class="font-mono text-white">F<sub>G</sub> = m · g</span> se rozkládá na dvě kolmé složky:</p>
+            <ul class="font-mono text-xs space-y-1 text-slate-100 pt-1">
+              <li>• Pohybová: <span class="text-orange-300">F<sub>p</sub> = F<sub>G</sub> · sin(&alpha;)</span></li>
+              <li>• Normálová: <span class="text-indigo-300">F<sub>n</sub> = F<sub>G</sub> · cos(&alpha;)</span></li>
+            </ul>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-rose-300">2. Třecí síla a podmínka klidu</div>
+            <p class="text-xs text-slate-300">Maximální klidové (i smykové) tření je <span class="font-mono text-white">F<sub>tř,max</sub> = f · F<sub>n</sub></span>.</p>
+            <ul class="font-mono text-xs space-y-1 text-slate-100 pt-1">
+              <li>• Klid: <span class="text-emerald-300">tg(&alpha;) &le; f</span> &rArr; <span class="text-emerald-300">F<sub>tř</sub> = F<sub>p</sub>, a = 0</span></li>
+              <li>• Pohyb: <span class="text-rose-300">tg(&alpha;) &gt; f</span> &rArr; <span class="text-rose-300">F<sub>výsl</sub> = F<sub>p</sub> - F<sub>tř</sub></span></li>
+            </ul>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-emerald-300">3. Zrychlení a kinematika</div>
+            <p class="text-xs text-slate-300">Dosazením do 2. Newtonova zákona <span class="font-mono text-white">a = F<sub>výsl</sub> / m</span> se hmotnost vykrátí:</p>
+            <ul class="font-mono text-xs space-y-1 text-slate-100 pt-1">
+              <li>• Zrychlení: <span class="text-amber-300">a = g · (sin(&alpha;) - f · cos(&alpha;))</span></li>
+              <li>• Dráha a rychlost: <span class="text-sky-300">s = &frac12; a t&sup2;, v = &radic;(2 a s)</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- HORNÍ SEKCE: SIMULAČNÍ SCÉNA (8 sloupců) + OVLÁDACÍ PANEL (4 sloupce) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ ČÁST: CANVAS, OVLÁDÁNÍ PŘEHRÁVÁNÍ, TELEMETRIE A GRAFY -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta plátna s výraznou barevnou legendou vektorů sil -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-blue-700">
+                <span class="w-3 h-1 rounded bg-blue-600 inline-block"></span> F<sub>G</sub> (tíhová)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-orange-600">
+                <span class="w-3 h-1 rounded bg-orange-500 inline-block"></span> F<sub>p</sub> (pohybová)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-indigo-700">
+                <span class="w-3 h-1 rounded bg-indigo-600 inline-block"></span> F<sub>n</sub> (normálová)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-rose-600">
+                <span class="w-3 h-1 rounded bg-rose-600 inline-block"></span> F<sub>tř</sub> (třecí)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                <span class="w-3 h-1 rounded bg-emerald-600 inline-block"></span> F<sub>výsl</sub> (výslednice)
+              </span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                <input id="chkShowVectors" type="checkbox" checked class="rounded text-blue-600 focus:ring-blue-500 w-4 h-4" />
+                <span>Zobrazit rozklad sil</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                <input id="chkShowForceLabels" type="checkbox" checked class="rounded text-blue-600 focus:ring-blue-500 w-4 h-4" />
+                <span>Hodnoty v N</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas se scénou dodávky a nakládací rampy -->
+          <div class="canvas-wrapper bg-slate-50">
+            <canvas id="simCanvas" class="block w-full h-[360px] sm:h-[420px] lg:h-[440px]"></canvas>
+
+            <!-- Stavový štítek (BEZPEČNÝ KLID vs. POZOR: BEDNA SE ROZJÍŽDÍ) -->
+            <div id="statusBadge"
+              class="absolute top-3 left-3 px-3.5 py-1.5 rounded-xl border shadow-sm backdrop-blur-md text-xs sm:text-sm font-extrabold tracking-wide flex items-center gap-2 transition-all bg-emerald-50/95 border-emerald-300 text-emerald-900">
+              <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span id="statusText">STAV: BEZPEČNÝ KLID (tg &alpha; &le; f)</span>
+            </div>
+
+            <!-- Plovoucí karta vyhodnocení nárazu na konci rampy -->
+            <div id="impactBanner" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 w-[94%] sm:w-auto max-w-xl rounded-2xl shadow-xl border px-4 py-3 backdrop-blur-md transition-all">
+              <div class="flex items-start gap-3">
+                <div id="impactIcon" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-lg"></div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 id="impactTitle" class="font-extrabold text-sm sm:text-base"></h3>
+                    <button id="btnCloseImpact" type="button" class="text-slate-500 hover:text-slate-800 text-xs font-bold px-1.5 py-0.5 rounded">✕</button>
+                  </div>
+                  <p id="impactDesc" class="text-xs sm:text-sm mt-0.5"></p>
+                  <div id="impactStats" class="mt-2 pt-2 border-t border-current/15 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ovládací lišta přehrávání -->
+          <div class="p-3 sm:px-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnStartPause" type="button"
+                class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-extrabold text-sm shadow-md transition-all flex items-center gap-2">
+                <svg id="iconPlay" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span id="btnStartPauseText">Spustit test</span>
+              </button>
+
+              <button id="btnReset" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm transition-all flex items-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5" />
+                </svg>
+                <span>Resetovat bednu</span>
+              </button>
+
+              <button id="btnSaveGhost" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5"
+                title="Uloží průběh aktuálního pokusu do grafu jako čárkovanou křivku pro porovnání">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                </svg>
+                <span>Uložit křivku pro porovnání</span>
+              </button>
+            </div>
+
+            <!-- Přepínač rychlosti přehrávání -->
+            <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
+              <span class="text-xs text-slate-400 px-2 hidden sm:inline">Rychlost:</span>
+              <button type="button" data-speed="1" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-blue-600 text-white">1×</button>
+              <button type="button" data-speed="0.5" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white">0.5×</button>
+            </div>
+          </div>
+
+          <!-- Karty s aktuálními kinematickými hodnotami -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200">
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Dráha s</div>
+              <div class="font-mono font-bold text-sm sm:text-base text-slate-800"><span id="telS">0.00</span> <span class="text-xs font-normal text-slate-500">m</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-blue-600 font-semibold">Rychlost v</div>
+              <div class="font-mono font-bold text-sm sm:text-base text-blue-700"><span id="telV">0.00</span> <span class="text-xs font-normal text-slate-500">m/s</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-amber-600 font-semibold">Zrychlení a</div>
+              <div class="font-mono font-bold text-sm sm:text-base text-amber-700"><span id="telA">0.00</span> <span class="text-xs font-normal text-slate-500">m/s²</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Čas t</div>
+              <div class="font-mono font-bold text-sm sm:text-base text-slate-800"><span id="telT">0.00</span> <span class="text-xs font-normal text-slate-500">s</span></div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-emerald-50/60">
+              <div class="text-[11px] uppercase tracking-wider text-emerald-700 font-semibold">Mezní úhel &alpha;<sub>max</sub></div>
+              <div class="font-mono font-bold text-sm sm:text-base text-emerald-800"><span id="telAlphaMax">19.29</span> <span class="text-xs font-normal text-emerald-600">°</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ŽIVÝ INTERAKTIVNÍ GRAF S PŘEPÍNÁNÍM ZÁVISLOSTÍ + POROVNÁNÍM -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Živý graf pohybu v reálném čase</h2>
+              <p id="chartSubtitle" class="text-xs text-slate-500">Závislost okamžité rychlosti bedny na čase v(t)</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Přepínač v(t) / s(t) / a(t) -->
+              <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center">
+                <button type="button" data-chart="v" class="chart-tab-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm">
+                  Rychlost v(t)
+                </button>
+                <button type="button" data-chart="s" class="chart-tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">
+                  Dráha s(t)
+                </button>
+                <button type="button" data-chart="a" class="chart-tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">
+                  Zrychlení a(t)
+                </button>
+              </div>
+
+              <button id="btnClearGhost" type="button" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">
+                Smazat uloženou křivku
+              </button>
+            </div>
+          </div>
+
+          <!-- Legenda uložené křivky -->
+          <div id="ghostLegendBar" class="hidden mb-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-4">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-blue-700">
+                <span class="w-4 h-0.5 bg-blue-600 inline-block"></span> Aktuální pokus (<span id="currCurveLabel"></span>)
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-semibold text-slate-600">
+                <span class="w-4 border-t-2 border-dashed border-slate-500 inline-block"></span> Uložený pokus (<span id="ghostCurveLabel"></span>)
+              </span>
+            </div>
+          </div>
+
+          <div class="w-full h-56">
+            <canvas id="liveChart" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRAVÝ SLOUPEC (4 sloupce): PARAMETRY RAMPY A TABULKA VELIKOSTÍ SIL -->
+      <aside class="xl:col-span-4 space-y-4">
+        <!-- Ovládací panel parametrů -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <svg class="w-5 h-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span>Nastavení rampy a bedny</span>
+            </h2>
+            <span class="text-xs font-mono font-semibold text-slate-500">g = 9,81 m/s²</span>
+          </div>
+
+          <!-- 1. Úhel sklonu rampy alpha -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="sliderAngle" class="text-sm font-semibold text-slate-700">Úhel sklonu rampy &alpha;</label>
+              <div class="flex items-center gap-1">
+                <input id="inputAngle" type="number" min="0" max="45" step="0.5" value="15"
+                  class="w-20 px-2 py-1 text-right font-mono text-sm font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-500 w-6">°</span>
+              </div>
+            </div>
+            <input id="sliderAngle" type="range" min="0" max="45" step="0.5" value="15" class="w-full" />
+          </div>
+
+          <!-- 2. Hmotnost bedny m -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="sliderMass" class="text-sm font-semibold text-slate-700">Hmotnost bedny m</label>
+              <div class="flex items-center gap-1">
+                <input id="inputMass" type="number" min="5" max="100" step="1" value="25"
+                  class="w-20 px-2 py-1 text-right font-mono text-sm font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-500 w-6">kg</span>
+              </div>
+            </div>
+            <input id="sliderMass" type="range" min="5" max="100" step="1" value="25" class="w-full" />
+          </div>
+
+          <!-- 3. Délka rampy l -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="sliderLength" class="text-sm font-semibold text-slate-700">Délka rampy l</label>
+              <div class="flex items-center gap-1">
+                <input id="inputLength" type="number" min="2" max="8" step="0.5" value="4.0"
+                  class="w-20 px-2 py-1 text-right font-mono text-sm font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-500 w-6">m</span>
+              </div>
+            </div>
+            <input id="sliderLength" type="range" min="2" max="8" step="0.5" value="4.0" class="w-full" />
+            <div class="text-[11px] text-slate-500 flex justify-between font-mono">
+              <span>Výška korby h = l·sin(&alpha;):</span>
+              <span class="font-bold text-slate-700"><span id="calcRampHeightDisplay">1.04</span> m</span>
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 4. Povrch rampy / součinitel smykového tření f -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="presetSurface" class="text-sm font-semibold text-slate-700">Povrch rampy (tření f)</label>
+              <span class="text-xs font-mono font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                f = <span id="badgeFriction">0.35</span>
+              </span>
+            </div>
+
+            <select id="presetSurface"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-blue-500">
+              <option value="0.35" selected>Suché dřevo na hliníku (f = 0,35)</option>
+              <option value="0.20">Plast na mokrém kovu (f = 0,20)</option>
+              <option value="0.70">Guma na asfaltu (f = 0,70)</option>
+              <option value="0.08">Zimní námraza (f = 0,08)</option>
+              <option value="0.03">Led na ledu (f = 0,03)</option>
+              <option value="custom">Vlastní hodnota součinitele f</option>
+            </select>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs text-slate-600">
+                <span>Jemné doladění součinitele f:</span>
+                <input id="inputFriction" type="number" min="0" max="1" step="0.01" value="0.35"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-slate-300 rounded-lg" />
+              </div>
+              <input id="sliderFriction" type="range" min="0" max="1" step="0.01" value="0.35" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TABULKA VŠECH SIL V REÁLNÉM ČASE -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center justify-between">
+            <span>Okamžité velikosti sil na těleso</span>
+            <span class="text-xs font-normal text-slate-500">Jednotka: Newton [N]</span>
+          </h3>
+
+          <div class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <div class="py-2 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm bg-blue-600 inline-block"></span>
+                <span class="font-semibold text-slate-700">Tíhová síla F<sub>G</sub></span>
+              </div>
+              <span class="font-mono font-bold text-blue-700"><span id="forceFg">245.25</span> N</span>
+            </div>
+
+            <div class="py-2 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm bg-orange-500 inline-block"></span>
+                <span class="font-semibold text-slate-700">Pohybová složka F<sub>p</sub></span>
+              </div>
+              <span class="font-mono font-bold text-orange-600"><span id="forceFp">63.48</span> N</span>
+            </div>
+
+            <div class="py-2 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm bg-indigo-600 inline-block"></span>
+                <span class="font-semibold text-slate-700">Normálová složka F<sub>n</sub></span>
+              </div>
+              <span class="font-mono font-bold text-indigo-700"><span id="forceFn">236.89</span> N</span>
+            </div>
+
+            <div class="py-2 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm bg-rose-600 inline-block"></span>
+                <div>
+                  <span class="font-semibold text-slate-700">Třecí síla F<sub>tř</sub></span>
+                  <span id="frictionTypeHint" class="block text-[10px] text-slate-400">klidová (limit max. 82.91 N)</span>
+                </div>
+              </div>
+              <span class="font-mono font-bold text-rose-600"><span id="forceFt">63.48</span> N</span>
+            </div>
+
+            <div class="pt-2.5 mt-1 flex items-center justify-between bg-emerald-50/70 px-2.5 py-2 rounded-xl border border-emerald-200/70">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm bg-emerald-600 inline-block"></span>
+                <span class="font-extrabold text-emerald-950">Výslednice sil F<sub>výsl</sub></span>
+              </div>
+              <span class="font-mono font-extrabold text-emerald-700 text-base"><span id="forceFnet">0.00</span> N</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- SPODNÍ SEKCE: INTERAKTIVNÍ FYZIKÁLNÍ KALKULAČKA SE ZPĚTNÝM PŘENOSEM -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="8" y2="10.01" />
+              <line x1="12" y1="10" x2="12" y2="10.01" />
+              <line x1="16" y1="10" x2="16" y2="10.01" />
+              <line x1="8" y1="14" x2="8" y2="14.01" />
+              <line x1="12" y1="14" x2="12" y2="14.01" />
+              <line x1="16" y1="14" x2="16" y2="14.01" />
+              <line x1="8" y1="18" x2="12" y2="18" />
+              <line x1="16" y1="18" x2="16" y2="18.01" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">Fyzikální kalkulačka nakloněné roviny</h2>
+            <p class="text-xs text-slate-400">Vypočítej rozklad sil nebo navrhni bezpečnou délku rampy a přenes výsledek do simulace</p>
+          </div>
+        </div>
+
+        <!-- Přepínač režimů kalkulačky -->
+        <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+          <button id="tabCalcMotion" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition-all">
+            Režim 1: Výpočet pohybu
+          </button>
+          <button id="tabCalcDesign" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+            Režim 2: Návrh bezpečné rampy
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6">
+        <!-- REŽIM 1: VÝPOČET POHYBU -->
+        <div id="panelCalcMotion" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Vstupní údaje úlohy</h3>
+              <button id="btnSyncToCalc" type="button" class="text-xs font-semibold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-lg">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hmotnost m [kg]</label>
+                <input id="c1Mass" type="number" step="1" min="1" value="25" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Úhel sklonu &alpha; [°]</label>
+                <input id="c1Angle" type="number" step="0.5" min="0" max="45" value="25" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Součinitel tření f [-]</label>
+                <input id="c1Fric" type="number" step="0.01" min="0" max="1" value="0.25" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Délka rampy l [m]</label>
+                <input id="c1Len" type="number" step="0.5" min="1" max="15" value="4.0" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalc1ToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+              <span>Přenést parametry do simulace</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Postupný výpočet krok za krokem -->
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-slate-800">Postupný fyzikální výpočet</h3>
+              <span id="c1DecisionBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+            </div>
+
+            <div id="c1StepsOutput" class="space-y-2 text-xs sm:text-sm font-mono text-slate-700">
+              <!-- Vyplní JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- REŽIM 2: NÁVRH BEZPEČNÉ RAMPY -->
+        <div id="panelCalcDesign" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <h3 class="text-sm font-bold text-slate-800">Zadání konstrukčního úkolu</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Zadej výšku ložné plochy dodávky <strong>h</strong> a součinitel smykového tření <strong>f</strong>. Kalkulačka určí mezní úhel sklonu a minimální délku rampy, aby se bedna sama nerozjela.
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Výška korby h [m]</label>
+                <input id="c2Height" type="number" step="0.05" min="0.2" max="3.0" value="1.10" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Součinitel tření f [-]</label>
+                <input id="c2Fric" type="number" step="0.01" min="0.01" max="1" value="0.08" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalc2ToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+              <span>Nastavit úhel a délku v simulaci</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-800">Výsledek návrhu bezpečné rampy</h3>
+            <div id="c2StepsOutput" class="space-y-2.5 text-xs sm:text-sm font-mono text-slate-700">
+              <!-- Vyplní JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální fyzikální laboratoř • Dynamika: Pohyb tělesa po nakloněné rovině s třením • Vytvořeno pro interaktivní výuku fyziky
+  </footer>
+
+  <!-- JAVASCRIPT FYZIKÁLNÍ ENGINE, VYKRESLOVÁNÍ A KALKULAČKA -->
+  <script>
+    const G = 9.81; // Tíhové zrychlení [m/s^2]
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      mission: 'free', // 'free' | 'ice' | 'mass'
+      angle: 15.0,     // úhel sklonu rampy [°]
+      mass: 25.0,      // hmotnost bedny [kg]
+      length: 4.0,     // délka rampy [m]
+      friction: 0.35,  // součinitel smykového tření f [-]
+
+      // Kinematický stav pohybu bedny po rampě (s = 0 nahoře, s = length dole)
+      s: 0.0,
+      v: 0.0,
+      t: 0.0,
+      status: 'idle',  // 'idle' | 'running' | 'paused' | 'finished'
+      timeScale: 1.0,
+
+      // Nastavení zobrazení vektorů
+      showVectors: true,
+      showForceLabels: true,
+
+      // Aktivní karta grafu ('v' | 's' | 'a')
+      chartMode: 'v',
+
+      // Záznamy pro grafy
+      history: [],
+      ghostHistory: null,
+      ghostLabel: '',
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      simCanvas: document.getElementById('simCanvas'),
+      liveChart: document.getElementById('liveChart'),
+
+      btnMissionFree: document.getElementById('btnMissionFree'),
+      btnMissionIce: document.getElementById('btnMissionIce'),
+      btnMissionMass: document.getElementById('btnMissionMass'),
+      missionBadge: document.getElementById('missionBadge'),
+      missionStoryText: document.getElementById('missionStoryText'),
+      headerMaxAngle: document.getElementById('headerMaxAngle'),
+      headerRampHeight: document.getElementById('headerRampHeight'),
+
+      btnToggleTheory: document.getElementById('btnToggleTheory'),
+      btnCloseTheory: document.getElementById('btnCloseTheory'),
+      theoryDrawer: document.getElementById('theoryDrawer'),
+
+      sliderAngle: document.getElementById('sliderAngle'),
+      inputAngle: document.getElementById('inputAngle'),
+      sliderMass: document.getElementById('sliderMass'),
+      inputMass: document.getElementById('inputMass'),
+      sliderLength: document.getElementById('sliderLength'),
+      inputLength: document.getElementById('inputLength'),
+      calcRampHeightDisplay: document.getElementById('calcRampHeightDisplay'),
+
+      presetSurface: document.getElementById('presetSurface'),
+      sliderFriction: document.getElementById('sliderFriction'),
+      inputFriction: document.getElementById('inputFriction'),
+      badgeFriction: document.getElementById('badgeFriction'),
+
+      chkShowVectors: document.getElementById('chkShowVectors'),
+      chkShowForceLabels: document.getElementById('chkShowForceLabels'),
+
+      statusBadge: document.getElementById('statusBadge'),
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+
+      impactBanner: document.getElementById('impactBanner'),
+      impactIcon: document.getElementById('impactIcon'),
+      impactTitle: document.getElementById('impactTitle'),
+      impactDesc: document.getElementById('impactDesc'),
+      impactStats: document.getElementById('impactStats'),
+      btnCloseImpact: document.getElementById('btnCloseImpact'),
+
+      btnStartPause: document.getElementById('btnStartPause'),
+      btnStartPauseText: document.getElementById('btnStartPauseText'),
+      btnReset: document.getElementById('btnReset'),
+      btnSaveGhost: document.getElementById('btnSaveGhost'),
+      btnClearGhost: document.getElementById('btnClearGhost'),
+      ghostLegendBar: document.getElementById('ghostLegendBar'),
+      currCurveLabel: document.getElementById('currCurveLabel'),
+      ghostCurveLabel: document.getElementById('ghostCurveLabel'),
+
+      telS: document.getElementById('telS'),
+      telV: document.getElementById('telV'),
+      telA: document.getElementById('telA'),
+      telT: document.getElementById('telT'),
+      telAlphaMax: document.getElementById('telAlphaMax'),
+
+      forceFg: document.getElementById('forceFg'),
+      forceFp: document.getElementById('forceFp'),
+      forceFn: document.getElementById('forceFn'),
+      forceFt: document.getElementById('forceFt'),
+      frictionTypeHint: document.getElementById('frictionTypeHint'),
+      forceFnet: document.getElementById('forceFnet'),
+
+      chartSubtitle: document.getElementById('chartSubtitle'),
+    };
+
+    /**
+     * Výpočet všech okamžitých fyzikálních veličin ze současného stavu
+     */
+    function computePhysicsSnapshot() {
+      const rad = (state.angle * Math.PI) / 180;
+      const Fg = state.mass * G;
+      const Fp = Fg * Math.sin(rad);
+      const Fn = Fg * Math.cos(rad);
+      const FtMax = state.friction * Fn;
+
+      // Podmínka pohybu: tg(alpha) > f (s drobnou numerickou tolerancí 1e-6)
+      const isMovingCondition = Math.tan(rad) > state.friction + 1e-6 && state.angle > 0;
+
+      let Ft, Fnet, a;
+      if (!isMovingCondition) {
+        // Bezpečný klid: statické tření přesně vyrovnává pohybovou složku Fp
+        Ft = Fp;
+        Fnet = 0;
+        a = 0;
+      } else {
+        // Bedna se rozjíždí: působí smykové tření FtMax
+        Ft = FtMax;
+        Fnet = Math.max(0, Fp - Ft);
+        a = Fnet / state.mass;
+      }
+
+      const alphaMaxDeg = (Math.atan(state.friction) * 180) / Math.PI;
+      const rampHeight = state.length * Math.sin(rad);
+
+      return {
+        rad,
+        Fg,
+        Fp,
+        Fn,
+        FtMax,
+        Ft,
+        Fnet,
+        a,
+        isMovingCondition,
+        alphaMaxDeg,
+        rampHeight,
+      };
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      resetCratePosition();
+      updateCalc1();
+      updateCalc2();
+      handleResize();
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Přepínače misí
+      dom.btnMissionFree.addEventListener('click', () => setMission('free'));
+      dom.btnMissionIce.addEventListener('click', () => setMission('ice'));
+      dom.btnMissionMass.addEventListener('click', () => setMission('mass'));
+
+      // Teoretický přehled
+      dom.btnToggleTheory.addEventListener('click', () => {
+        dom.theoryDrawer.classList.toggle('hidden');
+      });
+      dom.btnCloseTheory.addEventListener('click', () => {
+        dom.theoryDrawer.classList.add('hidden');
+      });
+
+      // Posuvníky rampy a bedny
+      bindSliderPair(dom.sliderAngle, dom.inputAngle, 0, 45, (val) => {
+        state.angle = val;
+        resetCratePosition();
+      });
+      bindSliderPair(dom.sliderMass, dom.inputMass, 5, 100, (val) => {
+        state.mass = val;
+        resetCratePosition();
+      });
+      bindSliderPair(dom.sliderLength, dom.inputLength, 2, 8, (val) => {
+        state.length = val;
+        resetCratePosition();
+      });
+
+      // Předvolby povrchu a posuvník součinitele f
+      dom.presetSurface.addEventListener('change', () => {
+        const val = dom.presetSurface.value;
+        if (val !== 'custom') {
+          const num = parseFloat(val);
+          state.friction = num;
+          dom.sliderFriction.value = num;
+          dom.inputFriction.value = num;
+          dom.badgeFriction.textContent = num.toFixed(2);
+          resetCratePosition();
+        }
+      });
+
+      bindSliderPair(dom.sliderFriction, dom.inputFriction, 0, 1, (val) => {
+        state.friction = val;
+        dom.badgeFriction.textContent = val.toFixed(2);
+        // Zjistit, zda odpovídá některé předvolbě
+        const options = Array.from(dom.presetSurface.options);
+        const match = options.find((o) => o.value !== 'custom' && Math.abs(parseFloat(o.value) - val) < 0.005);
+        dom.presetSurface.value = match ? match.value : 'custom';
+        resetCratePosition();
+      });
+
+      // Zobrazení vektorů
+      dom.chkShowVectors.addEventListener('change', () => {
+        state.showVectors = dom.chkShowVectors.checked;
+        renderAll();
+      });
+      dom.chkShowForceLabels.addEventListener('change', () => {
+        state.showForceLabels = dom.chkShowForceLabels.checked;
+        renderAll();
+      });
+
+      // Tlačítka přehrávání
+      dom.btnStartPause.addEventListener('click', toggleStartPause);
+      dom.btnReset.addEventListener('click', resetCratePosition);
+      dom.btnCloseImpact.addEventListener('click', () => dom.impactBanner.classList.add('hidden'));
+
+      // Rychlost přehrávání (1x / 0.5x)
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            b.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white';
+          });
+          btn.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-blue-600 text-white';
+          state.timeScale = parseFloat(btn.dataset.speed);
+        });
+      });
+
+      // Uložení křivky pro porovnání
+      dom.btnSaveGhost.addEventListener('click', saveCurrentCurveAsGhost);
+      dom.btnClearGhost.addEventListener('click', () => {
+        state.ghostHistory = null;
+        dom.ghostLegendBar.classList.add('hidden');
+        dom.btnClearGhost.classList.add('hidden');
+        renderChart();
+      });
+
+      // Přepínání karet grafu v(t) / s(t) / a(t)
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm';
+          state.chartMode = btn.dataset.chart;
+          const subtitles = {
+            v: 'Závislost okamžité rychlosti bedny na čase v(t)',
+            s: 'Závislost uražené dráhy po rampě na čase s(t)',
+            a: 'Průběh okamžitého zrychlení bedny v čase a(t)',
+          };
+          dom.chartSubtitle.textContent = subtitles[state.chartMode];
+          renderChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', handleResize);
+    }
+
+    /**
+     * Přepnutí misí v hlavičce
+     */
+    function setMission(missionId) {
+      state.mission = missionId;
+      document.querySelectorAll('.mission-btn').forEach((btn) => {
+        btn.className = 'mission-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+      });
+
+      if (missionId === 'free') {
+        dom.btnMissionFree.className = 'mission-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-blue-600 text-white shadow';
+        dom.missionBadge.textContent = 'LOGISTIKA';
+        dom.missionBadge.className = 'mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold shrink-0';
+        dom.missionStoryText.innerHTML =
+          'Dopravní firma řeší opakované poškození křehké elektroniky při vykládce z nákladní dodávky po sklopné rampě. Když řidič nastaví rampu příliš strmě nebo povrch v zimě namrzne, bedny se samovolně rozjedou a na konci narazí. Prozkoumej, kdy bedna zůstane bezpečně v klidu a co ovlivňuje její zrychlení.';
+      } else if (missionId === 'ice') {
+        dom.btnMissionIce.className = 'mission-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow';
+        dom.missionBadge.textContent = 'MISE 1 • NÁMRAZA';
+        dom.missionBadge.className = 'mt-0.5 px-2.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30 text-xs font-bold shrink-0';
+        dom.missionStoryText.innerHTML =
+          '<strong>Úkol:</strong> Ráno udeřil mráz a povrch rampy pokrývá námraza (<strong>f = 0,08</strong>). Výška korby dodávky je <strong>h = 1,10 m</strong>. Zjisti v kalkulačce i simulaci maximální bezpečný úhel sklonu &alpha;<sub>max</sub> a potřebnou délku rampy, aby bedna sama nesklouzla.';
+
+        // Nastavení výchozích parametrů pro Misi 1 (nejprve nebezpečný sklon 12° na námraze)
+        applyParams({ angle: 12.0, mass: 30, length: 5.5, friction: 0.08 });
+      } else if (missionId === 'mass') {
+        dom.btnMissionMass.className = 'mission-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow';
+        dom.missionBadge.textContent = 'MISE 2 • HYPOTÉZA';
+        dom.missionBadge.className = 'mt-0.5 px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold shrink-0';
+        dom.missionStoryText.innerHTML =
+          '<strong>Úkol:</strong> Skladník tvrdí, že těžká bedna (<strong>60 kg</strong>) sjede po rampě mnohem větším zrychlením než prázdná krabice (<strong>10 kg</strong>). Otestuj nejprve 10 kg při sklonu <strong>25°</strong> a <strong>f = 0,25</strong>, klikni na <em>Uložit křivku pro porovnání</em> a poté otestuj 60 kg!';
+
+        applyParams({ angle: 25.0, mass: 10, length: 4.0, friction: 0.25 });
+      }
+    }
+
+    function applyParams({ angle, mass, length, friction }) {
+      if (angle !== undefined) {
+        state.angle = angle;
+        dom.sliderAngle.value = angle;
+        dom.inputAngle.value = angle;
+      }
+      if (mass !== undefined) {
+        state.mass = mass;
+        dom.sliderMass.value = mass;
+        dom.inputMass.value = mass;
+      }
+      if (length !== undefined) {
+        state.length = length;
+        dom.sliderLength.value = length;
+        dom.inputLength.value = length;
+      }
+      if (friction !== undefined) {
+        state.friction = friction;
+        dom.sliderFriction.value = friction;
+        dom.inputFriction.value = friction;
+        dom.badgeFriction.textContent = friction.toFixed(2);
+        const options = Array.from(dom.presetSurface.options);
+        const match = options.find((o) => o.value !== 'custom' && Math.abs(parseFloat(o.value) - friction) < 0.005);
+        dom.presetSurface.value = match ? match.value : 'custom';
+      }
+      resetCratePosition();
+    }
+
+    /**
+     * Reset bedny na horní okraj rampy
+     */
+    function resetCratePosition() {
+      state.s = 0;
+      state.v = 0;
+      state.t = 0;
+      state.status = 'idle';
+      dom.btnStartPauseText.textContent = 'Spustit test';
+      dom.impactBanner.classList.add('hidden');
+
+      const snap = computePhysicsSnapshot();
+      state.history = [{ t: 0, s: 0, v: 0, a: snap.a }];
+
+      updateTelemetryAndForces(snap);
+      renderAll();
+    }
+
+    /**
+     * Spuštění / pozastavení simulace
+     */
+    function toggleStartPause() {
+      if (state.status === 'finished') {
+        resetCratePosition();
+      }
+      if (state.status === 'idle' || state.status === 'paused') {
+        state.status = 'running';
+        dom.btnStartPauseText.textContent = 'Pozastavit';
+      } else if (state.status === 'running') {
+        state.status = 'paused';
+        dom.btnStartPauseText.textContent = 'Pokračovat';
+      }
+    }
+
+    /**
+     * Uložení aktuálního pokusu jako čárkované křivky pro porovnání v grafu
+     */
+    function saveCurrentCurveAsGhost() {
+      if (state.history.length < 2) {
+        // Pokud ještě pokus neběžel, nasimulujeme celý průběh pro rychlé porovnání
+        const snap = computePhysicsSnapshot();
+        const simHist = [];
+        const maxT = snap.a > 0 ? Math.sqrt((2 * state.length) / snap.a) : 3.0;
+        const steps = 40;
+        for (let i = 0; i <= steps; i++) {
+          const t = (maxT * i) / steps;
+          simHist.push({
+            t,
+            s: 0.5 * snap.a * t * t,
+            v: snap.a * t,
+            a: snap.a,
+          });
+        }
+        state.ghostHistory = simHist;
+      } else {
+        state.ghostHistory = [...state.history];
+      }
+
+      state.ghostLabel = `m=${state.mass} kg, α=${state.angle}°, f=${state.friction.toFixed(2)}`;
+      dom.ghostCurveLabel.textContent = state.ghostLabel;
+      dom.currCurveLabel.textContent = `m=${state.mass} kg, α=${state.angle}°, f=${state.friction.toFixed(2)}`;
+      dom.ghostLegendBar.classList.remove('hidden');
+      dom.btnClearGhost.classList.remove('hidden');
+      renderChart();
+    }
+
+    /**
+     * Aktualizace všech číselných ukazatelů, tabulky sil a stavového štítku
+     */
+    function updateTelemetryAndForces(snap) {
+      dom.telS.textContent = state.s.toFixed(2);
+      dom.telV.textContent = state.v.toFixed(2);
+      dom.telA.textContent = snap.a.toFixed(2);
+      dom.telT.textContent = state.t.toFixed(2);
+      dom.telAlphaMax.textContent = snap.alphaMaxDeg.toFixed(2);
+
+      dom.headerMaxAngle.textContent = snap.alphaMaxDeg.toFixed(2);
+      dom.headerRampHeight.textContent = snap.rampHeight.toFixed(2);
+      dom.calcRampHeightDisplay.textContent = snap.rampHeight.toFixed(2);
+
+      dom.forceFg.textContent = snap.Fg.toFixed(2);
+      dom.forceFp.textContent = snap.Fp.toFixed(2);
+      dom.forceFn.textContent = snap.Fn.toFixed(2);
+      dom.forceFt.textContent = snap.Ft.toFixed(2);
+      dom.forceFnet.textContent = snap.Fnet.toFixed(2);
+
+      if (!snap.isMovingCondition) {
+        dom.frictionTypeHint.textContent = `klidová (limit max. ${snap.FtMax.toFixed(2)} N)`;
+        dom.statusBadge.className =
+          'absolute top-3 left-3 px-3.5 py-1.5 rounded-xl border shadow-sm backdrop-blur-md text-xs sm:text-sm font-extrabold tracking-wide flex items-center gap-2 transition-all bg-emerald-50/95 border-emerald-300 text-emerald-900';
+        dom.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        dom.statusText.textContent = 'STAV: BEZPEČNÝ KLID (tg α ≤ f)';
+      } else {
+        dom.frictionTypeHint.textContent = 'smyková (f · Fn)';
+        dom.statusBadge.className =
+          'absolute top-3 left-3 px-3.5 py-1.5 rounded-xl border shadow-sm backdrop-blur-md text-xs sm:text-sm font-extrabold tracking-wide flex items-center gap-2 transition-all bg-rose-50/95 border-rose-300 text-rose-900';
+        dom.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping';
+        dom.statusText.textContent = 'POZOR: BEDNA SE ROZJÍŽDÍ! (tg α > f)';
+      }
+
+      if (!dom.ghostLegendBar.classList.contains('hidden')) {
+        dom.currCurveLabel.textContent = `m=${state.mass} kg, α=${state.angle}°, f=${state.friction.toFixed(2)}`;
+      }
+    }
+
+    /**
+     * Krok fyzikální simulace v čase
+     */
+    function stepSimulation(dt) {
+      const snap = computePhysicsSnapshot();
+
+      if (!snap.isMovingCondition) {
+        // V klidu běží pouze čas pro záznam do grafu (max 4 s)
+        state.t += dt;
+        state.history.push({ t: state.t, s: 0, v: 0, a: 0 });
+        if (state.t >= 4.0) {
+          state.status = 'finished';
+          dom.btnStartPauseText.textContent = 'Spustit znovu';
+        }
+        updateTelemetryAndForces(snap);
+        return;
+      }
+
+      // Rovnoměrně zrychlený pohyb po nakloněné rovině
+      const nextT = state.t + dt;
+      const nextS = 0.5 * snap.a * nextT * nextT;
+      const nextV = snap.a * nextT;
+
+      if (nextS >= state.length) {
+        // Přesný okamžik dosažení konce rampy (s = l)
+        const exactT = Math.sqrt((2 * state.length) / snap.a);
+        const exactV = snap.a * exactT;
+        state.t = exactT;
+        state.s = state.length;
+        state.v = exactV;
+        state.status = 'finished';
+        dom.btnStartPauseText.textContent = 'Spustit znovu';
+        state.history.push({ t: exactT, s: state.length, v: exactV, a: snap.a });
+
+        updateTelemetryAndForces(snap);
+        showImpactEvaluation(exactV, exactT, snap.a);
+      } else {
+        state.t = nextT;
+        state.s = nextS;
+        state.v = nextV;
+        state.history.push({ t: state.t, s: state.s, v: state.v, a: snap.a });
+        updateTelemetryAndForces(snap);
+      }
+    }
+
+    /**
+     * Vyhodnocení rychlosti nárazu na konci rampy
+     */
+    function showImpactEvaluation(vMs, flightT, accel) {
+      const vKmh = vMs * 3.6;
+      dom.impactBanner.classList.remove('hidden');
+
+      if (vMs <= 1.5) {
+        dom.impactBanner.className =
+          'absolute bottom-3 left-1/2 -translate-x-1/2 w-[94%] sm:w-auto max-w-xl rounded-2xl shadow-xl border border-emerald-300 bg-emerald-50/95 text-emerald-950 px-4 py-3 backdrop-blur-md transition-all';
+        dom.impactIcon.className = 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-lg bg-emerald-600 text-white';
+        dom.impactIcon.textContent = '✓';
+        dom.impactTitle.textContent = 'Bezpečný dojezd! Zboží bez poškození';
+        dom.impactDesc.textContent = `Bedna dojela na konec rampy nízkou rychlostí ${vMs.toFixed(2)} m/s (${vKmh.toFixed(1)} km/h). Křehký obsah je v pořádku.`;
+      } else if (vMs <= 3.5) {
+        dom.impactBanner.className =
+          'absolute bottom-3 left-1/2 -translate-x-1/2 w-[94%] sm:w-auto max-w-xl rounded-2xl shadow-xl border border-amber-300 bg-amber-50/95 text-amber-950 px-4 py-3 backdrop-blur-md transition-all';
+        dom.impactIcon.className = 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-lg bg-amber-500 text-white';
+        dom.impactIcon.textContent = '!';
+        dom.impactTitle.textContent = 'Varování: Poškození obalu při nárazu';
+        dom.impactDesc.textContent = `Dopadová rychlost ${vMs.toFixed(2)} m/s (${vKmh.toFixed(1)} km/h) je nad bezpečným limitem 1,5 m/s. Doporučujeme snížit sklon rampy.`;
+      } else {
+        dom.impactBanner.className =
+          'absolute bottom-3 left-1/2 -translate-x-1/2 w-[94%] sm:w-auto max-w-xl rounded-2xl shadow-xl border border-rose-300 bg-rose-50/95 text-rose-950 px-4 py-3 backdrop-blur-md transition-all';
+        dom.impactIcon.className = 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-lg bg-rose-600 text-white';
+        dom.impactIcon.textContent = '✕';
+        dom.impactTitle.textContent = 'Kritický náraz! Zboží bylo zničeno';
+        dom.impactDesc.textContent = `Bedna narazila rychlostí ${vMs.toFixed(2)} m/s (${vKmh.toFixed(1)} km/h)! Sklon rampy je pro tento povrch zcela nebezpečný.`;
+      }
+
+      dom.impactStats.innerHTML = `
+        <div><span class="opacity-70">Rychlost:</span> <strong>${vMs.toFixed(2)} m/s</strong></div>
+        <div><span class="opacity-70">V km/h:</span> <strong>${vKmh.toFixed(1)} km/h</strong></div>
+        <div><span class="opacity-70">Zrychlení:</span> <strong>${accel.toFixed(2)} m/s²</strong></div>
+        <div><span class="opacity-70">Čas sjezdu:</span> <strong>${flightT.toFixed(2)} s</strong></div>
+      `;
+    }
+
+    /**
+     * Hlavní animační smyčka
+     */
+    let lastTimestamp = null;
+    function animationLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const rawDt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      if (state.status === 'running') {
+        stepSimulation(rawDt * state.timeScale);
+        renderAll();
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    function setupHighDPICanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width: rect.width, height: rect.height };
+    }
+
+    function handleResize() {
+      renderAll();
+    }
+
+    function renderAll() {
+      renderRampScene();
+      renderChart();
+    }
+
+    /**
+     * VYKRESLENÍ TECHNICKÉ SCÉNY DODÁVKY, RAMPY, BEDNY A VEKTORŮ SIL
+     */
+    function renderRampScene() {
+      const { ctx, width, height } = setupHighDPICanvas(dom.simCanvas);
+      const snap = computePhysicsSnapshot();
+
+      // 1. Pozadí skladu / dvora
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+      bgGrad.addColorStop(0, '#f1f5f9');
+      bgGrad.addColorStop(0.82, '#e2e8f0');
+      bgGrad.addColorStop(1, '#cbd5e1');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Jemná technická mřížka v pozadí
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < width; gx += 32) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      // 2. Vodorovná vozovka / podlaha
+      const groundY = height - 48;
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, groundY, width, height - groundY);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(width, groundY);
+      ctx.stroke();
+
+      // 3. Geometrie dodávky vlevo a rampy opřené o zem vpravo
+      const vanWidth = Math.min(165, width * 0.24);
+      const vanX = 16;
+      const rad = snap.rad;
+
+      // Měřítko rampy v pixelech tak, aby se vždy pohodlně vešla na scénu
+      const maxRampPx = Math.min(width - vanX - vanWidth - 65, (groundY - 75) / Math.max(0.25, Math.sin(Math.max(rad, 0.26))));
+      const rampPxLen = Math.max(150, maxRampPx * (0.65 + 0.35 * (state.length / 8)));
+
+      const dx = rampPxLen * Math.cos(rad);
+      const dy = rampPxLen * Math.sin(rad);
+
+      // Dolní konec rampy leží na zemi, horní je opřen o korbu dodávky
+      const topX = vanX + vanWidth;
+      const topY = groundY - dy;
+      const botX = topX + dx;
+      const botY = groundY;
+
+      // Vykreslení zadní části nákladní dodávky (vlevo)
+      drawDeliveryVan(ctx, vanX, topX, topY, groundY);
+
+      // Vykreslení nakloněné rampy podle zvoleného povrchu
+      drawRampSurface(ctx, topX, topY, botX, botY, state.friction);
+
+      // Vyznačení úhlu sklonu α obloukem u spodního konce rampy
+      if (state.angle > 0.5) {
+        const arcR = 46;
+        ctx.save();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        // Od vodorovné čáry směrem vlevo (úhel PI) nahoru ke sklonu rampy (úhel PI + rad)
+        ctx.arc(botX, botY, arcR, Math.PI, Math.PI + rad, false);
+        ctx.stroke();
+
+        // Jemná výseč
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.12)';
+        ctx.beginPath();
+        ctx.moveTo(botX, botY);
+        ctx.arc(botX, botY, arcR, Math.PI, Math.PI + rad, false);
+        ctx.closePath();
+        ctx.fill();
+
+        // Popisek úhlu α
+        const midAng = Math.PI + rad * 0.5;
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`α = ${state.angle.toFixed(1)}°`, botX + (arcR + 8) * Math.cos(midAng), botY + (arcR + 8) * Math.sin(midAng) + 4);
+        ctx.restore();
+      }
+
+      // Kóta délky rampy l pod rampou
+      ctx.save();
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Délka rampy l = ${state.length.toFixed(1)} m`, (topX + botX) * 0.5, groundY + 20);
+      ctx.restore();
+
+      // 4. Bedna na rampě (poloha s od 0 do state.length)
+      const frac = Math.min(1, Math.max(0, state.s / state.length));
+      // Aby bedna na začátku nepřesahovala přes horní hranu a na konci dojela přesně na patu rampy
+      const crateW = 54;
+      const crateH = 38;
+      const usableRampPx = Math.max(40, rampPxLen - crateW * 0.85);
+      const distAlongPx = crateW * 0.45 + frac * usableRampPx;
+
+      // Kontaktní bod středu spodní hrany bedny na povrchu rampy
+      const contactX = topX + distAlongPx * Math.cos(rad);
+      const contactY = topY + distAlongPx * Math.sin(rad);
+
+      // Těžiště bedny (posunuto kolmo nahoru od povrchu rampy o crateH / 2)
+      const normX = Math.sin(rad);
+      const normY = -Math.cos(rad);
+      const centerX = contactX + normX * (crateH * 0.5);
+      const centerY = contactY + normY * (crateH * 0.5);
+
+      drawFragileCrate(ctx, centerX, centerY, crateW, crateH, rad, state.mass);
+
+      // 5. Rozklad vektorů sil z těžiště bedny
+      if (state.showVectors) {
+        drawForceVectors(ctx, centerX, centerY, snap);
+      }
+    }
+
+    /**
+     * Kresba zadní části nákladní dodávky
+     */
+    function drawDeliveryVan(ctx, vanX, topX, topY, groundY) {
+      const bodyTopY = Math.min(topY - 78, groundY - 115);
+      const bedBottomY = topY + 10;
+
+      ctx.save();
+      // Skříňová nástavba dodávky
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(vanX, bodyTopY, topX - vanX, bedBottomY - bodyTopY, [10, 4, 0, 0]);
+      ctx.fill();
+      ctx.stroke();
+
+      // Modrý firemní pruh na boku dodávky
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(vanX + 2, bodyTopY + 24, topX - vanX - 4, 14);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 10px "Inter", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('FAST-LOGISTICS', vanX + 10, bodyTopY + 34);
+
+      // Otevřený nákladový prostor u zadní hrany
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(topX - 18, bodyTopY + 12, 18, topY - (bodyTopY + 12));
+
+      // Podvozek a nárazník
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(vanX + 10, bedBottomY, topX - vanX - 14, 12);
+
+      // Zadní kolo dodávky
+      const wheelX = vanX + (topX - vanX) * 0.52;
+      const wheelR = 21;
+      const wheelY = groundY - wheelR;
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(wheelX, wheelY, wheelR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.arc(wheelX, wheelY, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /**
+     * Kresba nakloněné rampy s barevným odlišením povrchu (námraza, guma, dřevo/hliník)
+     */
+    function drawRampSurface(ctx, x1, y1, x2, y2, f) {
+      ctx.save();
+      // Nosný profil rampy
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1 + 4);
+      ctx.lineTo(x2, y2 - 2);
+      ctx.stroke();
+
+      // Pojezdový povrch podle součinitele tření f
+      let surfaceColor = '#94a3b8'; // hliník / dřevo
+      if (f <= 0.10) surfaceColor = '#38bdf8'; // led / námraza
+      else if (f >= 0.60) surfaceColor = '#1e293b'; // protiskluzová guma
+
+      ctx.strokeStyle = surfaceColor;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2 - 5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * Kresba dřevěné/kartonové bedny s označením KŘEHKÉ a hmotností
+     */
+    function drawFragileCrate(ctx, cx, cy, w, h, rad, mass) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rad);
+
+      // Tělo bedny
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -h / 2, w, h, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Výztužné latě
+      ctx.strokeStyle = 'rgba(146, 64, 14, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8);
+
+      // Štítek KŘEHKÉ
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-w / 2 + 6, -h / 2 + 6, w - 12, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 7.5px "Inter", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('KŘEHKÉ', 0, -h / 2 + 13.5);
+
+      // Hmotnost bedny
+      ctx.fillStyle = '#451a03';
+      ctx.font = '700 10.5px "JetBrains Mono", monospace';
+      ctx.fillText(`${mass} kg`, 0, h / 2 - 7);
+
+      ctx.restore();
+    }
+
+    /**
+     * Vykreslení vektorového rozkladu sil z těžiště bedny
+     */
+    function drawForceVectors(ctx, cx, cy, snap) {
+      const rad = snap.rad;
+      // Dynamické měřítko šipek (pixely na Newton) tak, aby byly šipky přehledné pro 5 kg i 100 kg
+      const basePx = 92;
+      const scale = snap.Fg > 0 ? basePx / snap.Fg : 0;
+
+      const fgLen = snap.Fg * scale;
+      const fpLen = snap.Fp * scale;
+      const fnLen = snap.Fn * scale;
+      const ftLen = snap.Ft * scale;
+      const fnetLen = snap.Fnet * scale;
+
+      // Jednotkové vektory ve souřadnicích plátna
+      // Svisle dolů (FG)
+      const gx = 0, gy = 1;
+      // Po rampě dolů (Fp)
+      const px = Math.cos(rad), py = Math.sin(rad);
+      // Kolmo do rampy (Fn)
+      const nx = -Math.sin(rad), ny = Math.cos(rad);
+
+      const fgEnd = { x: cx + gx * fgLen, y: cy + gy * fgLen };
+      const fpEnd = { x: cx + px * fpLen, y: cy + py * fpLen };
+      const fnEnd = { x: cx + nx * fnLen, y: cy + ny * fnLen };
+      const ftEnd = { x: cx - px * ftLen, y: cy - py * ftLen }; // Proti směru pohybu po rampě nahoru
+
+      // 1. Čárkovaný rovnoběžník (obdélník) rozkladu tíhové síly
+      if (state.angle > 1) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(71, 85, 105, 0.55)';
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(fpEnd.x, fpEnd.y);
+        ctx.lineTo(fgEnd.x, fgEnd.y);
+        ctx.lineTo(fnEnd.x, fnEnd.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 2. Tíhová síla FG (modrá, svisle dolů)
+      drawArrow(ctx, cx, cy, fgEnd.x, fgEnd.y, '#2563eb', 2.6);
+      if (state.showForceLabels) {
+        drawForceTag(ctx, fgEnd.x, fgEnd.y + 13, `FG=${snap.Fg.toFixed(0)}N`, '#1d4ed8');
+      }
+
+      // 3. Normálová složka Fn (indigo, kolmo k rampě)
+      if (fnLen > 6) {
+        drawArrow(ctx, cx, cy, fnEnd.x, fnEnd.y, '#4f46e5', 2.2);
+        if (state.showForceLabels && state.angle > 3) {
+          drawForceTag(ctx, fnEnd.x - 24, fnEnd.y + 10, `Fn=${snap.Fn.toFixed(0)}N`, '#4338ca');
+        }
+      }
+
+      // 4. Pohybová složka Fp (oranžová, po rampě dolů)
+      if (fpLen > 5) {
+        drawArrow(ctx, cx, cy, fpEnd.x, fpEnd.y, '#f97316', 2.4);
+        if (state.showForceLabels) {
+          drawForceTag(ctx, fpEnd.x + 26, fpEnd.y - 6, `Fp=${snap.Fp.toFixed(0)}N`, '#c2410c');
+        }
+      }
+
+      // 5. Třecí síla Ftř (červená, po rampě nahoru)
+      if (ftLen > 5) {
+        drawArrow(ctx, cx, cy, ftEnd.x, ftEnd.y, '#e11d48', 2.4);
+        if (state.showForceLabels) {
+          drawForceTag(ctx, ftEnd.x - 24, ftEnd.y - 8, `Ftř=${snap.Ft.toFixed(0)}N`, '#be123c');
+        }
+      }
+
+      // 6. Výslednice sil Fvýsl (zelená, po rampě dolů, mírně odsazená nad osu aby nezanikla pod Fp)
+      if (fnetLen > 5) {
+        const offX = Math.sin(rad) * 7;
+        const offY = -Math.cos(rad) * 7;
+        const netStart = { x: cx + offX, y: cy + offY };
+        const netEnd = { x: netStart.x + px * fnetLen, y: netStart.y + py * fnetLen };
+        drawArrow(ctx, netStart.x, netStart.y, netEnd.x, netEnd.y, '#059669', 3.0);
+        if (state.showForceLabels) {
+          drawForceTag(ctx, netEnd.x + 28, netEnd.y - 12, `Fvýsl=${snap.Fnet.toFixed(0)}N`, '#047857');
+        }
+      }
+
+      // Středový bod těžiště
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const headLen = 8;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawForceTag(ctx, x, y, text, color) {
+      ctx.save();
+      ctx.font = '700 10.5px "JetBrains Mono", monospace';
+      const metrics = ctx.measureText(text);
+      const padX = 4;
+      const w = metrics.width + padX * 2;
+      const h = 15;
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - h + 3, w, h, 4);
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    /**
+     * VYKRESLENÍ ŽIVÉHO GRAFU v(t), s(t), a(t) VČETNĚ ULOŽENÉ POROVNÁVACÍ KŘIVKY
+     */
+    function renderChart() {
+      const { ctx, width, height } = setupHighDPICanvas(dom.liveChart);
+      const padL = 46;
+      const padR = 16;
+      const padT = 16;
+      const padB = 28;
+      const w = width - padL - padR;
+      const h = height - padT - padB;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const mode = state.chartMode; // 'v' | 's' | 'a'
+      const unitMap = { v: 'm/s', s: 'm', a: 'm/s²' };
+      const colorMap = { v: '#2563eb', s: '#059669', a: '#d97706' };
+
+      // Určení maximálních rozsahů os z aktuální i uložené křivky
+      const currMaxT = state.history.length > 0 ? state.history[state.history.length - 1].t : 0;
+      const ghostMaxT = state.ghostHistory && state.ghostHistory.length > 0 ? state.ghostHistory[state.ghostHistory.length - 1].t : 0;
+      const maxT = Math.max(2.5, Math.ceil((Math.max(currMaxT, ghostMaxT) + 0.3) * 2) / 2);
+
+      const currVals = state.history.map((p) => p[mode]);
+      const ghostVals = state.ghostHistory ? state.ghostHistory.map((p) => p[mode]) : [];
+      const rawMaxY = Math.max(...currVals, ...ghostVals, mode === 's' ? state.length : 5);
+      const maxY = Math.max(2, Math.ceil(rawMaxY * 1.15));
+
+      const toX = (t) => padL + (t / maxT) * w;
+      const toY = (val) => padT + ((maxY - val) / maxY) * h;
+
+      // Vodorovná mřížka a popisky osy Y
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#64748b';
+
+      const ySteps = 4;
+      for (let i = 0; i <= ySteps; i++) {
+        const val = (maxY * i) / ySteps;
+        const py = toY(val);
+        ctx.beginPath();
+        ctx.moveTo(padL, py);
+        ctx.lineTo(width - padR, py);
+        ctx.stroke();
+
+        ctx.textAlign = 'right';
+        ctx.fillText(`${val.toFixed(1)}`, padL - 6, py + 3);
+      }
+
+      // Popisek jednotky osy Y
+      ctx.fillStyle = '#475569';
+      ctx.font = '700 10px "Inter", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`[${unitMap[mode]}]`, 6, 12);
+
+      // Popisky osy X (čas t)
+      const tSteps = 5;
+      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#64748b';
+      for (let i = 0; i <= tSteps; i++) {
+        const tVal = (maxT * i) / tSteps;
+        const px = toX(tVal);
+        ctx.textAlign = 'center';
+        ctx.fillText(`${tVal.toFixed(1)}s`, px, height - 8);
+      }
+
+      // 1. Vykreslení uložené křivky pro porovnání (čárkovaná šedá)
+      if (state.ghostHistory && state.ghostHistory.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        state.ghostHistory.forEach((p, idx) => {
+          const px = toX(p.t);
+          const py = toY(p[mode]);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 2. Vykreslení aktuální křivky
+      if (state.history.length > 0) {
+        ctx.save();
+        ctx.strokeStyle = colorMap[mode];
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        state.history.forEach((p, idx) => {
+          const px = toX(p.t);
+          const py = toY(p[mode]);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        // Zvýrazněný poslední bod
+        const last = state.history[state.history.length - 1];
+        ctx.fillStyle = colorMap[mode];
+        ctx.beginPath();
+        ctx.arc(toX(last.t), toY(last[mode]), 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    /**
+     * INTERAKTIVNÍ KALKULAČKA (Režim 1: Výpočet pohybu | Režim 2: Návrh bezpečné rampy)
+     */
+    function setupCalculatorListeners() {
+      const tabMotion = document.getElementById('tabCalcMotion');
+      const tabDesign = document.getElementById('tabCalcDesign');
+      const panelMotion = document.getElementById('panelCalcMotion');
+      const panelDesign = document.getElementById('panelCalcDesign');
+
+      tabMotion.addEventListener('click', () => {
+        tabMotion.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition-all';
+        tabDesign.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelMotion.classList.remove('hidden');
+        panelDesign.classList.add('hidden');
+      });
+
+      tabDesign.addEventListener('click', () => {
+        tabDesign.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabMotion.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelDesign.classList.remove('hidden');
+        panelMotion.classList.add('hidden');
+      });
+
+      // Načtení hodnot ze simulace
+      document.getElementById('btnSyncToCalc').addEventListener('click', () => {
+        document.getElementById('c1Mass').value = state.mass;
+        document.getElementById('c1Angle').value = state.angle;
+        document.getElementById('c1Fric').value = state.friction;
+        document.getElementById('c1Len').value = state.length;
+        updateCalc1();
+      });
+
+      ['c1Mass', 'c1Angle', 'c1Fric', 'c1Len'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalc1);
+      });
+
+      document.getElementById('btnApplyCalc1ToSim').addEventListener('click', () => {
+        const mass = Math.max(5, Math.min(100, parseFloat(document.getElementById('c1Mass').value) || 25));
+        const angle = Math.max(0, Math.min(45, parseFloat(document.getElementById('c1Angle').value) || 0));
+        const friction = Math.max(0, Math.min(1, parseFloat(document.getElementById('c1Fric').value) || 0));
+        const length = Math.max(2, Math.min(8, parseFloat(document.getElementById('c1Len').value) || 4));
+
+        applyParams({ mass, angle, friction, length });
+        dom.simCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      ['c2Height', 'c2Fric'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalc2);
+      });
+    }
+
+    /**
+     * Režim 1 kalkulačky: Krok za krokem výpočet sil, rozhodnutí klid/pohyb, a, t, v
+     */
+    function updateCalc1() {
+      const m = parseFloat(document.getElementById('c1Mass').value) || 0;
+      const angle = parseFloat(document.getElementById('c1Angle').value) || 0;
+      const f = parseFloat(document.getElementById('c1Fric').value) || 0;
+      const l = parseFloat(document.getElementById('c1Len').value) || 0;
+
+      const rad = (angle * Math.PI) / 180;
+      const Fg = m * G;
+      const Fp = Fg * Math.sin(rad);
+      const Fn = Fg * Math.cos(rad);
+      const FtMax = f * Fn;
+      const moves = Math.tan(rad) > f + 1e-6 && angle > 0;
+
+      const badge = document.getElementById('c1DecisionBadge');
+      const output = document.getElementById('c1StepsOutput');
+
+      if (!moves) {
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        badge.textContent = 'Výsledek: Bedna zůstane v klidu';
+
+        output.innerHTML = `
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+            <strong>1. Složky tíhové síly:</strong> F<sub>G</sub> = ${Fg.toFixed(2)} N &nbsp;|&nbsp;
+            <span class="text-orange-600">F<sub>p</sub> = ${Fp.toFixed(2)} N</span> &nbsp;|&nbsp;
+            <span class="text-indigo-700">F<sub>n</sub> = ${Fn.toFixed(2)} N</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+            <strong>2. Posouzení tření:</strong> Max. klidové tření F<sub>tř,max</sub> = f · F<sub>n</sub> = <strong>${FtMax.toFixed(2)} N</strong>.
+            Protože F<sub>p</sub> &le; F<sub>tř,max</sub> (tg ${angle}° = ${Math.tan(rad).toFixed(3)} &le; ${f.toFixed(2)}), statické tření vyrovná pohybovou složku: <span class="text-rose-600">F<sub>tř</sub> = ${Fp.toFixed(2)} N</span>.
+          </div>
+          <div class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 text-emerald-950">
+            <strong>3. Pohybový stav:</strong> Výslednice sil F<sub>výsl</sub> = <strong>0,00 N</strong> &rArr; Zrychlení a = <strong>0,00 m/s²</strong> (bedna se nerozjede).
+          </div>
+        `;
+      } else {
+        const Fnet = Fp - FtMax;
+        const a = Fnet / m;
+        const t = Math.sqrt((2 * l) / a);
+        const v = a * t;
+        const vKmh = v * 3.6;
+
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        badge.textContent = 'Výsledek: Bedna sjede dolů!';
+
+        output.innerHTML = `
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+            <strong>1. Složky tíhové síly:</strong> F<sub>G</sub> = ${Fg.toFixed(2)} N &nbsp;|&nbsp;
+            <span class="text-orange-600">F<sub>p</sub> = ${Fp.toFixed(2)} N</span> &nbsp;|&nbsp;
+            <span class="text-indigo-700">F<sub>n</sub> = ${Fn.toFixed(2)} N</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+            <strong>2. Výslednice sil:</strong> Smykové tření <span class="text-rose-600">F<sub>tř</sub> = ${FtMax.toFixed(2)} N</span>.
+            Protože F<sub>p</sub> &gt; F<sub>tř</sub>, výslednice je <span class="text-emerald-700 font-bold">F<sub>výsl</sub> = ${Fp.toFixed(2)} - ${FtMax.toFixed(2)} = ${Fnet.toFixed(2)} N</span>.
+          </div>
+          <div class="bg-amber-50 p-2.5 rounded-lg border border-amber-200 text-amber-950 grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div><strong>Zrychlení a:</strong> ${a.toFixed(2)} m/s²</div>
+            <div><strong>Čas sjezdu t:</strong> ${t.toFixed(2)} s</div>
+            <div><strong>Dopad v:</strong> ${v.toFixed(2)} m/s (${vKmh.toFixed(1)} km/h)</div>
+          </div>
+        `;
+      }
+    }
+
+    /**
+     * Režim 2 kalkulačky: Návrh bezpečného úhlu a minimální délky rampy
+     */
+    function updateCalc2() {
+      const h = parseFloat(document.getElementById('c2Height').value) || 1.1;
+      const f = parseFloat(document.getElementById('c2Fric').value) || 0.08;
+      const output = document.getElementById('c2StepsOutput');
+      const btnApply = document.getElementById('btnApplyCalc2ToSim');
+
+      const alphaMaxRad = Math.atan(f);
+      const alphaMaxDeg = (alphaMaxRad * 180) / Math.PI;
+      const minLength = h / Math.sin(alphaMaxRad);
+
+      output.innerHTML = `
+        <div class="bg-white p-3 rounded-lg border border-slate-200">
+          <strong>1. Mezní úhel klidu (&alpha;<sub>max</sub>):</strong><br/>
+          Z podmínky rovnováhy tg(&alpha;<sub>max</sub>) = f = ${f.toFixed(2)} vyplývá:<br/>
+          <span class="text-emerald-700 font-bold text-base">&alpha;<sub>max</sub> = arctg(${f.toFixed(2)}) = ${alphaMaxDeg.toFixed(2)}°</span>
+        </div>
+        <div class="bg-white p-3 rounded-lg border border-slate-200">
+          <strong>2. Minimální potřebná délka rampy (l<sub>min</sub>):</strong><br/>
+          Pro výšku korby h = ${h.toFixed(2)} m platí sin(&alpha;<sub>max</sub>) = h / l<sub>min</sub>:<br/>
+          <span class="text-blue-700 font-bold text-base">l<sub>min</sub> = ${h.toFixed(2)} / sin(${alphaMaxDeg.toFixed(2)}°) = ${minLength.toFixed(2)} m</span>
+        </div>
+        <div class="text-xs text-slate-600 bg-emerald-50/80 border border-emerald-200 p-2.5 rounded-lg">
+          <strong>Doporučení:</strong> Pokud je rampa kratší než ${minLength.toFixed(2)} m, úhel sklonu překročí ${alphaMaxDeg.toFixed(2)}° a bedna se samovolně rozjede!
+        </div>
+      `;
+
+      btnApply.onclick = () => {
+        // Zaokrouhlení na krok posuvníků (0.5° a 0.5 m) se zajištěním bezpečného klidu (úhel mírně pod mezním)
+        const safeAngle = Math.max(0, Math.min(45, Math.floor(alphaMaxDeg * 2) / 2));
+        const clampedLen = Math.max(2, Math.min(8, Math.round(minLength * 2) / 2));
+        applyParams({ angle: safeAngle, length: clampedLen, friction: f });
+        dom.simCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Elektromagnetická indukce a transformátor – Vodní elektrárna a přenos energie na dálku</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- KaTeX pro matematickou sazbu vzorců (s bezpečným fallbackem) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro desktop i dotykové obrazovky */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A LIŠTA 3 BADATELSKÝCH MISÍ -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0 text-sky-600 shadow-2xs">
+            <!-- SVG ikona vodní elektrárny, cívky a blesku -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M3 18c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0" class="text-sky-500" stroke="currentColor" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 4L7 12h5l-1 6 6-8h-5l1-6z" class="text-amber-500" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                Elektřina a magnetismus • Experiment #5
+              </span>
+              <span class="text-xs text-slate-500 font-mono">Faradayův zákon • Lenzův zákon • Transformátor p = N₂/N₁ = U₂/U₁</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Elektromagnetická indukce a transformátor
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Vodní elektrárna a přenos energie na dálku
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač dvou pracovních režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Hlavní režim laboratoře">
+          <button id="btnModeInduction" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs">
+            1. Faradayův zákon a generátor vodní elektrárny
+          </button>
+          <button id="btnModeGrid" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            2. Transformátor a dálkový přenos elektrické energie
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběh energetiků -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 text-xs font-extrabold shrink-0">
+            ENERGETICKÁ SOUSTAVA
+          </span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Energetici ve vodní elektrárně vyrábějí střídavé napětí otáčením rotoru generátoru v magnetickém poli. Aby při přenosu energie stovky kilometrů daleko nedošlo k obrovským tepelným ztrátám ve vedení (<strong>P<sub>ztr</sub> = R<sub>ved</sub> · I²</strong>), zvyšují napětí ve vstupním transformátoru na <strong>400 kV</strong> a před městem ho opět snižují na <strong>230 V / 400 V</strong>.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>Ztráty vedení: <strong class="text-rose-700">P<sub>ztr</sub> = R<sub>ved</sub> · I²</strong></div>
+          <div>Snížení ztrát: <strong class="text-teal-700">1 / p² (400×)</strong></div>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-950">Mise 1: Faradayův pokus a Lenzův zákon</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">Magnet + Cívka</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Zasouvej a vysouvej permanentní magnet z cívky (myší nebo tlačítkem). Sleduj výchylku galvanometru a odporující magnetický pól cívky!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-teal-900">Mise 2: Alternátor vodní elektrárny a frekvence 50 Hz</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">f = 50 Hz</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Vodní turbína roztáčí cívku v homogenním poli B. Pozoruj fázový posun o &pi;/2 mezi indukčním tokem &Phi;(t) a napětím u(t)!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-900">Mise 3: Dálkový přenos 10 MW při 20 kV vs. 400 kV</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">Převod 1 : 20</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Porovnej přenos 10 MW na vedení R<sub>ved</sub> = 16 &Omega; bez transformace (20 kV &rarr; ztráta 4,00 MW!) a s transformací 1 : 20 (400 kV &rarr; jen 0,01 MW!).
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL + TEORETICKÝ TAHÁK -->
+      <aside class="xl:col-span-4 space-y-4">
+
+        <!-- OVLÁDÁNÍ PRO REŽIM 1: FARADAYŮV POKUS A GENERÁTOR VODNÍ ELEKTRÁRNY -->
+        <div id="controlsInduction" class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+              <span>Parametry elektromagnetické indukce</span>
+            </h2>
+            <span id="indSubBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900">
+              RUČNÍ POKUS
+            </span>
+          </div>
+
+          <!-- Přepínač podrežimu -->
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+            <button id="btnSubManual" type="button" class="py-2 px-2 rounded-lg font-bold bg-sky-600 text-white shadow-2xs text-center">
+              🧲 Ruční pokus s magnetem
+            </button>
+            <button id="btnSubTurbine" type="button" class="py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center">
+              💧 Generátor vodní turbíny
+            </button>
+          </div>
+
+          <!-- Ovládání pro Ruční pokus -->
+          <div id="manualControlsGroup" class="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-bold text-sky-950">
+              <label for="sliderMagnetPos">Poloha magnetu vůči cívce</label>
+              <span class="font-mono"><span id="lblMagnetPos">−12,0</span> cm</span>
+            </div>
+            <input id="sliderMagnetPos" type="range" min="-16" max="16" step="0.2" value="-12" class="w-full" />
+
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <button id="btnAutoSlide" type="button"
+                class="py-1.5 px-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-2xs transition-all">
+                ⇄ Automatický kmit magnetu
+              </button>
+              <button id="btnFlipMagnet" type="button"
+                class="py-1.5 px-2 rounded-lg bg-white hover:bg-slate-100 border border-sky-300 text-sky-950 font-bold text-xs transition-all">
+                🔄 Otočit póly (N ↔ S)
+              </button>
+            </div>
+          </div>
+
+          <!-- Ovládání pro Generátor vodní elektrárny -->
+          <div id="turbineControlsGroup" class="hidden bg-teal-50/70 border border-teal-200 rounded-xl p-3 space-y-2.5">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderFreq" class="font-bold text-teal-950">Frekvence otáčení f (sít 50 Hz)</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputFreq" type="number" min="0.5" max="60" step="0.5" value="50.0"
+                    class="w-18 px-1.5 py-0.5 text-right font-bold border border-teal-300 bg-white rounded-lg text-teal-950" />
+                  <span class="text-slate-600">Hz</span>
+                </div>
+              </div>
+              <input id="sliderFreq" type="range" min="0.5" max="60" step="0.5" value="50.0" class="w-full" />
+              <div class="flex justify-between text-[11px] font-mono text-teal-900">
+                <span>Úhlová rychlost ω = 2πf:</span>
+                <strong><span id="lblOmega">314,2</span> rad/s</strong>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1 text-[11px] font-mono">
+              <button type="button" data-f="1" class="freq-btn py-1 rounded-lg border border-teal-300 bg-white hover:bg-teal-100 font-bold text-slate-700">1 Hz (pomalu)</button>
+              <button type="button" data-f="10" class="freq-btn py-1 rounded-lg border border-teal-300 bg-white hover:bg-teal-100 font-bold text-slate-700">10 Hz</button>
+              <button type="button" data-f="50" class="freq-btn py-1 rounded-lg border-2 border-teal-600 bg-white font-extrabold text-teal-950">50 Hz (síť)</button>
+            </div>
+          </div>
+
+          <!-- Společné parametry cívky: N, B, S -->
+          <div class="space-y-2.5">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderIndN" class="font-semibold text-slate-700">Počet závitů cívky N</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputIndN" type="number" min="50" max="1500" step="10" value="400"
+                    class="w-18 px-1.5 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                  <span class="text-slate-500">záv.</span>
+                </div>
+              </div>
+              <input id="sliderIndN" type="range" min="50" max="1500" step="10" value="400" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderIndB" class="font-semibold text-slate-700">Magnetická indukce B</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputIndB" type="number" min="0.05" max="1.50" step="0.05" value="0.40"
+                    class="w-18 px-1.5 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                  <span class="text-slate-500">T</span>
+                </div>
+              </div>
+              <input id="sliderIndB" type="range" min="0.05" max="1.50" step="0.05" value="0.40" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderIndS" class="font-semibold text-slate-700">Plocha jednoho závitu S</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputIndS" type="number" min="10" max="500" step="5" value="80"
+                    class="w-18 px-1.5 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                  <span class="text-slate-500">cm²</span>
+                </div>
+              </div>
+              <input id="sliderIndS" type="range" min="10" max="500" step="5" value="80" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- OVLÁDÁNÍ PRO REŽIM 2: TRANSFORMÁTOR A DÁLKOVÝ PŘENOS ENERGIE -->
+        <div id="controlsGrid" class="hidden bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <span>Parametry přenosové soustavy</span>
+            </h2>
+            <span id="gridRatioPill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950">
+              Převod 1 : 20 (400 kV)
+            </span>
+          </div>
+
+          <!-- 1. Přenášený výkon elektrárny P (1 až 50 MW, výchozí 10 MW) -->
+          <div class="bg-sky-50/75 border border-sky-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderPowerMw" class="font-bold text-sky-950">Výkon vodní elektrárny P</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputPowerMw" type="number" min="1" max="50" step="0.5" value="10.0"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-sky-300 bg-white rounded-lg text-sky-900" />
+                <span class="text-slate-600 w-7">MW</span>
+              </div>
+            </div>
+            <input id="sliderPowerMw" type="range" min="1" max="50" step="0.5" value="10.0" class="w-full" />
+          </div>
+
+          <!-- 2. Výstupní napětí generátoru U1 (5 až 30 kV, výchozí 20 kV) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderU1Kv" class="font-semibold text-slate-700">Napětí generátoru U₁</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputU1Kv" type="number" min="5" max="30" step="1" value="20"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                <span class="text-slate-500 w-7">kV</span>
+              </div>
+            </div>
+            <input id="sliderU1Kv" type="range" min="5" max="30" step="1" value="20" class="w-full" />
+          </div>
+
+          <!-- 3. Transformační poměr p = N2 / N1 (1 až 20) + 4 předvolby -->
+          <div class="bg-amber-50/75 border border-amber-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderRatioP" class="font-bold text-amber-950">Převod transformátoru p = N₂/N₁</label>
+              <span class="font-mono text-xs font-extrabold text-amber-950">1 : <span id="lblRatioP">20</span></span>
+            </div>
+            <input id="sliderRatioP" type="range" min="1" max="20" step="1" value="20" class="w-full" />
+
+            <div class="grid grid-cols-4 gap-1 pt-0.5 text-[10px] font-mono">
+              <button type="button" data-p="1" class="p-preset-btn py-1 px-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700 text-center">1 : 1<br/><span class="font-sans font-normal">bez tr.</span></button>
+              <button type="button" data-p="5" class="p-preset-btn py-1 px-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700 text-center">1 : 5<br/><span class="font-sans font-normal">100 kV</span></button>
+              <button type="button" data-p="11" class="p-preset-btn py-1 px-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700 text-center">1 : 11<br/><span class="font-sans font-normal">220 kV</span></button>
+              <button type="button" data-p="20" class="p-preset-btn py-1 px-1 rounded-lg border-2 border-amber-600 bg-white font-extrabold text-amber-950 text-center">1 : 20<br/><span class="font-sans font-normal">400 kV</span></button>
+            </div>
+            <div class="text-[11px] font-mono text-amber-900 flex justify-between pt-1">
+              <span>Závity (N₁ = 500):</span>
+              <strong>N₂ = <span id="lblTurnsN2">10 000</span> závitů</strong>
+            </div>
+          </div>
+
+          <!-- 4. Odpor dálkového vedení R_ved (1 až 40 Ohm, výchozí 16 Ohm) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderRline" class="font-semibold text-slate-700">Odpor dálkového vedení R<sub>ved</sub></label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputRline" type="number" min="1" max="40" step="1" value="16"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                <span class="text-slate-500 w-7">&Omega;</span>
+              </div>
+            </div>
+            <input id="sliderRline" type="range" min="1" max="40" step="1" value="16" class="w-full" />
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+            <span>Teoretický základ (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Faradayův a Lenzův zákon:</strong> $U_i = -N \dfrac{\Delta \Phi}{\Delta t}, \quad \Phi = B \cdot S \cdot \cos\alpha$</div>
+            <div>• <strong>Alternátor:</strong> $u(t) = U_m \sin(\omega t), \quad U_m = N \cdot B \cdot S \cdot \omega, \quad U_{\text{ef}} = \dfrac{U_m}{\sqrt{2}}$</div>
+            <div>• <strong>Transformátor:</strong> $p = \dfrac{N_2}{N_1} = \dfrac{U_2}{U_1} = \dfrac{I_1}{I_2}$</div>
+            <div>• <strong>Ztráty v dálkovém vedení:</strong> $I_2 = \dfrac{P}{U_2}, \quad P_{\text{ztr}} = R_{\text{ved}} I_2^2 = R_{\text{ved}} \dfrac{P^2}{U_2^2}$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): PLÁTNO, TELEMETRIE, ŽIVÉ GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRIE -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span id="canvasTitleBadge" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 font-bold">
+                Faradayův pokus s magnetem, cívkou, indukčními čarami a ručkovým galvanometrem
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btnPlayPause" type="button"
+                class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all">
+                <span id="btnPlayPauseText">⏸ Pauza</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-container bg-slate-950">
+            <canvas id="emCanvas" class="block w-full h-[420px] sm:h-[470px] lg:h-[495px]"></canvas>
+          </div>
+
+          <!-- TELEMETRIE PRO REŽIM 1: FARADAYŮV ZÁKON A GENERÁTOR -->
+          <div id="telInductionGrid" class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-teal-700 font-sans font-bold">Indukční tok &Phi;(t)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-teal-900 mt-0.5"><span id="telPhiMwb">0,00</span> <span class="text-xs font-normal text-slate-500">mWb</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-sky-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Okamžité u(t) / U<sub>i</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-900 mt-0.5"><span id="telUinst">0,00</span> <span class="text-xs font-normal text-sky-700">V</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-amber-700 font-sans font-bold">Amplituda U<sub>m</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-900 mt-0.5"><span id="telUm">402,1</span> <span class="text-xs font-normal text-slate-500">V</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Efektivní U<sub>ef</sub></div>
+              <div class="text-xs sm:text-sm font-bold text-indigo-900 mt-0.5"><span id="telUef">284,3</span> <span class="text-xs font-normal text-slate-500">V</span></div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-rose-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-rose-800 font-sans font-bold">Lenzův zákon</div>
+              <div class="text-xs font-extrabold text-rose-950 mt-0.5 font-sans" id="telLenzState">Klid (ΔΦ/Δt = 0)</div>
+            </div>
+          </div>
+
+          <!-- TELEMETRIE PRO REŽIM 2: TRANSFORMÁTOR A DÁLKOVÝ PŘENOS -->
+          <div id="telGridPanel" class="hidden grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Napětí vedení U₂</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-900 mt-0.5"><span id="telU2Kv">400,0</span> <span class="text-xs font-normal text-slate-500">kV</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Proud vedením I₂</div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-900 mt-0.5"><span id="telI2Amp">25,0</span> <span class="text-xs font-normal text-slate-500">A</span></div>
+              <div class="text-[10px] text-slate-400">I₁ = <span id="telI1Amp">500</span> A</div>
+            </div>
+            <div class="p-2.5 text-center" id="telLossBox">
+              <div class="text-[10px] uppercase tracking-wider font-sans font-bold opacity-80">Ztrátový výkon P<sub>ztr</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold mt-0.5"><span id="telPlossMw">0,010</span> <span class="text-xs font-normal">MW</span></div>
+              <div class="text-[10px] opacity-80">(<span id="telPlossKw">10,0</span> kW)</div>
+            </div>
+            <div class="p-2.5 text-center bg-emerald-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Dodáno městu P<sub>spotř</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5"><span id="telPcityMw">9,990</span> <span class="text-xs font-normal text-emerald-700">MW</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-teal-800 font-sans font-bold">Účinnost přenosu &eta;</div>
+              <div class="text-xs sm:text-sm font-extrabold text-teal-950 mt-0.5"><span id="telGridEta">99,90</span> <span class="text-xs font-normal text-teal-700">%</span></div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-amber-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Snížení ztrát</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telLossReduction">400×</span></div>
+              <div class="text-[10px] text-amber-700">oproti 1 : 1</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Časový průběh indukčního toku &Phi;(t) a indukovaného napětí u(t)
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Fázový posun o &pi;/2: v okamžiku průchodu magnetického toku nulou (&Phi; = 0) je změna nejrychlejší a indukované napětí dosahuje maxima U<sub>m</sub>
+              </p>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="emChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. KALKULAČKA (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- DVOUREŽIMOVÁ KALKULAČKA (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kalkulačka indukce a transformátoru</h2>
+                  <p class="text-[11px] text-slate-400">Výpočet Faradayova zákona nebo ztrát a účinnosti přenosové soustavy</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+                <button id="tabCalcInd" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+                  Indukce &amp; Alternátor
+                </button>
+                <button id="tabCalcTrans" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                  Transformátor &amp; Ztráty
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <!-- KALKULAČKA INDUKCE -->
+              <div id="panelCalcInd" class="space-y-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Závity N [-]</label>
+                    <input id="ciN" type="number" step="10" min="1" value="400"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Indukce B [T]</label>
+                    <input id="ciB" type="number" step="0.05" min="0.01" value="0.40"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Plocha S [cm²]</label>
+                    <input id="ciS" type="number" step="5" min="1" value="80"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-teal-800 mb-1">Frekvence f [Hz]</label>
+                    <input id="ciF" type="number" step="1" min="0.5" value="50"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-teal-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcIndOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyIndToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést do simulace generátoru →
+                </button>
+              </div>
+
+              <!-- KALKULAČKA TRANSFORMÁTORU A DÁLKOVÉHO PŘENOSU -->
+              <div id="panelCalcTrans" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-700">Parametry přenosové soustavy</span>
+                  <button id="btnSyncCalcTrans" type="button"
+                    class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-xs font-semibold text-amber-900">
+                    ↓ Načíst ze simulace
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Výkon P [MW]</label>
+                    <input id="ctP" type="number" step="0.5" min="0.5" value="10"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Napětí U₁ [kV]</label>
+                    <input id="ctU1" type="number" step="1" min="1" value="20"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-amber-800 mb-1">Převod p = N₂/N₁</label>
+                    <input id="ctP_ratio" type="number" step="1" min="1" max="50" value="20"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-rose-800 mb-1">Odpor R<sub>ved</sub> [&Omega;]</label>
+                    <input id="ctR" type="number" step="1" min="0.5" value="16"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-rose-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcTransOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyTransToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition-all">
+                  Přenést do simulace dálkového přenosu →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Dálkový přenos 20 kV vs. 400 kV</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-sky-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Vypočítejte, <strong>kolikrát se sníží ztrátový výkon</strong> v dálkovém vedení, pokud výkon $10\text{ MW}$ nepřenášíme při napětí $20\text{ kV}$, ale pomocí transformátoru s převodem $1 : 20$ jej zvýšíme na $400\text{ kV}$ (a jaký proud teče vedením při $400\text{ kV}$).
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-amber-50/90 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-950 space-y-1">
+              <div>• Při $20\text{ kV}$ je proud $I_1 = \dfrac{P}{U_1} = \dfrac{10\cdot 10^6}{20\cdot 10^3} = 500\text{ A}$.</div>
+              <div>• Při $400\text{ kV}$ (zvýšení $20\times$) klesne proud $20\times$ na $I_2 = \dfrac{10\cdot 10^6}{400\cdot 10^3} = \mathbf{25\text{ A}}$.</div>
+              <div>• Protože $P_{\text{ztr}} = R_{\text{ved}} \cdot I^2$, sníží se ztrátový výkon $20^2 = \mathbf{400\times}$!</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansReductionFactor" class="block font-bold text-amber-900 mb-1">Ztráty klesnou [× krát]</label>
+                <input id="ansReductionFactor" type="number" step="1" placeholder="např. 400"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansLineCurrent" class="block font-bold text-sky-900 mb-1">Proud při 400 kV [A]</label>
+                <input id="ansLineCurrent" type="number" step="1" placeholder="např. 25"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="col-span-2 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition-all">
+                Ověřit řešení a spustit přenos 400 kV
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Elektromagnetická indukce a transformátor – Vodní elektrárna a přenos energie na dálku
+  </footer>
+
+  <!-- JAVASCRIPT FYZIKÁLNÍ ENGINE FARADAYOVA ZÁKONA, ALTERNÁTORU, TRANSFORMÁTORU, 60FPS CANVAS A GRAFŮ -->
+  <script>
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Centrální stav laboratorní simulace
+     */
+    const state = {
+      mainMode: 'induction',   // 'induction' (Režim 1) | 'grid' (Režim 2: Transformátor a dálkový přenos)
+      indSubMode: 'manual',    // 'manual' (Ruční magnet + cívka) | 'turbine' (Alternátor vodní elektrárny)
+
+      // Parametry Režimu 1
+      magnetPosCm: -12.0,      // poloha středu magnetu od středu cívky [-16..+16 cm]
+      magnetVelocityCms: 0.0,  // okamžitá rychlost pohybu magnetu [cm/s]
+      magnetFlipped: false,    // false = N vpravo (k cívce), true = S vpravo
+      autoSlide: true,
+      indTurnsN: 400,          // počet závitů N (50..1500)
+      indB: 0.40,              // magnetická indukce B [T] (0,05..1,50)
+      indAreaCm2: 80,          // plocha závitu S [cm^2] (10..500)
+      freqHz: 50.0,            // frekvence alternátoru f [Hz] (0,5..60)
+
+      // Parametry Režimu 2 (Transformátor a přenos energie na dálku)
+      powerMw: 10.0,           // přenášený výkon elektrárny P [MW] (1..50)
+      u1Kv: 20,                // výstupní napětí generátoru U1 [kV] (5..30)
+      ratioP: 20,              // transformační poměr p = N2 / N1 (1..20)
+      rLineOhm: 16,            // odpor dálkového vedení R_ved [Ohm] (1..40)
+
+      // Animace a časová historie
+      isRunning: true,
+      simTime: 0.0,
+      rotorAngleRad: 0.0,
+      draggingMagnet: false,
+      lastDragX: 0,
+      inductionHistory: [],
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      emCanvas: document.getElementById('emCanvas'),
+      emChart: document.getElementById('emChart'),
+
+      btnModeInduction: document.getElementById('btnModeInduction'),
+      btnModeGrid: document.getElementById('btnModeGrid'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      controlsInduction: document.getElementById('controlsInduction'),
+      indSubBadge: document.getElementById('indSubBadge'),
+      btnSubManual: document.getElementById('btnSubManual'),
+      btnSubTurbine: document.getElementById('btnSubTurbine'),
+      manualControlsGroup: document.getElementById('manualControlsGroup'),
+      turbineControlsGroup: document.getElementById('turbineControlsGroup'),
+
+      sliderMagnetPos: document.getElementById('sliderMagnetPos'),
+      lblMagnetPos: document.getElementById('lblMagnetPos'),
+      btnAutoSlide: document.getElementById('btnAutoSlide'),
+      btnFlipMagnet: document.getElementById('btnFlipMagnet'),
+
+      sliderFreq: document.getElementById('sliderFreq'),
+      inputFreq: document.getElementById('inputFreq'),
+      lblOmega: document.getElementById('lblOmega'),
+
+      sliderIndN: document.getElementById('sliderIndN'),
+      inputIndN: document.getElementById('inputIndN'),
+      sliderIndB: document.getElementById('sliderIndB'),
+      inputIndB: document.getElementById('inputIndB'),
+      sliderIndS: document.getElementById('sliderIndS'),
+      inputIndS: document.getElementById('inputIndS'),
+
+      controlsGrid: document.getElementById('controlsGrid'),
+      gridRatioPill: document.getElementById('gridRatioPill'),
+      sliderPowerMw: document.getElementById('sliderPowerMw'),
+      inputPowerMw: document.getElementById('inputPowerMw'),
+      sliderU1Kv: document.getElementById('sliderU1Kv'),
+      inputU1Kv: document.getElementById('inputU1Kv'),
+      sliderRatioP: document.getElementById('sliderRatioP'),
+      lblRatioP: document.getElementById('lblRatioP'),
+      lblTurnsN2: document.getElementById('lblTurnsN2'),
+      sliderRline: document.getElementById('sliderRline'),
+      inputRline: document.getElementById('inputRline'),
+
+      canvasTitleBadge: document.getElementById('canvasTitleBadge'),
+      btnPlayPause: document.getElementById('btnPlayPause'),
+      btnPlayPauseText: document.getElementById('btnPlayPauseText'),
+
+      telInductionGrid: document.getElementById('telInductionGrid'),
+      telPhiMwb: document.getElementById('telPhiMwb'),
+      telUinst: document.getElementById('telUinst'),
+      telUm: document.getElementById('telUm'),
+      telUef: document.getElementById('telUef'),
+      telLenzState: document.getElementById('telLenzState'),
+
+      telGridPanel: document.getElementById('telGridPanel'),
+      telU2Kv: document.getElementById('telU2Kv'),
+      telI2Amp: document.getElementById('telI2Amp'),
+      telI1Amp: document.getElementById('telI1Amp'),
+      telLossBox: document.getElementById('telLossBox'),
+      telPlossMw: document.getElementById('telPlossMw'),
+      telPlossKw: document.getElementById('telPlossKw'),
+      telPcityMw: document.getElementById('telPcityMw'),
+      telGridEta: document.getElementById('telGridEta'),
+      telLossReduction: document.getElementById('telLossReduction'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Fyzikální výpočet elektromagnetické indukce (Ruční magnet + Alternátor vodní elektrárny)
+     */
+    function computeInductionPhysics() {
+      const areaM2 = state.indAreaCm2 * 1e-4;
+      const omega = 2 * Math.PI * state.freqHz;
+
+      if (state.indSubMode === 'manual') {
+        // Gaussovský profil magnetického toku cívkou Phi(x) při průchodu magnetu středem cívky (x = 0)
+        const polSign = state.magnetFlipped ? -1 : 1;
+        const sigmaCm = 5.5;
+        const x = state.magnetPosCm;
+        const vMs = state.magnetVelocityCms / 100;
+
+        const phiMaxWb = state.indB * areaM2; // tok jedním závitem [Wb]
+        const phiWb = polSign * phiMaxWb * Math.exp(-(x * x) / (2 * sigmaCm * sigmaCm));
+
+        // dPhi/dx = Phi(x) * (-x / sigma^2) -> Ui = -N * (dPhi/dx) * (dx/dt)
+        const sigmaM = sigmaCm / 100;
+        const xM = x / 100;
+        const dPhiDt = phiWb * (-xM / (sigmaM * sigmaM)) * vMs;
+        const uInducedV = -state.indTurnsN * dPhiDt;
+
+        const uAmpMax = state.indTurnsN * phiMaxWb * 4.5;
+        return {
+          omega,
+          phiMwb: phiWb * 1000,
+          uInstV: uInducedV,
+          uMaxV: uAmpMax,
+          uEffV: uAmpMax / Math.SQRT2,
+        };
+      } else {
+        // Otáčivý generátor vodní elektrárny: Phi(t) = B*S*cos(wt), u(t) = Um*sin(wt)
+        const phiMaxWb = state.indB * areaM2;
+        const phiWb = phiMaxWb * Math.cos(state.rotorAngleRad);
+        const uMaxV = state.indTurnsN * state.indB * areaM2 * omega;
+        const uInstV = uMaxV * Math.sin(state.rotorAngleRad);
+
+        return {
+          omega,
+          phiMwb: phiWb * 1000,
+          uInstV,
+          uMaxV,
+          uEffV: uMaxV / Math.SQRT2,
+        };
+      }
+    }
+
+    /**
+     * Fyzikální výpočet přenosové soustavy a zvyšovacího/snižovacího transformátoru
+     */
+    function computeGridPhysics(
+      powerMw = state.powerMw,
+      u1Kv = state.u1Kv,
+      ratioP = state.ratioP,
+      rLineOhm = state.rLineOhm
+    ) {
+      const pWatt = powerMw * 1e6;
+      const u1Volt = u1Kv * 1e3;
+      const u2Kv = u1Kv * ratioP;
+      const u2Volt = u2Kv * 1e3;
+
+      const i1Amp = pWatt / u1Volt;
+      const i2Amp = pWatt / u2Volt;
+
+      // Tepelné ztráty v dálkovém vedení: P_ztr = R_ved * I2^2 [W]
+      const pLossWatt = rLineOhm * i2Amp * i2Amp;
+      const pLossMw = pLossWatt / 1e6;
+      const pLossKw = pLossWatt / 1e3;
+
+      // Bez transformace (p = 1) by ztráty byly p^2-krát větší
+      const pLossUnsteppedMw = (rLineOhm * i1Amp * i1Amp) / 1e6;
+      const reductionFactor = ratioP * ratioP;
+
+      const pCityMw = Math.max(0, powerMw - pLossMw);
+      const etaPct = Math.max(0, (pCityMw / powerMw) * 100);
+
+      return {
+        u2Kv,
+        i1Amp,
+        i2Amp,
+        pLossMw,
+        pLossKw,
+        pLossUnsteppedMw,
+        reductionFactor,
+        pCityMw,
+        etaPct,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      setupCanvasDragForMagnet();
+      initChart();
+      applyMission(1);
+      updateCalcInd();
+      updateCalcTrans();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val.toFixed(digits);
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val.toFixed(digits);
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Hlavní přepínač režimů (1. Indukce a generátor vs. 2. Transformátor a přenos)
+      dom.btnModeInduction.addEventListener('click', () => setMainMode('induction'));
+      dom.btnModeGrid.addEventListener('click', () => setMainMode('grid'));
+
+      // 3 badatelské mise
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Podrežimy Režimu 1
+      dom.btnSubManual.addEventListener('click', () => setInductionSubMode('manual'));
+      dom.btnSubTurbine.addEventListener('click', () => setInductionSubMode('turbine'));
+
+      // Ruční posuvník magnetu
+      dom.sliderMagnetPos.addEventListener('input', () => {
+        state.autoSlide = false;
+        dom.btnAutoSlide.textContent = '▶ Spustit kmit magnetu';
+        const newPos = parseFloat(dom.sliderMagnetPos.value);
+        state.magnetVelocityCms = (newPos - state.magnetPosCm) * 28;
+        state.magnetPosCm = newPos;
+        refreshAll();
+      });
+
+      dom.btnAutoSlide.addEventListener('click', () => {
+        state.autoSlide = !state.autoSlide;
+        dom.btnAutoSlide.textContent = state.autoSlide ? '⏸ Zastavit kmit magnetu' : '▶ Spustit kmit magnetu';
+      });
+
+      dom.btnFlipMagnet.addEventListener('click', () => {
+        state.magnetFlipped = !state.magnetFlipped;
+        refreshAll();
+      });
+
+      // Generátor vodní turbíny (frekvence f)
+      bindSliderPair(dom.sliderFreq, dom.inputFreq, 0.5, 60, 1, (v) => {
+        state.freqHz = v;
+        highlightFreqPreset(v);
+        refreshAll();
+      });
+
+      document.querySelectorAll('.freq-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const f = parseFloat(btn.dataset.f);
+          state.freqHz = f;
+          dom.sliderFreq.value = f.toFixed(1);
+          dom.inputFreq.value = f.toFixed(1);
+          highlightFreqPreset(f);
+          refreshAll();
+        });
+      });
+
+      // Cívka: N, B, S
+      bindSliderPair(dom.sliderIndN, dom.inputIndN, 50, 1500, 0, (v) => {
+        state.indTurnsN = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderIndB, dom.inputIndB, 0.05, 1.50, 2, (v) => {
+        state.indB = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderIndS, dom.inputIndS, 10, 500, 0, (v) => {
+        state.indAreaCm2 = v;
+        refreshAll();
+      });
+
+      // Režim 2: Transformátor a dálkový přenos
+      bindSliderPair(dom.sliderPowerMw, dom.inputPowerMw, 1, 50, 1, (v) => {
+        state.powerMw = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderU1Kv, dom.inputU1Kv, 5, 30, 0, (v) => {
+        state.u1Kv = v;
+        refreshAll();
+      });
+      dom.sliderRatioP.addEventListener('input', () => {
+        state.ratioP = parseInt(dom.sliderRatioP.value, 10);
+        highlightRatioPreset(state.ratioP);
+        refreshAll();
+      });
+      document.querySelectorAll('.p-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.ratioP = parseInt(btn.dataset.p, 10);
+          dom.sliderRatioP.value = state.ratioP;
+          highlightRatioPreset(state.ratioP);
+          refreshAll();
+        });
+      });
+      bindSliderPair(dom.sliderRline, dom.inputRline, 1, 40, 0, (v) => {
+        state.rLineOhm = v;
+        refreshAll();
+      });
+
+      // Start / Pauza
+      dom.btnPlayPause.addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        dom.btnPlayPauseText.textContent = state.isRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setMainMode(mode) {
+      state.mainMode = mode;
+      if (mode === 'induction') {
+        dom.btnModeInduction.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs';
+        dom.btnModeGrid.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsInduction.classList.remove('hidden');
+        dom.controlsGrid.classList.add('hidden');
+        dom.telInductionGrid.classList.remove('hidden');
+        dom.telGridPanel.classList.add('hidden');
+        updateInductionHeaderTitle();
+      } else {
+        dom.btnModeGrid.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-2xs';
+        dom.btnModeInduction.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsGrid.classList.remove('hidden');
+        dom.controlsInduction.classList.add('hidden');
+        dom.telGridPanel.classList.remove('hidden');
+        dom.telInductionGrid.classList.add('hidden');
+        dom.canvasTitleBadge.textContent = 'Vodní elektrárna → Zvyšovací transformátor → Dálkové vedení → Město';
+      }
+      refreshAll();
+    }
+
+    function setInductionSubMode(sub) {
+      state.indSubMode = sub;
+      state.inductionHistory = [];
+      if (sub === 'manual') {
+        dom.btnSubManual.className = 'py-2 px-2 rounded-lg font-bold bg-sky-600 text-white shadow-2xs text-center';
+        dom.btnSubTurbine.className = 'py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center';
+        dom.manualControlsGroup.classList.remove('hidden');
+        dom.turbineControlsGroup.classList.add('hidden');
+        dom.indSubBadge.textContent = 'RUČNÍ POKUS';
+      } else {
+        dom.btnSubTurbine.className = 'py-2 px-2 rounded-lg font-bold bg-teal-600 text-white shadow-2xs text-center';
+        dom.btnSubManual.className = 'py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center';
+        dom.turbineControlsGroup.classList.remove('hidden');
+        dom.manualControlsGroup.classList.add('hidden');
+        dom.indSubBadge.textContent = 'VODNÍ GENERÁTOR';
+      }
+      updateInductionHeaderTitle();
+      refreshAll();
+    }
+
+    function updateInductionHeaderTitle() {
+      if (state.mainMode !== 'induction') return;
+      dom.canvasTitleBadge.textContent =
+        state.indSubMode === 'manual'
+          ? 'Faradayův pokus s magnetem, cívkou, indukčními čarami a ručkovým galvanometrem'
+          : 'Otáčivý generátor vodní elektrárny (turbína, sběrné kroužky a kartáče)';
+    }
+
+    function highlightFreqPreset(fVal) {
+      document.querySelectorAll('.freq-btn').forEach((btn) => {
+        const f = parseFloat(btn.dataset.f);
+        btn.className =
+          Math.abs(f - fVal) < 0.2
+            ? 'freq-btn py-1 rounded-lg border-2 border-teal-600 bg-white font-extrabold text-teal-950'
+            : 'freq-btn py-1 rounded-lg border border-teal-300 bg-white hover:bg-teal-100 font-bold text-slate-700';
+      });
+    }
+
+    function highlightRatioPreset(pVal) {
+      document.querySelectorAll('.p-preset-btn').forEach((btn) => {
+        const p = parseInt(btn.dataset.p, 10);
+        btn.className =
+          p === pVal
+            ? 'p-preset-btn py-1 px-1 rounded-lg border-2 border-amber-600 bg-white font-extrabold text-amber-950 text-center'
+            : 'p-preset-btn py-1 px-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700 text-center';
+      });
+    }
+
+    /**
+     * Aplikace 3 klikacích badatelských misí
+     */
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all shadow-2xs';
+        state.indTurnsN = 400;
+        state.indB = 0.40;
+        state.indAreaCm2 = 80;
+        state.autoSlide = true;
+        dom.btnAutoSlide.textContent = '⏸ Zastavit kmit magnetu';
+        setMainMode('induction');
+        setInductionSubMode('manual');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-teal-600 bg-teal-50/70 transition-all shadow-2xs';
+        state.freqHz = 50.0;
+        state.indTurnsN = 400;
+        state.indB = 0.40;
+        state.indAreaCm2 = 80;
+        setMainMode('induction');
+        setInductionSubMode('turbine');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-amber-600 bg-amber-50/70 transition-all shadow-2xs';
+        state.powerMw = 10.0;
+        state.u1Kv = 20;
+        state.ratioP = 20;
+        state.rLineOhm = 16;
+        setMainMode('grid');
+      }
+
+      syncInputsFromState();
+      refreshAll();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderFreq.value = state.freqHz.toFixed(1);
+      dom.inputFreq.value = state.freqHz.toFixed(1);
+      highlightFreqPreset(state.freqHz);
+
+      dom.sliderIndN.value = state.indTurnsN;
+      dom.inputIndN.value = state.indTurnsN;
+      dom.sliderIndB.value = state.indB.toFixed(2);
+      dom.inputIndB.value = state.indB.toFixed(2);
+      dom.sliderIndS.value = state.indAreaCm2;
+      dom.inputIndS.value = state.indAreaCm2;
+
+      dom.sliderPowerMw.value = state.powerMw.toFixed(1);
+      dom.inputPowerMw.value = state.powerMw.toFixed(1);
+      dom.sliderU1Kv.value = state.u1Kv;
+      dom.inputU1Kv.value = state.u1Kv;
+      dom.sliderRatioP.value = state.ratioP;
+      highlightRatioPreset(state.ratioP);
+      dom.sliderRline.value = state.rLineOhm;
+      dom.inputRline.value = state.rLineOhm;
+    }
+
+    /**
+     * Přetahování permanentního magnetu myší / dotykem v Režimu 1
+     */
+    function setupCanvasDragForMagnet() {
+      const canvas = dom.emCanvas;
+      const startDrag = (clientX) => {
+        if (state.mainMode !== 'induction' || state.indSubMode !== 'manual') return;
+        state.draggingMagnet = true;
+        state.autoSlide = false;
+        dom.btnAutoSlide.textContent = '▶ Spustit kmit magnetu';
+        state.lastDragX = clientX;
+      };
+      const moveDrag = (clientX) => {
+        if (!state.draggingMagnet) return;
+        const rect = canvas.getBoundingClientRect();
+        const dxPx = clientX - state.lastDragX;
+        state.lastDragX = clientX;
+        const dxCm = (dxPx / (rect.width * 0.6)) * 32;
+        state.magnetVelocityCms = dxCm * 45;
+        state.magnetPosCm = Math.max(-16, Math.min(16, state.magnetPosCm + dxCm));
+        dom.sliderMagnetPos.value = state.magnetPosCm.toFixed(1);
+        refreshAll();
+      };
+
+      canvas.addEventListener('mousedown', (e) => startDrag(e.clientX));
+      window.addEventListener('mousemove', (e) => moveDrag(e.clientX));
+      window.addEventListener('mouseup', () => {
+        state.draggingMagnet = false;
+        state.magnetVelocityCms = 0;
+      });
+      canvas.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length > 0) startDrag(e.touches[0].clientX);
+        },
+        { passive: true }
+      );
+      window.addEventListener(
+        'touchmove',
+        (e) => {
+          if (state.draggingMagnet && e.touches.length > 0) {
+            moveDrag(e.touches[0].clientX);
+          }
+        },
+        { passive: true }
+      );
+      window.addEventListener('touchend', () => {
+        state.draggingMagnet = false;
+        state.magnetVelocityCms = 0;
+      });
+    }
+
+    /**
+     * Aktualizace všech textů, telemetrických karet a grafů
+     */
+    function refreshAll() {
+      const ind = computeInductionPhysics();
+      const grid = computeGridPhysics();
+
+      dom.lblMagnetPos.textContent = `${state.magnetPosCm >= 0 ? '+' : ''}${fmt(state.magnetPosCm, 1)}`;
+      dom.lblOmega.textContent = fmt(ind.omega, 1);
+
+      // Telemetrie Režim 1
+      dom.telPhiMwb.textContent = fmt(ind.phiMwb, 2);
+      dom.telUinst.textContent = `${ind.uInstV >= 0 ? '+' : ''}${fmt(ind.uInstV, 1)}`;
+      dom.telUm.textContent = fmt(ind.uMaxV, 1);
+      dom.telUef.textContent = fmt(ind.uEffV, 1);
+
+      if (Math.abs(ind.uInstV) < 0.15) {
+        dom.telLenzState.textContent = 'Klid (ΔΦ/Δt = 0)';
+      } else if (ind.uInstV > 0) {
+        dom.telLenzState.textContent = 'Odpor proti růstu toku (+)';
+      } else {
+        dom.telLenzState.textContent = 'Odpor proti poklesu toku (−)';
+      }
+
+      // Telemetrie Režim 2
+      dom.gridRatioPill.textContent = `Převod 1 : ${state.ratioP} (${Math.round(grid.u2Kv)} kV)`;
+      dom.lblRatioP.textContent = state.ratioP;
+      dom.lblTurnsN2.textContent = (500 * state.ratioP).toLocaleString('cs-CZ');
+
+      dom.telU2Kv.textContent = fmt(grid.u2Kv, 1);
+      dom.telI2Amp.textContent = fmt(grid.i2Amp, 1);
+      dom.telI1Amp.textContent = Math.round(grid.i1Amp).toLocaleString('cs-CZ');
+      dom.telPlossMw.textContent = fmt(grid.pLossMw, 3);
+      dom.telPlossKw.textContent = fmt(grid.pLossKw, 1);
+      dom.telPcityMw.textContent = fmt(grid.pCityMw, 3);
+      dom.telGridEta.textContent = fmt(grid.etaPct, 2);
+      dom.telLossReduction.textContent = `${grid.reductionFactor}×`;
+
+      if (grid.etaPct < 80) {
+        dom.telLossBox.className = 'p-2.5 text-center bg-rose-100 text-rose-950';
+      } else if (grid.etaPct < 98) {
+        dom.telLossBox.className = 'p-2.5 text-center bg-amber-50 text-amber-950';
+      } else {
+        dom.telLossBox.className = 'p-2.5 text-center bg-emerald-50/70 text-emerald-950';
+      }
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isRunning) {
+        state.simTime += dt;
+
+        if (state.mainMode === 'induction') {
+          if (state.indSubMode === 'manual') {
+            if (state.autoSlide && !state.draggingMagnet) {
+              const prevPos = state.magnetPosCm;
+              state.magnetPosCm = 13.5 * Math.sin(state.simTime * 1.9);
+              state.magnetVelocityCms = (state.magnetPosCm - prevPos) / Math.max(0.005, dt);
+              dom.sliderMagnetPos.value = state.magnetPosCm.toFixed(1);
+              dom.lblMagnetPos.textContent = `${state.magnetPosCm >= 0 ? '+' : ''}${fmt(state.magnetPosCm, 1)}`;
+            } else if (!state.draggingMagnet) {
+              state.magnetVelocityCms *= 0.85;
+            }
+          } else {
+            // Vizuálně zpomalená rotace vodní turbíny, aby byl pohyb závitu zřetelný
+            const visOmega = Math.min(6.5, 1.4 + state.freqHz * 0.07);
+            state.rotorAngleRad += visOmega * dt;
+          }
+
+          const ind = computeInductionPhysics();
+          dom.telPhiMwb.textContent = fmt(ind.phiMwb, 2);
+          dom.telUinst.textContent = `${ind.uInstV >= 0 ? '+' : ''}${fmt(ind.uInstV, 1)}`;
+
+          state.inductionHistory.push({
+            t: Number(state.simTime.toFixed(2)),
+            phiNorm: Number((ind.phiMwb / Math.max(0.1, state.indB * state.indAreaCm2 * 0.1)).toFixed(3)),
+            uNorm: Number((ind.uInstV / Math.max(1, ind.uMaxV)).toFixed(3)),
+          });
+          if (state.inductionHistory.length > 140) {
+            state.inductionHistory.shift();
+          }
+
+          if (state.chartTab !== 'gridBars') {
+            updateChart();
+          }
+        }
+      }
+
+      renderMainCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ HLAVNÍHO PLÁTNA (REŽIM 1: FARADAYŮV POKUS / VODNÍ GENERÁTOR | REŽIM 2: PŘENOSOVÁ SOUSTAVA)
+     */
+    function renderMainCanvas() {
+      const canvas = dom.emCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      // Pozadí scény
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, width, height);
+
+      if (state.mainMode === 'induction') {
+        if (state.indSubMode === 'manual') {
+          renderFaradayManualScene(ctx, width, height);
+        } else {
+          renderHydroTurbineGeneratorScene(ctx, width, height);
+        }
+      } else {
+        renderPowerTransmissionScene(ctx, width, height);
+      }
+    }
+
+    /**
+     * Režim 1A: Ruční pokus – permanentní magnet N/S, indukční čáry, cívka s Lenzovými póly a ručkový galvanometr
+     */
+    function renderFaradayManualScene(ctx, width, height) {
+      const ind = computeInductionPhysics();
+      const coilX = width * 0.54;
+      const axisY = height * 0.44;
+      const coilW = 148;
+      const coilH = 82;
+
+      // 1. Vodicí kolejnice a magnet
+      const magOffsetPx = (state.magnetPosCm / 16) * (width * 0.28);
+      const magX = coilX + magOffsetPx;
+      const magW = 114;
+      const magH = 38;
+
+      // Magnetické indukční čáry kolem permanentního magnetu
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1.5;
+      [32, 62].forEach((ry) => {
+        ctx.beginPath();
+        ctx.ellipse(magX, axisY, magW * 0.65, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Vykreslení permanentního magnetu (červený N, modrý S)
+      const leftIsN = state.magnetFlipped;
+      ctx.fillStyle = leftIsN ? '#dc2626' : '#2563eb';
+      ctx.fillRect(magX - magW * 0.5, axisY - magH * 0.5, magW * 0.5, magH);
+      ctx.fillStyle = leftIsN ? '#2563eb' : '#dc2626';
+      ctx.fillRect(magX, axisY - magH * 0.5, magW * 0.5, magH);
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(magX - magW * 0.5, axisY - magH * 0.5, magW, magH);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(leftIsN ? 'N' : 'S', magX - magW * 0.25, axisY + 5);
+      ctx.fillText(leftIsN ? 'S' : 'N', magX + magW * 0.25, axisY + 5);
+
+      // 2. Pevná měděná cívka s N závity
+      const turns = Math.min(20, Math.max(8, Math.round(state.indTurnsN / 75)));
+      const stepX = coilW / turns;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < turns; i++) {
+        const tx = coilX - coilW * 0.5 + (i + 0.5) * stepX;
+        ctx.beginPath();
+        ctx.ellipse(tx, axisY, stepX * 0.42, coilH * 0.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Indukovaný Lenzův pól na levém čele cívky (odporuje pohybu magnetu!)
+      if (Math.abs(ind.uInstV) > 0.25) {
+        const lenzPole = ind.uInstV > 0 ? 'N' : 'S';
+        drawTag(
+          ctx,
+          coilX - coilW * 0.5 - 24,
+          axisY - 34,
+          `Lenzův pól: ${lenzPole}`,
+          lenzPole === 'N' ? '#991b1b' : '#1e3a8a',
+          '#ffffff'
+        );
+      }
+
+      // 3. Analogový ručkový galvanometr dole pod cívkou
+      const galvX = coilX;
+      const galvY = height - 86;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(coilX - 24, axisY + coilH * 0.5);
+      ctx.lineTo(galvX - 24, galvY - 36);
+      ctx.moveTo(coilX + 24, axisY + coilH * 0.5);
+      ctx.lineTo(galvX + 24, galvY - 36);
+      ctx.stroke();
+
+      drawAnalogGalvanometer(ctx, galvX, galvY, 44, ind.uInstV / Math.max(1, ind.uMaxV), ind.uInstV);
+    }
+
+    function drawAnalogGalvanometer(ctx, cx, cy, r, normDeflection, uVolt) {
+      ctx.save();
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Stupnice - / 0 / +
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 10px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('0', cx, cy - r + 14);
+      ctx.fillText('−', cx - r + 14, cy - 4);
+      ctx.fillText('+', cx + r - 14, cy - 4);
+
+      // Ručička galvanometru
+      const clamped = Math.max(-1, Math.min(1, normDeflection));
+      const ang = -Math.PI / 2 + clamped * (Math.PI * 0.38);
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + 8);
+      ctx.lineTo(cx + Math.cos(ang) * (r - 8), cy + Math.sin(ang) * (r - 8));
+      ctx.stroke();
+
+      drawTag(ctx, cx, cy + r + 14, `Galvanometr: ${uVolt >= 0 ? '+' : ''}${fmt(uVolt, 1)} V`, '#0f172a', '#fde047');
+      ctx.restore();
+    }
+
+    /**
+     * Režim 1B: Otáčivý generátor vodní elektrárny (přehrada, vodní turbína, magnety N-S, rotující cívka a kroužky)
+     */
+    function renderHydroTurbineGeneratorScene(ctx, width, height) {
+      const ind = computeInductionPhysics();
+      const cy = height * 0.48;
+
+      // 1. Vlevo: Vodní přehrada a padající proud vody roztáčející lopatky turbíny
+      const turbX = Math.max(92, width * 0.16);
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(16, 42, 46, height - 84);
+      // Přivaděč vody k turbíně
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(62, cy - 12, turbX - 62, 24);
+
+      // Rotující lopatky vodní turbíny
+      ctx.save();
+      ctx.translate(turbX, cy);
+      ctx.rotate(state.rotorAngleRad);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * 38, Math.sin(a) * 38);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      drawTag(ctx, turbX, cy + 54, `VODNÍ TURBÍNA (${fmt(state.freqHz, 1)} Hz)`, '#0f172a', '#7dd3fc');
+
+      // 2. Uprostřed: Hřídel do alternátoru mezi póly N a S
+      const genX = width * 0.56;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(turbX + 10, cy);
+      ctx.lineTo(genX - 75, cy);
+      ctx.stroke();
+
+      // Póly statoru N a S
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(genX - 115, cy - 66, 36, 132);
+      drawTag(ctx, genX - 97, cy, 'N', '#7f1d1d', '#ffffff');
+
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(genX + 79, cy - 66, 36, 132);
+      drawTag(ctx, genX + 97, cy, 'S', '#1e3a8a', '#ffffff');
+
+      // Rotující rám cívky v homogenním poli B
+      const loopHalf = 46 * Math.cos(state.rotorAngleRad);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(genX - Math.abs(loopHalf), cy - 42, Math.abs(loopHalf) * 2, 84);
+
+      // Sběrné kroužky a kartáče napravo
+      const ringX = genX + 148;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(genX + Math.abs(loopHalf), cy - 12);
+      ctx.lineTo(ringX, cy - 12);
+      ctx.moveTo(genX + Math.abs(loopHalf), cy + 12);
+      ctx.lineTo(ringX + 18, cy + 12);
+      ctx.stroke();
+
+      drawTag(ctx, genX, cy - 86, `ALTERNÁTOR: Um = ${fmt(ind.uMaxV, 1)} V | u(t) = ${fmt(ind.uInstV, 1)} V`, '#0f172a', '#fde047');
+    }
+
+    /**
+     * Režim 2: Energetická soustava: Vodní elektrárna -> Zvyšovací transformátor -> Dálkové vedení -> Snižovací transformátor -> Město
+     */
+    function renderPowerTransmissionScene(ctx, width, height) {
+      const g = computeGridPhysics();
+      const midY = height * 0.46;
+
+      // 5 uzlů přenosové soustavy zleva doprava
+      const xPlant = width * 0.11;
+      const xStepUp = width * 0.31;
+      const xStepDown = width * 0.69;
+      const xCity = width * 0.89;
+
+      // 1. Krátké vedení elektrárna -> zvyšovací transformátor (U1)
+      drawPowerLine(ctx, xPlant + 36, xStepUp - 38, midY, g.i1Amp, 2.5, false);
+
+      // 2. Dálkové vysokonapěťové vedení (U2) – zahřívá se červeně při velkých ztrátách P_ztr!
+      const heatRatio = Math.min(1, g.pLossMw / (state.powerMw * 0.35));
+      drawPowerLine(ctx, xStepUp + 38, xStepDown - 38, midY, g.i2Amp, 3.6, heatRatio > 0.25, heatRatio);
+
+      // Stožáry vysokého napětí na dálkovém vedení
+      [0.43, 0.57].forEach((frac) => {
+        const px = width * frac;
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px - 12, midY + 72);
+        ctx.lineTo(px, midY - 12);
+        ctx.lineTo(px + 12, midY + 72);
+        ctx.moveTo(px - 18, midY + 4);
+        ctx.lineTo(px + 18, midY + 4);
+        ctx.stroke();
+      });
+
+      // 3. Krátké vedení snižovací transformátor -> město (230 V / 400 V)
+      drawPowerLine(ctx, xStepDown + 38, xCity - 36, midY, 80, 2.5, false);
+
+      // Blok 1: Vodní elektrárna
+      drawStationNode(ctx, xPlant, midY, '#0284c7', 'VODNÍ ELEKTRÁRNA', `P = ${fmt(state.powerMw, 1)} MW`, `U₁ = ${state.u1Kv} kV`);
+
+      // Blok 2: Zvyšovací transformátor (1 : p)
+      drawTransformerNode(ctx, xStepUp, midY, 'ZVYŠOVACÍ TRAFO', `1 : ${state.ratioP}`, `${fmt(g.u2Kv, 0)} kV`);
+
+      // Blok 3: Snižovací transformátor (400 kV -> 230 V)
+      drawTransformerNode(ctx, xStepDown, midY, 'SNIŽOVACÍ TRAFO', `${Math.round(g.u2Kv)} kV → 230 V`, '230 V / 400 V');
+
+      // Blok 4: Město a spotřebitelé
+      drawStationNode(ctx, xCity, midY, '#10b981', 'MĚSTO (SPOTŘEBA)', `P = ${fmt(g.pCityMw, 2)} MW`, `η = ${fmt(g.etaPct, 1)} %`);
+
+      // Informační rámeček dálkového vedení uprostřed dole
+      drawTag(
+        ctx,
+        width * 0.5,
+        midY + 94,
+        `Dálkové vedení R_ved = ${state.rLineOhm} Ω | Proud I₂ = ${fmt(g.i2Amp, 1)} A | Tepelné ztráty P_ztr = ${fmt(g.pLossMw, 3)} MW (${fmt(g.pLossKw, 1)} kW)`,
+        heatRatio > 0.25 ? '#991b1b' : '#0f172a',
+        '#fde047'
+      );
+    }
+
+    function drawPowerLine(ctx, x1, x2, y, currentA, thickness, isHot, heatFrac = 0) {
+      ctx.save();
+      if (isHot) {
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 10 + heatFrac * 18;
+      }
+      ctx.strokeStyle = isHot ? '#ef4444' : '#38bdf8';
+      ctx.lineWidth = thickness;
+      ctx.beginPath();
+      ctx.moveTo(x1, y - 6);
+      ctx.lineTo(x2, y - 6);
+      ctx.moveTo(x1, y + 6);
+      ctx.lineTo(x2, y + 6);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Animované energetické pulzy
+      const span = Math.max(10, x2 - x1);
+      const spacing = 34;
+      const offset = (state.simTime * (36 + Math.min(120, currentA * 0.25))) % spacing;
+      ctx.fillStyle = '#fde047';
+      for (let d = offset; d < span; d += spacing) {
+        ctx.beginPath();
+        ctx.arc(x1 + d, y - 6, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawStationNode(ctx, cx, cy, accent, title, line1, line2) {
+      ctx.save();
+      const w = 96;
+      const h = 76;
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(cx - w * 0.5, cy - h * 0.5, w, h, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      drawTag(ctx, cx, cy - h * 0.5 - 12, title, '#0f172a', accent);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(line1, cx, cy - 4);
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(line2, cx, cy + 14);
+      ctx.restore();
+    }
+
+    function drawTransformerNode(ctx, cx, cy, title, ratioStr, voltStr) {
+      ctx.save();
+      const w = 78;
+      const h = 68;
+      // Uzavřené feromagnetické jádro transformátoru
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(cx - w * 0.5, cy - h * 0.5, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Dvě cívky na jádře
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx - 12, cy, 13, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(cx + 12, cy, 13, 0, Math.PI * 2);
+      ctx.stroke();
+
+      drawTag(ctx, cx, cy - h * 0.5 - 12, title, '#0f172a', '#fbbf24');
+      drawTag(ctx, cx, cy + h * 0.5 + 13, `${ratioStr} (${voltStr})`, '#1e293b', '#ffffff');
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS (Režim 1: u(t) a Phi(t) | Režim 2: Kvadratický pokles ztrát P_ztr(U2))
+     */
+    function initChart() {
+      const ctx = dom.emChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+
+      if (state.mainMode === 'induction') {
+        dom.chartMainTitle.innerHTML = 'Časový průběh indukčního toku &Phi;(t) a indukovaného napětí u(t)';
+        dom.chartMainSubtitle.innerHTML =
+          'Fázový posun o &pi;/2: v okamžiku průchodu toku nulou (&Phi; = 0) je změna nejrychlejší a indukované napětí dosahuje maxima U<sub>m</sub>';
+
+        chartInstance.config.type = 'line';
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            title: { display: true, text: 'Čas t [s]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: -1.15,
+            max: 1.15,
+            title: { display: true, text: 'Normovaná výchylka (Φ / Φ_max, u / U_m)', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Indukované napětí u(t) / Um',
+            data: state.inductionHistory.map((pt) => ({ x: pt.t, y: pt.uNorm })),
+            borderColor: '#0284c7',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+          {
+            label: 'Magnetický indukční tok Φ(t) / Φmax',
+            data: state.inductionHistory.map((pt) => ({ x: pt.t, y: pt.phiNorm })),
+            borderColor: '#10b981',
+            borderWidth: 2.2,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Režim 2: Křivkový a bodový graf poklesu ztrátového výkonu P_ztr(U2) a nárůstu účinnosti eta(U2)
+        const g = computeGridPhysics();
+        dom.chartMainTitle.innerHTML = 'Kvadratický pokles ztrátového výkonu P<sub>ztr</sub>(U₂) a účinnost přenosu &eta;(U₂)';
+        dom.chartMainSubtitle.innerHTML =
+          `Zvýšením přenosového napětí U₂ z ${state.u1Kv} kV na ${fmt(g.u2Kv, 0)} kV (převod 1 : ${state.ratioP}) klesnou ztráty ${g.reductionFactor}× na ${fmt(g.pLossMw, 3)} MW`;
+
+        const lossCurve = [];
+        const etaCurve = [];
+        for (let p = 1; p <= 20; p += 1) {
+          const u2 = state.u1Kv * p;
+          const m = computeGridPhysics(state.powerMw, state.u1Kv, p, state.rLineOhm);
+          lossCurve.push({ x: u2, y: Number(m.pLossMw.toFixed(3)) });
+          etaCurve.push({ x: u2, y: Number(m.etaPct.toFixed(2)) });
+        }
+
+        chartInstance.config.type = 'line';
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: state.u1Kv,
+            max: state.u1Kv * 20,
+            title: { display: true, text: 'Přenosové napětí dálkového vedení U₂ [kV]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            position: 'left',
+            beginAtZero: true,
+            title: { display: true, text: 'Ztrátový výkon P_ztr [MW]', color: '#e11d48', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            min: 0,
+            max: 100,
+            grid: { drawOnChartArea: false },
+            title: { display: true, text: 'Účinnost přenosu η [%]', color: '#10b981', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální U₂ = ${fmt(g.u2Kv, 0)} kV (Pztr = ${fmt(g.pLossMw, 3)} MW)`,
+            data: [{ x: g.u2Kv, y: Number(g.pLossMw.toFixed(3)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Ztrátový výkon vedení P_ztr(U₂) [MW]',
+            data: lossCurve,
+            borderColor: '#e11d48',
+            borderWidth: 2.8,
+            pointRadius: 2,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Účinnost přenosu η(U₂) [%]',
+            data: etaCurve,
+            borderColor: '#10b981',
+            borderWidth: 2.4,
+            borderDash: [5, 4],
+            pointRadius: 0,
+            yAxisID: 'y1',
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. KALKULAČKA (KaTeX) A KONTROLA BADATELSKÉHO ÚKOLU ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      const tabInd = document.getElementById('tabCalcInd');
+      const tabTrans = document.getElementById('tabCalcTrans');
+      const panelInd = document.getElementById('panelCalcInd');
+      const panelTrans = document.getElementById('panelCalcTrans');
+
+      tabInd.addEventListener('click', () => {
+        tabInd.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabTrans.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelInd.classList.remove('hidden');
+        panelTrans.classList.add('hidden');
+        updateCalcInd();
+      });
+
+      tabTrans.addEventListener('click', () => {
+        tabTrans.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all';
+        tabInd.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelTrans.classList.remove('hidden');
+        panelInd.classList.add('hidden');
+        updateCalcTrans();
+      });
+
+      ['ciN', 'ciB', 'ciS', 'ciF'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcInd);
+      });
+
+      document.getElementById('btnApplyIndToSim').addEventListener('click', () => {
+        state.indTurnsN = Math.max(50, Math.min(1500, Math.round(parseFloat(document.getElementById('ciN').value) || 400)));
+        state.indB = Math.max(0.05, Math.min(1.5, Number((parseFloat(document.getElementById('ciB').value) || 0.4).toFixed(2))));
+        state.indAreaCm2 = Math.max(10, Math.min(500, Math.round(parseFloat(document.getElementById('ciS').value) || 80)));
+        state.freqHz = Math.max(0.5, Math.min(60, Number((parseFloat(document.getElementById('ciF').value) || 50).toFixed(1))));
+
+        setMainMode('induction');
+        setInductionSubMode('turbine');
+        syncInputsFromState();
+        refreshAll();
+        dom.emCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      document.getElementById('btnSyncCalcTrans').addEventListener('click', () => {
+        document.getElementById('ctP').value = state.powerMw.toFixed(1);
+        document.getElementById('ctU1').value = state.u1Kv;
+        document.getElementById('ctP_ratio').value = state.ratioP;
+        document.getElementById('ctR').value = state.rLineOhm;
+        updateCalcTrans();
+      });
+
+      ['ctP', 'ctU1', 'ctP_ratio', 'ctR'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcTrans);
+      });
+
+      document.getElementById('btnApplyTransToSim').addEventListener('click', () => {
+        state.powerMw = Math.max(1, Math.min(50, Number((parseFloat(document.getElementById('ctP').value) || 10).toFixed(1))));
+        state.u1Kv = Math.max(5, Math.min(30, Math.round(parseFloat(document.getElementById('ctU1').value) || 20)));
+        state.ratioP = Math.max(1, Math.min(20, Math.round(parseFloat(document.getElementById('ctP_ratio').value) || 20)));
+        state.rLineOhm = Math.max(1, Math.min(40, Math.round(parseFloat(document.getElementById('ctR').value) || 16)));
+
+        setMainMode('grid');
+        syncInputsFromState();
+        refreshAll();
+        dom.emCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcInd() {
+      const n = Math.max(1, parseFloat(document.getElementById('ciN').value) || 400);
+      const b = Math.max(0.001, parseFloat(document.getElementById('ciB').value) || 0.4);
+      const sCm2 = Math.max(0.1, parseFloat(document.getElementById('ciS').value) || 80);
+      const f = Math.max(0.1, parseFloat(document.getElementById('ciF').value) || 50);
+
+      const sM2 = sCm2 * 1e-4;
+      const omega = 2 * Math.PI * f;
+      const phiMaxMwb = b * sM2 * 1000;
+      const uMax = n * b * sM2 * omega;
+      const uEff = uMax / Math.SQRT2;
+
+      const out = document.getElementById('calcIndOutput');
+      out.innerHTML = `
+        <div>• Max. tok jedním závitem: $\\Phi_{\\max} = B \\cdot S = \\mathbf{${fmt(phiMaxMwb, 2)}\\text{ mWb}}$, &nbsp; $\\omega = 2\\pi f = \\mathbf{${fmt(omega, 1)}\\text{ rad/s}}$</div>
+        <div>• Amplituda a efektivní napětí: $U_m = N B S \\omega = \\mathbf{${fmt(uMax, 1)}\\text{ V}}$, &nbsp; $U_{\\text{ef}} = \\dfrac{U_m}{\\sqrt{2}} = \\mathbf{${fmt(uEff, 1)}\\text{ V}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateCalcTrans() {
+      const pMw = Math.max(0.1, parseFloat(document.getElementById('ctP').value) || 10);
+      const u1Kv = Math.max(0.5, parseFloat(document.getElementById('ctU1').value) || 20);
+      const ratioP = Math.max(1, parseFloat(document.getElementById('ctP_ratio').value) || 20);
+      const rLine = Math.max(0.1, parseFloat(document.getElementById('ctR').value) || 16);
+
+      const g = computeGridPhysics(pMw, u1Kv, ratioP, rLine);
+      const out = document.getElementById('calcTransOutput');
+
+      out.innerHTML = `
+        <div>• Napětí a proud vedení: $U_2 = p \\cdot U_1 = \\mathbf{${fmt(g.u2Kv, 1)}\\text{ kV}}$, &nbsp; $I_2 = \\dfrac{P}{U_2} = \\mathbf{${fmt(g.i2Amp, 1)}\\text{ A}}$ (primární $I_1 = \\mathbf{${Math.round(g.i1Amp)}\\text{ A}}$)</div>
+        <div>• Tepelné ztráty a účinnost: $P_{\\text{ztr}} = R_{\\text{ved}} I_2^2 = \\mathbf{${fmt(g.pLossMw, 3)}\\text{ MW}}$ (snížení $\\mathbf{${g.reductionFactor}\\times}$), &nbsp; $\\eta = \\mathbf{${fmt(g.etaPct, 2)}\\,\\%}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const redUser = parseFloat(document.getElementById('ansReductionFactor').value.replace(',', '.'));
+        const curUser = parseFloat(document.getElementById('ansLineCurrent').value.replace(',', '.'));
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(redUser) || isNaN(curUser)) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím obě hodnoty (kolikrát klesnou ztráty i proud ve vedení při 400 kV v A).';
+          return;
+        }
+
+        const okRed = Math.abs(redUser - 400) <= 1;
+        const okCur = Math.abs(curUser - 25) <= 0.5;
+
+        if (okRed && okCur) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ SKVĚLÉ! Zvýšením napětí 20× (z 20 kV na 400 kV) klesne proud vedením 20× na 25 A a ztrátový výkon P_ztr = R·I² se sníží 20² = 400×! Spouštím přenos 400 kV v simulátoru.';
+          applyMission(3);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): při 400 kV je proud I₂ = 10 MW / 400 kV = 25 A a ztráty klesnou p² = 20² = 400×.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

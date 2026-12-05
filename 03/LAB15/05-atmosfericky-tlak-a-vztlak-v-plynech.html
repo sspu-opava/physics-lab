@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Let stratosférického meteorologického balonu – Atmosférický tlak a vztlak v plynech</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX pro matematickou sazbu vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro plynulé ovládání myší i na dotykových obrazovkách */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #1d4ed8;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1e40af;
+    }
+    input[type="range"]:disabled::-webkit-slider-thumb {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HLAVIČKA A MOTIVAČNÍ PŘÍBĚH + BADATELSKÉ MISE -->
+  <header class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0 text-[#1d4ed8] shadow-inner">
+            <!-- SVG ikona stratosférického balonu a sondy -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="8.5" r="5.5" />
+              <path stroke-linecap="round" d="M9.5 13.5L11 17M14.5 13.5L13 17" />
+              <rect x="10" y="17" width="4" height="3.5" rx="0.8" class="text-emerald-600" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-blue-50 text-[#1d4ed8] border border-blue-200">
+                Mechanika tekutin a plynů • Experiment #5
+              </span>
+              <span class="text-xs text-slate-500 font-mono">Atmosférický tlak p<sub>a</sub>(h) • Vztlak v plynech • Mezinárodní standardní atmosféra (ISA)</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Let stratosférického meteorologického balonu
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Atmosférický tlak a vztlak v plynech – od startu v troposféře až po prasknutí ve stratosféře
+            </p>
+          </div>
+        </div>
+
+        <!-- Tlačítko Teoretický přehled -->
+        <div class="flex items-center gap-2">
+          <button id="btnToggleTheory" type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#1d4ed8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Teorie atmosféry a vzorce</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběh -->
+      <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-lg bg-blue-100 text-[#1d4ed8] border border-blue-200 text-xs font-extrabold shrink-0">
+            METEOROLOGICKÁ MISE
+          </span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Tým meteorologů vypouští stratosférický balon se sondou do výšky kolem <strong>30 km</strong>. S rostoucí nadmořskou výškou klesá atmosférický tlak <strong>p<sub>a</sub>(h)</strong> i hustota vzduchu <strong>&rho;<sub>a</sub>(h)</strong>, takže se pružný latexový balon rozpíná až na několikanásobek původního poloměru, dokud v kritické výšce <strong>R(h) = R<sub>max</sub></strong> nepraskne a sonda neklesne na padáku bezpečně zpět na Zemi.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-slate-200 shrink-0 text-slate-700 shadow-2xs">
+          <div>p<sub>a0</sub> = <strong class="text-[#1d4ed8]">1013,25 hPa</strong></div>
+          <div>&rho;<sub>a0</sub> = <strong class="text-emerald-700">1,225 kg/m³</strong></div>
+        </div>
+      </div>
+
+      <!-- Sbalitelný teoretický přehled vzorců (KaTeX) -->
+      <div id="theoryDrawer" class="hidden bg-slate-900 text-slate-100 rounded-2xl p-4 border border-slate-700 text-xs sm:text-sm space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+          <h2 class="font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+            <span>Fyzikální model stratosférického balonu (ISA, g = 9,81 m/s²)</span>
+          </h2>
+          <button id="btnCloseTheory" type="button" class="text-slate-400 hover:text-white font-bold px-2 py-0.5 rounded">✕ Zavřít</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700 space-y-1">
+            <div class="font-bold text-emerald-300">1. Vztlaková a tíhová síla v plynech</div>
+            <p class="text-xs text-slate-300">Na balon o objemu $V(h)$ působí vzhůru vztlak okolního vzduchu a dolů tíha sondy i nosného plynu:</p>
+            <div class="text-xs space-y-1 pt-1">
+              <div>• Vztlak vzduchu: $F_{vz}(h) = \rho_a(h) \cdot V(h) \cdot g$</div>
+              <div>• Celková tíha: $F_G = (m + m_{\text{plyn}}) \cdot g$</div>
+              <div>• Počáteční zrychlení: $a_0 = \dfrac{F_{vz0} - F_G}{m + m_{\text{plyn}}}$</div>
+            </div>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700 space-y-1">
+            <div class="font-bold text-sky-300">2. Rozpínání pružného balonu (He, H₂)</div>
+            <p class="text-xs text-slate-300">Při stoupání klesá hustota okolního vzduchu $\rho_a(h)$, takže se uzavřený plyn rozpíná:</p>
+            <div class="text-xs space-y-1 pt-1">
+              <div>• Objem ve výšce $h$: $V(h) = V_0 \cdot \dfrac{\rho_{a0}}{\rho_a(h)}$</div>
+              <div>• Poloměr balonu: $R(h) = \sqrt[3]{\dfrac{3 V(h)}{4 \pi}}$</div>
+              <div>• Pozn.: $F_{vz}(h) = \rho_{a0} V_0 g = \text{konst.}$ až do prasknutí!</div>
+            </div>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700 space-y-1">
+            <div class="font-bold text-amber-300">3. Horkovzdušný balon s pevným objemem</div>
+            <p class="text-xs text-slate-300">Pevný obal má stálý objem $V(h) = V_0$, ale ohřátý vzduch uvnitř ($T_{\text{vnitř}} = T(h) + 90\text{ K}$) řídne s výškou:</p>
+            <div class="text-xs space-y-1 pt-1">
+              <div>• Hustota uvnitř: $\rho_{\text{horký}}(h) = \rho_a(h) \cdot \dfrac{T(h)}{T(h) + 90}$</div>
+              <div>• Vztlak klesá s výškou až do rovnováhy $F_{vz}(h_{\text{rovn}}) = F_G$.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 klikací badatelské mise -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-[#1d4ed8] bg-blue-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#1d4ed8]">Mise 1: Start stratosférické sondy</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-100 text-[#1d4ed8] font-bold">Helium</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            m = 2,8 kg, cílové zrychlení a₀ = 2,0 m/s², R<sub>max</sub> = 3,5 m. Spočítej V₀ = 3,30 m³ a najdi výšku prasknutí (~28,5 km)!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-700">Mise 2: Helium vs. Horký vzduch</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Pevný objem</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            m = 2,0 kg, V₀ = 9,5 m³, Horký vzduch. Pozoruj, že pevný objem se nerozpíná a balon místo prasknutí dosáhne rovnovážné výšky F<sub>vz</sub> = F<sub>G</sub>.
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#dc2626]">Mise 3: Přetížená sonda u země</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-100 text-[#dc2626] font-bold">Přetížení</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            m = 4,5 kg, V₀ = 3,5 m³, Helium. Balon se neodlepí od země; urči v kalkulačce minimální objem V₀,min pro vzlétnutí!
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA (2 SLOUPCE: VLEVO SIMULACE + PARAMETRY, VPRAVO GRAFY + KALKULAČKA) -->
+  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- 2. LEVÝ SLOUPEC (7 sloupců): INTERAKTIVNÍ SIMULACE ATMOSFÉRY (0–36 km) + OVLÁDACÍ PRVKY -->
+      <div class="xl:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta plátna s legendou sil a vrstvami zobrazení -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-[#059669]">
+                <span class="w-3.5 h-1 rounded bg-[#059669] inline-block"></span> F<sub>vz</sub> (vztlak)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-[#dc2626]">
+                <span class="w-3.5 h-1 rounded bg-[#dc2626] inline-block"></span> F<sub>G</sub> (tíha)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-amber-600">
+                <span class="w-3.5 h-1 rounded bg-amber-500 inline-block"></span> F<sub>odp</sub> (odpor vzduchu)
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowVectors" type="checkbox" checked class="w-4 h-4 rounded accent-[#1d4ed8]" />
+                <span>Zobrazit vektory sil</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowR0" type="checkbox" checked class="w-4 h-4 rounded accent-[#1d4ed8]" />
+                <span>Porovnat s počátečním poloměrem R₀</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas s výškovým profilem atmosféry 0–36 km a přístrojovým panelem vpravo -->
+          <div class="canvas-container bg-slate-900">
+            <canvas id="atmosphereCanvas" class="block w-full h-[460px] sm:h-[515px] lg:h-[545px]"></canvas>
+
+            <!-- Plovoucí stavový štítek fáze letu -->
+            <div id="flightPhaseBadge"
+              class="absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-slate-900/85 border-slate-600 text-white">
+              <span id="flightPhaseDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span id="flightPhaseText">NA STARTU (h = 0,00 km)</span>
+            </div>
+
+            <!-- Plovoucí karta při prasknutí balonu / dosažení rovnováhy / přistání -->
+            <div id="eventAlertBanner" class="hidden absolute bottom-3 left-3 max-w-sm rounded-2xl shadow-xl border-2 px-3.5 py-2.5 backdrop-blur-md transition-all z-10">
+              <div class="flex items-start gap-2.5">
+                <div id="eventIcon" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-extrabold text-base"></div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 id="eventTitle" class="font-extrabold text-xs uppercase tracking-wide"></h3>
+                    <button id="btnCloseEvent" type="button" class="text-slate-500 hover:text-slate-800 text-xs font-bold px-1 rounded">✕</button>
+                  </div>
+                  <p id="eventDesc" class="text-xs mt-0.5 leading-snug"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ovládací lišta letu a zrychlení času -->
+          <div class="p-3 sm:px-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnLaunch" type="button"
+                class="px-4 py-2 rounded-xl bg-[#059669] hover:bg-emerald-500 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-md transition-all flex items-center gap-1.5">
+                <span>▶ Start / Vypustit balon</span>
+              </button>
+
+              <button id="btnPause" type="button" disabled
+                class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold text-xs sm:text-sm transition-all">
+                ⏸ Pauza
+              </button>
+
+              <button id="btnReset" type="button"
+                class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs sm:text-sm transition-all">
+                ↺ Reset
+              </button>
+            </div>
+
+            <!-- Volba zrychlení času (1×, 25×, 100×, 300×) -->
+            <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
+              <span class="text-[11px] text-slate-400 px-1.5 hidden sm:inline">Čas:</span>
+              <button type="button" data-speed="1" class="speed-btn px-2 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white">1×</button>
+              <button type="button" data-speed="25" class="speed-btn px-2 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white">25×</button>
+              <button type="button" data-speed="100" class="speed-btn px-2 py-1 rounded-lg text-xs font-mono font-bold bg-[#1d4ed8] text-white">100×</button>
+              <button type="button" data-speed="300" class="speed-btn px-2 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white">300×</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- OVLÁDACÍ PANEL PARAMETRŮ BALONU -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#1d4ed8]"></span>
+              <span>Parametry balonu, sondy a nosného plynu</span>
+            </h2>
+            <span class="text-xs font-mono text-slate-500">Čas letu: <strong id="lblSimTime" class="text-slate-800">0 min 00 s</strong></span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 1. Výběr nosného plynu -->
+            <div class="space-y-1.5">
+              <label for="selectGas" class="block text-xs sm:text-sm font-semibold text-slate-700">Nosný plyn uvnitř balonu</label>
+              <select id="selectGas"
+                class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <option value="helium" selected>Helium (He, ρ₀ = 0,169 kg/m³)</option>
+                <option value="hydrogen">Vodík (H₂, ρ₀ = 0,085 kg/m³)</option>
+                <option value="hotair">Horký vzduch (pevný objem, T_vnitř = T_okolí + 90 K)</option>
+              </select>
+              <div class="text-[11px] font-mono text-slate-500 flex justify-between">
+                <span>Hmotnost plynu m<sub>plyn</sub>:</span>
+                <strong id="lblGasMass" class="text-slate-700">0,56 kg</strong>
+              </div>
+            </div>
+
+            <!-- 2. Počáteční objem plynu V0 (0,5 až 15,0 m³, krok 0,05 m³) -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderV0" class="font-semibold text-slate-700">Počáteční objem plynu V₀</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputV0" type="number" min="0.5" max="15.0" step="0.05" value="3.30"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg text-[#1d4ed8]" />
+                  <span class="text-xs text-slate-500 w-6">m³</span>
+                </div>
+              </div>
+              <input id="sliderV0" type="range" min="0.5" max="15.0" step="0.05" value="3.30" class="w-full" />
+              <div class="text-[11px] font-mono text-slate-500 flex justify-between">
+                <span>Počáteční poloměr R₀:</span>
+                <strong id="lblR0" class="text-slate-700">0,924 m</strong>
+              </div>
+            </div>
+
+            <!-- 3. Hmotnost sondy a obalu m (0,5 až 8,0 kg, krok 0,1 kg) -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderMass" class="font-semibold text-slate-700">Hmotnost sondy a obalu m</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputMass" type="number" min="0.5" max="8.0" step="0.1" value="2.8"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg text-[#dc2626]" />
+                  <span class="text-xs text-slate-500 w-6">kg</span>
+                </div>
+              </div>
+              <input id="sliderMass" type="range" min="0.5" max="8.0" step="0.1" value="2.8" class="w-full" />
+              <div class="text-[11px] font-mono text-slate-500 flex justify-between">
+                <span>Počáteční zrychlení a₀:</span>
+                <strong id="lblA0" class="text-emerald-700">+2,00 m/s²</strong>
+              </div>
+            </div>
+
+            <!-- 4. Kritický poloměr prasknutí R_max (1,5 až 5,0 m, krok 0,1 m) -->
+            <div id="rMaxControlGroup" class="space-y-1.5 transition-opacity">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderRmax" class="font-semibold text-slate-700">
+                  Kritický poloměr prasknutí R<sub>max</sub>
+                  <span id="rMaxHotAirNote" class="hidden text-[10px] font-normal text-amber-700 ml-1">(pevný objem)</span>
+                </label>
+                <div class="flex items-center gap-1">
+                  <input id="inputRmax" type="number" min="1.5" max="5.0" step="0.1" value="3.5"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg text-slate-800" />
+                  <span class="text-xs text-slate-500 w-6">m</span>
+                </div>
+              </div>
+              <input id="sliderRmax" type="range" min="1.5" max="5.0" step="0.1" value="3.5" class="w-full" />
+              <div class="text-[11px] font-mono text-slate-500 flex justify-between">
+                <span>Kritický objem V<sub>max</sub>:</span>
+                <strong id="lblVmax" class="text-slate-700">179,59 m³</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. PRAVÝ SLOUPEC (5 sloupců): ŽIVÉ GRAFY (Chart.js) A METEOROLOGICKÁ KALKULAČKA (KaTeX) -->
+      <div class="xl:col-span-5 space-y-4">
+
+        <!-- KARTA ŽIVÉ GRAFY (2 ZÁLOŽKY) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Profil atmosféry a poloměr R(h)
+              </h2>
+              <p id="chartSubtitle" class="text-xs text-slate-500">
+                Závislost tlaku p<sub>a</sub>(h) [hPa] a poloměru balonu R(h) [m] na výšce h (0–35 km)
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center shrink-0">
+              <button type="button" data-chart="profile" class="chart-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#1d4ed8] text-white shadow-2xs transition-all">
+                Profil atmosféry a poloměr R(h)
+              </button>
+              <button type="button" data-chart="timeSeries" class="chart-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Časový průběh letu h(t)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-64 relative">
+            <canvas id="stratoChart"></canvas>
+          </div>
+        </div>
+
+        <!-- KARTA METEOROLOGICKÁ KALKULAČKA (2 REŽIMY + KATEX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 font-mono font-bold text-sm">
+                ∑
+              </span>
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold">Meteorologická kalkulačka</h2>
+                <p class="text-[11px] text-slate-400">Analýza výšky prasknutí i inverzní návrh objemu plynu V₀</p>
+              </div>
+            </div>
+
+            <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+              <button id="tabCalcA" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1d4ed8] text-white transition-all">
+                Režim A: Analýza balonu
+              </button>
+              <button id="tabCalcB" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                Režim B: Návrh objemu V₀
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 space-y-3.5">
+            <!-- REŽIM A: ANALÝZA ZADANÉHO BALONU -->
+            <div id="panelCalcA" class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Vstupní parametry balonu</span>
+                <button id="btnSyncCalcA" type="button"
+                  class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-semibold text-[#1d4ed8]">
+                  ↓ Načíst ze simulace
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nosný plyn</label>
+                  <select id="caGas" class="w-full px-2 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                    <option value="helium">Helium (He)</option>
+                    <option value="hydrogen">Vodík (H₂)</option>
+                    <option value="hotair">Horký vzduch</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Objem V₀ [m³]</label>
+                  <input id="caV0" type="number" step="0.05" min="0.1" value="3.30"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hmotnost m [kg]</label>
+                  <input id="caM" type="number" step="0.1" min="0.1" value="2.8"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Max. poloměr R<sub>max</sub> [m]</label>
+                  <input id="caRmax" type="number" step="0.1" min="1.0" value="3.5"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div id="calcAOutput" class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2 text-xs text-slate-700">
+                <!-- Dynamicky vyplní JS + KaTeX -->
+              </div>
+            </div>
+
+            <!-- REŽIM B: INVERZNÍ NÁVRH OBJEMU V0 -->
+            <div id="panelCalcB" class="hidden space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Požadavky na start sondy</span>
+                <button id="btnSyncCalcB" type="button"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold text-[#059669]">
+                  ↓ Načíst ze simulace
+                </button>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hmotnost m [kg]</label>
+                  <input id="cbM" type="number" step="0.1" min="0.1" value="2.8"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Zrychlení a₀ [m/s²]</label>
+                  <input id="cbA0" type="number" step="0.1" min="0" value="2.0"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nosný plyn</label>
+                  <select id="cbGas" class="w-full px-2 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                    <option value="helium">Helium (He)</option>
+                    <option value="hydrogen">Vodík (H₂)</option>
+                    <option value="hotair">Horký vzduch</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="calcBOutput" class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2 text-xs text-slate-700">
+                <!-- Dynamicky vyplní JS + KaTeX -->
+              </div>
+
+              <button id="btnApplyCalcBToSim" type="button"
+                class="w-full py-2.5 px-4 rounded-xl bg-[#059669] hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow transition-all">
+                Přenést navržený objem do simulace →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Let stratosférického meteorologického balonu – Atmosférický tlak a vztlak v plynech
+  </footer>
+
+  <!-- JAVASCRIPT MODEL ATMOSFÉRY ISA, SIMULACE LETU, GRAFY A KALKULAČKA -->
+  <script>
+    const G = 9.81;             // Tíhové zrychlení [m/s^2]
+    const R_AIR = 287.058;      // Měrná plynová konstanta suchého vzduchu [J/(kg·K)]
+    const PA0 = 101325.0;       // Přízemní tlak [Pa]
+    const T0 = 288.15;          // Přízemní teplota (15,0 °C) [K]
+    const RHO_A0 = PA0 / (R_AIR * T0); // Přízemní hustota vzduchu ~ 1,225 kg/m^3
+    const MAX_ALT_KM = 36.0;    // Horní hranice zobrazené atmosféry na plátně [km]
+
+    // Hustoty nosných plynů při přízemních podmínkách [kg/m^3]
+    const GAS_SPECS = {
+      helium: { name: 'Helium (He)', rho0: 0.169, isHotAir: false },
+      hydrogen: { name: 'Vodík (H₂)', rho0: 0.085, isHotAir: false },
+      hotair: { name: 'Horký vzduch (+90 K)', rho0: RHO_A0 * (T0 / (T0 + 90)), isHotAir: true },
+    };
+
+    // České formátování čísel s desetinnou čárkou
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * 3. FYZIKÁLNÍ MODEL MEZINÁRODNÍ STANDARDNÍ ATMOSFÉRY (ISA)
+     * Vrací T [K], tempC [°C], pPa [Pa], pHpa [hPa], rho [kg/m^3] a název vrstvy atmosféry pro výšku hKm [km]
+     */
+    function getISA(hKm) {
+      const h = Math.max(0, hKm);
+      let T, pPa, layerName;
+
+      // Předpočítané hodnoty na rozhraních 11 km, 20 km a 32 km pro dokonalou spojitost
+      const T11 = 216.65;
+      const p11 = PA0 * Math.pow(T11 / T0, G / (R_AIR * 0.0065)); // ~ 22632 Pa
+      const p20 = p11 * Math.exp((-G * 9000) / (R_AIR * T11));      // ~ 5474,9 Pa
+      const T32 = 228.65;
+      const p32 = p20 * Math.pow(T32 / T11, -G / (R_AIR * 0.001));  // ~ 868,0 Pa
+
+      if (h <= 11.0) {
+        // Troposféra (0–11 km, teplotní gradient L = -6,5 K/km)
+        T = T0 - 6.5 * h;
+        pPa = PA0 * Math.pow(T / T0, G / (R_AIR * 0.0065));
+        layerName = h < 10.5 ? 'Troposféra' : 'Tropopauza';
+      } else if (h <= 20.0) {
+        // Spodní stratosféra (11–20 km, izotermická T = -56,5 °C = 216,65 K)
+        T = T11;
+        pPa = p11 * Math.exp((-G * (h - 11.0) * 1000) / (R_AIR * T11));
+        layerName = 'Spodní stratosféra';
+      } else if (h <= 32.0) {
+        // Horní stratosféra (20–32 km, teplotní gradient L = +1,0 K/km)
+        T = T11 + 1.0 * (h - 20.0);
+        pPa = p20 * Math.pow(T / T11, -G / (R_AIR * 0.001));
+        layerName = 'Horní stratosféra';
+      } else {
+        // Horní stratosféra nad 32 km (teplotní gradient L = +2,8 K/km)
+        T = T32 + 2.8 * (h - 32.0);
+        pPa = p32 * Math.pow(T / T32, -G / (R_AIR * 0.0028));
+        layerName = 'Horní stratosféra';
+      }
+
+      const rho = pPa / (R_AIR * T);
+      return {
+        T,
+        tempC: T - 273.15,
+        pPa,
+        pHpa: pPa / 100,
+        pPct: (pPa / PA0) * 100,
+        rho,
+        layerName,
+      };
+    }
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      mission: 'm1',
+      gas: 'helium',    // 'helium' | 'hydrogen' | 'hotair'
+      v0: 3.30,         // počáteční objem plynu u země [m^3] (0,5..15,0)
+      mass: 2.8,        // hmotnost sondy a prázdného obalu [kg] (0,5..8,0)
+      rMax: 3.5,        // kritický poloměr prasknutí [m] (1,5..5,0)
+
+      // Kinematický stav letu
+      altM: 0.0,        // nadmořská výška h [m]
+      velMs: 0.0,       // svislá rychlost v [m/s] (+ nahoru, - dolů)
+      simTime: 0.0,     // čas od vypuštění [s]
+      status: 'idle',   // 'idle' | 'ascending' | 'descending' | 'paused' | 'landed'
+      pausedFrom: null,
+      timeScale: 100,   // zrychlení času (1×, 25×, 100×, 300×)
+
+      burstHappened: false,
+      burstAltKm: null,
+      burstFlashTimer: 0,
+      equilibriumReached: false,
+
+      // Vizuální vrstvy
+      showVectors: true,
+      showR0: true,
+      stars: [],
+
+      // Grafy
+      chartTab: 'profile', // 'profile' | 'timeSeries'
+      flightHistory: [],
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      atmosphereCanvas: document.getElementById('atmosphereCanvas'),
+      stratoChart: document.getElementById('stratoChart'),
+
+      btnToggleTheory: document.getElementById('btnToggleTheory'),
+      btnCloseTheory: document.getElementById('btnCloseTheory'),
+      theoryDrawer: document.getElementById('theoryDrawer'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      chkShowVectors: document.getElementById('chkShowVectors'),
+      chkShowR0: document.getElementById('chkShowR0'),
+
+      flightPhaseBadge: document.getElementById('flightPhaseBadge'),
+      flightPhaseDot: document.getElementById('flightPhaseDot'),
+      flightPhaseText: document.getElementById('flightPhaseText'),
+
+      eventAlertBanner: document.getElementById('eventAlertBanner'),
+      eventIcon: document.getElementById('eventIcon'),
+      eventTitle: document.getElementById('eventTitle'),
+      eventDesc: document.getElementById('eventDesc'),
+      btnCloseEvent: document.getElementById('btnCloseEvent'),
+
+      btnLaunch: document.getElementById('btnLaunch'),
+      btnPause: document.getElementById('btnPause'),
+      btnReset: document.getElementById('btnReset'),
+
+      lblSimTime: document.getElementById('lblSimTime'),
+      selectGas: document.getElementById('selectGas'),
+      lblGasMass: document.getElementById('lblGasMass'),
+
+      sliderV0: document.getElementById('sliderV0'),
+      inputV0: document.getElementById('inputV0'),
+      lblR0: document.getElementById('lblR0'),
+
+      sliderMass: document.getElementById('sliderMass'),
+      inputMass: document.getElementById('inputMass'),
+      lblA0: document.getElementById('lblA0'),
+
+      sliderRmax: document.getElementById('sliderRmax'),
+      inputRmax: document.getElementById('inputRmax'),
+      rMaxControlGroup: document.getElementById('rMaxControlGroup'),
+      rMaxHotAirNote: document.getElementById('rMaxHotAirNote'),
+      lblVmax: document.getElementById('lblVmax'),
+
+      chartTitle: document.getElementById('chartTitle'),
+      chartSubtitle: document.getElementById('chartSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Výpočet okamžitých fyzikálních veličin balonu ve výšce altM [m]
+     */
+    function computeBalloonState(
+      altM = state.altM,
+      velMs = state.velMs,
+      gasKey = state.gas,
+      v0 = state.v0,
+      mass = state.mass,
+      rMax = state.rMax,
+      isBurst = state.burstHappened
+    ) {
+      const hKm = Math.max(0, altM / 1000);
+      const isa = getISA(hKm);
+      const spec = GAS_SPECS[gasKey];
+
+      const r0 = Math.cbrt((3 * v0) / (4 * Math.PI));
+      const vMax = (4 / 3) * Math.PI * Math.pow(rMax, 3);
+
+      let volM3, radiusM, fVzN, fGn, gasMassKg;
+
+      if (isBurst) {
+        // Po prasknutí balonu klesá pouze sonda na otevřeném padáku (poloměr 0,8 m, Cd = 1,4)
+        volM3 = 0;
+        radiusM = 0.8;
+        gasMassKg = 0;
+        fVzN = 0;
+        fGn = mass * G;
+      } else if (spec.isHotAir) {
+        // Horkovzdušný balon s pevným objemem V(h) = V0 a vnitřní teplotou T(h) + 90 K
+        volM3 = v0;
+        radiusM = r0;
+        const rhoHot = isa.rho * (isa.T / (isa.T + 90));
+        gasMassKg = rhoHot * v0;
+        fVzN = isa.rho * v0 * G;
+        fGn = (mass + gasMassKg) * G;
+      } else {
+        // Elastický uzavřený balon (Helium / Vodík): V(h) = V0 * (rho_a0 / rho_a(h))
+        volM3 = v0 * (RHO_A0 / isa.rho);
+        radiusM = Math.cbrt((3 * volM3) / (4 * Math.PI));
+        gasMassKg = spec.rho0 * v0;
+        fVzN = isa.rho * volM3 * G; // = RHO_A0 * v0 * G (konstantní až do prasknutí)
+        fGn = (mass + gasMassKg) * G;
+      }
+
+      // Aerodynamický odpor vzduchu F_odp = 0,5 * Cd * rho_a(h) * pi * R^2 * v * |v|
+      const cd = isBurst ? 1.4 : 0.47;
+      const areaM2 = Math.PI * radiusM * radiusM;
+      const dragForceSigned = 0.5 * cd * isa.rho * areaM2 * velMs * Math.abs(velMs);
+
+      const totalMassKg = mass + gasMassKg;
+      const netForceN = fVzN - fGn - dragForceSigned;
+      const accelMs2 = netForceN / totalMassKg;
+
+      const strainPct = spec.isHotAir ? 0 : Math.min(100, (radiusM / rMax) * 100);
+
+      return {
+        hKm,
+        isa,
+        spec,
+        r0,
+        vMax,
+        volM3,
+        radiusM,
+        gasMassKg,
+        totalMassKg,
+        fVzN,
+        fGn,
+        dragForceSigned,
+        netForceN,
+        accelMs2,
+        strainPct,
+      };
+    }
+
+    /**
+     * Výpočet teoretické výšky prasknutí (pro He/H2) nebo rovnovážné výšky (pro horký vzduch)
+     */
+    function findCharacteristicAltitudeKm(gasKey, v0, mass, rMax) {
+      const spec = GAS_SPECS[gasKey];
+      if (!spec.isHotAir) {
+        const vMax = (4 / 3) * Math.PI * Math.pow(rMax, 3);
+        if (v0 >= vMax) return 0.0;
+        // Bisekce v intervalu 0 až 55 km pro nalezení výšky, kde V(h) = V_max
+        let lo = 0, hi = 55;
+        for (let i = 0; i < 40; i++) {
+          const mid = 0.5 * (lo + hi);
+          const vMid = v0 * (RHO_A0 / getISA(mid).rho);
+          if (vMid < vMax) lo = mid;
+          else hi = mid;
+        }
+        return 0.5 * (lo + hi);
+      } else {
+        // Rovnovážná výška horkovzdušného balonu, kde F_vz(h) = F_G(h)
+        const fVz0 = RHO_A0 * v0 * G;
+        const fG0 = (mass + spec.rho0 * v0) * G;
+        if (fVz0 <= fG0) return 0.0;
+        let lo = 0, hi = 45;
+        for (let i = 0; i < 40; i++) {
+          const mid = 0.5 * (lo + hi);
+          const isa = getISA(mid);
+          const rhoHot = isa.rho * (isa.T / (isa.T + 90));
+          const net = (isa.rho - rhoHot) * v0 * G - mass * G;
+          if (net > 0) lo = mid;
+          else hi = mid;
+        }
+        return 0.5 * (lo + hi);
+      }
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initStars();
+      bindControls();
+      initChart();
+      applyMission('m1');
+      updateCalcA();
+      updateCalcB();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function initStars() {
+      state.stars = [];
+      for (let i = 0; i < 55; i++) {
+        state.stars.push({
+          xFrac: Math.random(),
+          yFrac: Math.random() * 0.55,
+          r: 0.7 + Math.random() * 1.4,
+          alpha: 0.35 + Math.random() * 0.65,
+        });
+      }
+    }
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val.toFixed(digits);
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val.toFixed(digits);
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Teoretický přehled
+      dom.btnToggleTheory.addEventListener('click', () => {
+        dom.theoryDrawer.classList.toggle('hidden');
+        renderMathIn(dom.theoryDrawer);
+      });
+      dom.btnCloseTheory.addEventListener('click', () => dom.theoryDrawer.classList.add('hidden'));
+
+      // 3 badatelské mise
+      dom.btnMission1.addEventListener('click', () => applyMission('m1'));
+      dom.btnMission2.addEventListener('click', () => applyMission('m2'));
+      dom.btnMission3.addEventListener('click', () => applyMission('m3'));
+
+      // Přepínače vrstev na plátně
+      dom.chkShowVectors.addEventListener('change', () => {
+        state.showVectors = dom.chkShowVectors.checked;
+        renderAtmosphereCanvas();
+      });
+      dom.chkShowR0.addEventListener('change', () => {
+        state.showR0 = dom.chkShowR0.checked;
+        renderAtmosphereCanvas();
+      });
+
+      // Ovládací tlačítka letu
+      dom.btnLaunch.addEventListener('click', launchBalloon);
+      dom.btnPause.addEventListener('click', togglePause);
+      dom.btnReset.addEventListener('click', resetSimulation);
+      dom.btnCloseEvent.addEventListener('click', () => dom.eventAlertBanner.classList.add('hidden'));
+
+      // Zrychlení času (1×, 25×, 100×, 300×)
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            b.className = 'speed-btn px-2 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white';
+          });
+          btn.className = 'speed-btn px-2 py-1 rounded-lg text-xs font-mono font-bold bg-[#1d4ed8] text-white';
+          state.timeScale = parseFloat(btn.dataset.speed);
+        });
+      });
+
+      // Výběr nosného plynu
+      dom.selectGas.addEventListener('change', () => {
+        state.gas = dom.selectGas.value;
+        updateGasModeUI();
+        resetSimulation();
+      });
+
+      // Posuvníky parametrů
+      bindSliderPair(dom.sliderV0, dom.inputV0, 0.5, 15.0, 2, (val) => {
+        state.v0 = val;
+        resetSimulation();
+      });
+      bindSliderPair(dom.sliderMass, dom.inputMass, 0.5, 8.0, 1, (val) => {
+        state.mass = val;
+        resetSimulation();
+      });
+      bindSliderPair(dom.sliderRmax, dom.inputRmax, 1.5, 5.0, 1, (val) => {
+        state.rMax = val;
+        resetSimulation();
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#1d4ed8] text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        renderAtmosphereCanvas();
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function updateGasModeUI() {
+      const isHotAir = state.gas === 'hotair';
+      dom.sliderRmax.disabled = isHotAir;
+      dom.inputRmax.disabled = isHotAir;
+      dom.rMaxControlGroup.classList.toggle('opacity-55', isHotAir);
+      dom.rMaxHotAirNote.classList.toggle('hidden', !isHotAir);
+    }
+
+    /**
+     * Aplikace 3 klikacích badatelských misí
+     */
+    function applyMission(id) {
+      state.mission = id;
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((btn) => {
+        btn.className = 'mission-btn text-left p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all';
+      });
+
+      if (id === 'm1') {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-[#1d4ed8] bg-blue-50/70 transition-all shadow-2xs';
+        state.gas = 'helium';
+        state.v0 = 3.30;
+        state.mass = 2.8;
+        state.rMax = 3.5;
+      } else if (id === 'm2') {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-amber-500 bg-amber-50/70 transition-all shadow-2xs';
+        state.gas = 'hotair';
+        state.v0 = 9.50;
+        state.mass = 2.0;
+        state.rMax = 3.5;
+      } else if (id === 'm3') {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-[#dc2626] bg-rose-50/70 transition-all shadow-2xs';
+        state.gas = 'helium';
+        state.v0 = 3.50;
+        state.mass = 4.5;
+        state.rMax = 3.5;
+      }
+
+      syncInputsFromState();
+      updateGasModeUI();
+      resetSimulation();
+    }
+
+    function syncInputsFromState() {
+      dom.selectGas.value = state.gas;
+      dom.sliderV0.value = state.v0.toFixed(2);
+      dom.inputV0.value = state.v0.toFixed(2);
+      dom.sliderMass.value = state.mass.toFixed(1);
+      dom.inputMass.value = state.mass.toFixed(1);
+      dom.sliderRmax.value = state.rMax.toFixed(1);
+      dom.inputRmax.value = state.rMax.toFixed(1);
+    }
+
+    /**
+     * Reset simulace na startovací plochu v h = 0 km
+     */
+    function resetSimulation() {
+      state.altM = 0.0;
+      state.velMs = 0.0;
+      state.simTime = 0.0;
+      state.status = 'idle';
+      state.pausedFrom = null;
+      state.burstHappened = false;
+      state.burstAltKm = null;
+      state.burstFlashTimer = 0;
+      state.equilibriumReached = false;
+
+      dom.btnPause.disabled = true;
+      dom.btnPause.textContent = '⏸ Pauza';
+      dom.eventAlertBanner.classList.add('hidden');
+
+      state.flightHistory = [{ tMin: 0, hKm: 0 }];
+
+      setFlightBadge('idle');
+      updateParameterLabels();
+      renderAtmosphereCanvas();
+      updateChart();
+    }
+
+    function setFlightBadge(mode) {
+      if (mode === 'idle') {
+        dom.flightPhaseBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-slate-900/85 border-slate-600 text-white';
+        dom.flightPhaseDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        dom.flightPhaseText.textContent = `NA STARTU (h = ${fmt(state.altM / 1000, 2)} km)`;
+      } else if (mode === 'ascending') {
+        dom.flightPhaseBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-blue-950/90 border-blue-400 text-blue-100';
+        dom.flightPhaseDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+        dom.flightPhaseText.textContent = `STOUPÁNÍ (h = ${fmt(state.altM / 1000, 2)} km | v = +${fmt(state.velMs, 1)} m/s)`;
+      } else if (mode === 'descending') {
+        dom.flightPhaseBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-amber-950/90 border-amber-400 text-amber-100';
+        dom.flightPhaseDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+        dom.flightPhaseText.textContent = `SESTUP NA PADÁKU (h = ${fmt(state.altM / 1000, 2)} km | v = ${fmt(state.velMs, 1)} m/s)`;
+      } else if (mode === 'landed') {
+        dom.flightPhaseBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-emerald-950/90 border-emerald-400 text-emerald-100';
+        dom.flightPhaseDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        dom.flightPhaseText.textContent = 'SONDA PŘISTÁLA NA ZEMI (h = 0,00 km)';
+      }
+    }
+
+    function launchBalloon() {
+      if (state.status === 'landed') {
+        resetSimulation();
+      }
+      if (state.status === 'ascending' || state.status === 'descending') return;
+
+      const phys0 = computeBalloonState(0, 0);
+      if (state.altM <= 0.01 && phys0.fVzN <= phys0.fGn) {
+        showEventBanner(
+          'warning',
+          'BALON SE NEODLEPÍ OD ZEMĚ (Fvz ≤ FG)',
+          `Vztlaková síla u země (${fmt(phys0.fVzN, 1)} N) je menší nebo rovna tíhové síle (${fmt(phys0.fGn, 1)} N). Zvětši počáteční objem V₀ nebo sniž hmotnost sondy!`
+        );
+        return;
+      }
+
+      state.status = state.burstHappened ? 'descending' : 'ascending';
+      dom.btnPause.disabled = false;
+      dom.btnPause.textContent = '⏸ Pauza';
+      dom.eventAlertBanner.classList.add('hidden');
+    }
+
+    function togglePause() {
+      if (state.status === 'paused') {
+        state.status = state.pausedFrom;
+        dom.btnPause.textContent = '⏸ Pauza';
+      } else if (state.status === 'ascending' || state.status === 'descending') {
+        state.pausedFrom = state.status;
+        state.status = 'paused';
+        dom.btnPause.textContent = '▶ Pokračovat';
+      }
+    }
+
+    function showEventBanner(type, title, desc) {
+      dom.eventAlertBanner.classList.remove('hidden');
+      if (type === 'burst') {
+        dom.eventAlertBanner.className =
+          'absolute bottom-3 left-3 max-w-sm rounded-2xl shadow-xl border-2 border-[#dc2626] bg-rose-50/95 text-rose-950 px-3.5 py-2.5 backdrop-blur-md z-10';
+        dom.eventIcon.className = 'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-extrabold text-base bg-[#dc2626] text-white';
+        dom.eventIcon.textContent = '💥';
+      } else if (type === 'equilibrium') {
+        dom.eventAlertBanner.className =
+          'absolute bottom-3 left-3 max-w-sm rounded-2xl shadow-xl border-2 border-[#1d4ed8] bg-blue-50/95 text-blue-950 px-3.5 py-2.5 backdrop-blur-md z-10';
+        dom.eventIcon.className = 'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-extrabold text-base bg-[#1d4ed8] text-white';
+        dom.eventIcon.textContent = '⚖';
+      } else if (type === 'landed') {
+        dom.eventAlertBanner.className =
+          'absolute bottom-3 left-3 max-w-sm rounded-2xl shadow-xl border-2 border-[#059669] bg-emerald-50/95 text-emerald-950 px-3.5 py-2.5 backdrop-blur-md z-10';
+        dom.eventIcon.className = 'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-extrabold text-base bg-[#059669] text-white';
+        dom.eventIcon.textContent = '✓';
+      } else {
+        dom.eventAlertBanner.className =
+          'absolute bottom-3 left-3 max-w-sm rounded-2xl shadow-xl border-2 border-amber-500 bg-amber-50/95 text-amber-950 px-3.5 py-2.5 backdrop-blur-md z-10';
+        dom.eventIcon.className = 'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-extrabold text-base bg-amber-500 text-white';
+        dom.eventIcon.textContent = '!';
+      }
+      dom.eventTitle.textContent = title;
+      dom.eventDesc.textContent = desc;
+    }
+
+    function updateParameterLabels() {
+      const phys0 = computeBalloonState(0, 0);
+      dom.lblGasMass.textContent = `${fmt(phys0.gasMassKg, 2)} kg`;
+      dom.lblR0.textContent = `${fmt(phys0.r0, 3)} m`;
+      dom.lblVmax.textContent = `${fmt(phys0.vMax, 2)} m³`;
+
+      const a0 = phys0.accelMs2;
+      dom.lblA0.textContent = `${a0 >= 0 ? '+' : ''}${fmt(a0, 2)} m/s²`;
+      dom.lblA0.className = a0 > 0 ? 'text-emerald-700 font-bold' : 'text-[#dc2626] font-bold';
+
+      const mins = Math.floor(state.simTime / 60);
+      const secs = Math.floor(state.simTime % 60);
+      dom.lblSimTime.textContent = `${mins} min ${secs.toString().padStart(2, '0')} s`;
+    }
+
+    /**
+     * Numerická integrace pohybu balonu a sondy v čase (sub-krokování pro stabilitu i při 300×)
+     */
+    function stepFlightPhysics(simDt) {
+      const maxStep = 0.25; // max krok integrace 0,25 s
+      const steps = Math.max(1, Math.ceil(simDt / maxStep));
+      const dt = simDt / steps;
+
+      for (let i = 0; i < steps; i++) {
+        if (state.status !== 'ascending' && state.status !== 'descending') break;
+
+        const p = computeBalloonState(state.altM, state.velMs);
+
+        // Kontrola dosažení kritického poloměru prasknutí R(h) >= R_max (pro He a H2)
+        if (!state.burstHappened && !p.spec.isHotAir && p.radiusM >= state.rMax) {
+          state.burstHappened = true;
+          state.burstAltKm = state.altM / 1000;
+          state.burstFlashTimer = 0.75;
+          state.status = 'descending';
+          showEventBanner(
+            'burst',
+            `PRASKNUTÍ BALONU VE VÝŠCE ${fmt(state.burstAltKm, 2)} km!`,
+            `Poloměr dosáhl kritické meze R_max = ${fmt(state.rMax, 1)} m (tlak ${fmt(p.isa.pHpa, 1)} hPa). Sonda otevírá padák a klesá zpět k Zemi.`
+          );
+        }
+
+        // Kontrola rovnovážné výšky u horkovzdušného balonu s pevným objemem
+        if (
+          !state.burstHappened &&
+          p.spec.isHotAir &&
+          !state.equilibriumReached &&
+          state.altM > 200 &&
+          Math.abs(state.velMs) < 0.15 &&
+          Math.abs(p.fVzN - p.fGn) < 0.25
+        ) {
+          state.equilibriumReached = true;
+          showEventBanner(
+            'equilibrium',
+            `ROVNOVÁŽNÁ VÝŠKA VZNÁŠENÍ (${fmt(state.altM / 1000, 2)} km)`,
+            `Vztlaková síla klesla na hodnotu tíhové síly (Fvz = FG = ${fmt(p.fGn, 1)} N). Horkovzdušný balon se ustálil a vznáší se!`
+          );
+        }
+
+        state.velMs += p.accelMs2 * dt;
+        state.altM += state.velMs * dt;
+        state.simTime += dt;
+
+        // Kontrola přistání na Zemi
+        if (state.altM <= 0) {
+          state.altM = 0;
+          state.velMs = 0;
+          state.status = 'landed';
+          dom.btnPause.disabled = true;
+          setFlightBadge('landed');
+          showEventBanner(
+            'landed',
+            'SONDA BEZPEČNĚ PŘISTÁLA NA ZEMI',
+            `Celková doba letu: ${Math.floor(state.simTime / 60)} min ${Math.floor(state.simTime % 60)} s.`
+          );
+          break;
+        }
+      }
+
+      if (state.status === 'ascending' || state.status === 'descending') {
+        setFlightBadge(state.status);
+      }
+
+      // Záznam bodu do časového grafu h(t)
+      const lastPt = state.flightHistory[state.flightHistory.length - 1];
+      const currTMin = Number((state.simTime / 60).toFixed(2));
+      if (!lastPt || currTMin - lastPt.tMin >= 0.15 || state.status === 'landed') {
+        state.flightHistory.push({
+          tMin: currTMin,
+          hKm: Number((state.altM / 1000).toFixed(2)),
+        });
+      }
+
+      updateParameterLabels();
+    }
+
+    /**
+     * 60 FPS animační smyčka
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.burstFlashTimer > 0) {
+        state.burstFlashTimer = Math.max(0, state.burstFlashTimer - rawDt);
+      }
+
+      if (state.status === 'ascending' || state.status === 'descending') {
+        stepFlightPhysics(rawDt * state.timeScale);
+        updateChart();
+      }
+
+      renderAtmosphereCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ VÝŠKOVÉHO PROFILU ATMOSFÉRY (0–36 km), BALONU, SONDY A PŘÍSTROJOVÉHO PANELU NA CANVAS
+     */
+    function renderAtmosphereCanvas() {
+      const canvas = dom.atmosphereCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+      const phys = computeBalloonState();
+
+      // Rezervujeme pravý sloupec plátna (182 px) pro přehledný přístrojový panel
+      const hudW = Math.min(188, Math.max(158, width * 0.28));
+      const skyW = width - hudW;
+
+      const groundY = height - 38;
+      const topSkyY = 20;
+      const skySpanPx = groundY - topSkyY;
+      const altToPxY = (hKm) => groundY - (Math.min(MAX_ALT_KM, Math.max(0, hKm)) / MAX_ALT_KM) * skySpanPx;
+
+      // 1. Plynulý barevný přechod atmosféry (0–11 km modrá troposféra, 11 km tropopauza, 20–36 km tmavá hvězdná stratosféra)
+      const skyGrad = ctx.createLinearGradient(0, groundY, 0, topSkyY);
+      skyGrad.addColorStop(0.0, '#38bdf8');       // 0 km - jasně modrá troposféra
+      skyGrad.addColorStop(11 / 36, '#0284c7');   // 11 km - tropopauza
+      skyGrad.addColorStop(20 / 36, '#1e1b4b');   // 20 km - soumračná spodní stratosféra
+      skyGrad.addColorStop(1.0, '#020617');       // 36 km - tmavá hvězdná horní stratosféra
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, skyW, groundY);
+
+      // Hvězdy v horní stratosféře (nad 18 km)
+      ctx.save();
+      state.stars.forEach((st) => {
+        const sx = st.xFrac * skyW;
+        const sy = st.yFrac * groundY;
+        ctx.fillStyle = `rgba(255, 255, 255, ${st.alpha})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // Hranice tropopauzy (11 km) a spodní/horní stratosféry (20 km)
+      drawAtmosphereBoundary(ctx, 48, skyW - 12, altToPxY(11), 'Tropopauza (11 km)');
+      drawAtmosphereBoundary(ctx, 48, skyW - 12, altToPxY(20), 'Horní stratosféra (20 km)');
+
+      // 2. Zakřivený obzor Země dole (0 km)
+      ctx.save();
+      ctx.fillStyle = '#065f46';
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.quadraticCurveTo(skyW * 0.5, groundY - 12, skyW, groundY);
+      ctx.lineTo(skyW, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tenká modrá záře atmosféry nad obzorem
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.quadraticCurveTo(skyW * 0.5, groundY - 12, skyW, groundY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Výšková stupnice vlevo po 5 km (0 km až 35 km)
+      drawAltitudeScale(ctx, 44, topSkyY, groundY, phys.hKm);
+
+      // 4. Vykreslení balonu (nebo padáku po prasknutí) a zavěšené meteorologické sondy
+      const balloonX = skyW * 0.52;
+      const sondeY = altToPxY(phys.hKm) - 14;
+
+      // Vizuální poloměr balonu v pixelech úměrný skutečnému poměru R(h)/R0
+      const baseR0Px = 22;
+      const visualR = baseR0Px * (phys.radiusM / phys.r0);
+      const visualR0 = baseR0Px;
+      const balloonCenterY = sondeY - 34 - visualR;
+
+      if (!state.burstHappened) {
+        // Volitelný čárkovaný obrys počátečního poloměru R0 pro srovnání rozpínání
+        if (state.showR0 && Math.abs(visualR - visualR0) > 1.5) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(balloonX, balloonCenterY, visualR0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Poloprůhledný meteorologický balon (červená záře při blížícím se R_max)
+        drawMeteorologicalBalloon(
+          ctx,
+          balloonX,
+          balloonCenterY,
+          visualR,
+          phys.strainPct,
+          phys.spec.isHotAir
+        );
+
+        // Závěsné lanko mezi balonem a sondou
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(balloonX, balloonCenterY + visualR);
+        ctx.lineTo(balloonX, sondeY - 10);
+        ctx.stroke();
+      } else {
+        // Efekt prasknutí balonu (cáry latexu při záblesku) a rozvinutý záchranný padák
+        if (state.burstFlashTimer > 0) {
+          drawBurstExplosion(ctx, balloonX, sondeY - 52, state.burstFlashTimer / 0.75);
+        }
+        drawRecoveryParachute(ctx, balloonX, sondeY - 46, sondeY - 10);
+      }
+
+      // Zavěšená meteorologická sonda s blikajícím majákem
+      drawRadiosonde(ctx, balloonX, sondeY);
+
+      // 5. Přepínatelné vektory sil (zelený F_vz nahoru, červený F_G dolů, oranžový F_odp)
+      if (state.showVectors) {
+        const vecOriginY = state.burstHappened ? sondeY : balloonCenterY;
+        const vecOffsetX = state.burstHappened ? 24 : visualR + 18;
+        drawForceVectors(ctx, balloonX + vecOffsetX, vecOriginY, phys);
+      }
+
+      // 6. Přehledný přístrojový panel přímo na pravé straně plátna
+      drawRightInstrumentPanel(ctx, skyW, 0, hudW, height, phys);
+    }
+
+    function drawAtmosphereBoundary(ctx, x1, x2, y, label) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.28)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y);
+      ctx.lineTo(x2, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.75)';
+      ctx.font = '600 10px system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(label, x2, y - 4);
+      ctx.restore();
+    }
+
+    function drawAltitudeScale(ctx, x, topY, groundY, currHKm) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x, groundY);
+      ctx.lineTo(x, topY);
+      ctx.stroke();
+
+      ctx.font = '600 10px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      for (let km = 0; km <= 35; km += 5) {
+        const py = groundY - (km / MAX_ALT_KM) * (groundY - topY);
+        ctx.beginPath();
+        ctx.moveTo(x - 6, py);
+        ctx.lineTo(x, py);
+        ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(`${km}km`, x - 8, py + 3.5);
+      }
+
+      // Aktuální ukazatel výšky na stupnici
+      const currPy = groundY - (Math.min(MAX_ALT_KM, currHKm) / MAX_ALT_KM) * (groundY - topY);
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(x, currPy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMeteorologicalBalloon(ctx, cx, cy, r, strainPct, isHotAir) {
+      ctx.save();
+      // Barevný nádech podle napětí latexového obalu (při > 85 % přechází do červeného varování)
+      const danger = !isHotAir && strainPct > 85;
+      const grad = ctx.createRadialGradient(cx - r * 0.28, cy - r * 0.28, r * 0.1, cx, cy, r);
+
+      if (isHotAir) {
+        grad.addColorStop(0, 'rgba(253, 186, 116, 0.90)');
+        grad.addColorStop(1, 'rgba(217, 119, 6, 0.72)');
+      } else if (danger) {
+        grad.addColorStop(0, 'rgba(254, 202, 202, 0.88)');
+        grad.addColorStop(1, 'rgba(220, 38, 38, 0.65)');
+      } else {
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.86)');
+        grad.addColorStop(1, 'rgba(147, 197, 253, 0.55)');
+      }
+
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = danger ? '#dc2626' : '#ffffff';
+      ctx.lineWidth = danger ? 2.5 : 1.8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Hrdlo balonu dole
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(cx - 3, cy + r - 1, 6, 5);
+      ctx.restore();
+    }
+
+    function drawBurstExplosion(ctx, cx, cy, intensity) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(254, 202, 202, ${intensity})`;
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < 12; i++) {
+        const ang = (i * Math.PI) / 6;
+        const r1 = (1 - intensity) * 24 + 8;
+        const r2 = r1 + 22;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+        ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawRecoveryParachute(ctx, cx, canopyY, sondeTopY) {
+      ctx.save();
+      const r = 24;
+      // Kopule záchranného padáku (oranžovo-bílá)
+      ctx.fillStyle = '#f97316';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, canopyY, r, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Šňůry padáku k sondě
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.2;
+      [-r, -r * 0.4, r * 0.4, r].forEach((dx) => {
+        ctx.beginPath();
+        ctx.moveTo(cx + dx, canopyY);
+        ctx.lineTo(cx, sondeTopY);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function drawRadiosonde(ctx, cx, cy) {
+      ctx.save();
+      // Polystyrenová skříňka meteorologické sondy
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - 8, cy - 10, 16, 14, 2.5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Anténa dolů
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + 4);
+      ctx.lineTo(cx, cy + 14);
+      ctx.stroke();
+
+      // Blikající červený maják sondy
+      const blink = Math.sin(performance.now() * 0.008) > 0;
+      ctx.fillStyle = blink ? '#ef4444' : '#7f1d1d';
+      ctx.beginPath();
+      ctx.arc(cx + 4, cy - 6, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /**
+     * Vykreslení vektorů sil: zelený F_vz nahoru, červený F_G dolů, oranžový odpor vzduchu F_odp
+     */
+    function drawForceVectors(ctx, x, y, phys) {
+      const maxRef = Math.max(phys.fVzN, phys.fGn, 45);
+      const scale = 54 / maxRef;
+
+      // 1. Zelený vztlak F_vz nahoru
+      if (phys.fVzN > 0.1) {
+        const lenUp = Math.max(18, phys.fVzN * scale);
+        drawArrow(ctx, x, y, x, y - lenUp, '#059669', 2.8);
+        drawHudPill(ctx, x + 46, y - lenUp, `Fvz=${fmt(phys.fVzN, 1)}N`, '#ecfdf5', '#065f46');
+      }
+
+      // 2. Červená tíhová síla F_G dolů
+      const lenDown = Math.max(18, phys.fGn * scale);
+      drawArrow(ctx, x, y, x, y + lenDown, '#dc2626', 2.8);
+      drawHudPill(ctx, x + 46, y + lenDown, `FG=${fmt(phys.fGn, 1)}N`, '#fef2f2', '#991b1b');
+
+      // 3. Oranžový odpor vzduchu F_odp (proti směru rychlosti)
+      if (Math.abs(phys.dragForceSigned) > 0.15) {
+        const dragLen = Math.min(44, Math.max(12, Math.abs(phys.dragForceSigned) * scale));
+        const dirY = phys.dragForceSigned > 0 ? 1 : -1; // při stoupání (v > 0) míří odpor dolů (+1)
+        drawArrow(ctx, x + 12, y, x + 12, y + dirY * dragLen, '#f59e0b', 2.4);
+        drawHudPill(ctx, x + 56, y + dirY * dragLen * 0.5, `Fodp=${fmt(Math.abs(phys.dragForceSigned), 1)}N`, '#fffbeb', '#92400e');
+      }
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 4) return;
+      const headLen = 7.5;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawHudPill(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px ui-monospace, monospace';
+      const w = ctx.measureText(text).width + 8;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * Přehledný přístrojový panel přímo na pravé straně plátna
+     */
+    function drawRightInstrumentPanel(ctx, x, y, w, h, phys) {
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+
+      const pad = 10;
+      const cardW = w - pad * 2;
+      let curY = 12;
+
+      const drawCard = (title, mainVal, subVal, accentColor, cardH = 68) => {
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(x + pad, curY, cardW, cardH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 9.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(title.toUpperCase(), x + pad + 9, curY + 15);
+
+        ctx.fillStyle = accentColor;
+        ctx.font = '800 13.5px ui-monospace, monospace';
+        ctx.fillText(mainVal, x + pad + 9, curY + 34);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '500 10px ui-monospace, monospace';
+        ctx.fillText(subVal, x + pad + 9, curY + 51);
+
+        curY += cardH + 9;
+      };
+
+      // 1. Výškoměr
+      drawCard(
+        'Výškoměr',
+        `${fmt(phys.hKm, 2)} km`,
+        `${Math.round(state.altM).toLocaleString('cs-CZ')} m • ${phys.isa.layerName}`,
+        '#38bdf8',
+        66
+      );
+
+      // 2. Barometr
+      drawCard(
+        'Barometr pa(h)',
+        `${fmt(phys.isa.pHpa, 1)} hPa`,
+        `${fmt(phys.isa.pPct, 1)} % přízemního tlaku`,
+        '#a5b4fc',
+        66
+      );
+
+      // 3. Teploměr a hustota vzduchu
+      drawCard(
+        'Teploměr a hustota',
+        `${fmt(phys.isa.tempC, 1)} °C`,
+        `ρa = ${fmt(phys.isa.rho, 4)} kg/m³`,
+        '#fde047',
+        66
+      );
+
+      // 4. Ukazatel poloměru balonu R(h) / R_max s barevným pruhem napětí obalu
+      const radCardH = 86;
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#334155';
+      ctx.beginPath();
+      ctx.roundRect(x + pad, curY, cardW, radCardH, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 9.5px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(state.burstHappened ? 'ZÁCHRANNÝ PADÁK' : 'POLOMĚR R(h) / Rmax', x + pad + 9, curY + 15);
+
+      const radMain = state.burstHappened
+        ? 'R = 0,80 m (padák)'
+        : phys.spec.isHotAir
+        ? `${fmt(phys.radiusM, 2)} m (pevný)`
+        : `${fmt(phys.radiusM, 2)} / ${fmt(state.rMax, 1)} m`;
+
+      ctx.fillStyle = phys.strainPct > 85 && !state.burstHappened ? '#fb7185' : '#34d399';
+      ctx.font = '800 12.5px ui-monospace, monospace';
+      ctx.fillText(radMain, x + pad + 9, curY + 34);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '500 10px ui-monospace, monospace';
+      ctx.fillText(
+        state.burstHappened
+          ? `Praskl v ${fmt(state.burstAltKm, 2)} km`
+          : phys.spec.isHotAir
+          ? `Objem V₀ = ${fmt(state.v0, 2)} m³`
+          : `Objem V = ${fmt(phys.volM3, 1)} m³`,
+        x + pad + 9,
+        curY + 50
+      );
+
+      // Barevný pruh napětí obalu
+      const barX = x + pad + 9;
+      const barY = curY + 61;
+      const barW = cardW - 18;
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW, 8, 4);
+      ctx.fill();
+
+      if (!state.burstHappened && !phys.spec.isHotAir) {
+        const fillFrac = Math.min(1, phys.strainPct / 100);
+        ctx.fillStyle = phys.strainPct > 85 ? '#dc2626' : phys.strainPct > 65 ? '#f59e0b' : '#059669';
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, Math.max(4, barW * fillFrac), 8, 4);
+        ctx.fill();
+      }
+
+      curY += radCardH + 9;
+
+      // 5. Rychloměr v(t)
+      drawCard(
+        'Vertikální rychlost',
+        `${state.velMs >= 0 ? '+' : ''}${fmt(state.velMs, 2)} m/s`,
+        `(${fmt(state.velMs * 3.6, 1)} km/h)`,
+        '#f8fafc',
+        62
+      );
+
+      ctx.restore();
+    }
+
+    /**
+     * 4. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.stratoChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const phys = computeBalloonState();
+
+      if (state.chartTab === 'profile') {
+        dom.chartTitle.textContent = 'Profil atmosféry a poloměr R(h)';
+        dom.chartSubtitle.innerHTML =
+          'Křivky tlaku p<sub>a</sub>(h) [hPa] (levá osa) a poloměru balonu R(h) [m] (pravá osa) v závislosti na výšce h (0–35 km)';
+
+        const pCurve = [];
+        const rCurve = [];
+        const rMaxLine = [];
+
+        for (let h = 0; h <= 35; h += 1) {
+          const isa = getISA(h);
+          pCurve.push({ x: h, y: Number(isa.pHpa.toFixed(1)) });
+
+          let rVal;
+          if (GAS_SPECS[state.gas].isHotAir) {
+            rVal = phys.r0;
+          } else {
+            const vH = state.v0 * (RHO_A0 / isa.rho);
+            rVal = Math.cbrt((3 * vH) / (4 * Math.PI));
+          }
+          rCurve.push({ x: h, y: Number(Math.min(6.5, rVal).toFixed(2)) });
+          rMaxLine.push({ x: h, y: state.rMax });
+        }
+
+        const currRPoint = state.burstHappened
+          ? []
+          : [{ x: Number(phys.hKm.toFixed(2)), y: Number(phys.radiusM.toFixed(2)) }];
+
+        const datasets = [
+          {
+            label: 'Aktuální poloměr balonu R(h) [m]',
+            data: currRPoint,
+            borderColor: '#059669',
+            backgroundColor: '#059669',
+            pointRadius: 7,
+            showLine: false,
+            yAxisID: 'y1',
+          },
+          {
+            label: 'Atmosférický tlak pa(h) [hPa]',
+            data: pCurve,
+            borderColor: '#1d4ed8',
+            borderWidth: 2.5,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Poloměr balonu R(h) [m]',
+            data: rCurve,
+            borderColor: '#059669',
+            borderWidth: 2.5,
+            pointRadius: 0,
+            yAxisID: 'y1',
+          },
+        ];
+
+        if (!GAS_SPECS[state.gas].isHotAir) {
+          datasets.push({
+            label: `Kritický poloměr Rmax = ${fmt(state.rMax, 1)} m`,
+            data: rMaxLine,
+            borderColor: '#dc2626',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            yAxisID: 'y1',
+          });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 35,
+            title: { display: true, text: 'Nadmořská výška h [km]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 5, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            position: 'left',
+            min: 0,
+            max: 1100,
+            title: { display: true, text: 'Atmosférický tlak pa [hPa]', color: '#1d4ed8', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            min: 0,
+            max: 5.5,
+            grid: { drawOnChartArea: false },
+            title: { display: true, text: 'Poloměr balonu R [m]', color: '#059669', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+        chartInstance.data.datasets = datasets;
+        chartInstance.update();
+      } else {
+        // Záložka 2: Časový průběh letu h(t)
+        dom.chartTitle.textContent = 'Časový průběh letu h(t)';
+        dom.chartSubtitle.textContent =
+          'Živý záznam nadmořské výšky h(t) [km] během stoupání, prasknutí a klesání na padáku';
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            suggestedMax: 60,
+            title: { display: true, text: 'Čas letu t [min]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            suggestedMax: 35,
+            title: { display: true, text: 'Nadmořská výška h [km]', color: '#1d4ed8', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Nadmořská výška sondy h(t) [km]',
+            data: state.flightHistory.map((pt) => ({ x: pt.tMin, y: pt.hKm })),
+            borderColor: '#1d4ed8',
+            backgroundColor: 'rgba(29, 78, 216, 0.12)',
+            borderWidth: 2.5,
+            pointRadius: 0,
+            fill: true,
+            tension: 0.15,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 5. METEOROLOGICKÁ KALKULAČKA (2 REŽIMY + KATEX VZORCE + PŘENOS DO SIMULACE)
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1d4ed8] text-white transition-all';
+        tabB.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+        updateCalcA();
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-[#059669] text-white transition-all';
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+        updateCalcB();
+      });
+
+      // Režim A: Načtení ze simulace
+      document.getElementById('btnSyncCalcA').addEventListener('click', () => {
+        document.getElementById('caGas').value = state.gas;
+        document.getElementById('caV0').value = state.v0.toFixed(2);
+        document.getElementById('caM').value = state.mass.toFixed(1);
+        document.getElementById('caRmax').value = state.rMax.toFixed(1);
+        updateCalcA();
+      });
+
+      ['caGas', 'caV0', 'caM', 'caRmax'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      // Režim B: Načtení ze simulace a přenos navrženého V0 do simulace
+      document.getElementById('btnSyncCalcB').addEventListener('click', () => {
+        document.getElementById('cbM').value = state.mass.toFixed(1);
+        document.getElementById('cbGas').value = state.gas;
+        updateCalcB();
+      });
+
+      ['cbM', 'cbA0', 'cbGas'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+
+      document.getElementById('btnApplyCalcBToSim').addEventListener('click', () => {
+        const m = Math.max(0.5, Math.min(8.0, Number((parseFloat(document.getElementById('cbM').value) || 2.8).toFixed(1))));
+        const a0 = Math.max(0, parseFloat(document.getElementById('cbA0').value) || 2.0);
+        const gas = document.getElementById('cbGas').value;
+        const rhoGas0 = GAS_SPECS[gas].rho0;
+
+        // V_0 = m * (g + a_0) / (rho_a0 * g - rho_plyn0 * (g + a_0))
+        const denom = RHO_A0 * G - rhoGas0 * (G + a0);
+        const v0Design = denom > 0.01 ? (m * (G + a0)) / denom : 15.0;
+        const clampedV0 = Math.max(0.5, Math.min(15.0, Number(v0Design.toFixed(2))));
+
+        state.mass = m;
+        state.gas = gas;
+        state.v0 = clampedV0;
+
+        syncInputsFromState();
+        updateGasModeUI();
+        resetSimulation();
+        dom.atmosphereCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcA() {
+      const gas = document.getElementById('caGas').value;
+      const v0 = Math.max(0.1, parseFloat(document.getElementById('caV0').value) || 3.30);
+      const m = Math.max(0.1, parseFloat(document.getElementById('caM').value) || 2.8);
+      const rMax = Math.max(0.5, parseFloat(document.getElementById('caRmax').value) || 3.5);
+
+      const phys0 = computeBalloonState(0, 0, gas, v0, m, rMax, false);
+      const charAltKm = findCharacteristicAltitudeKm(gas, v0, m, rMax);
+      const out = document.getElementById('calcAOutput');
+
+      const altLabel = phys0.spec.isHotAir
+        ? `Rovnovážná výška vznášení ($F_{vz} = F_G$): $\\mathbf{h_{\\text{rovn}} = ${fmt(charAltKm, 2)}\\text{ km}}$`
+        : `Výška prasknutí ($R(h) = ${fmt(rMax, 1)}\\text{ m}$, $V_{\\max} = ${fmt(phys0.vMax, 1)}\\text{ m}^3$): $\\mathbf{h_{\\text{prask}} = ${fmt(charAltKm, 2)}\\text{ km}}$`;
+
+      out.innerHTML = `
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-white p-2 rounded-lg border border-slate-200">
+            <span class="text-[11px] text-slate-500 block">Vztlak u země $F_{vz0} = \\rho_{a0} V_0 g$</span>
+            <strong class="font-mono text-[#059669] text-sm">${fmt(phys0.fVzN, 2)} N</strong>
+          </div>
+          <div class="bg-white p-2 rounded-lg border border-slate-200">
+            <span class="text-[11px] text-slate-500 block">Celková tíha $F_G = (m + m_{\\text{plyn}}) g$</span>
+            <strong class="font-mono text-[#dc2626] text-sm">${fmt(phys0.fGn, 2)} N</strong>
+          </div>
+        </div>
+
+        <div class="bg-white p-2.5 rounded-lg border border-slate-200 space-y-1">
+          <div>• Čistá stoupací síla: $F_{\\text{čistá}} = F_{vz0} - F_G = \\mathbf{${fmt(phys0.fVzN - phys0.fGn, 2)}\\text{ N}}$</div>
+          <div>• Počáteční zrychlení: $a_0 = \\dfrac{F_{vz0} - F_G}{m + m_{\\text{plyn}}} = \\mathbf{${fmt(phys0.accelMs2, 2)}\\text{ m/s}^2}$</div>
+          <div>• ${altLabel}</div>
+        </div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateCalcB() {
+      const m = Math.max(0.1, parseFloat(document.getElementById('cbM').value) || 2.8);
+      const a0 = Math.max(0, parseFloat(document.getElementById('cbA0').value) || 2.0);
+      const gas = document.getElementById('cbGas').value;
+      const rhoGas0 = GAS_SPECS[gas].rho0;
+
+      // Minimální objem pro vzlétnutí (a0 = 0): V_0,min = m / (rho_a0 - rho_plyn0)
+      const v0Min = m / (RHO_A0 - rhoGas0);
+
+      // Potřebný objem pro požadované počáteční zrychlení a0:
+      // V_0 = m * (g + a_0) / (rho_a0 * g - rho_plyn0 * (g + a_0))
+      const denom = RHO_A0 * G - rhoGas0 * (G + a0);
+      const v0Req = denom > 0.01 ? (m * (G + a0)) / denom : Infinity;
+      const r0Req = isFinite(v0Req) ? Math.cbrt((3 * v0Req) / (4 * Math.PI)) : Infinity;
+
+      const out = document.getElementById('calcBOutput');
+      out.innerHTML = `
+        <div class="bg-white p-2.5 rounded-lg border border-slate-200 space-y-1.5">
+          <div>
+            <strong>1. Minimální objem pro vzlétnutí ($a_0 = 0\\text{ m/s}^2$):</strong><br/>
+            $V_{0,\\min} = \\dfrac{m}{\\rho_{a0} - \\rho_{\\text{plyn}0}} = \\dfrac{${fmt(m, 1)}}{1{,}225 - ${fmt(rhoGas0, 3)}} = \\mathbf{${fmt(v0Min, 2)}\\text{ m}^3}$
+          </div>
+          <div class="pt-1 border-t border-slate-100">
+            <strong>2. Potřebný objem pro zrychlení $a_0 = ${fmt(a0, 1)}\\text{ m/s}^2$:</strong><br/>
+            $V_0 = \\dfrac{m(g + a_0)}{\\rho_{a0} g - \\rho_{\\text{plyn}0}(g + a_0)} = \\mathbf{${fmt(v0Req, 2)}\\text{ m}^3}$
+            <span class="text-slate-500">($R_0 = ${fmt(r0Req, 3)}\\text{ m}$)</span>
+          </div>
+        </div>
+      `;
+      renderMathIn(out);
+    }
+  </script>
+</body>
+</html>

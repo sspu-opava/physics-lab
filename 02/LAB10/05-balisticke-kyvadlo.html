@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Balistické kyvadlo – Měření úsťové rychlosti střely</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX pro matematickou sazbu vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Jemné stylování posuvníků pro desktop i dotykové obrazovky */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- HORNÍ HLAVIČKA A BADATELSKÉ MISE -->
+  <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-sky-950 text-white shadow-lg border-b border-slate-700">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Název a podtitul -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0 text-sky-300 shadow-inner">
+            <!-- SVG ikona balistického kyvadla a střely -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M6 3h14" />
+              <path stroke-linecap="round" d="M13 3l3 11M15 3l3 11" />
+              <rect x="13.5" y="14" width="6" height="5" rx="1" transform="rotate(-16 13.5 14)" class="text-amber-400" stroke="currentColor" />
+              <path stroke-linecap="round" d="M3 16h5m0 0l-2-1.5M8 16l-2 1.5" class="text-rose-400" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                Mechanická práce, energie a hybnost • Experiment #5
+              </span>
+              <span class="text-xs text-slate-400">Zákon zachování hybnosti • Zákon zachování mechanické energie (g = 9,81 m/s²)</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+              Balistické kyvadlo – Měření úsťové rychlosti střely
+            </h1>
+            <p class="text-xs sm:text-sm text-sky-200/90 font-medium">Kontrola zákonného limitu úsťové energie 16,0 J ve sportovním střeleckém klubu</p>
+          </div>
+        </div>
+
+        <!-- Tlačítko Teorie a vzorce -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnToggleTheory" type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Teorie a častá chyba</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Přepínač 3 badatelských misí -->
+      <div class="mt-3.5 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-400 mr-1">Badatelské mise:</span>
+        <button type="button" data-mission="m1"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow">
+          Mise 1: Kontrola klubové vzduchovky
+        </button>
+        <button type="button" data-mission="m2"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Mise 2: Podezření na nepovolenou úpravu (φ = 15,0°)
+        </button>
+        <button type="button" data-mission="m3"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Mise 3: Kam zmizelo 99,5 % energie?
+        </button>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="mt-3 bg-slate-800/85 border border-slate-700/80 rounded-xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span id="missionTag" class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold shrink-0">
+            STŘELECKÝ KLUB
+          </span>
+          <p id="missionStoryText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Sportovní střelecký klub potřebuje ověřit, zda úsťová energie diabolky ze vzduchové pistole nepřekračuje zákonný limit <strong>16,0 J</strong> (kategorie D), ale nemá k dispozici optické hradlo. K měření použije dřevěný blok zavěšený na dvou tenkých lankách (<strong>balistické kyvadlo</strong>), do kterého se střela nepružně zavrtá a vychýlí jej o měřitelný úhel <strong>&phi;</strong>.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0 text-xs font-mono bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-700">
+          <span class="text-slate-400">Zákonný limit:</span>
+          <span class="text-emerald-400 font-bold">E<sub>k1,max</sub> = 16,0 J</span>
+        </div>
+      </div>
+
+      <!-- Sbalitelný teoretický blok se vzorci v KaTeX a varováním před častou chybou -->
+      <div id="theoryDrawer" class="hidden mt-3 bg-slate-900/95 border border-slate-700 rounded-xl p-4 text-xs sm:text-sm text-slate-200 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+          <h2 class="font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Dvoufázová fyzika balistického kyvadla (g = 9,81 m/s²)</span>
+          </h2>
+          <button id="btnCloseTheory" type="button" class="text-slate-400 hover:text-white font-bold px-2 py-0.5 rounded">✕ Zavřít</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-sky-500/30 space-y-1.5">
+            <div class="font-bold text-sky-300">FÁZE 1: Nepružné zavrtání střely do bloku (ZZH)</div>
+            <p class="text-xs text-slate-300">Srážka trvá jen zlomek milisekundy – lanka jsou ještě svislá. Platí <strong>zákon zachování hybnosti</strong>, ale kinetická energie se NEZACHOVÁVÁ:</p>
+            <div class="text-xs space-y-1 text-slate-100 pt-1">
+              <div>• Zachování hybnosti: $m_1 v_1 = (m_1 + m_2) u \implies u = \dfrac{m_1}{m_1 + m_2} v_1$</div>
+              <div>• Energie střely vs. soustavy: $E_{k1} = \frac{1}{2} m_1 v_1^2 \gg E_{k,\text{po}} = \frac{1}{2}(m_1 + m_2) u^2$</div>
+              <div>• Ztráta na teplo a deformaci dřeva: $\Delta E = E_{k1} - E_{k,\text{po}} = E_{k1} \cdot \dfrac{m_2}{m_1 + m_2}$</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-emerald-500/30 space-y-1.5">
+            <div class="font-bold text-emerald-300">FÁZE 2: Vychýlení kyvadla do výšky h (ZZME)</div>
+            <p class="text-xs text-slate-300">Po zavrtání střely už působí jen tíhová síla a tah lanek. Kinetická energie soustavy se přemění v tíhovou polohovou energii:</p>
+            <div class="text-xs space-y-1 text-slate-100 pt-1">
+              <div>• Zachování mech. energie: $\frac{1}{2}(m_1 + m_2) u^2 = (m_1 + m_2) g h \implies u = \sqrt{2 g h}$</div>
+              <div>• Geometrie kyvadla délky $l$: $h = l \cdot (1 - \cos\varphi_{\max})$</div>
+              <div>• Pohybová rovnice kývání: $\dfrac{\mathrm{d}^2\varphi}{\mathrm{d}t^2} = -\dfrac{g}{l}\sin\varphi$</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Výrazné upozornění na častou žákovskou chybu -->
+        <div class="bg-rose-950/80 border border-rose-500/50 rounded-lg p-3 text-xs text-rose-100 flex items-start gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-rose-600 text-white font-extrabold shrink-0">POZOR NA CHYBU!</span>
+          <div>
+            <strong>Nikdy nepokládejte přímo $\frac{1}{2} m_1 v_1^2 = (m_1 + m_2) g h$!</strong> Při pronikání střely do dřeva se přemění více než <strong>99 %</strong> kinetické energie střely v teplo a trvalou deformaci vláken dřeva. Zákon zachování mechanické energie lze použít až od okamžiku, kdy se střela uvnitř bloku zastaví (Fáze 2).
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- HORNÍ SEKCE: STŘELNICE NA CANVASU (8 sloupců) + OVLÁDACÍ PANEL (4 sloupce) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ / HLAVNÍ ČÁST: CANVAS BALISTICKÉHO KYVADLA, PŘEHRÁVÁNÍ, HUD TELEMETRIE A GRAFY -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta plátna s legendou a přepínači vrstev -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-rose-600">
+                <span class="w-3.5 h-1 rounded bg-rose-600 inline-block"></span> Vektor rychlosti v
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-amber-700">
+                <span class="w-3.5 h-1 rounded bg-amber-500 inline-block"></span> Hybnost p
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-red-600">
+                <span class="w-3 h-0.5 bg-red-600 inline-block"></span> Vlečná ručička &phi;<sub>max</sub>
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowVectors" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4" />
+                <span>Vektory v, p</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowProtractor" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4" />
+                <span>Úhloměr a zdvih h</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowEnergyBadge" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4" />
+                <span>Energetický štítek</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas se scénou střelnice a balistického kyvadla -->
+          <div class="canvas-container bg-slate-900">
+            <canvas id="pendulumCanvas" class="block w-full h-[390px] sm:h-[445px] lg:h-[480px]"></canvas>
+
+            <!-- Plovoucí stavový odznak aktuální fáze pokusu -->
+            <div id="phaseBadge"
+              class="absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-slate-900/90 border-slate-600 text-slate-100">
+              <span id="phaseDot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              <span id="phaseText">PŘIPRAVENO K VÝSTŘELU</span>
+            </div>
+
+            <!-- Plovoucí karta po dosažení maximální výchylky phi_max -->
+            <div id="measurementResultBanner" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 w-[94%] sm:w-auto max-w-xl rounded-2xl shadow-2xl border-2 px-4 py-3 backdrop-blur-md transition-all z-10">
+              <div class="flex items-start gap-3">
+                <div id="resIcon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-xl"></div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 id="resTitle" class="font-extrabold text-xs sm:text-sm uppercase tracking-wide"></h3>
+                    <button id="btnCloseResult" type="button" class="text-slate-500 hover:text-slate-800 text-xs font-bold px-1.5 py-0.5 rounded">✕</button>
+                  </div>
+                  <p id="resDesc" class="text-xs sm:text-sm mt-0.5 leading-snug"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ovládací lišta výstřelu a zpomalení času -->
+          <div class="p-3 sm:px-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnFire" type="button"
+                class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-rose-600/25 transition-all flex items-center gap-2">
+                <span>🎯 Vystřelit</span>
+              </button>
+
+              <button id="btnPause" type="button" disabled
+                class="px-3.5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold text-sm transition-all flex items-center gap-1.5">
+                <span id="btnPauseText">⏸ Pozastavit</span>
+              </button>
+
+              <button id="btnReset" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm transition-all flex items-center gap-1.5">
+                <span>↺ Resetovat</span>
+              </button>
+            </div>
+
+            <!-- Přepínač zpomalení času (1,0×, 0,25×, 0,05×) -->
+            <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
+              <span class="text-xs text-slate-400 px-1.5 hidden sm:inline">Čas:</span>
+              <button type="button" data-speed="1" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-sky-600 text-white">1,0×</button>
+              <button type="button" data-speed="0.25" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white">0,25×</button>
+              <button type="button" data-speed="0.05" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white">0,05× zpomaleně</button>
+            </div>
+          </div>
+
+          <!-- ŽIVÝ STAVOVÝ PANEL (HUD) POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200">
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Aktuální úhel &phi;</div>
+              <div class="font-mono font-bold text-sm text-slate-800"><span id="hudPhi">0,0</span> <span class="text-xs font-normal text-slate-500">°</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-rose-50/40">
+              <div class="text-[11px] uppercase tracking-wider text-rose-600 font-bold">Max. výchylka &phi;<sub>max</sub></div>
+              <div class="font-mono font-extrabold text-sm text-rose-700"><span id="hudPhiMax">0,00</span> <span class="text-xs font-normal text-rose-600">°</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-sky-700 font-semibold">Zdvih bloku h</div>
+              <div class="font-mono font-bold text-sm text-sky-800"><span id="hudH">0,0</span> <span class="text-xs font-normal text-slate-500">mm</span></div>
+              <div class="font-mono text-[10px] text-slate-400">max <span id="hudHMax">10,3</span> mm</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-emerald-700 font-semibold">Rychlost bloku u</div>
+              <div class="font-mono font-bold text-sm text-emerald-800"><span id="hudU">0,40</span> <span class="text-xs font-normal text-slate-500">m/s</span></div>
+            </div>
+            <div class="p-2.5 text-center" id="hudEk1Box">
+              <div class="text-[11px] uppercase tracking-wider font-semibold opacity-80">Energie střely E<sub>k1</sub></div>
+              <div class="font-mono font-extrabold text-sm"><span id="hudEk1">13,31</span> <span class="text-xs font-normal">J</span></div>
+              <div class="text-[10px] font-bold" id="hudLimitBadge">V LIMITU ≤ 16 J</div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/50">
+              <div class="text-[11px] uppercase tracking-wider text-amber-700 font-semibold">Teplo při nárazu &Delta;E</div>
+              <div class="font-mono font-bold text-sm text-amber-800"><span id="hudDeltaE">13,29</span> <span class="text-xs font-normal text-amber-700">J</span></div>
+              <div class="font-mono text-[10px] text-amber-700/80">(<span id="hudLossPct">99,8</span> %)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ŽIVÉ GRAFY (CHART.JS) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Bilance hybnosti a energie (Před nárazem vs. Po zavrtání střely)
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Hybnost soustavy se při srážce zachovává (100 %), zatímco drtivá většina energie střely se přemění v teplo
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center shrink-0">
+              <button type="button" data-chart="balance" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm">
+                Bilance hybnosti a energie
+              </button>
+              <button type="button" data-chart="swingTime" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">
+                Průběh &phi;(t) a energií kyvadla
+              </button>
+            </div>
+          </div>
+
+          <!-- Záložka 1: Dva porovnávací grafy vedle sebe -->
+          <div id="chartsBalanceGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-50/70 rounded-xl border border-slate-200/80 p-3">
+              <div class="text-xs font-bold text-slate-700 mb-1.5 text-center">Zákon zachování hybnosti [N·s]</div>
+              <div class="h-52 relative">
+                <canvas id="momentumChart"></canvas>
+              </div>
+            </div>
+            <div class="bg-slate-50/70 rounded-xl border border-slate-200/80 p-3">
+              <div class="text-xs font-bold text-slate-700 mb-1.5 text-center">Rozdělení počáteční energie střely E<sub>k1</sub> [%]</div>
+              <div class="h-52 relative">
+                <canvas id="energySplitChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Záložka 2: Živý časový průběh phi(t), Ek(t) a Ep(t) během kývání -->
+          <div id="chartTimeWrapper" class="hidden h-56 relative">
+            <canvas id="swingTimeChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRAVÝ SLOUPEC (4 sloupce): PARAMETRY STŘELY A BALISTICKÉHO KYVADLA -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <svg class="w-5 h-5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span>Parametry střely a kyvadla</span>
+            </h2>
+            <span class="text-xs font-mono font-semibold text-slate-500">g = 9,81 m/s²</span>
+          </div>
+
+          <!-- 1. Hmotnost střely m1 (0,30–5,00 g) -->
+          <div class="space-y-1 bg-rose-50/60 border border-rose-200/80 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderM1" class="font-bold text-rose-950">Hmotnost diabolky m<sub>1</sub></label>
+              <div class="flex items-center gap-1">
+                <input id="inputM1" type="number" min="0.30" max="5.00" step="0.01" value="0.55"
+                  class="w-22 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-rose-300 bg-white rounded-lg" />
+                <span class="text-xs text-slate-600 w-5">g</span>
+              </div>
+            </div>
+            <input id="sliderM1" type="range" min="0.30" max="5.00" step="0.01" value="0.55" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+              <span>Převod na kg:</span>
+              <span class="font-bold text-slate-700"><span id="lblM1Kg">0,00055</span> kg</span>
+            </div>
+          </div>
+
+          <!-- 2. Úsťová rychlost střely v1 (80–350 m/s) -->
+          <div class="space-y-1 bg-rose-50/60 border border-rose-200/80 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderV1" class="font-bold text-rose-950">Úsťová rychlost v<sub>1</sub></label>
+              <div class="flex items-center gap-1">
+                <input id="inputV1" type="number" min="80" max="350" step="1" value="220"
+                  class="w-22 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-rose-300 bg-white rounded-lg" />
+                <span class="text-xs text-slate-600 w-7">m/s</span>
+              </div>
+            </div>
+            <input id="sliderV1" type="range" min="80" max="350" step="1" value="220" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-600">
+              <span>Hybnost p<sub>1</sub> = <strong id="lblP1Panel">0,121</strong> N·s</span>
+              <span>Energie E<sub>k1</sub> = <strong id="lblEk1Panel" class="text-emerald-700">13,31 J</strong></span>
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 3. Hmotnost dřevěného bloku m2 (0,20–2,50 kg) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderM2" class="font-semibold text-slate-700">Hmotnost dřevěného bloku m<sub>2</sub></label>
+              <div class="flex items-center gap-1">
+                <input id="inputM2" type="number" min="0.20" max="2.50" step="0.05" value="0.30"
+                  class="w-22 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">kg</span>
+              </div>
+            </div>
+            <input id="sliderM2" type="range" min="0.20" max="2.50" step="0.05" value="0.30" class="w-full" />
+          </div>
+
+          <!-- 4. Délka závěsných lanek l (0,40–1,80 m) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderL" class="font-semibold text-slate-700">Délka závěsných lanek l</label>
+              <div class="flex items-center gap-1">
+                <input id="inputL" type="number" min="0.40" max="1.80" step="0.05" value="0.70"
+                  class="w-22 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">m</span>
+              </div>
+            </div>
+            <input id="sliderL" type="range" min="0.40" max="1.80" step="0.05" value="0.70" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+              <span>Očekávaná max. výchylka &phi;<sub>max</sub>:</span>
+              <span class="font-bold text-rose-700"><span id="lblExpectedPhi">9,77</span>° (zdvih <span id="lblExpectedH">10,1</span> mm)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Karta posouzení zákonného limitu 16,0 J -->
+        <div id="legalVerdictCard" class="rounded-2xl shadow-sm border p-4 transition-all bg-emerald-50 border-emerald-200 text-emerald-950">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-75">Posouzení zbraně (kategorie D • limit 16,0 J)</div>
+          <div id="legalVerdictText" class="text-xs sm:text-sm font-bold mt-1 leading-snug">
+            ZBRAŇ VYHOVUJE LIMITU: Úsťová energie Ek1 = 13,31 J ≤ 16,0 J.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- SPODNÍ SEKCE: DVOUREŽIMOVÁ INTERAKTIVNÍ KALKULAČKA SE SAZBOU KATEX -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="8" y2="10.01" />
+              <line x1="12" y1="10" x2="12" y2="10.01" />
+              <line x1="16" y1="10" x2="16" y2="10.01" />
+              <line x1="8" y1="14" x2="8" y2="14.01" />
+              <line x1="12" y1="14" x2="12" y2="14.01" />
+              <line x1="16" y1="14" x2="16" y2="14.01" />
+              <line x1="8" y1="18" x2="12" y2="18" />
+              <line x1="16" y1="18" x2="16" y2="18.01" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">Fyzikální kalkulačka balistického kyvadla</h2>
+            <p class="text-xs text-slate-400">Vypočítej výchylku ze zadané rychlosti nebo zpětně urči úsťovou rychlost v<sub>1</sub> a energii E<sub>k1</sub> ze změřeného úhlu &phi;</p>
+          </div>
+        </div>
+
+        <!-- Přepínač Režimu A / Režimu B -->
+        <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+          <button id="tabCalcA" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+            Režim A: Přímý výpočet (z v<sub>1</sub> na &phi;<sub>max</sub>)
+          </button>
+          <button id="tabCalcB" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+            Režim B: Inverzní výpočet (ze změřeného úhlu &phi;)
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6">
+        <!-- REŽIM A: PŘÍMÝ VÝPOČET -->
+        <div id="panelCalcA" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Vstupní údaje výstřelu</h3>
+              <button id="btnSyncToCalcA" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg">
+                ↓ Načíst aktuální ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Střela m<sub>1</sub> [g]</label>
+                <input id="caM1" type="number" step="0.01" min="0.1" value="0.55" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Rychlost v<sub>1</sub> [m/s]</label>
+                <input id="caV1" type="number" step="1" min="10" value="220" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Blok m<sub>2</sub> [kg]</label>
+                <input id="caM2" type="number" step="0.05" min="0.05" value="0.30" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Lanko l [m]</label>
+                <input id="caL" type="number" step="0.05" min="0.1" value="0.70" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalcAToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+              <span>Přenést hodnoty do simulátoru</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-800">Výsledky přímého výpočtu</h3>
+            <div id="calcAOutput" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+              <!-- Vyplní JS + KaTeX -->
+            </div>
+          </div>
+        </div>
+
+        <!-- REŽIM B: INVERZNÍ VÝPOČET ZE ZMĚŘENÉHO ÚHLU PHI -->
+        <div id="panelCalcB" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Naměřené hodnoty z pokusu</h3>
+              <button id="btnSyncToCalcB" type="button" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                ↓ Načíst parametry ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-rose-800 mb-1">Naměřený úhel &phi; [°]</label>
+                <input id="cbPhi" type="number" step="0.1" min="0.5" max="60" value="15.0" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-rose-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Délka lanka l [m]</label>
+                <input id="cbL" type="number" step="0.05" min="0.1" value="0.60" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hmotnost bloku m<sub>2</sub> [kg]</label>
+                <input id="cbM2" type="number" step="0.05" min="0.05" value="0.25" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hmotnost střely m<sub>1</sub> [g]</label>
+                <input id="cbM1" type="number" step="0.01" min="0.1" value="0.68" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalcBToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+              <span>Přenést do simulátoru a ověřit úhel</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-800">Zpětný výpočet úsťové rychlosti v<sub>1</sub> a energie E<sub>k1</sub> krok za krokem</h3>
+            <div id="calcBOutput" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+              <!-- Vyplní JS + KaTeX -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální fyzikální laboratoř • Mechanická práce, energie a hybnost: Balistické kyvadlo – Měření úsťové rychlosti střely • Vytvořeno pro interaktivní výuku fyziky
+  </footer>
+
+  <!-- JAVASCRIPT DVOUFÁZOVÁ FYZIKA BALISTICKÉHO KYVADLA, VYKRESLOVÁNÍ STŘELNICE, GRAFŮ A KALKULAČKY -->
+  <script>
+    const G = 9.81;            // Tíhové zrychlení [m/s^2]
+    const LEGAL_LIMIT_J = 16.0;// Zákonný limit úsťové energie vzduchovky kategorie D [J]
+
+    // České formátování čísel s desetinnou čárkou
+    function fmt(num, digits = 2) {
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Centrální stav aplikace
+     */
+    const state = {
+      mission: 'm1',
+      m1Grams: 0.55,   // hmotnost diabolky [g] (0,30–5,00 g)
+      v1: 220,         // úsťová rychlost střely [m/s] (80–350 m/s)
+      m2Kg: 0.30,      // hmotnost dřevěného bloku [kg] (0,20–2,50 kg)
+      lengthL: 0.70,   // délka závěsných lanek l [m] (0,40–1,80 m)
+
+      // Dvoufázový stav simulace:
+      // 'idle' | 'flying' (Fáze 1: let střely) | 'embedding' (zavrtání + tepelný záblesk) | 'swinging' (Fáze 2: kývání kyvadla) | 'paused'
+      phase: 'idle',
+      pausedFromPhase: null,
+      timeScale: 1.0,  // rychlost času (1.0×, 0.25×, 0.05×)
+      simTime: 0.0,
+
+      // Poloha letící střely (0 = ústí hlavně, 1 = střed dřevěného bloku)
+      bulletProgress: 0.0,
+      embedTimer: 0.0,
+      embedded: false,
+
+      // Stav kyvadla ve Fázi 2 (úhel phi [rad], úhlová rychlost omega [rad/s])
+      phiRad: 0.0,
+      omega: 0.0,
+      maxPhiDegObserved: 0.0,
+      peakAnnounced: false,
+
+      // Vrstvy zobrazení na plátně
+      showVectors: true,
+      showProtractor: true,
+      showEnergyBadge: true,
+
+      // Grafy
+      chartTab: 'balance', // 'balance' | 'swingTime'
+      swingHistory: [],
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      pendulumCanvas: document.getElementById('pendulumCanvas'),
+      momentumChart: document.getElementById('momentumChart'),
+      energySplitChart: document.getElementById('energySplitChart'),
+      swingTimeChart: document.getElementById('swingTimeChart'),
+
+      btnToggleTheory: document.getElementById('btnToggleTheory'),
+      btnCloseTheory: document.getElementById('btnCloseTheory'),
+      theoryDrawer: document.getElementById('theoryDrawer'),
+
+      missionTag: document.getElementById('missionTag'),
+      missionStoryText: document.getElementById('missionStoryText'),
+
+      chkShowVectors: document.getElementById('chkShowVectors'),
+      chkShowProtractor: document.getElementById('chkShowProtractor'),
+      chkShowEnergyBadge: document.getElementById('chkShowEnergyBadge'),
+
+      phaseBadge: document.getElementById('phaseBadge'),
+      phaseDot: document.getElementById('phaseDot'),
+      phaseText: document.getElementById('phaseText'),
+
+      measurementResultBanner: document.getElementById('measurementResultBanner'),
+      resIcon: document.getElementById('resIcon'),
+      resTitle: document.getElementById('resTitle'),
+      resDesc: document.getElementById('resDesc'),
+      btnCloseResult: document.getElementById('btnCloseResult'),
+
+      btnFire: document.getElementById('btnFire'),
+      btnPause: document.getElementById('btnPause'),
+      btnPauseText: document.getElementById('btnPauseText'),
+      btnReset: document.getElementById('btnReset'),
+
+      sliderM1: document.getElementById('sliderM1'),
+      inputM1: document.getElementById('inputM1'),
+      lblM1Kg: document.getElementById('lblM1Kg'),
+
+      sliderV1: document.getElementById('sliderV1'),
+      inputV1: document.getElementById('inputV1'),
+      lblP1Panel: document.getElementById('lblP1Panel'),
+      lblEk1Panel: document.getElementById('lblEk1Panel'),
+
+      sliderM2: document.getElementById('sliderM2'),
+      inputM2: document.getElementById('inputM2'),
+
+      sliderL: document.getElementById('sliderL'),
+      inputL: document.getElementById('inputL'),
+      lblExpectedPhi: document.getElementById('lblExpectedPhi'),
+      lblExpectedH: document.getElementById('lblExpectedH'),
+
+      legalVerdictCard: document.getElementById('legalVerdictCard'),
+      legalVerdictText: document.getElementById('legalVerdictText'),
+
+      hudPhi: document.getElementById('hudPhi'),
+      hudPhiMax: document.getElementById('hudPhiMax'),
+      hudH: document.getElementById('hudH'),
+      hudHMax: document.getElementById('hudHMax'),
+      hudU: document.getElementById('hudU'),
+      hudEk1Box: document.getElementById('hudEk1Box'),
+      hudEk1: document.getElementById('hudEk1'),
+      hudLimitBadge: document.getElementById('hudLimitBadge'),
+      hudDeltaE: document.getElementById('hudDeltaE'),
+      hudLossPct: document.getElementById('hudLossPct'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+      chartsBalanceGrid: document.getElementById('chartsBalanceGrid'),
+      chartTimeWrapper: document.getElementById('chartTimeWrapper'),
+    };
+
+    let momentumChart = null;
+    let energySplitChart = null;
+    let swingTimeChart = null;
+
+    /**
+     * Přesný fyzikální výpočet balistického kyvadla (Fáze 1: ZZH, Fáze 2: ZZME)
+     */
+    function computeBallisticPhysics(
+      m1G = state.m1Grams,
+      v1 = state.v1,
+      m2 = state.m2Kg,
+      l = state.lengthL
+    ) {
+      const m1 = m1G / 1000; // [kg]
+      const mTotal = m1 + m2;
+
+      // Před nárazem
+      const p1 = m1 * v1; // [N·s]
+      const ek1 = 0.5 * m1 * v1 * v1; // [J]
+
+      // Fáze 1: Dokonale nepružná srážka (zákon zachování hybnosti)
+      const u = p1 / mTotal; // počáteční rychlost bloku se střelou [m/s]
+      const pAfter = mTotal * u; // = p1
+      const ekAfter = 0.5 * mTotal * u * u; // mechanická energie kyvadla [J]
+
+      // Tepelná a deformační ztráta při zavrtání střely do dřeva
+      const deltaE = Math.max(0, ek1 - ekAfter);
+      const lossPct = ek1 > 1e-9 ? (deltaE / ek1) * 100 : 0;
+      const mechPct = 100 - lossPct;
+
+      // Fáze 2: Přeměna Ek_after na tíhovou polohovou energii (m1+m2)*g*h_max
+      const hMaxM = (u * u) / (2 * G);
+      const hMaxMm = hMaxM * 1000;
+
+      // Výpočet maximálního úhlu výchylky z h = l * (1 - cos(phi_max))
+      const cosPhi = Math.max(-1, Math.min(1, 1 - hMaxM / l));
+      const phiMaxRad = Math.acos(cosPhi);
+      const phiMaxDeg = (phiMaxRad * 180) / Math.PI;
+
+      const isWithinLegalLimit = ek1 <= LEGAL_LIMIT_J + 1e-6;
+
+      return {
+        m1,
+        m2,
+        mTotal,
+        v1,
+        l,
+        p1,
+        pAfter,
+        ek1,
+        u,
+        ekAfter,
+        deltaE,
+        lossPct,
+        mechPct,
+        hMaxM,
+        hMaxMm,
+        phiMaxRad,
+        phiMaxDeg,
+        isWithinLegalLimit,
+      };
+    }
+
+    function renderKatexIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace aplikace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderKatexIn(document.body);
+      bindControls();
+      initCharts();
+      applyMission('m1');
+      updateCalcA();
+      updateCalcB();
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Teorie
+      dom.btnToggleTheory.addEventListener('click', () => {
+        dom.theoryDrawer.classList.toggle('hidden');
+        renderKatexIn(dom.theoryDrawer);
+      });
+      dom.btnCloseTheory.addEventListener('click', () => dom.theoryDrawer.classList.add('hidden'));
+
+      // Badatelské mise
+      document.querySelectorAll('.mission-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyMission(btn.dataset.mission));
+      });
+
+      // Posuvníky parametrů
+      bindSliderPair(dom.sliderM1, dom.inputM1, 0.30, 5.00, (val) => {
+        state.m1Grams = val;
+        resetSimulation();
+      });
+      bindSliderPair(dom.sliderV1, dom.inputV1, 80, 350, (val) => {
+        state.v1 = val;
+        resetSimulation();
+      });
+      bindSliderPair(dom.sliderM2, dom.inputM2, 0.20, 2.50, (val) => {
+        state.m2Kg = val;
+        resetSimulation();
+      });
+      bindSliderPair(dom.sliderL, dom.inputL, 0.40, 1.80, (val) => {
+        state.lengthL = val;
+        resetSimulation();
+      });
+
+      // Přepínače vrstev na plátně
+      dom.chkShowVectors.addEventListener('change', () => {
+        state.showVectors = dom.chkShowVectors.checked;
+        renderScene();
+      });
+      dom.chkShowProtractor.addEventListener('change', () => {
+        state.showProtractor = dom.chkShowProtractor.checked;
+        renderScene();
+      });
+      dom.chkShowEnergyBadge.addEventListener('change', () => {
+        state.showEnergyBadge = dom.chkShowEnergyBadge.checked;
+        renderScene();
+      });
+
+      // Ovládací tlačítka výstřelu
+      dom.btnFire.addEventListener('click', fireShot);
+      dom.btnPause.addEventListener('click', togglePause);
+      dom.btnReset.addEventListener('click', resetSimulation);
+      dom.btnCloseResult.addEventListener('click', () => dom.measurementResultBanner.classList.add('hidden'));
+
+      // Přepínač zpomalení času (1,0×, 0,25×, 0,05×)
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            b.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white';
+          });
+          btn.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-sky-600 text-white';
+          state.timeScale = parseFloat(btn.dataset.speed);
+        });
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm';
+          state.chartTab = btn.dataset.chart;
+
+          if (state.chartTab === 'balance') {
+            dom.chartsBalanceGrid.classList.remove('hidden');
+            dom.chartTimeWrapper.classList.add('hidden');
+            dom.chartMainTitle.textContent = 'Záložka 1: Bilance hybnosti a energie (Před nárazem vs. Po zavrtání střely)';
+            dom.chartMainSubtitle.textContent = 'Hybnost soustavy se při srážce zachovává (100 %), zatímco drtivá většina energie střely se přemění v teplo';
+          } else {
+            dom.chartsBalanceGrid.classList.add('hidden');
+            dom.chartTimeWrapper.classList.remove('hidden');
+            dom.chartMainTitle.textContent = 'Záložka 2: Časový průběh úhlu φ(t) a energií kyvadla Ek(t) a Ep(t)';
+            dom.chartMainSubtitle.textContent = 'Harmonická přeměna kinetické a tíhové polohové energie kyvadla po zavrtání střely';
+          }
+          updateCharts();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        renderScene();
+        if (momentumChart) momentumChart.resize();
+        if (energySplitChart) energySplitChart.resize();
+        if (swingTimeChart) swingTimeChart.resize();
+      });
+    }
+
+    /**
+     * Aplikace 3 přednastavených badatelských misí
+     */
+    function applyMission(missionId) {
+      state.mission = missionId;
+      document.querySelectorAll('.mission-btn').forEach((btn) => {
+        if (btn.dataset.mission === missionId) {
+          btn.className = 'mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow';
+        } else {
+          btn.className = 'mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700';
+        }
+      });
+
+      if (missionId === 'm1') {
+        state.m1Grams = 0.55;
+        state.v1 = 220;
+        state.m2Kg = 0.30;
+        state.lengthL = 0.70;
+        dom.missionTag.textContent = 'MISE 1 • KONTROLA ZBRANĚ';
+        dom.missionStoryText.innerHTML =
+          '<strong>Mise 1 (Kontrola klubové vzduchovky):</strong> Diabolka o hmotnosti <strong>m<sub>1</sub> = 0,55 g</strong> vylétá rychlostí <strong>v<sub>1</sub> = 220 m/s</strong> do dřevěného bloku (<strong>m<sub>2</sub> = 0,30 kg</strong>, <strong>l = 0,70 m</strong>). Vystřel a ověř, že úsťová energie <strong>E<sub>k1</sub> = 13,31 J &le; 16,0 J</strong> splňuje zákonný limit a blok se vychýlí o <strong>&phi;<sub>max</sub> &approx; 9,8°</strong>.';
+      } else if (missionId === 'm2') {
+        state.m1Grams = 0.68;
+        state.v1 = 150; // výchozí nižší hodnota předtím, než ji žák spočítá z úhlu 15° v kalkulačce
+        state.m2Kg = 0.25;
+        state.lengthL = 0.60;
+        dom.missionTag.textContent = 'MISE 2 • ZÁKONNÝ LIMIT 16 J';
+        dom.missionStoryText.innerHTML =
+          '<strong>Mise 2 (Podezření na nepovolenou úpravu):</strong> Při zkoušce těžké diabolky (<strong>m<sub>1</sub> = 0,68 g</strong>) na kyvadle (<strong>m<sub>2</sub> = 0,25 kg</strong>, <strong>l = 0,60 m</strong>) vlečná ručička naměřila výchylku <strong>&phi; = 15,0°</strong>! Otevři dole <em>Inverzní kalkulačku (Režim B)</em>, zadej naměřený úhel <strong>15,0°</strong>, vypočítej <strong>v<sub>1</sub></strong> i energii <strong>E<sub>k1</sub></strong> a přenes výsledek do simulátoru.';
+
+        // Automaticky přepneme kalkulačku na Režim B a předvyplníme zadání mise 2
+        document.getElementById('tabCalcB').click();
+        document.getElementById('cbPhi').value = '15.0';
+        document.getElementById('cbL').value = '0.60';
+        document.getElementById('cbM2').value = '0.25';
+        document.getElementById('cbM1').value = '0.68';
+        updateCalcB();
+      } else if (missionId === 'm3') {
+        state.m1Grams = 2.50;
+        state.v1 = 200;
+        state.m2Kg = 0.50;
+        state.lengthL = 1.00;
+        dom.missionTag.textContent = 'MISE 3 • BILANCE ENERGIE';
+        dom.missionStoryText.innerHTML =
+          '<strong>Mise 3 (Kam zmizelo 99,5 % energie?):</strong> Těžký projektil (<strong>m<sub>1</sub> = 2,50 g</strong>, <strong>v<sub>1</sub> = 200 m/s</strong>, energie <strong>50,0 J</strong>) se zavrtá do bloku (<strong>m<sub>2</sub> = 0,50 kg</strong>, <strong>l = 1,00 m</strong>). Zvol zpomalení času <strong>0,05×</strong>, vystřel a v grafech sleduj, že se <strong>100 % hybnosti zachová</strong>, ale <strong>99,5 % energie</strong> se při zavrtání přemění v teplo!';
+      }
+
+      syncInputsFromState();
+      resetSimulation();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderM1.value = state.m1Grams;
+      dom.inputM1.value = state.m1Grams.toFixed(2);
+      dom.sliderV1.value = state.v1;
+      dom.inputV1.value = state.v1;
+      dom.sliderM2.value = state.m2Kg;
+      dom.inputM2.value = state.m2Kg.toFixed(2);
+      dom.sliderL.value = state.lengthL;
+      dom.inputL.value = state.lengthL.toFixed(2);
+    }
+
+    /**
+     * Reset simulace do klidového stavu před výstřelem
+     */
+    function resetSimulation() {
+      state.phase = 'idle';
+      state.pausedFromPhase = null;
+      state.simTime = 0;
+      state.bulletProgress = 0;
+      state.embedTimer = 0;
+      state.embedded = false;
+      state.phiRad = 0;
+      state.omega = 0;
+      state.maxPhiDegObserved = 0;
+      state.peakAnnounced = false;
+      state.swingHistory = [];
+
+      dom.btnPause.disabled = true;
+      dom.btnPauseText.textContent = '⏸ Pozastavit';
+      dom.measurementResultBanner.classList.add('hidden');
+
+      setPhaseIndicator('idle');
+      updateAllDisplays();
+      renderScene();
+      updateCharts();
+    }
+
+    function setPhaseIndicator(phaseKey) {
+      if (phaseKey === 'idle') {
+        dom.phaseBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-slate-900/90 border-slate-600 text-slate-100';
+        dom.phaseDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
+        dom.phaseText.textContent = 'PŘIPRAVENO K VÝSTŘELU';
+      } else if (phaseKey === 'flying') {
+        dom.phaseBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-rose-950/90 border-rose-500 text-rose-200';
+        dom.phaseDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+        dom.phaseText.textContent = 'FÁZE 1: LET STŘELY (v₁, p₁)';
+      } else if (phaseKey === 'embedding') {
+        dom.phaseBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-amber-950/95 border-amber-400 text-amber-200';
+        dom.phaseDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+        dom.phaseText.textContent = 'NÁRAZ A ZAVRTÁNÍ: ZZH + TEPELNÁ ZTRÁTA ΔE';
+      } else if (phaseKey === 'swinging') {
+        dom.phaseBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-emerald-950/90 border-emerald-400 text-emerald-200';
+        dom.phaseDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        dom.phaseText.textContent = 'FÁZE 2: KÝVÁNÍ KYVADLA (ZZME: Ek → Ep)';
+      }
+    }
+
+    function fireShot() {
+      if (state.phase !== 'idle') {
+        resetSimulation();
+      }
+      state.phase = 'flying';
+      state.simTime = 0;
+      state.bulletProgress = 0;
+      dom.btnPause.disabled = false;
+      dom.btnPauseText.textContent = '⏸ Pozastavit';
+      setPhaseIndicator('flying');
+    }
+
+    function togglePause() {
+      if (state.phase === 'paused') {
+        state.phase = state.pausedFromPhase;
+        dom.btnPauseText.textContent = '⏸ Pozastavit';
+      } else if (state.phase === 'flying' || state.phase === 'embedding' || state.phase === 'swinging') {
+        state.pausedFromPhase = state.phase;
+        state.phase = 'paused';
+        dom.btnPauseText.textContent = '▶ Pokračovat';
+      }
+    }
+
+    /**
+     * Aktualizace všech textových štítků a HUD telemetrie
+     */
+    function updateAllDisplays() {
+      const phys = computeBallisticPhysics();
+
+      // Pomocné údaje v ovládacím panelu
+      dom.lblM1Kg.textContent = fmt(phys.m1, 5);
+      dom.lblP1Panel.textContent = fmt(phys.p1, 3);
+      dom.lblEk1Panel.textContent = `${fmt(phys.ek1, 2)} J`;
+      dom.lblEk1Panel.className = phys.isWithinLegalLimit ? 'text-emerald-700 font-extrabold' : 'text-rose-700 font-extrabold';
+
+      dom.lblExpectedPhi.textContent = fmt(phys.phiMaxDeg, 2);
+      dom.lblExpectedH.textContent = fmt(phys.hMaxMm, 1);
+
+      // Posouzení zákonného limitu 16,0 J
+      if (phys.isWithinLegalLimit) {
+        dom.legalVerdictCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-emerald-50 border-emerald-200 text-emerald-950';
+        dom.legalVerdictText.textContent = `ZBRAŇ VYHOVUJE LIMITU: Úsťová energie Ek1 = ${fmt(phys.ek1, 2)} J ≤ 16,0 J (kategorie D).`;
+        dom.hudEk1Box.className = 'p-2.5 text-center bg-emerald-50/70 text-emerald-900';
+        dom.hudLimitBadge.textContent = 'V LIMITU ≤ 16 J ✓';
+      } else {
+        dom.legalVerdictCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-rose-50 border-rose-300 text-rose-950';
+        dom.legalVerdictText.textContent = `PŘEKROČEN ZÁKONNÝ LIMIT! Úsťová energie Ek1 = ${fmt(phys.ek1, 2)} J > 16,0 J (nutná registrace)!`;
+        dom.hudEk1Box.className = 'p-2.5 text-center bg-rose-50/80 text-rose-900';
+        dom.hudLimitBadge.textContent = 'NAD LIMIT 16 J ✕';
+      }
+
+      // Živý stavový panel (HUD)
+      const currPhiDeg = (state.phiRad * 180) / Math.PI;
+      const currHMm = state.lengthL * (1 - Math.cos(state.phiRad)) * 1000;
+
+      dom.hudPhi.textContent = fmt(currPhiDeg, 1);
+      dom.hudPhiMax.textContent = fmt(state.maxPhiDegObserved, 2);
+      dom.hudH.textContent = fmt(currHMm, 1);
+      dom.hudHMax.textContent = fmt(phys.hMaxMm, 1);
+      dom.hudU.textContent = fmt(phys.u, 3);
+      dom.hudEk1.textContent = fmt(phys.ek1, 2);
+      dom.hudDeltaE.textContent = fmt(phys.deltaE, 2);
+      dom.hudLossPct.textContent = fmt(phys.lossPct, 1);
+    }
+
+    /**
+     * Dvoufázový fyzikální krok simulace (Fáze 1: let a nepružné zavrtání -> Fáze 2: RK4 kývání kyvadla)
+     */
+    function stepPhysics(dt) {
+      const phys = computeBallisticPhysics();
+
+      if (state.phase === 'flying') {
+        // Vizuální doba letu 0,22 s (při zpomalení 0,05× trvá 4,4 s, aby šlo krásně sledovat vektory v1 a p1)
+        const flightDuration = 0.22;
+        state.bulletProgress += dt / flightDuration;
+        state.simTime += dt;
+
+        if (state.bulletProgress >= 1.0) {
+          state.bulletProgress = 1.0;
+          state.embedded = true;
+          state.phase = 'embedding';
+          state.embedTimer = 0.14;
+          setPhaseIndicator('embedding');
+        }
+        updateAllDisplays();
+      } else if (state.phase === 'embedding') {
+        // Krátký záblesk přeměny energie v teplo při zavrtání střely do bloku
+        state.embedTimer -= dt;
+        state.simTime += dt;
+
+        if (state.embedTimer <= 0) {
+          state.phase = 'swinging';
+          // Počáteční úhlová rychlost kyvadla po zavrtání střely: omega_0 = u / l
+          state.phiRad = 0.0;
+          state.omega = phys.u / state.lengthL;
+          state.swingHistory = [
+            {
+              t: 0,
+              phi: 0,
+              ek: Number(phys.ekAfter.toFixed(4)),
+              ep: 0,
+            },
+          ];
+          setPhaseIndicator('swinging');
+        }
+        updateAllDisplays();
+      } else if (state.phase === 'swinging') {
+        // Přesná integrace nelineární rovnice kyvadla d²φ/dt² = -(g/l)*sin(φ) metodou RK4
+        const subSteps = 8;
+        const h = dt / subSteps;
+        const gOverL = G / state.lengthL;
+
+        for (let i = 0; i < subSteps; i++) {
+          const prevOmega = state.omega;
+
+          const fPhi = (w) => w;
+          const fOmega = (p) => -gOverL * Math.sin(p);
+
+          const k1p = fPhi(state.omega);
+          const k1w = fOmega(state.phiRad);
+
+          const k2p = fPhi(state.omega + 0.5 * h * k1w);
+          const k2w = fOmega(state.phiRad + 0.5 * h * k1p);
+
+          const k3p = fPhi(state.omega + 0.5 * h * k2w);
+          const k3w = fOmega(state.phiRad + 0.5 * h * k2p);
+
+          const k4p = fPhi(state.omega + h * k3w);
+          const k4w = fOmega(state.phiRad + h * k3p);
+
+          state.phiRad += (h / 6) * (k1p + 2 * k2p + 2 * k3p + k4p);
+          state.omega += (h / 6) * (k1w + 2 * k2w + 2 * k3w + k4w);
+          state.simTime += h;
+
+          const degNow = (state.phiRad * 180) / Math.PI;
+          if (degNow > state.maxPhiDegObserved) {
+            state.maxPhiDegObserved = degNow;
+          }
+
+          // Okamžik dosažení horní úvrati (omega změní znaménko z + na −)
+          if (!state.peakAnnounced && prevOmega > 0 && state.omega <= 0) {
+            state.peakAnnounced = true;
+            state.maxPhiDegObserved = phys.phiMaxDeg;
+            showPeakMeasurementBanner(phys);
+          }
+        }
+
+        // Záznam průběhu kývání do časového grafu (max 6 sekund kývání)
+        const swingT = state.swingHistory.length > 0 ? state.swingHistory[state.swingHistory.length - 1].t + dt : 0;
+        if (swingT <= 6.0) {
+          const currH = state.lengthL * (1 - Math.cos(state.phiRad));
+          const epNow = phys.mTotal * G * currH;
+          const ekNow = Math.max(0, phys.ekAfter - epNow);
+          state.swingHistory.push({
+            t: Number(swingT.toFixed(3)),
+            phi: Number(((state.phiRad * 180) / Math.PI).toFixed(2)),
+            ek: Number(ekNow.toFixed(4)),
+            ep: Number(epNow.toFixed(4)),
+          });
+        }
+
+        updateAllDisplays();
+        if (state.chartTab === 'swingTime') updateCharts();
+      }
+    }
+
+    function showPeakMeasurementBanner(phys) {
+      dom.measurementResultBanner.classList.remove('hidden');
+      if (phys.isWithinLegalLimit) {
+        dom.measurementResultBanner.className =
+          'absolute bottom-3 left-1/2 -translate-x-1/2 w-[94%] sm:w-auto max-w-xl rounded-2xl shadow-2xl border-2 border-emerald-400 bg-emerald-50/95 text-emerald-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+        dom.resIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-xl bg-emerald-600 text-white';
+        dom.resIcon.textContent = '✓';
+        dom.resTitle.textContent = `Vlečná ručička zachytila φ_max = ${fmt(phys.phiMaxDeg, 2)}° (Zbraň v limitu)`;
+        dom.resDesc.textContent = `Zdvih bloku h = ${fmt(phys.hMaxMm, 1)} mm odpovídá úsťové rychlosti v1 = ${fmt(phys.v1, 1)} m/s a energii Ek1 = ${fmt(phys.ek1, 2)} J ≤ 16,0 J.`;
+      } else {
+        dom.measurementResultBanner.className =
+          'absolute bottom-3 left-1/2 -translate-x-1/2 w-[94%] sm:w-auto max-w-xl rounded-2xl shadow-2xl border-2 border-rose-500 bg-rose-50/95 text-rose-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+        dom.resIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-xl bg-rose-600 text-white';
+        dom.resIcon.textContent = '!';
+        dom.resTitle.textContent = `Vlečná ručička zachytila φ_max = ${fmt(phys.phiMaxDeg, 2)}° (Limit 16 J překročen!)`;
+        dom.resDesc.textContent = `Zdvih bloku h = ${fmt(phys.hMaxMm, 1)} mm odpovídá rychlosti v1 = ${fmt(phys.v1, 1)} m/s a úsťové energii Ek1 = ${fmt(phys.ek1, 2)} J > 16,0 J!`;
+      }
+    }
+
+    /**
+     * Hlavní animační smyčka (60 FPS)
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.phase === 'flying' || state.phase === 'embedding' || state.phase === 'swinging') {
+        stepPhysics(rawDt * state.timeScale);
+        renderScene();
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * VYKRESLENÍ STŘELNICE, VZDUCHOVÉ PISTOLE, BALISTICKÉHO KYVADLA, ÚHLOMĚRU A PRAVÍTKA ZDVIHU NA CANVAS
+     */
+    function renderScene() {
+      const canvas = dom.pendulumCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+      const phys = computeBallisticPhysics();
+
+      // 1. Pozadí zkušební střelnice
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+      bgGrad.addColorStop(0, '#0f172a');
+      bgGrad.addColorStop(0.75, '#1e293b');
+      bgGrad.addColorStop(1, '#334155');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Jemná technická mřížka střelnice
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < width; gx += 32) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      const floorY = height - 36;
+      const frameTopY = 26;
+      const frameH = 14;
+      const pivotY = frameTopY + frameH;
+
+      // Podlaha zkušebny
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, floorY, width, height - floorY);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, floorY);
+      ctx.lineTo(width, floorY);
+      ctx.stroke();
+
+      // 2. Geometrie stojanu se vzduchovou pistolí (vlevo) a portálu kyvadla (uprostřed/vpravo)
+      const gunStandX = Math.max(58, width * 0.13);
+      const muzzleX = gunStandX + 52;
+      const pivotX = Math.max(muzzleX + 145, width * 0.48);
+
+      // Délka kyvadla v pixelech podle reálné délky l (0,40..1,80 m)
+      const maxRopePx = Math.min(255, floorY - pivotY - 72);
+      const minRopePx = 115;
+      const ropePx = minRopePx + ((state.lengthL - 0.40) / 1.40) * (maxRopePx - minRopePx);
+
+      const restBlockCenterY = pivotY + ropePx;
+      const barrelY = restBlockCenterY; // Hlaveň míří přesně na střed klidového dřevěného bloku
+
+      // Portálová konstrukce závěsu kyvadla
+      drawGallowsFrame(ctx, pivotX - 75, Math.min(width - 45, pivotX + 185), frameTopY, frameH, floorY);
+
+      // 3. Úhloměr (0° až 45°) a vlečná ručička maximální výchylky phi_max
+      if (state.showProtractor) {
+        drawProtractor(ctx, pivotX, pivotY, Math.min(108, ropePx * 0.58), state.phiRad, state.maxPhiDegObserved);
+      }
+
+      // 4. Aktuální poloha dřevěného bloku kyvadla
+      const blockX = pivotX + ropePx * Math.sin(state.phiRad);
+      const blockY = pivotY + ropePx * Math.cos(state.phiRad);
+      const blockW = 66;
+      const blockH = 44;
+
+      // Dvojité závěsné lanko (bifilární závěs proti rotaci bloku)
+      drawBifilarStrings(ctx, pivotX, pivotY, blockX, blockY - blockH * 0.5);
+
+      // 5. Pravítko svislého zdvihu h v mm/cm vpravo od kyvadla
+      if (state.showProtractor) {
+        const rulerX = Math.min(width - 68, pivotX + ropePx * 0.65 + 48);
+        const currHMm = state.lengthL * (1 - Math.cos(state.phiRad)) * 1000;
+        drawVerticalHeightRuler(ctx, rulerX, restBlockCenterY, blockY, currHMm, phys.hMaxMm, state.lengthL, ropePx);
+      }
+
+      // 6. Střelecký stojan se vzduchovou pistolí vlevo
+      drawAirPistolStand(ctx, gunStandX, barrelY, floorY, state.phase === 'flying');
+
+      // 7. Dřevěný blok kyvadla (včetně zavrtané diabolky a tepelného záblesku při nárazu)
+      drawWoodenBlock(
+        ctx,
+        blockX,
+        blockY,
+        blockW,
+        blockH,
+        state.m2Kg,
+        state.embedded,
+        state.phase === 'embedding' ? state.embedTimer / 0.14 : 0
+      );
+
+      // 8. Letící diabolka ve Fázi 1 + vektory rychlosti v1 a hybnosti p1
+      if (state.phase === 'idle' || state.phase === 'flying' || (state.phase === 'paused' && state.pausedFromPhase === 'flying')) {
+        const targetEntryX = blockX - blockW * 0.5 - 4;
+        const bulletX = muzzleX + state.bulletProgress * (targetEntryX - muzzleX);
+        drawPellet(ctx, bulletX, barrelY);
+
+        if (state.showVectors) {
+          drawHorizontalVector(ctx, bulletX, barrelY - 18, 56, '#f43f5e', `v1 = ${state.v1} m/s`, '#ffe4e6', '#9f1239');
+          drawHorizontalVector(ctx, bulletX, barrelY + 22, 44, '#f59e0b', `p1 = ${fmt(phys.p1, 3)} N·s`, '#fef3c7', '#92400e');
+        }
+      } else if (state.showVectors && state.phase === 'swinging') {
+        // Tangenciální vektor rychlosti kyvadla během kývání
+        const tangV = state.omega * state.lengthL;
+        if (Math.abs(tangV) > 0.03) {
+          const vLen = Math.max(-55, Math.min(55, tangV * 65));
+          const vx = blockX + vLen * Math.cos(state.phiRad);
+          const vy = blockY - vLen * Math.sin(state.phiRad);
+          drawArrow(ctx, blockX, blockY - 32, vx, vy - 32, '#10b981', 2.6);
+        }
+      }
+
+      // 9. Volitelný energetický štítek v pravém horním rohu plátna
+      if (state.showEnergyBadge) {
+        drawEnergyHudBadge(ctx, width - 178, 12, 166, 78, phys);
+      }
+    }
+
+    function drawGallowsFrame(ctx, x1, x2, topY, h, floorY) {
+      ctx.save();
+      // Svislý sloup konstrukce vpravo
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(x2 - 14, topY + h, 14, floorY - (topY + h));
+      // Horní vodorovné rameno
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x1, topY, x2 - x1 + 6, h, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * Úhloměr se stupnicí (0° až 45°) a červenou vlečnou ručičkou maximální výchylky phi_max
+     */
+    function drawProtractor(ctx, cx, cy, radius, currPhiRad, maxPhiDeg) {
+      ctx.save();
+      const startAng = Math.PI / 2; // svisle dolů (0°)
+      const endAng = Math.PI / 2 - (45 * Math.PI) / 180; // 45° vpravo
+
+      // Výseč úhloměru
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, endAng, startAng, false);
+      ctx.closePath();
+      ctx.fill();
+
+      // Oblouk stupnice
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, endAng, startAng, false);
+      ctx.stroke();
+
+      // Rysky po 5° a popisky po 15°
+      ctx.font = '600 9.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#cbd5e1';
+      for (let deg = 0; deg <= 45; deg += 5) {
+        const a = startAng - (deg * Math.PI) / 180;
+        const innerR = deg % 15 === 0 ? radius - 9 : radius - 5;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * innerR, cy + Math.sin(a) * innerR);
+        ctx.lineTo(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+        ctx.stroke();
+
+        if (deg % 15 === 0) {
+          ctx.textAlign = 'left';
+          ctx.fillText(`${deg}°`, cx + Math.cos(a) * (radius + 5), cy + Math.sin(a) * (radius + 5) + 3);
+        }
+      }
+
+      // Svislá referenční osa 0°
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx, cy + radius + 18);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Červená vlečná ručička maximální výchylky phi_max
+      if (maxPhiDeg > 0.05) {
+        const maxRad = (Math.min(45, maxPhiDeg) * Math.PI) / 180;
+        const maxAng = startAng - maxRad;
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(maxAng) * (radius + 8), cy + Math.sin(maxAng) * (radius + 8));
+        ctx.stroke();
+
+        drawCanvasTag(
+          ctx,
+          cx + Math.cos(maxAng) * (radius + 26),
+          cy + Math.sin(maxAng) * (radius + 26),
+          `φmax=${fmt(maxPhiDeg, 1)}°`,
+          '#dc2626',
+          '#ffffff'
+        );
+      }
+
+      ctx.restore();
+    }
+
+    function drawBifilarStrings(ctx, pivotX, pivotY, blockTopX, blockTopY) {
+      ctx.save();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.8;
+      // Přední a zadní závěsné lanko (bifilární závěs)
+      ctx.beginPath();
+      ctx.moveTo(pivotX - 7, pivotY);
+      ctx.lineTo(blockTopX - 14, blockTopY);
+      ctx.moveTo(pivotX + 7, pivotY);
+      ctx.lineTo(blockTopX + 14, blockTopY);
+      ctx.stroke();
+
+      // Závěsný čep nahoře
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(pivotX, pivotY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /**
+     * Svislé pravítko zdvihu bloku h v mm/cm
+     */
+    function drawVerticalHeightRuler(ctx, rulerX, baseCenterY, currCenterY, currHMm, maxHMm, lengthL, ropePx) {
+      ctx.save();
+      const pxPerMeter = ropePx / lengthL;
+      const maxHMeters = Math.max(0.03, (maxHMm / 1000) * 1.45);
+      const topRulerY = Math.max(68, baseCenterY - maxHMeters * pxPerMeter);
+
+      // Svislá osa pravítka
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(rulerX, baseCenterY);
+      ctx.lineTo(rulerX, topRulerY);
+      ctx.stroke();
+
+      // Vodorovná nulová hladina h = 0 mm
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(rulerX - 38, baseCenterY);
+      ctx.lineTo(rulerX + 8, baseCenterY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Zvýrazněný sloupec aktuálního zdvihu h
+      const clampedCurrY = Math.max(topRulerY, Math.min(baseCenterY, currCenterY));
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(rulerX, baseCenterY);
+      ctx.lineTo(rulerX, clampedCurrY);
+      ctx.stroke();
+
+      // Popisky pravítka
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 9.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('0 mm', rulerX + 7, baseCenterY + 3);
+
+      drawCanvasTag(ctx, rulerX + 12, topRulerY - 12, `Zdvih h = ${fmt(currHMm, 1)} mm`, '#0284c7', '#ffffff');
+      ctx.restore();
+    }
+
+    /**
+     * Střelecký stojan se vzduchovou pistolí vlevo
+     */
+    function drawAirPistolStand(ctx, standX, barrelY, floorY, isFiring) {
+      ctx.save();
+      // Masivní laboratorní stojan upínající zbraň
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(standX - 18, floorY - 8, 36, 8);
+      ctx.fillRect(standX - 4, barrelY + 12, 8, floorY - (barrelY + 12));
+
+      // Upínací čelist
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(standX - 8, barrelY - 2, 16, 16);
+
+      // Vzduchová sportovní pistole
+      // Rukojeť
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath();
+      ctx.roundRect(standX - 18, barrelY + 2, 13, 22, 3);
+      ctx.fill();
+
+      // Tlakový kontejner a hlaveň mířící vodorovně doprava
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(standX - 14, barrelY - 6, 66, 6);
+      ctx.strokeRect(standX - 14, barrelY - 6, 66, 6);
+
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(standX - 8, barrelY + 1, 46, 5);
+
+      // Záblesk na ústí hlavně při výstřelu
+      if (isFiring && state.bulletProgress < 0.25) {
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.beginPath();
+        ctx.arc(standX + 54, barrelY - 3, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      drawCanvasTag(ctx, standX + 10, barrelY - 22, 'VZDUCHOVÁ PISTOLE', 'rgba(15, 23, 42, 0.85)', '#e2e8f0');
+      ctx.restore();
+    }
+
+    /**
+     * Dřevěný blok kyvadla se zavrtanou diabolkou a tepelným zábleskem při nárazu
+     */
+    function drawWoodenBlock(ctx, cx, cy, w, h, massKg, isEmbedded, flashIntensity) {
+      const left = cx - w * 0.5;
+      const top = cy - h * 0.5;
+
+      ctx.save();
+      // Dřevěný špalek (teplý dubový odstín)
+      ctx.fillStyle = '#b45309';
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(left, top, w, h, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Letokruhy dřeva
+      ctx.strokeStyle = 'rgba(69, 26, 3, 0.35)';
+      ctx.lineWidth = 1.2;
+      for (let ly = top + 9; ly < top + h - 5; ly += 9) {
+        ctx.beginPath();
+        ctx.moveTo(left + 4, ly);
+        ctx.lineTo(left + w - 4, ly);
+        ctx.stroke();
+      }
+
+      // Zavrtaná diabolka uvnitř levé části bloku
+      if (isEmbedded) {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(left, cy - 2.5, 16, 5);
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(left + 16, cy, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Tepelný záblesk při nepružném zavrtání střely
+      if (flashIntensity > 0) {
+        ctx.fillStyle = `rgba(251, 146, 60, ${flashIntensity * 0.85})`;
+        ctx.beginPath();
+        ctx.arc(left + 8, cy, 18 * flashIntensity, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Štítek hmotnosti bloku m2
+      drawCanvasTag(ctx, cx + 4, cy, `m2 = ${fmt(massKg, 2)} kg`, 'rgba(15, 23, 42, 0.85)', '#ffffff');
+      ctx.restore();
+    }
+
+    function drawPellet(ctx, x, y) {
+      ctx.save();
+      ctx.fillStyle = '#f43f5e';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(x, y - 3, 6, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawHorizontalVector(ctx, startX, y, lenPx, color, text, bg, fg) {
+      ctx.save();
+      drawArrow(ctx, startX, y, startX + lenPx, y, color, 2.5);
+      drawCanvasTag(ctx, startX + lenPx * 0.5, y - 11, text, bg, fg);
+      ctx.restore();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 4) return;
+      const headLen = 7.5;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCanvasTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px "JetBrains Mono", monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    function drawEnergyHudBadge(ctx, x, y, w, h, phys) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = phys.isWithinLegalLimit ? '#34d399' : '#fb7185';
+      ctx.fillText(`Ek1 střely: ${fmt(phys.ek1, 2)} J`, x + 10, y + 20);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(`Ek kyvadla: ${fmt(phys.ekAfter, 3)} J`, x + 10, y + 37);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(`Teplo ΔE:   ${fmt(phys.deltaE, 2)} J`, x + 10, y + 54);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(`Ztráta:     ${fmt(phys.lossPct, 2)} %`, x + 10, y + 70);
+      ctx.restore();
+    }
+
+    /**
+     * ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI (animation: false)
+     */
+    function initCharts() {
+      // 1. Sloupcový graf zákona zachování hybnosti
+      momentumChart = new Chart(dom.momentumChart.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['Před srážkou', 'Po zavrtání střely'],
+          datasets: [],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 10.5, weight: '600' }, boxWidth: 12 } },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: 'Hybnost p [N·s]', font: { size: 10 } },
+              ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+            },
+            x: { ticks: { font: { family: 'Inter', size: 11, weight: '700' } } },
+          },
+        },
+      });
+
+      // 2. Skládaný sloupcový graf rozdělení počáteční energie Ek1 [%]
+      energySplitChart = new Chart(dom.energySplitChart.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['Před srážkou (100 %)', 'Po zavrtání do bloku'],
+          datasets: [],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 10.5, weight: '600' }, boxWidth: 12 } },
+          },
+          scales: {
+            x: { stacked: true, ticks: { font: { family: 'Inter', size: 10.5, weight: '700' } } },
+            y: {
+              stacked: true,
+              min: 0,
+              max: 100,
+              title: { display: true, text: 'Podíl energie Ek1 [%]', font: { size: 10 } },
+              ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+            },
+          },
+        },
+      });
+
+      // 3. Časový průběh úhlu phi(t) a energií kyvadla Ek(t), Ep(t)
+      swingTimeChart = new Chart(dom.swingTimeChart.getContext('2d'), {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: 'Inter', size: 11, weight: '600' }, boxWidth: 12 } },
+          },
+          scales: {
+            x: {
+              type: 'linear',
+              min: 0,
+              suggestedMax: 3,
+              title: { display: true, text: 'Čas od nárazu t [s]', font: { size: 10 } },
+              ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+            },
+            y: {
+              type: 'linear',
+              position: 'left',
+              title: { display: true, text: 'Úhel výchylky φ [°]', color: '#e11d48', font: { size: 10, weight: 'bold' } },
+              ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'Energie kyvadla [J]', color: '#0284c7', font: { size: 10, weight: 'bold' } },
+              ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+            },
+          },
+        },
+      });
+
+      updateCharts();
+    }
+
+    function updateCharts() {
+      const phys = computeBallisticPhysics();
+
+      if (momentumChart) {
+        momentumChart.data.datasets = [
+          {
+            label: 'Hybnost diabolky p1 [N·s]',
+            data: [Number(phys.p1.toFixed(4)), 0],
+            backgroundColor: '#f43f5e',
+            borderRadius: 6,
+          },
+          {
+            label: 'Hybnost kyvadla po nárazu (m1+m2)·u [N·s]',
+            data: [0, Number(phys.pAfter.toFixed(4))],
+            backgroundColor: '#0284c7',
+            borderRadius: 6,
+          },
+        ];
+        momentumChart.update();
+      }
+
+      if (energySplitChart) {
+        energySplitChart.data.datasets = [
+          {
+            label: 'Mechanická energie kyvadla [%]',
+            data: [100, Number(phys.mechPct.toFixed(2))],
+            backgroundColor: '#10b981',
+          },
+          {
+            label: 'Přeměněno v teplo a deformaci ΔE [%]',
+            data: [0, Number(phys.lossPct.toFixed(2))],
+            backgroundColor: '#f59e0b',
+          },
+        ];
+        energySplitChart.update();
+      }
+
+      if (swingTimeChart) {
+        swingTimeChart.data.datasets = [
+          {
+            label: 'Úhel výchylky φ(t) [°]',
+            data: state.swingHistory.map((p) => ({ x: p.t, y: p.phi })),
+            borderColor: '#e11d48',
+            borderWidth: 2.5,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Kinetická energie kyvadla Ek(t) [J]',
+            data: state.swingHistory.map((p) => ({ x: p.t, y: p.ek })),
+            borderColor: '#0284c7',
+            borderWidth: 2.2,
+            pointRadius: 0,
+            yAxisID: 'y1',
+          },
+          {
+            label: 'Polohová energie kyvadla Ep(t) [J]',
+            data: state.swingHistory.map((p) => ({ x: p.t, y: p.ep })),
+            borderColor: '#10b981',
+            borderWidth: 2.2,
+            pointRadius: 0,
+            yAxisID: 'y1',
+          },
+        ];
+        swingTimeChart.update();
+      }
+    }
+
+    /**
+     * DVOUREŽIMOVÁ INTERAKTIVNÍ KALKULAČKA SE SAZBOU KATEX
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+      });
+
+      // Režim A: Načtení ze simulace a přenos do simulátoru
+      document.getElementById('btnSyncToCalcA').addEventListener('click', () => {
+        document.getElementById('caM1').value = state.m1Grams.toFixed(2);
+        document.getElementById('caV1').value = state.v1;
+        document.getElementById('caM2').value = state.m2Kg.toFixed(2);
+        document.getElementById('caL').value = state.lengthL.toFixed(2);
+        updateCalcA();
+      });
+
+      ['caM1', 'caV1', 'caM2', 'caL'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      document.getElementById('btnApplyCalcAToSim').addEventListener('click', () => {
+        state.m1Grams = Math.max(0.30, Math.min(5.00, Number((parseFloat(document.getElementById('caM1').value) || 0.55).toFixed(2))));
+        state.v1 = Math.max(80, Math.min(350, Math.round(parseFloat(document.getElementById('caV1').value) || 220)));
+        state.m2Kg = Math.max(0.20, Math.min(2.50, Number((parseFloat(document.getElementById('caM2').value) || 0.30).toFixed(2))));
+        state.lengthL = Math.max(0.40, Math.min(1.80, Number((parseFloat(document.getElementById('caL').value) || 0.70).toFixed(2))));
+
+        syncInputsFromState();
+        resetSimulation();
+        dom.pendulumCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Režim B: Načtení ze simulace a přenos vypočteného v1 do simulátoru
+      document.getElementById('btnSyncToCalcB').addEventListener('click', () => {
+        const phys = computeBallisticPhysics();
+        document.getElementById('cbPhi').value = phys.phiMaxDeg.toFixed(1);
+        document.getElementById('cbL').value = state.lengthL.toFixed(2);
+        document.getElementById('cbM2').value = state.m2Kg.toFixed(2);
+        document.getElementById('cbM1').value = state.m1Grams.toFixed(2);
+        updateCalcB();
+      });
+
+      ['cbPhi', 'cbL', 'cbM2', 'cbM1'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+
+      document.getElementById('btnApplyCalcBToSim').addEventListener('click', () => {
+        const phiDeg = Math.max(0.5, Math.min(60, parseFloat(document.getElementById('cbPhi').value) || 15.0));
+        const l = Math.max(0.40, Math.min(1.80, parseFloat(document.getElementById('cbL').value) || 0.60));
+        const m2 = Math.max(0.20, Math.min(2.50, parseFloat(document.getElementById('cbM2').value) || 0.25));
+        const m1G = Math.max(0.30, Math.min(5.00, parseFloat(document.getElementById('cbM1').value) || 0.68));
+        const m1 = m1G / 1000;
+
+        const phiRad = (phiDeg * Math.PI) / 180;
+        const h = l * (1 - Math.cos(phiRad));
+        const u = Math.sqrt(2 * G * h);
+        const v1Calc = ((m1 + m2) / m1) * u;
+
+        state.m1Grams = Number(m1G.toFixed(2));
+        state.m2Kg = Number(m2.toFixed(2));
+        state.lengthL = Number(l.toFixed(2));
+        state.v1 = Math.max(80, Math.min(350, Math.round(v1Calc)));
+
+        syncInputsFromState();
+        resetSimulation();
+        dom.pendulumCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcA() {
+      const m1G = Math.max(0.05, parseFloat(document.getElementById('caM1').value) || 0.55);
+      const v1 = Math.max(1, parseFloat(document.getElementById('caV1').value) || 220);
+      const m2 = Math.max(0.05, parseFloat(document.getElementById('caM2').value) || 0.30);
+      const l = Math.max(0.1, parseFloat(document.getElementById('caL').value) || 0.70);
+
+      const res = computeBallisticPhysics(m1G, v1, m2, l);
+      const out = document.getElementById('calcAOutput');
+
+      out.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+            <div class="text-[11px] text-slate-500">Úsťová energie $E_{k1} = \\frac{1}{2} m_1 v_1^2$</div>
+            <div class="font-mono font-extrabold ${res.isWithinLegalLimit ? 'text-emerald-700' : 'text-rose-700'} text-sm mt-0.5">${fmt(res.ek1, 2)} J</div>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+            <div class="text-[11px] text-slate-500">Hybnost $p_1 = m_1 v_1$</div>
+            <div class="font-mono font-bold text-slate-800 text-sm mt-0.5">${fmt(res.p1, 4)} N·s</div>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+            <div class="text-[11px] text-slate-500">Rychlost bloku $u = \\frac{m_1 v_1}{m_1 + m_2}$</div>
+            <div class="font-mono font-bold text-sky-800 text-sm mt-0.5">${fmt(res.u, 3)} m/s</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200">
+            <div class="text-[11px] text-sky-800 font-semibold">Zdvih bloku $h = \\frac{u^2}{2g}$</div>
+            <div class="font-mono font-extrabold text-sky-950 text-sm mt-0.5">${fmt(res.hMaxMm, 2)} mm</div>
+          </div>
+          <div class="bg-rose-50 p-2.5 rounded-xl border border-rose-200">
+            <div class="text-[11px] text-rose-800 font-semibold">Max. úhel $\\varphi_{\\max} = \\arccos(1 - \\frac{h}{l})$</div>
+            <div class="font-mono font-extrabold text-rose-950 text-sm mt-0.5">${fmt(res.phiMaxDeg, 2)}°</div>
+          </div>
+          <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+            <div class="text-[11px] text-amber-800 font-semibold">Tepelná ztráta $\\Delta E$</div>
+            <div class="font-mono font-bold text-amber-900 text-sm mt-0.5">${fmt(res.deltaE, 2)} J (${fmt(res.lossPct, 2)} %)</div>
+          </div>
+        </div>
+      `;
+      renderKatexIn(out);
+    }
+
+    function updateCalcB() {
+      const phiDeg = Math.max(0.1, Math.min(89, parseFloat(document.getElementById('cbPhi').value) || 15.0));
+      const l = Math.max(0.1, parseFloat(document.getElementById('cbL').value) || 0.60);
+      const m2 = Math.max(0.05, parseFloat(document.getElementById('cbM2').value) || 0.25);
+      const m1G = Math.max(0.05, parseFloat(document.getElementById('cbM1').value) || 0.68);
+      const m1 = m1G / 1000;
+
+      const phiRad = (phiDeg * Math.PI) / 180;
+      const hM = l * (1 - Math.cos(phiRad));
+      const hMm = hM * 1000;
+      const u = Math.sqrt(2 * G * hM);
+      const v1 = ((m1 + m2) / m1) * u;
+      const ek1 = 0.5 * m1 * v1 * v1;
+      const isOk = ek1 <= LEGAL_LIMIT_J + 1e-6;
+
+      const out = document.getElementById('calcBOutput');
+      out.innerHTML = `
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-1">
+          <div><strong>1. Zdvih kyvadla (ZZME):</strong> $h = l \\cdot (1 - \\cos\\varphi) = ${fmt(l, 2)} \\cdot (1 - \\cos ${fmt(phiDeg, 1)}^\\circ) = \\mathbf{${fmt(hMm, 2)}\\text{ mm}}$</div>
+          <div><strong>2. Rychlost bloku po nárazu:</strong> $u = \\sqrt{2 g h} = \\sqrt{2 \\cdot 9{,}81 \\cdot ${fmt(hM, 5)}} = \\mathbf{${fmt(u, 3)}\\text{ m/s}}$</div>
+          <div><strong>3. Úsťová rychlost střely (ZZH):</strong> $v_1 = \\dfrac{m_1 + m_2}{m_1} \\cdot u = \\mathbf{${fmt(v1, 1)}\\text{ m/s}}$</div>
+        </div>
+
+        <div class="${isOk ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'} p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold uppercase opacity-80">4. Úsťová energie a zákonný limit 16,0 J:</div>
+            <div class="font-mono text-base font-extrabold mt-0.5">$E_{k1} = \\frac{1}{2} m_1 v_1^2 = \\mathbf{${fmt(ek1, 2)}\\text{ J}}$</div>
+          </div>
+          <div class="px-3 py-1.5 rounded-lg font-bold text-xs ${isOk ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+            ${isOk ? 'SPLŇUJE LIMIT ≤ 16,0 J ✓' : 'PŘEKROČEN LIMIT > 16,0 J ✕'}
+          </div>
+        </div>
+      `;
+      renderKatexIn(out);
+    }
+  </script>
+</body>
+</html>

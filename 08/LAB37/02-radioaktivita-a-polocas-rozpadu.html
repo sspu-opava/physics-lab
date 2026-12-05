@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Radioaktivita a poločas rozpadu – Radiokarbonové datování a radiační ochrana</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX (s bezpečným fallbackem) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A LIŠTA 3 BADATELSKÝCH MISÍ -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0 text-amber-600 shadow-2xs">
+            <!-- SVG trojlístek radioaktivity -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="12" r="2.2" />
+              <path d="M12 12L7.5 4.2A9 9 0 0116.5 4.2L12 12z" opacity="0.85" />
+              <path d="M12 12L20.8 13.5A9 9 0 0116.5 19.8L12 12z" opacity="0.85" />
+              <path d="M12 12L7.5 19.8A9 9 0 013.2 13.5L12 12z" opacity="0.85" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                Fyzika mikrosvěta • Experiment #2
+              </span>
+              <span class="text-xs text-slate-500 font-mono">N(t) = N₀·(1/2)^(t/T) = N₀·e^(−λt) • A = λ·N • I = I₀·e^(−μd)</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Radioaktivita a poločas rozpadu – Radiokarbonové datování a radiační ochrana
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Stochastická přeměna jader, Geiger-Müllerův detektor a odstínění záření α, β, γ
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač dvou režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group">
+          <button id="btnModeDecay" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs">
+            1. Radiokarbonové datování a rozpadová křivka
+          </button>
+          <button id="btnModeShield" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            2. Radiační ochrana a stínění α, β, γ
+          </button>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-950">Mise 1 (Úkol): Radiokarbonové datování nálezu</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">¹⁴C • T = 5 730 let</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Archeologický vzorek uhlíku ¹⁴C poklesl na <strong>12,5 % (1/8)</strong> původního počtu jader. Urči stáří nálezu (<strong>17 190 let = 3 T</strong>)!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-teal-900">Mise 2: Lékařský izotop v nemocnici (¹³¹I)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">¹³¹I • T = 8,02 dne</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Diagnostický radiofarmaceutický jod ¹³¹I s poločasem 8,02 dne. Pozoruj rychlý exponenciální pokles aktivity během několika týdnů!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-900">Mise 3: Test stínění záření α, β, γ</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">Papír • Al • Pb</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Otestuj pronikavost částic α (zastaví papír), β⁻ (zastaví hliník) a fotonů γ (exponenciální zeslabení v silné olověné desce).
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ DVOUSLOUPCOVÁ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PRVKY + TEORIE -->
+      <aside class="xl:col-span-4 space-y-4">
+
+        <!-- OVLÁDÁNÍ REŽIMU 1: STOCHASTICKÝ ROZPAD JADER -->
+        <div id="controlsDecay" class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+              <span>Parametry radioaktivního vzorku</span>
+            </h2>
+            <span id="nuclideDecayTypePill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900">
+              ¹⁴C • rozpad β⁻
+            </span>
+          </div>
+
+          <!-- 1. Výběr radionuklidu -->
+          <div class="space-y-1.5">
+            <label for="selectNuclide" class="block text-xs font-bold text-slate-700">Výběr radionuklidu:</label>
+            <select id="selectNuclide"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl text-slate-800">
+              <option value="C14" selected>Uhlík ¹⁴C (T = 5 730 let, rozpad β⁻)</option>
+              <option value="I131">Jod ¹³¹I (T = 8,02 dne, rozpad β⁻/γ)</option>
+              <option value="Co60">Kobalt ⁶⁰Co (T = 5,27 roku, rozpad β⁻/γ)</option>
+              <option value="U238">Uran ²³⁸U (T = 4,47 mld. let, rozpad α)</option>
+              <option value="custom">Vlastní izotop (nastavitelný poločas T)</option>
+            </select>
+
+            <div id="customHalfLifeBox" class="hidden pt-1 flex items-center gap-2 text-xs">
+              <label for="inputCustomT" class="font-semibold text-slate-600">Vlastní poločas T:</label>
+              <input id="inputCustomT" type="number" min="0.1" step="0.5" value="10"
+                class="w-20 px-2 py-1 font-mono font-bold bg-white border border-slate-300 rounded-lg text-right" />
+              <input id="inputCustomUnit" type="text" value="min"
+                class="w-16 px-2 py-1 font-mono font-bold bg-white border border-slate-300 rounded-lg text-center" />
+            </div>
+          </div>
+
+          <!-- 2. Počáteční počet jader N0 v mřížce (100 až 1000) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderN0" class="font-semibold text-slate-700">Počáteční počet jader N₀ (v mřížce)</label>
+              <span class="font-mono text-xs font-extrabold text-sky-900"><span id="lblN0">400</span> jader</span>
+            </div>
+            <input id="sliderN0" type="range" min="100" max="1000" step="50" value="400" class="w-full" />
+            <div class="text-[11px] font-mono text-slate-500 flex justify-between">
+              <span>Měřítko: 1 jádro mřížky = 10¹⁰ reálných atomů</span>
+            </div>
+          </div>
+
+          <!-- 3. Uplynulý čas t v násobcích poločasu T (0 až 6,0 T) -->
+          <div class="bg-amber-50/75 border border-amber-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderTimeT" class="font-bold text-amber-950">Uplynulý čas t / T</label>
+              <span class="font-mono text-xs font-extrabold text-amber-950"><span id="lblTimeMult">0,00</span> T (<span id="lblTimeReal">0 let</span>)</span>
+            </div>
+            <input id="sliderTimeT" type="range" min="0" max="6.0" step="0.05" value="0.0" class="w-full" />
+
+            <!-- Rychlá tlačítka 0T, 1T, 2T, 3T, 4T, 5T -->
+            <div class="grid grid-cols-6 gap-1 pt-0.5 text-[11px] font-mono">
+              <button type="button" data-t="0" class="t-preset-btn py-1 rounded-lg border-2 border-sky-600 bg-white font-extrabold text-sky-950">0T</button>
+              <button type="button" data-t="1" class="t-preset-btn py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700">1T</button>
+              <button type="button" data-t="2" class="t-preset-btn py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700">2T</button>
+              <button type="button" data-t="3" class="t-preset-btn py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700">3T</button>
+              <button type="button" data-t="4" class="t-preset-btn py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700">4T</button>
+              <button type="button" data-t="5" class="t-preset-btn py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700">5T</button>
+            </div>
+          </div>
+
+          <!-- 4. Ovládací tlačítka: Start/Pauza, Krok +1T, Reset a Zvuk GM -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnStartPause" type="button"
+              class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition-all">
+              <span id="btnStartPauseText">▶ Spustit rozpad</span>
+            </button>
+            <button id="btnStep1T" type="button"
+              class="py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+              +1 poločas T
+            </button>
+            <button id="btnResetSample" type="button"
+              class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-all">
+              ↺ Reset vzorku
+            </button>
+            <button id="btnToggleGmAudio" type="button"
+              class="py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-extrabold text-xs transition-all">
+              🔇 Zvuk GM: VYP
+            </button>
+          </div>
+        </div>
+
+        <!-- OVLÁDÁNÍ REŽIMU 2: RADIAČNÍ OCHRANA A STÍNĚNÍ α, β, γ -->
+        <div id="controlsShield" class="hidden bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <span>Nastavení zářiče a stínění</span>
+            </h2>
+            <span id="shieldIntensityPill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900">
+              Detektor: 0,0 %
+            </span>
+          </div>
+
+          <!-- 1. Druh ionizujícího záření -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-bold text-slate-700">Druh ionizujícího záření:</span>
+            <div class="grid grid-cols-3 gap-1.5 text-xs">
+              <button type="button" data-rad="alpha" class="rad-btn py-2 px-1 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-950 font-extrabold text-center">
+                Záření &alpha;<br/><span class="font-mono text-[10px]">⁴He²⁺</span>
+              </button>
+              <button type="button" data-rad="beta" class="rad-btn py-2 px-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-center">
+                Záření &beta;⁻<br/><span class="font-mono text-[10px]">elektrony e⁻</span>
+              </button>
+              <button type="button" data-rad="gamma" class="rad-btn py-2 px-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-center">
+                Záření &gamma;<br/><span class="font-mono text-[10px]">fotony</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Kombinovatelné stínicí překážky -->
+          <div class="space-y-2.5 bg-slate-50 border border-[#e2e8f0] rounded-xl p-3 text-xs">
+            <div class="font-extrabold text-slate-800">Vložené stínicí vrstvy:</div>
+
+            <!-- List papíru -->
+            <label class="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200 cursor-pointer">
+              <span class="inline-flex items-center gap-2 font-bold text-slate-800">
+                <input id="chkPaper" type="checkbox" checked class="w-4 h-4 accent-sky-600" />
+                <span>📄 List kancelářského papíru (0,1 mm)</span>
+              </span>
+              <span class="text-[10px] font-mono text-slate-500">zastaví α</span>
+            </label>
+
+            <!-- Hliníkový plech -->
+            <div class="p-2 rounded-lg bg-white border border-slate-200 space-y-1.5">
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="inline-flex items-center gap-2 font-bold text-slate-800">
+                  <input id="chkAl" type="checkbox" class="w-4 h-4 accent-sky-600" />
+                  <span>🛡️ Hliníkový plech</span>
+                </span>
+                <span class="font-mono font-bold text-sky-800"><span id="lblAlMm">3,0</span> mm</span>
+              </label>
+              <input id="sliderAlMm" type="range" min="0.5" max="10" step="0.5" value="3.0" class="w-full" />
+            </div>
+
+            <!-- Olověná deska / beton -->
+            <div class="p-2 rounded-lg bg-white border border-slate-200 space-y-1.5">
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="inline-flex items-center gap-2 font-bold text-slate-800">
+                  <input id="chkPb" type="checkbox" class="w-4 h-4 accent-amber-600" />
+                  <span>🧱 Olověná deska (Pb)</span>
+                </span>
+                <span class="font-mono font-bold text-amber-900"><span id="lblPbCm">2,0</span> cm</span>
+              </label>
+              <input id="sliderPbCm" type="range" min="0.5" max="10" step="0.5" value="2.0" class="w-full" />
+              <div class="text-[10px] text-slate-500">Polotloušťka olova pro γ (⁶⁰Co): d₁/₂ ≈ 1,2 cm</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+            <span>Zákon radioaktivní přeměny a stínění (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Zákon přeměny:</strong> $N(t) = N_0 \left(\dfrac{1}{2}\right)^{\frac{t}{T}} = N_0 e^{-\lambda t}$</div>
+            <div>• <strong>Přeměnová konstanta a aktivita:</strong> $\lambda = \dfrac{\ln 2}{T}, \quad A(t) = \lambda N(t)\;[\text{Bq}]$</div>
+            <div>• <strong>Stáří vzorku (radiokarbon):</strong> $t = T \cdot \log_2\left(\dfrac{N_0}{N}\right) = T \cdot \dfrac{\ln(N_0 / N)}{\ln 2}$</div>
+            <div>• <strong>Zeslabení záření &gamma; v materiálu:</strong> $I = I_0 e^{-\mu d} = I_0 \left(\dfrac{1}{2}\right)^{\frac{d}{d_{1/2}}}$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): PLÁTNO, GM DETEKTOR, ŽIVÉ GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRIE GM DETEKTORU -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-sky-700">
+                <span class="w-3 h-3 rounded-full bg-sky-500 inline-block"></span> Mateřské jádro (aktivní)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-amber-700">
+                <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Dceřiné jádro (stabilní)
+              </span>
+            </div>
+
+            <span id="canvasModeBadge" class="text-xs font-mono font-bold text-sky-900 bg-sky-50 px-2.5 py-0.5 rounded-lg border border-sky-200">
+              Stochastická přeměna mřížky jader + Geiger-Müllerův detektor
+            </span>
+          </div>
+
+          <div class="canvas-wrap bg-slate-950">
+            <canvas id="radioCanvas" class="block w-full h-[420px] sm:h-[470px] lg:h-[495px]"></canvas>
+          </div>
+
+          <!-- TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center bg-sky-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-sky-800 font-sans font-bold">Aktivní N<sub>sim</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-950 mt-0.5"><span id="telNsim">400</span> <span class="text-xs font-normal text-slate-500">(<span id="telPctSim">100</span> %)</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Teoretické N<sub>teor</sub></div>
+              <div class="text-xs sm:text-sm font-bold text-indigo-900 mt-0.5"><span id="telNteor">400,0</span> <span class="text-xs font-normal text-slate-500">(<span id="telPctTeor">100</span> %)</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Přeměněná jádra</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telDecayed">0</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Aktivita vzorku A</div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-900 mt-0.5"><span id="telActivity">15,3</span> <span class="text-xs font-normal text-rose-700">kBq</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Poločas T</div>
+              <div class="text-xs font-bold text-slate-800 mt-0.5" id="telHalfLife">5 730 let</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-teal-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-teal-800 font-sans font-bold">Uplynulý čas t</div>
+              <div class="text-xs font-extrabold text-teal-950 mt-0.5" id="telElapsedTime">0 let</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Exponenciální křivka radioaktivní přeměny N(t) = N₀·(1/2)^(t/T)
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Porovnání teoretické rozpadové křivky se skutečnými body stochastické simulace v násobcích poločasu rozpadu T
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="decayCurve" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all">
+                Rozpadová křivka N(t)
+              </button>
+              <button type="button" data-chart="gammaAtten" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Zeslabení &gamma; v olovu I(d)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="radioChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. KALKULAČKA (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- KALKULAČKA RADIOAKTIVNÍ PŘEMĚNY A DATOVÁNÍ (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kalkulačka radioaktivní přeměny a datování</h2>
+                  <p class="text-[11px] text-slate-400">Výpočet zbývajících jader N(t) nebo určení stáří vzorku t = T·log₂(N₀/N)</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+                <button id="tabCalcDecay" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+                  Rozpad N(t) a A
+                </button>
+                <button id="tabCalcAge" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                  Stáří vzorku t
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <!-- REŽIM A: VÝPOČET ROZPADU N(t) -->
+              <div id="panelCalcDecay" class="space-y-3">
+                <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Počáteční N₀ [-]</label>
+                    <input id="cdN0" type="number" step="10" min="1" value="400"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-sky-900 mb-1">Poločas T [let]</label>
+                    <input id="cdT" type="number" step="10" min="0.01" value="5730"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-amber-900 mb-1">Uplynulý čas t [let]</label>
+                    <input id="cdTime" type="number" step="100" min="0" value="17190"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcDecayOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyDecayToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést hodnoty do simulace →
+                </button>
+              </div>
+
+              <!-- REŽIM B: URČENÍ STÁŘÍ VZORKU t ZE ZBÝVAJÍCÍHO PROCENTA -->
+              <div id="panelCalcAge" class="hidden space-y-3">
+                <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-sky-900 mb-1">Poločas T [let]</label>
+                    <input id="caT" type="number" step="10" min="0.01" value="5730"
+                      class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-amber-900 mb-1">Zbývající podíl N/N₀ [%]</label>
+                    <input id="caPct" type="number" step="0.5" min="0.1" max="100" value="12.5"
+                      class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcAgeOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyAgeToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition-all">
+                  Přenést vypočtené stáří do simulace →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-300 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Radiokarbonové datování (¹⁴C)</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-sky-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              V archeologickém vzorku dřeva klesl podíl radioaktivního uhlíku $\text{}^{14}\text{C}$ na <strong>$12{,}5\,\%$ ($1/8$)</strong> původní hodnoty. Vypočítejte <strong>stáří nálezu v letech</strong> (poločas rozpadu $T = 5\,730\text{ let}$) a počet uplynulých poločasů rozpadu.
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-sky-50/85 border border-sky-200 rounded-xl p-2.5 text-xs text-sky-950 space-y-1">
+              <div>• Zlomek $12{,}5\,\% = \dfrac{1}{8} = \left(\dfrac{1}{2}\right)^3 \implies$ uplynuly přesně <strong>$3$ poločasy rozpadu</strong> ($t = 3 T$).</div>
+              <div>• Stáří nálezu: $t = 3 \cdot 5\,730\text{ let} = \mathbf{17\,190\text{ let}}$.</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansHalfLives" class="block font-bold text-sky-900 mb-1">Počet poločasů [T]</label>
+                <input id="ansHalfLives" type="number" step="0.5" placeholder="např. 3"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansAgeYears" class="block font-bold text-amber-900 mb-1">Stáří nálezu [let]</label>
+                <input id="ansAgeYears" type="number" step="10" placeholder="např. 17190"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="col-span-2 py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition-all">
+                Zkontrolovat výsledek a nastavit t = 3 T v simulaci
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Radioaktivita a poločas rozpadu – Radiokarbonové datování a radiační ochrana
+  </footer>
+
+  <!-- JAVASCRIPT JADERNÝ ENGINE (STOCHASTICKÝ ROZPAD, GM AUDIO, RADIAČNÍ STÍNĚNÍ, GRAFY A KALKULAČKA) -->
+  <script>
+    const NUCLIDES = {
+      C14: { symbol: '¹⁴C', daughter: '¹⁴N', decayType: 'β⁻', halfLife: 5730, unit: 'let', halfLifeSec: 5730 * 365.25 * 86400 },
+      I131: { symbol: '¹³¹I', daughter: '¹³¹Xe', decayType: 'β⁻/γ', halfLife: 8.02, unit: 'dne', halfLifeSec: 8.02 * 86400 },
+      Co60: { symbol: '⁶⁰Co', daughter: '⁶⁰Ni', decayType: 'β⁻/γ', halfLife: 5.27, unit: 'roku', halfLifeSec: 5.27 * 365.25 * 86400 },
+      U238: { symbol: '²³⁸U', daughter: '²³⁴Th', decayType: 'α', halfLife: 4.47, unit: 'mld. let', halfLifeSec: 4.47e9 * 365.25 * 86400 },
+      custom: { symbol: 'X', daughter: 'Y', decayType: 'β⁻/γ', halfLife: 10, unit: 'min', halfLifeSec: 600 },
+    };
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Centrální stav simulace radioaktivity a stínění
+     */
+    const state = {
+      labMode: 'decay',       // 'decay' (Režim 1) | 'shield' (Režim 2)
+      nuclideKey: 'C14',
+      n0: 400,                // počáteční počet jader v mřížce (100..1000)
+      timeMultT: 0.0,         // uplynulý čas v násobcích poločasu T (0..6)
+      isRunning: false,
+      gmSoundOn: false,
+
+      // Pole jader: každé jádro má přiřazený náhodný exponenciální okamžik přeměny decayTimeT
+      nuclei: [],
+      flashes: [],
+      simCurveHistory: [],
+
+      // Režim 2: Radiační ochrana a stínění
+      radType: 'alpha',       // 'alpha' | 'beta' | 'gamma'
+      hasPaper: true,
+      hasAl: false,
+      alMm: 3.0,
+      hasPb: false,
+      pbCm: 2.0,
+      shieldParticles: [],
+      shieldSpawnTimer: 0,
+
+      // Grafy
+      chartTab: 'decayCurve', // 'decayCurve' | 'gammaAtten'
+    };
+
+    const dom = {
+      radioCanvas: document.getElementById('radioCanvas'),
+      radioChart: document.getElementById('radioChart'),
+
+      btnModeDecay: document.getElementById('btnModeDecay'),
+      btnModeShield: document.getElementById('btnModeShield'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      controlsDecay: document.getElementById('controlsDecay'),
+      nuclideDecayTypePill: document.getElementById('nuclideDecayTypePill'),
+      selectNuclide: document.getElementById('selectNuclide'),
+      customHalfLifeBox: document.getElementById('customHalfLifeBox'),
+      inputCustomT: document.getElementById('inputCustomT'),
+      inputCustomUnit: document.getElementById('inputCustomUnit'),
+
+      sliderN0: document.getElementById('sliderN0'),
+      lblN0: document.getElementById('lblN0'),
+      sliderTimeT: document.getElementById('sliderTimeT'),
+      lblTimeMult: document.getElementById('lblTimeMult'),
+      lblTimeReal: document.getElementById('lblTimeReal'),
+
+      btnStartPause: document.getElementById('btnStartPause'),
+      btnStartPauseText: document.getElementById('btnStartPauseText'),
+      btnStep1T: document.getElementById('btnStep1T'),
+      btnResetSample: document.getElementById('btnResetSample'),
+      btnToggleGmAudio: document.getElementById('btnToggleGmAudio'),
+
+      controlsShield: document.getElementById('controlsShield'),
+      shieldIntensityPill: document.getElementById('shieldIntensityPill'),
+      chkPaper: document.getElementById('chkPaper'),
+      chkAl: document.getElementById('chkAl'),
+      sliderAlMm: document.getElementById('sliderAlMm'),
+      lblAlMm: document.getElementById('lblAlMm'),
+      chkPb: document.getElementById('chkPb'),
+      sliderPbCm: document.getElementById('sliderPbCm'),
+      lblPbCm: document.getElementById('lblPbCm'),
+
+      canvasModeBadge: document.getElementById('canvasModeBadge'),
+
+      telNsim: document.getElementById('telNsim'),
+      telPctSim: document.getElementById('telPctSim'),
+      telNteor: document.getElementById('telNteor'),
+      telPctTeor: document.getElementById('telPctTeor'),
+      telDecayed: document.getElementById('telDecayed'),
+      telActivity: document.getElementById('telActivity'),
+      telHalfLife: document.getElementById('telHalfLife'),
+      telElapsedTime: document.getElementById('telElapsedTime'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+    let audioCtx = null;
+
+    /**
+     * Inicializace vzorku N0 atomových jader s náhodným exponenciálním časem přeměny t_decay = -T * ln(U)
+     */
+    function generateStochasticNucleiSample(count = state.n0) {
+      state.nuclei = [];
+      state.flashes = [];
+      state.simCurveHistory = [{ x: 0, y: count }];
+
+      for (let i = 0; i < count; i++) {
+        const u = Math.max(1e-6, Math.random());
+        const decayTimeT = -Math.log(u) / Math.LN2; // v jednotkách poločasu rozpadu T
+        state.nuclei.push({
+          decayTimeT,
+          hasFlashed: false,
+        });
+      }
+    }
+
+    /**
+     * Zvukové cvaknutí Geiger-Müllerova detektoru přes Web Audio API
+     */
+    function playGeigerClick() {
+      if (!state.gmSoundOn) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1400 + Math.random() * 500, now);
+
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.018);
+    }
+
+    /**
+     * Výpočet pronikající intenzity záření α, β, γ přes zvolené stínicí překážky
+     */
+    function computeShieldTransmission() {
+      let transFrac = 1.0;
+
+      if (state.radType === 'alpha') {
+        // Částice alfa zastaví už list papíru, hliník i olovo
+        if (state.hasPaper || state.hasAl || state.hasPb) {
+          transFrac = 0.0;
+        }
+      } else if (state.radType === 'beta') {
+        // Částice beta proniknou papírem (zeslabení ~ 12 %), ale hliník (nad 2 mm) nebo olovo je zastaví
+        if (state.hasPaper) transFrac *= 0.88;
+        if (state.hasAl) {
+          transFrac *= Math.max(0, Math.exp(-state.alMm * 1.35));
+          if (state.alMm >= 3.0) transFrac = 0;
+        }
+        if (state.hasPb) transFrac = 0;
+      } else {
+        // Záření gama: papír ani tenký hliník téměř nezeslabí; exponenciální útlum v olovu (d_1/2 = 1,2 cm)
+        if (state.hasPaper) transFrac *= 0.998;
+        if (state.hasAl) transFrac *= Math.exp(-0.018 * state.alMm);
+        if (state.hasPb) {
+          const halfThicknessCm = 1.2;
+          transFrac *= Math.pow(0.5, state.pbCm / halfThicknessCm);
+        }
+      }
+
+      return {
+        transFrac,
+        transPct: transFrac * 100,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateDecayCalc();
+      updateAgeCalc();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindControls() {
+      dom.btnModeDecay.addEventListener('click', () => setLabMode('decay'));
+      dom.btnModeShield.addEventListener('click', () => setLabMode('shield'));
+
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Výběr radionuklidu
+      dom.selectNuclide.addEventListener('change', () => {
+        state.nuclideKey = dom.selectNuclide.value;
+        dom.customHalfLifeBox.classList.toggle('hidden', state.nuclideKey !== 'custom');
+        refreshAll();
+      });
+
+      dom.inputCustomT.addEventListener('input', () => {
+        NUCLIDES.custom.halfLife = Math.max(0.01, parseFloat(dom.inputCustomT.value) || 10);
+        refreshAll();
+      });
+      dom.inputCustomUnit.addEventListener('input', () => {
+        NUCLIDES.custom.unit = dom.inputCustomUnit.value || 'min';
+        refreshAll();
+      });
+
+      // Počáteční počet jader N0
+      dom.sliderN0.addEventListener('input', () => {
+        state.n0 = parseInt(dom.sliderN0.value, 10);
+        state.timeMultT = 0;
+        dom.sliderTimeT.value = 0;
+        generateStochasticNucleiSample(state.n0);
+        refreshAll();
+      });
+
+      // Posuvník uplynulého času t / T
+      dom.sliderTimeT.addEventListener('input', () => {
+        const newT = parseFloat(dom.sliderTimeT.value);
+        advanceSampleToTime(newT);
+        refreshAll();
+      });
+
+      document.querySelectorAll('.t-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.isRunning = false;
+          dom.btnStartPauseText.textContent = '▶ Spustit rozpad';
+          const targetT = parseFloat(btn.dataset.t);
+          advanceSampleToTime(targetT);
+          dom.sliderTimeT.value = targetT;
+          refreshAll();
+        });
+      });
+
+      // Start / Pauza, Krok +1T, Reset a Zvuk GM
+      dom.btnStartPause.addEventListener('click', () => {
+        if (state.timeMultT >= 6.0) {
+          state.timeMultT = 0;
+          generateStochasticNucleiSample(state.n0);
+        }
+        state.isRunning = !state.isRunning;
+        dom.btnStartPauseText.textContent = state.isRunning ? '⏸ Pozastavit' : '▶ Spustit rozpad';
+      });
+
+      dom.btnStep1T.addEventListener('click', () => {
+        state.isRunning = false;
+        dom.btnStartPauseText.textContent = '▶ Spustit rozpad';
+        const nextT = Math.min(6.0, Number((state.timeMultT + 1.0).toFixed(2)));
+        advanceSampleToTime(nextT);
+        dom.sliderTimeT.value = nextT;
+        refreshAll();
+      });
+
+      dom.btnResetSample.addEventListener('click', () => {
+        state.isRunning = false;
+        dom.btnStartPauseText.textContent = '▶ Spustit rozpad';
+        state.timeMultT = 0;
+        dom.sliderTimeT.value = 0;
+        generateStochasticNucleiSample(state.n0);
+        refreshAll();
+      });
+
+      dom.btnToggleGmAudio.addEventListener('click', () => {
+        state.gmSoundOn = !state.gmSoundOn;
+        dom.btnToggleGmAudio.textContent = state.gmSoundOn ? '🔊 Zvuk GM: ZAP' : '🔇 Zvuk GM: VYP';
+        if (state.gmSoundOn) playGeigerClick();
+      });
+
+      // Ovládací prvky Režimu 2 (Stínění alpha, beta, gamma)
+      document.querySelectorAll('.rad-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.radType = btn.dataset.rad;
+          document.querySelectorAll('.rad-btn').forEach((b) => {
+            b.className =
+              b.dataset.rad === state.radType
+                ? 'rad-btn py-2 px-1 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-950 font-extrabold text-center'
+                : 'rad-btn py-2 px-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-center';
+          });
+          refreshAll();
+        });
+      });
+
+      dom.chkPaper.addEventListener('change', () => { state.hasPaper = dom.chkPaper.checked; refreshAll(); });
+      dom.chkAl.addEventListener('change', () => { state.hasAl = dom.chkAl.checked; refreshAll(); });
+      dom.sliderAlMm.addEventListener('input', () => {
+        state.alMm = parseFloat(dom.sliderAlMm.value);
+        state.hasAl = true;
+        dom.chkAl.checked = true;
+        refreshAll();
+      });
+
+      dom.chkPb.addEventListener('change', () => { state.hasPb = dom.chkPb.checked; refreshAll(); });
+      dom.sliderPbCm.addEventListener('input', () => {
+        state.pbCm = parseFloat(dom.sliderPbCm.value);
+        state.hasPb = true;
+        dom.chkPb.checked = true;
+        refreshAll();
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setLabMode(mode) {
+      state.labMode = mode;
+      if (mode === 'decay') {
+        dom.btnModeDecay.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs';
+        dom.btnModeShield.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsDecay.classList.remove('hidden');
+        dom.controlsShield.classList.add('hidden');
+        dom.canvasModeBadge.textContent = 'Stochastická přeměna mřížky jader + Geiger-Müllerův detektor';
+      } else {
+        dom.btnModeShield.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-2xs';
+        dom.btnModeDecay.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsShield.classList.remove('hidden');
+        dom.controlsDecay.classList.add('hidden');
+        dom.canvasModeBadge.textContent = 'Olověný kontejner se zářičem, stínicí překážky a dozimetr';
+      }
+      refreshAll();
+    }
+
+    /**
+     * Posune čas rozpadu na novou hodnotu newT a vygeneruje záblesky právě přeměněných jader
+     */
+    function advanceSampleToTime(newT) {
+      const prevT = state.timeMultT;
+      state.timeMultT = newT;
+
+      let newlyDecayed = 0;
+      state.nuclei.forEach((nuc, idx) => {
+        if (nuc.decayTimeT > prevT && nuc.decayTimeT <= newT) {
+          newlyDecayed += 1;
+          if (state.flashes.length < 35) {
+            state.flashes.push({ idx, life: 1.0 });
+          }
+        }
+      });
+
+      if (newlyDecayed > 0) {
+        playGeigerClick();
+      }
+
+      const activeNow = state.nuclei.filter((n) => n.decayTimeT > newT).length;
+      state.simCurveHistory.push({ x: Number(newT.toFixed(2)), y: activeNow });
+      if (state.simCurveHistory.length > 160) {
+        state.simCurveHistory.shift();
+      }
+    }
+
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      state.isRunning = false;
+      dom.btnStartPauseText.textContent = '▶ Spustit rozpad';
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all shadow-2xs';
+        state.nuclideKey = 'C14';
+        state.n0 = 400;
+        state.timeMultT = 0;
+        generateStochasticNucleiSample(400);
+        advanceSampleToTime(3.0); // 3 poločasy = 12,5 %
+        setLabMode('decay');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-teal-600 bg-teal-50/70 transition-all shadow-2xs';
+        state.nuclideKey = 'I131';
+        state.n0 = 500;
+        state.timeMultT = 0;
+        generateStochasticNucleiSample(500);
+        state.isRunning = true;
+        dom.btnStartPauseText.textContent = '⏸ Pozastavit';
+        setLabMode('decay');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-amber-600 bg-amber-50/70 transition-all shadow-2xs';
+        state.radType = 'beta';
+        state.hasPaper = true;
+        state.hasAl = true;
+        state.alMm = 3.5;
+        state.hasPb = false;
+        setLabMode('shield');
+      }
+
+      dom.selectNuclide.value = state.nuclideKey;
+      dom.sliderN0.value = state.n0;
+      dom.sliderTimeT.value = state.timeMultT;
+      dom.chkPaper.checked = state.hasPaper;
+      dom.chkAl.checked = state.hasAl;
+      dom.sliderAlMm.value = state.alMm;
+      dom.chkPb.checked = state.hasPb;
+      dom.sliderPbCm.value = state.pbCm;
+
+      document.querySelectorAll('.rad-btn').forEach((b) => {
+        b.className =
+          b.dataset.rad === state.radType
+            ? 'rad-btn py-2 px-1 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-950 font-extrabold text-center'
+            : 'rad-btn py-2 px-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-center';
+      });
+
+      refreshAll();
+    }
+
+    function refreshAll() {
+      const nuc = NUCLIDES[state.nuclideKey];
+      const activeSim = state.nuclei.filter((n) => n.decayTimeT > state.timeMultT).length;
+      const decayedSim = state.n0 - activeSim;
+      const nTeor = state.n0 * Math.pow(0.5, state.timeMultT);
+
+      const pctSim = (activeSim / Math.max(1, state.n0)) * 100;
+      const pctTeor = (nTeor / Math.max(1, state.n0)) * 100;
+
+      const elapsedReal = state.timeMultT * nuc.halfLife;
+      const elapsedStr = `${fmt(elapsedReal, elapsedReal >= 100 ? 0 : 1)} ${nuc.unit}`;
+      const halfLifeStr = `${fmt(nuc.halfLife, nuc.halfLife >= 100 ? 0 : 2)} ${nuc.unit}`;
+
+      // Měřítková aktivita vzorku v kBq (pro názornost úměrná počtu aktivních jader)
+      const activityKbq = (activeSim / 400) * 15.3;
+
+      dom.nuclideDecayTypePill.textContent = `${nuc.symbol} • rozpad ${nuc.decayType}`;
+      dom.lblN0.textContent = state.n0;
+      dom.lblTimeMult.textContent = fmt(state.timeMultT, 2);
+      dom.lblTimeReal.textContent = elapsedStr;
+
+      // Telemetrie pod plátnem
+      dom.telNsim.textContent = activeSim;
+      dom.telPctSim.textContent = fmt(pctSim, 1);
+      dom.telNteor.textContent = fmt(nTeor, 1);
+      dom.telPctTeor.textContent = fmt(pctTeor, 1);
+      dom.telDecayed.textContent = decayedSim;
+      dom.telActivity.textContent = fmt(activityKbq, 2);
+      dom.telHalfLife.textContent = halfLifeStr;
+      dom.telElapsedTime.textContent = elapsedStr;
+
+      // Stínění
+      const sh = computeShieldTransmission();
+      dom.lblAlMm.textContent = fmt(state.alMm, 1);
+      dom.lblPbCm.textContent = fmt(state.pbCm, 1);
+      dom.shieldIntensityPill.textContent = `Detektor: ${fmt(sh.transPct, 1)} %`;
+
+      updateChart();
+    }
+
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.labMode === 'decay') {
+        if (state.isRunning && state.timeMultT < 6.0) {
+          const nextT = Math.min(6.0, state.timeMultT + dt * 0.45);
+          advanceSampleToTime(nextT);
+          dom.sliderTimeT.value = nextT.toFixed(2);
+          refreshAll();
+          if (nextT >= 6.0) {
+            state.isRunning = false;
+            dom.btnStartPauseText.textContent = '▶ Spustit rozpad';
+          }
+        }
+        // Doznívání světelných záblesků při rozpadu jader
+        for (let i = state.flashes.length - 1; i >= 0; i--) {
+          state.flashes[i].life -= dt * 2.8;
+          if (state.flashes[i].life <= 0) state.flashes.splice(i, 1);
+        }
+      } else {
+        stepShieldParticles(dt);
+      }
+
+      renderRadioCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    function stepShieldParticles(dt) {
+      state.shieldSpawnTimer += dt * 14;
+      while (state.shieldSpawnTimer >= 1.0 && state.shieldParticles.length < 36) {
+        state.shieldSpawnTimer -= 1.0;
+        const sh = computeShieldTransmission();
+        const passes = Math.random() < sh.transFrac;
+        // Určení místa zastavení částice podle vložených překážek
+        let stopXFrac = 1.02;
+        if (!passes) {
+          if (state.radType === 'alpha') {
+            if (state.hasPaper) stopXFrac = 0.34;
+            else if (state.hasAl) stopXFrac = 0.48;
+            else if (state.hasPb) stopXFrac = 0.64;
+          } else if (state.radType === 'beta') {
+            if (state.hasAl && state.alMm >= 2.0) stopXFrac = 0.49;
+            else if (state.hasPb) stopXFrac = 0.65;
+            else stopXFrac = 0.35;
+          } else {
+            stopXFrac = 0.64 + Math.random() * 0.06;
+          }
+        }
+        state.shieldParticles.push({
+          xFrac: 0.16,
+          yFrac: 0.44 + (Math.random() - 0.5) * 0.14,
+          stopXFrac,
+        });
+      }
+
+      const speed = state.radType === 'alpha' ? 0.35 : state.radType === 'beta' ? 0.55 : 0.78;
+      for (let i = state.shieldParticles.length - 1; i >= 0; i--) {
+        const p = state.shieldParticles[i];
+        p.xFrac += speed * dt;
+        if (p.xFrac >= p.stopXFrac) {
+          state.shieldParticles.splice(i, 1);
+        }
+      }
+    }
+
+    /**
+     * VYKRESLENÍ HLAVNÍHO PLÁTNA (MŘÍŽKA JADER + GM DETEKTOR NEBO STÍNĚNÍ ZÁŘENÍ)
+     */
+    function renderRadioCanvas() {
+      const canvas = dom.radioCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      if (state.labMode === 'decay') {
+        renderNucleiDecayScene(ctx, width, height);
+      } else {
+        renderRadiationShieldScene(ctx, width, height);
+      }
+    }
+
+    /**
+     * Režim 1: Mřížka stovek atomových jader + Geiger-Müllerův počítač + časová osa 1T..5T
+     */
+    function renderNucleiDecayScene(ctx, width, height) {
+      const nuc = NUCLIDES[state.nuclideKey];
+      const gmAreaW = Math.min(205, Math.max(165, width * 0.28));
+      const gridLeft = 22;
+      const gridRight = width - gmAreaW - 14;
+      const gridTop = 36;
+      const gridBot = height - 56;
+
+      // 1. Mřížka N0 jader (25 sloupců × řádky)
+      const cols = 25;
+      const rows = Math.ceil(state.n0 / cols);
+      const cellW = (gridRight - gridLeft) / cols;
+      const cellH = (gridBot - gridTop) / Math.max(1, rows);
+      const radius = Math.max(3.2, Math.min(cellW, cellH) * 0.34);
+
+      const flashMap = new Map();
+      state.flashes.forEach((f) => flashMap.set(f.idx, f.life));
+
+      state.nuclei.forEach((item, idx) => {
+        const c = idx % cols;
+        const r = Math.floor(idx / cols);
+        const cx = gridLeft + (c + 0.5) * cellW;
+        const cy = gridTop + (r + 0.5) * cellH;
+
+        const isAlive = item.decayTimeT > state.timeMultT;
+        const flashLife = flashMap.get(idx);
+
+        if (flashLife) {
+          ctx.fillStyle = `rgba(254, 240, 138, ${flashLife})`;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius * (1.8 + flashLife), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = isAlive ? '#0ea5e9' : '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      drawTag(ctx, (gridLeft + gridRight) * 0.5, 18, `VZOREK ${nuc.symbol} → ${nuc.daughter} (N₀ = ${state.n0} jader)`, '#1e293b', '#7dd3fc');
+
+      // 2. Spodní časová osa s násobky poločasu 0T, 1T, 2T, 3T, 4T, 5T, 6T
+      const axisY = height - 24;
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(gridLeft, axisY);
+      ctx.lineTo(gridRight, axisY);
+      ctx.stroke();
+
+      for (let k = 0; k <= 6; k++) {
+        const tx = gridLeft + (k / 6) * (gridRight - gridLeft);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(tx - 1, axisY - 5, 2, 10);
+        ctx.font = '700 9.5px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${k}T`, tx, axisY + 14);
+      }
+
+      // Aktuální ukazatel času na ose
+      const currTx = gridLeft + (state.timeMultT / 6) * (gridRight - gridLeft);
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(currTx, axisY, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Geiger-Müllerův detektor vpravo vedle vzorku
+      const activeSim = state.nuclei.filter((n) => n.decayTimeT > state.timeMultT).length;
+      const activityKbq = (activeSim / 400) * 15.3;
+      drawGeigerMullerDetector(ctx, width - gmAreaW, 0, gmAreaW, height, activityKbq, state.n0 - activeSim);
+    }
+
+    function drawGeigerMullerDetector(ctx, x, y, w, h, activityKbq, decayedCount) {
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+
+      const cx = x + w * 0.5;
+      drawTag(ctx, cx, 22, 'GEIGER-MÜLLERŮV DETEKTOR', '#1e293b', '#fde047');
+
+      // Ručkový ciferník aktivity v kBq
+      const dialY = h * 0.34;
+      const r = 48;
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(cx, dialY, r, Math.PI, 0);
+      ctx.lineTo(cx + r, dialY + 12);
+      ctx.lineTo(cx - r, dialY + 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const frac = Math.min(1, activityKbq / 20);
+      const needleAng = Math.PI + frac * Math.PI;
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, dialY + 6);
+      ctx.lineTo(cx + Math.cos(needleAng) * (r - 8), dialY + 6 + Math.sin(needleAng) * (r - 8));
+      ctx.stroke();
+
+      // Digitální displej detektoru
+      const boxTop = dialY + 34;
+      ctx.fillStyle = '#064e3b';
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(x + 14, boxTop, w - 28, 66, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '800 13px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${fmt(activityKbq, 2)} kBq`, cx, boxTop + 24);
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = '700 10px JetBrains Mono, monospace';
+      ctx.fillText(`Rozpady: ${decayedCount}`, cx, boxTop + 48);
+
+      ctx.restore();
+    }
+
+    /**
+     * Režim 2: Olověný kontejner se zářičem, stínicí vrstvy (papír, Al, Pb) a dozimetr
+     */
+    function renderRadiationShieldScene(ctx, width, height) {
+      const sh = computeShieldTransmission();
+      const beamY = height * 0.44;
+
+      // 1. Olověný kontejner se zářičem vlevo
+      ctx.save();
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(24, beamY - 46, 66, 92, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(64, beamY, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      const radNames = { alpha: 'Zářič α (⁴He²⁺)', beta: 'Zářič β⁻ (e⁻)', gamma: 'Zářič γ (fotony)' };
+      drawTag(ctx, 58, beamY + 60, radNames[state.radType], '#0f172a', '#fde047');
+
+      // 2. Vložené stínicí překážky uprostřed
+      const barrierTop = beamY - 95;
+      const barrierH = 190;
+
+      if (state.hasPaper) {
+        const px = width * 0.34;
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(px - 3, barrierTop, 6, barrierH);
+        drawTag(ctx, px, barrierTop - 14, 'Papír (0,1 mm)', '#1e293b', '#ffffff');
+      }
+
+      if (state.hasAl) {
+        const ax = width * 0.49;
+        const aw = 8 + state.alMm * 1.6;
+        ctx.fillStyle = '#94a3b8';
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(ax - aw * 0.5, barrierTop, aw, barrierH);
+        ctx.strokeRect(ax - aw * 0.5, barrierTop, aw, barrierH);
+        drawTag(ctx, ax, barrierTop - 14, `Hliník (${fmt(state.alMm, 1)} mm)`, '#1e293b', '#38bdf8');
+      }
+
+      if (state.hasPb) {
+        const lbx = width * 0.65;
+        const lbw = 14 + state.pbCm * 4.5;
+        ctx.fillStyle = '#475569';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.8;
+        ctx.fillRect(lbx - lbw * 0.5, barrierTop, lbw, barrierH);
+        ctx.strokeRect(lbx - lbw * 0.5, barrierTop, lbw, barrierH);
+        drawTag(ctx, lbx, barrierTop - 14, `Olovo Pb (${fmt(state.pbCm, 1)} cm)`, '#1e293b', '#fbbf24');
+      }
+
+      // 3. Letící částice záření
+      state.shieldParticles.forEach((p) => {
+        const px = p.xFrac * width;
+        const py = p.yFrac * height;
+        if (state.radType === 'alpha') {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(px, py, 6, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (state.radType === 'beta') {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let dx = -10; dx <= 10; dx += 2) {
+            const wy = py + Math.sin(dx * 0.6) * 4;
+            if (dx === -10) ctx.moveTo(px + dx, wy);
+            else ctx.lineTo(px + dx, wy);
+          }
+          ctx.stroke();
+        }
+      });
+
+      // 4. Dozimetr vpravo za stíněním
+      const detX = width - 92;
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = sh.transPct > 5 ? '#ef4444' : '#10b981';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(detX, beamY - 42, 68, 84, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 12px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${fmt(sh.transPct, 1)} %`, detX + 34, beamY + 4);
+      drawTag(ctx, detX + 34, beamY - 54, 'DOZIMETR', '#0f172a', '#fde047');
+
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * ŽIVÉ GRAFY POMOCÍ CHART.JS
+     */
+    function initChart() {
+      const ctx = dom.radioChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+
+      if (state.chartTab === 'decayCurve') {
+        dom.chartMainTitle.textContent = 'Záložka 1: Exponenciální křivka radioaktivní přeměny N(t) = N₀·(1/2)^(t/T)';
+        dom.chartMainSubtitle.textContent =
+          'Porovnání teoretické rozpadové křivky se skutečnými body stochastické simulace v násobcích poločasu rozpadu T';
+
+        const theorPts = [];
+        for (let t = 0; t <= 6.01; t += 0.2) {
+          theorPts.push({ x: Number(t.toFixed(2)), y: Number((state.n0 * Math.pow(0.5, t)).toFixed(1)) });
+        }
+
+        const activeSim = state.nuclei.filter((n) => n.decayTimeT > state.timeMultT).length;
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 6,
+            title: { display: true, text: 'Uplynulý čas t [násobky poločasu T]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 1, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: state.n0,
+            title: { display: true, text: 'Počet aktivních jader N(t)', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální vzorek (t = ${fmt(state.timeMultT, 2)} T, N = ${activeSim})`,
+            data: [{ x: Number(state.timeMultT.toFixed(2)), y: activeSim }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: 'Teoretická rozpadová křivka N_teor(t)',
+            data: theorPts,
+            borderColor: '#0284c7',
+            backgroundColor: 'rgba(2, 132, 199, 0.10)',
+            borderWidth: 2.6,
+            pointRadius: 0,
+            fill: true,
+          },
+          {
+            label: 'Naměřený průběh simulace N_sim(t)',
+            data: state.simCurveHistory,
+            borderColor: '#10b981',
+            borderWidth: 2.2,
+            borderDash: [4, 3],
+            pointRadius: 2.5,
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Exponenciální zeslabení záření gama v olovu I(d) = I0 * (1/2)^(d / d_1/2)
+        dom.chartMainTitle.textContent = 'Záložka 2: Exponenciální zeslabení záření γ v olověném stínění I(d)';
+        dom.chartMainSubtitle.textContent =
+          'Závislost pronikající intenzity záření γ na tloušťce olověné desky (polotloušťka Pb: d₁/₂ = 1,2 cm)';
+
+        const pts = [];
+        for (let d = 0; d <= 10.01; d += 0.25) {
+          pts.push({ x: d, y: Number((100 * Math.pow(0.5, d / 1.2)).toFixed(2)) });
+        }
+
+        const currD = state.hasPb ? state.pbCm : 0;
+        const currPct = 100 * Math.pow(0.5, currD / 1.2);
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 10,
+            title: { display: true, text: 'Tloušťka olověné desky d [cm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 1, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 105,
+            title: { display: true, text: 'Pronikající intenzita I(d) / I₀ [%]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální olovo (d = ${fmt(currD, 1)} cm, I = ${fmt(currPct, 1)} %)`,
+            data: [{ x: currD, y: Number(currPct.toFixed(2)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: 'Zeslabení záření γ v olovu I(d) [%]',
+            data: pts,
+            borderColor: '#e11d48',
+            backgroundColor: 'rgba(225, 29, 72, 0.12)',
+            borderWidth: 2.6,
+            pointRadius: 0,
+            fill: true,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * KALKULAČKA RADIOAKTIVNÍ PŘEMĚNY A BADATELSKÝ ÚKOL ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      const tabD = document.getElementById('tabCalcDecay');
+      const tabA = document.getElementById('tabCalcAge');
+      const panelD = document.getElementById('panelCalcDecay');
+      const panelA = document.getElementById('panelCalcAge');
+
+      tabD.addEventListener('click', () => {
+        tabD.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelD.classList.remove('hidden');
+        panelA.classList.add('hidden');
+        updateDecayCalc();
+      });
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all';
+        tabD.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelD.classList.add('hidden');
+        updateAgeCalc();
+      });
+
+      ['cdN0', 'cdT', 'cdTime'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateDecayCalc);
+      });
+
+      document.getElementById('btnApplyDecayToSim').addEventListener('click', () => {
+        const n0 = Math.max(100, Math.min(1000, Math.round(parseFloat(document.getElementById('cdN0').value) || 400)));
+        const tHalf = Math.max(0.1, parseFloat(document.getElementById('cdT').value) || 5730);
+        const tElapsed = Math.max(0, parseFloat(document.getElementById('cdTime').value) || 17190);
+        const mult = Math.min(6.0, tElapsed / tHalf);
+
+        state.n0 = n0;
+        dom.sliderN0.value = n0;
+        state.timeMultT = 0;
+        generateStochasticNucleiSample(n0);
+        advanceSampleToTime(mult);
+        dom.sliderTimeT.value = mult.toFixed(2);
+        setLabMode('decay');
+        refreshAll();
+        dom.radioCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      ['caT', 'caPct'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateAgeCalc);
+      });
+
+      document.getElementById('btnApplyAgeToSim').addEventListener('click', () => {
+        const pct = Math.max(1.5, Math.min(100, parseFloat(document.getElementById('caPct').value) || 12.5));
+        const mult = Math.min(6.0, Math.log2(100 / pct));
+
+        state.timeMultT = 0;
+        generateStochasticNucleiSample(state.n0);
+        advanceSampleToTime(mult);
+        dom.sliderTimeT.value = mult.toFixed(2);
+        setLabMode('decay');
+        refreshAll();
+        dom.radioCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateDecayCalc() {
+      const n0 = Math.max(1, parseFloat(document.getElementById('cdN0').value) || 400);
+      const tHalf = Math.max(0.01, parseFloat(document.getElementById('cdT').value) || 5730);
+      const t = Math.max(0, parseFloat(document.getElementById('cdTime').value) || 17190);
+
+      const nRem = n0 * Math.pow(0.5, t / tHalf);
+      const pct = (nRem / n0) * 100;
+      const lambdaYr = Math.LN2 / tHalf;
+
+      const out = document.getElementById('calcDecayOutput');
+      out.innerHTML = `
+        <div>• Zbývající počet jader: $N(t) = ${n0} \\cdot \\left(\\dfrac{1}{2}\\right)^{\\frac{${t}}{${tHalf}}} = \\mathbf{${fmt(nRem, 1)}}$ ($\\mathbf{${fmt(pct, 2)}\\,\\%}$)</div>
+        <div>• Přeměnová konstanta: $\\lambda = \\dfrac{\\ln 2}{T} = \\mathbf{${fmt(lambdaYr * 1000, 3)}\\cdot 10^{-3}\\text{ rok}^{-1}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateAgeCalc() {
+      const tHalf = Math.max(0.01, parseFloat(document.getElementById('caT').value) || 5730);
+      const pct = Math.max(0.05, Math.min(100, parseFloat(document.getElementById('caPct').value) || 12.5));
+      const numHalfLives = Math.log2(100 / pct);
+      const age = tHalf * numHalfLives;
+
+      const out = document.getElementById('calcAgeOutput');
+      out.innerHTML = `
+        <div>• Počet poločasů rozpadu: $\\dfrac{t}{T} = \\log_2\\left(\\dfrac{100}{${fmt(pct, 1)}}\\right) = \\mathbf{${fmt(numHalfLives, 2)}}$</div>
+        <div>• Vypočtené stáří vzorku: $t = ${fmt(numHalfLives, 2)} \\cdot ${tHalf} = \\mathbf{${Math.round(age).toLocaleString('cs-CZ')}\\text{ let}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const hlUser = parseFloat(document.getElementById('ansHalfLives').value.replace(',', '.'));
+        const ageUser = parseFloat(document.getElementById('ansAgeYears').value.replace(/\s+/g, '').replace(',', '.'));
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(hlUser) || isNaN(ageUser)) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím počet poločasů rozpadu i celkové stáří nálezu v letech.';
+          return;
+        }
+
+        const okHl = Math.abs(hlUser - 3.0) <= 0.1;
+        const okAge = Math.abs(ageUser - 17190) <= 50;
+
+        if (okHl && okAge) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Podíl 12,5 % = 1/8 = (1/2)³ odpovídá přesně 3 poločasům rozpadu, takže stáří nálezu je t = 3 · 5 730 = 17 190 let!';
+          applyMission(1);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): 12,5 % = 1/8 = (1/2)³ ⇒ 3 poločasy ⇒ 3 · 5 730 = 17 190 let.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

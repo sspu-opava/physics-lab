@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Elektrostatika, Coulombův zákon a elektrické pole – Elektrostatická lakovna karoserií a bleskosvod</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- KaTeX pro matematickou sazbu vzorců (s bezpečným textovým fallbackem) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Jemné stylování posuvníků pro desktop i dotykové obrazovky */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1d4ed8;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none; /* Plynulé tažení nábojů a sondy na dotykové obrazovce */
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A LIŠTA 3 BADATELSKÝCH MISÍ -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název laboratoře a odznak -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center shrink-0 text-indigo-600 shadow-2xs">
+            <!-- SVG ikona elektrického pole a nábojů -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="6.5" cy="12" r="3.5" class="text-rose-600" stroke="currentColor" />
+              <path stroke-linecap="round" d="M6.5 10.5v3M5 12h3" class="text-rose-600" stroke="currentColor" />
+              <circle cx="17.5" cy="12" r="3.5" class="text-blue-600" stroke="currentColor" />
+              <path stroke-linecap="round" d="M16 12h3" class="text-blue-600" stroke="currentColor" />
+              <path stroke-linecap="round" d="M9.5 8.5c2-1.5 3-1.5 5 0M9.5 15.5c2 1.5 3 1.5 5 0" class="text-indigo-500" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Elektřina a magnetismus • Experiment #1
+              </span>
+              <span class="text-xs text-slate-500 font-mono">Coulombův zákon • Intenzita pole E • Elektrický potenciál φ</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Elektrostatika, Coulombův zákon a elektrické pole
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Elektrostatická lakovna karoserií a ochrana hrotem bleskosvodu
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač dvou režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Režim laboratoře">
+          <button id="btnModeCoulomb" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow-2xs">
+            1. Coulombův zákon a siločáry dvou nábojů
+          </button>
+          <button id="btnModePaint" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            2. Elektrostatická lakovna karoserií a bleskosvod
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold shrink-0">
+            PŘÍBĚH Z PRAXE
+          </span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            V moderní automobilce lakují kovovou karoserii vozu tak, že částečky rozprášené barvy kladně zelektrizují (<strong>+q</strong>) a karoserii uzemní (záporný potenciál). Díky <strong>electrostatické přitažlivosti</strong> barva obalí i zadní hrany dílů a ztráty jsou minimální. Ve druhé části ověřují technici silné elektrické pole kolem <strong>hrotu bleskosvodu</strong> před úderem blesku.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>ε₀ = <strong class="text-indigo-700">8,854 · 10⁻¹² F/m</strong></div>
+          <div>k = <strong class="text-blue-700">8,988 · 10⁹ N·m²/C²</strong></div>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-blue-900">Mise 1: Kapky barvy ve vzduchu (Úkol)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">εr = 1,0</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Q₁ = +4,0 nC, Q₂ = &minus;2,5 nC, r = 3,0 cm ve vzduchu. Ověř přitažlivou sílu <strong>0,100 mN</strong> a její pokles na <strong>0,025 mN</strong> při r = 6,0 cm!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-indigo-800">Mise 2: Vliv dielektrika (Olej vs. Voda)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold">εr = 2,2 / 80</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Stejné náboje v transformátorovém oleji (ε<sub>r</sub> = 2,2) nebo v destilované vodě (ε<sub>r</sub> = 80). Sleduj oslabení elektrické síly přesně ε<sub>r</sub>-krát!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-rose-700">Mise 3: Elektrostatická lakovna karoserií</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Lakovna</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Porovnej nástřik kladně nabitých kapiček barvy (+q) na uzemněný díl karoserie se zapnutým a vypnutým vysokým napětím!
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA: DVOUSLOUPCOVÉ ROZVRŽENÍ (VLEVO OVLÁDÁNÍ, VPRAVO SIMULACE, GRAFY A KALKULAČKA) -->
+  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL SIMULACE -->
+      <aside class="xl:col-span-4 space-y-4">
+        <!-- OVLÁDÁNÍ PRO REŽIM 1: COULOMBŮV ZÁKON A ELEKTRICKÉ POLE -->
+        <div id="controlsCoulomb" class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              <span>Parametry nábojů a prostředí</span>
+            </h2>
+            <span id="forceNaturePill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+              PŘITAŽLIVÁ SÍLA
+            </span>
+          </div>
+
+          <!-- 1. Náboj Q1 (-10 nC až +10 nC) -->
+          <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderQ1" class="font-bold text-rose-950">Bodový náboj Q₁</label>
+              <div class="flex items-center gap-1">
+                <input id="inputQ1" type="number" min="-10" max="10" step="0.1" value="4.0"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-rose-300 bg-white rounded-lg text-rose-900" />
+                <span class="text-xs text-slate-600 w-6">nC</span>
+              </div>
+            </div>
+            <input id="sliderQ1" type="range" min="-10" max="10" step="0.1" value="4.0" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+              <span>&minus;10 nC (záporný)</span>
+              <span>+10 nC (kladný)</span>
+            </div>
+          </div>
+
+          <!-- 2. Náboj Q2 (-10 nC až +10 nC) -->
+          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderQ2" class="font-bold text-blue-950">Bodový náboj Q₂</label>
+              <div class="flex items-center gap-1">
+                <input id="inputQ2" type="number" min="-10" max="10" step="0.1" value="-2.5"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-blue-300 bg-white rounded-lg text-blue-900" />
+                <span class="text-xs text-slate-600 w-6">nC</span>
+              </div>
+            </div>
+            <input id="sliderQ2" type="range" min="-10" max="10" step="0.1" value="-2.5" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+              <span>&minus;10 nC (záporný)</span>
+              <span>+10 nC (kladný)</span>
+            </div>
+          </div>
+
+          <!-- 3. Vzdálenost nábojů r (1,0 cm až 10,0 cm) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderR" class="font-semibold text-slate-700">Vzdálenost středů nábojů r</label>
+              <div class="flex items-center gap-1">
+                <input id="inputR" type="number" min="1.0" max="10.0" step="0.1" value="3.0"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">cm</span>
+              </div>
+            </div>
+            <input id="sliderR" type="range" min="1.0" max="10.0" step="0.1" value="3.0" class="w-full" />
+          </div>
+
+          <!-- 4. Prostředí / relativní permitivita epsilon_r -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="selectMedium" class="font-semibold text-slate-700">Prostředí (dielektrikum)</label>
+              <span class="font-mono text-xs font-bold text-indigo-700">&varepsilon;<sub>r</sub> = <span id="lblEpsR">1,0</span></span>
+            </div>
+            <select id="selectMedium"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="1.0" selected>Vakuum / vzduch (εr = 1,0)</option>
+              <option value="2.2">Petrolej / transformátorový olej (εr = 2,2)</option>
+              <option value="5.0">Sklo (εr = 5,0)</option>
+              <option value="80.0">Destilovaná voda (εr = 80,0)</option>
+            </select>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 5. Zaškrtávátka vrstev zobrazení na plátně -->
+          <div class="space-y-2 text-xs font-semibold text-slate-700">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Vrstvy zobrazení na plátně</div>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="chkFieldLines" type="checkbox" checked class="w-4 h-4 rounded accent-indigo-600" />
+              <span>Siločáry elektrického pole</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="chkEquipotential" type="checkbox" checked class="w-4 h-4 rounded accent-purple-600" />
+              <span>Ekvipotenciální plochy (hladiny &varphi;)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="chkProbe" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-600" />
+              <span>Zkušební sonda E (náboj q = +1 nC)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="chkForceVectors" type="checkbox" checked class="w-4 h-4 rounded accent-rose-600" />
+              <span>Vektory Coulombovy síly F<sub>e</sub></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- OVLÁDÁNÍ PRO REŽIM 2: ELEKTROSTATICKÁ LAKOVNA KAROSERIÍ A HROT BLESKOSVODU -->
+        <div id="controlsPaint" class="hidden bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
+              <span>Ovládání elektrostatické lakovny</span>
+            </h2>
+            <span id="hvStatusPill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              VN NABÍJENÍ ZAP
+            </span>
+          </div>
+
+          <!-- Podrežim: Lakovna karoserií vs. Hrot bleskosvodu -->
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+            <button id="btnSubPaint" type="button" class="py-1.5 px-2 rounded-lg font-bold bg-indigo-600 text-white shadow-2xs">
+              🚗 Lakovna karoserií
+            </button>
+            <button id="btnSubLightning" type="button" class="py-1.5 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950">
+              ⚡ Hrot bleskosvodu
+            </button>
+          </div>
+
+          <!-- Přepínač Elektrostatické nabíjení ZAP / VYP -->
+          <div class="bg-indigo-50/75 border border-indigo-200 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-bold text-indigo-950">Elektrostatické nabíjení (VN)</span>
+              <button id="btnToggleHV" type="button"
+                class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-2xs transition-all">
+                ZAPNUTO ✓
+              </button>
+            </div>
+            <p class="text-[11px] text-indigo-900 leading-snug">
+              Při zapnutém napětí mají kapky barvy kladný náboj (+q) a uzemněná karoserie je přitahuje i na odvrácenou zadní stranu!
+            </p>
+          </div>
+
+          <!-- Velikost náboje kapek barvy / potenciál bouřkového mraku -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderSprayCharge" class="font-semibold text-slate-700" id="lblSprayChargeTitle">Náboj rozprášených kapek +q</label>
+              <div class="flex items-center gap-1">
+                <input id="inputSprayCharge" type="number" min="1" max="10" step="0.5" value="6.0"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">nC</span>
+              </div>
+            </div>
+            <input id="sliderSprayCharge" type="range" min="1" max="10" step="0.5" value="6.0" class="w-full" />
+          </div>
+
+          <!-- Tlačítko Vyčistit karoserii a spustit nástřik -->
+          <button id="btnCleanAndSpray" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow transition-all">
+            ✨ Vyčistit karoserii a spustit nástřik
+          </button>
+
+          <!-- Živý ukazatel účinnosti nanášení barvy -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between font-bold">
+              <span class="text-slate-700">Účinnost nanášení barvy:</span>
+              <span id="paintEffPct" class="font-mono text-sm text-emerald-700">94 %</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="paintEffBar" class="h-full bg-emerald-500 transition-all" style="width: 94%"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
+              <div class="text-emerald-800">Zachyceno: <strong id="paintHitCount">0</strong> kapek</div>
+              <div class="text-rose-700 text-right">Ztráty rozptylem: <strong id="paintMissCount">0</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (VŽDY PO RUCE V LEVÉM SLOUPCI) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2.5 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span>Teoretický základ (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Coulombův zákon:</strong> $F_e = \dfrac{1}{4\pi\varepsilon_0\varepsilon_r}\dfrac{|Q_1 Q_2|}{r^2}$</div>
+            <div>• <strong>Intenzita elektrického pole:</strong> $\vec{E} = \dfrac{\vec{F}_e}{q}, \quad E = \dfrac{1}{4\pi\varepsilon_0\varepsilon_r}\dfrac{|Q|}{r^2}$</div>
+            <div>• <strong>Elektrický potenciál:</strong> $\varphi = \dfrac{1}{4\pi\varepsilon_0\varepsilon_r}\dfrac{Q}{r}\;[\text{V}]$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): INTERAKTIVNÍ PLÁTNO, ŽIVÉ GRAFY, KALKULAČKA A BADATELSKÝ ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRICKÁ LIŠTA -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-rose-700">
+                <span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span> Kladný náboj (+)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-blue-700">
+                <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Záporný náboj (&minus;)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Zkušební sonda q = +1 nC
+              </span>
+            </div>
+            <span id="canvasDragHint" class="text-[11px] font-medium text-slate-500">
+              Tip: Uchop náboje Q₁, Q₂ nebo zelenou sondu myší / prstem přímo na plátně
+            </span>
+          </div>
+
+          <div class="canvas-container bg-slate-950">
+            <canvas id="electroCanvas" class="block w-full h-[410px] sm:h-[465px] lg:h-[490px] cursor-grab"></canvas>
+          </div>
+
+          <!-- ŽIVÝ TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Vzdálenost r</div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5"><span id="telR">3,00</span> <span class="text-xs font-normal text-slate-500">cm</span></div>
+              <div class="text-[10px] text-slate-400">(<span id="telRm">0,030</span> m)</div>
+            </div>
+            <div class="p-2.5 text-center bg-blue-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-blue-700 font-sans font-bold">Coulombova síla F<sub>e</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-blue-900 mt-0.5"><span id="telFeMn">0,100</span> <span class="text-xs font-normal text-blue-700">mN</span></div>
+              <div class="text-[10px] text-blue-700">(<span id="telFeSci">1,00·10⁻⁴</span> N)</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Intenzita od Q₁ (v Q₂)</div>
+              <div class="text-xs sm:text-sm font-bold text-rose-800 mt-0.5"><span id="telE1">39,9</span> <span class="text-xs font-normal text-slate-500">kV/m</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Potenciální en. E<sub>p</sub></div>
+              <div class="text-xs sm:text-sm font-bold text-indigo-800 mt-0.5"><span id="telEp">−3,00</span> <span class="text-xs font-normal text-slate-500">μJ</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-emerald-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Sonda: Intenzita E</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5"><span id="telProbeE">22,4</span> <span class="text-xs font-normal text-emerald-700">kV/m</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-emerald-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Sonda: Potenciál &varphi;</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5"><span id="telProbePhi">+450</span> <span class="text-xs font-normal text-emerald-700">V</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Závislost elektrické síly F<sub>e</sub>(r) na vzdálenosti r (1/r²)
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Hyperbolický pokles síly se čtvercem vzdálenosti (1/r²) a porovnání aktuálního dielektrika se vzduchem (ε<sub>r</sub> = 1)
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="forceVsR" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-2xs transition-all">
+                Závislost F<sub>e</sub>(r) (1/r²)
+              </button>
+              <button type="button" data-chart="fieldAxis" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Intenzita E(x) na spojnici
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="electroChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. DVOUREŽIMOVÁ KALKULAČKA (KaTeX) + BADATELSKÝ ÚKOL PRO ŽÁKY -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- DVOUREŽIMOVÁ KALKULAČKA (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kalkulačka Coulombova zákona</h2>
+                  <p class="text-[11px] text-slate-400">Přímý i inverzní výpočet síly, vzdálenosti a náboje</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+                <button id="tabCalcA" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition-all">
+                  Režim A: Síla F<sub>e</sub> a pole
+                </button>
+                <button id="tabCalcB" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                  Režim B: Inverzní (r / Q₂)
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <!-- REŽIM A -->
+              <div id="panelCalcA" class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-700">Vstupní parametry</span>
+                  <button id="btnSyncCalcA" type="button"
+                    class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-semibold text-blue-800">
+                    ↓ Načíst ze simulace
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Q₁ [nC]</label>
+                    <input id="caQ1" type="number" step="0.1" value="4.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Q₂ [nC]</label>
+                    <input id="caQ2" type="number" step="0.1" value="-2.5"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Vzdálenost r [cm]</label>
+                    <input id="caR" type="number" step="0.1" min="0.1" value="3.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Permitivita &varepsilon;<sub>r</sub></label>
+                    <input id="caEps" type="number" step="0.1" min="1" value="1.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcAOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyCalcAToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést do simulace →
+                </button>
+              </div>
+
+              <!-- REŽIM B -->
+              <div id="panelCalcB" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-700">Inverzní zadání</span>
+                  <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px]">
+                    <button id="btnSolveR" type="button" class="px-2 py-1 rounded font-bold bg-indigo-600 text-white">Hledám r [cm]</button>
+                    <button id="btnSolveQ2" type="button" class="px-2 py-1 rounded font-semibold text-slate-600">Hledám |Q₂| [nC]</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">|Q₁| [nC]</label>
+                    <input id="cbQ1" type="number" step="0.1" min="0.1" value="4.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div id="cbQ2Wrap">
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">|Q₂| [nC]</label>
+                    <input id="cbQ2" type="number" step="0.1" min="0.1" value="2.5"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div id="cbRWrap" class="hidden">
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Vzdálenost r [cm]</label>
+                    <input id="cbR" type="number" step="0.1" min="0.1" value="3.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-blue-800 mb-1">Síla F<sub>e</sub> [mN]</label>
+                    <input id="cbFeMn" type="number" step="0.005" min="0.0001" value="0.025"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-blue-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Permitivita &varepsilon;<sub>r</sub></label>
+                    <input id="cbEps" type="number" step="0.1" min="1" value="1.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcBOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyCalcBToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést do simulace →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL PRO ŽÁKY (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Kapky barvy ve vzduchu</h2>
+              </div>
+              <button id="btnToggleSolution" type="button"
+                class="text-xs font-bold text-blue-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Vypočítejte elektrickou sílu mezi dvěma nabitými kapkami barvy s náboji $Q_1 = +4{,}0\text{ nC}$ a $Q_2 = -2{,}5\text{ nC}$ ve vzdálenosti $r = 3{,}0\text{ cm}$ ve vzduchu ($\varepsilon_r = 1$) a ověřte, jaká bude síla při zdvojnásobení vzdálenosti na $r = 6{,}0\text{ cm}$.
+            </p>
+
+            <div id="solutionStepsBox" class="hidden bg-indigo-50/80 border border-indigo-200 rounded-xl p-2.5 text-xs text-indigo-950 space-y-1">
+              <div>1. Pro $r = 3{,}0\text{ cm} = 0{,}03\text{ m}$: $F_e = 9 \cdot 10^9 \cdot \dfrac{4{,}0\cdot 10^{-9} \cdot 2{,}5\cdot 10^{-9}}{0{,}03^2} = 1{,}00 \cdot 10^{-4}\text{ N} = \mathbf{0{,}100\text{ mN}}$</div>
+              <div>2. Při zdvojnásobení vzdálenosti ($r = 6{,}0\text{ cm}$) klesne síla $2^2 = 4\times$ na $\mathbf{0{,}025\text{ mN}}$.</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansF3cm" class="block font-bold text-slate-800 mb-1">Síla při 3,0 cm [mN]</label>
+                <input id="ansF3cm" type="number" step="0.001" placeholder="např. 0,100"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansF6cm" class="block font-bold text-slate-800 mb-1">Síla při 6,0 cm [mN]</label>
+                <input id="ansF6cm" type="number" step="0.001" placeholder="např. 0,025"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <button id="btnCheckTask" type="button"
+                class="col-span-2 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all">
+                Zkontrolovat výsledek
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Elektrostatika, Coulombův zákon a elektrické pole – Elektrostatická lakovna karoserií a bleskosvod
+  </footer>
+
+  <!-- JAVASCRIPT FYZIKÁLNÍ ENGINE COULOMBOVA ZÁKONA, ELEKTRICKÉHO POLE, LAKOVNY, GRAFŮ A KALKULAČKY -->
+  <script>
+    const EPS0 = 8.854187817e-12; // Permitivita vakua [F/m]
+    const K_COULOMB = 1 / (4 * Math.PI * EPS0); // ~ 8.98755e9 N·m^2/C^2
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function fmtSci(val) {
+      if (!isFinite(val) || Math.abs(val) < 1e-20) return '0,00';
+      const exp = Math.floor(Math.log10(Math.abs(val)));
+      const mant = val / Math.pow(10, exp);
+      return `${fmt(mant, 2)}·10^${exp}`;
+    }
+
+    /**
+     * Centrální stav simulace elektrostatiky
+     */
+    const state = {
+      labMode: 'coulomb',   // 'coulomb' | 'paint'
+      paintSubMode: 'car',  // 'car' (lakovna karoserií) | 'lightning' (hrot bleskosvodu)
+
+      // Parametry v režimu Coulombův zákon
+      q1Nc: 4.0,            // náboj Q1 [nC] (-10..+10)
+      q2Nc: -2.5,           // náboj Q2 [nC] (-10..+10)
+      rCm: 3.0,             // vzdálenost středů nábojů r [cm] (1,0..10,0)
+      epsR: 1.0,            // relativní permitivita prostředí
+
+      // Poloha zkušební sondy q = +1 nC (v cm od středu plátna)
+      probeXCm: 0.0,
+      probeYCm: -1.6,
+
+      // Vrstvy zobrazení na plátně
+      showFieldLines: true,
+      showEquipotential: true,
+      showProbe: true,
+      showForceVectors: true,
+
+      // Stav přetahování na plátně ('q1' | 'q2' | 'probe' | null)
+      draggingTarget: null,
+
+      // Parametry v režimu Elektrostatická lakovna
+      hvEnabled: true,
+      sprayChargeNc: 6.0,
+      droplets: [],
+      coatedPoints: [],
+      paintHits: 0,
+      paintMisses: 0,
+      spawnTimer: 0,
+
+      // Grafy a kalkulačka
+      chartTab: 'forceVsR', // 'forceVsR' | 'fieldAxis'
+      calcBSolveTarget: 'r', // 'r' | 'q2'
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      electroCanvas: document.getElementById('electroCanvas'),
+      electroChart: document.getElementById('electroChart'),
+
+      btnModeCoulomb: document.getElementById('btnModeCoulomb'),
+      btnModePaint: document.getElementById('btnModePaint'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      controlsCoulomb: document.getElementById('controlsCoulomb'),
+      controlsPaint: document.getElementById('controlsPaint'),
+      forceNaturePill: document.getElementById('forceNaturePill'),
+
+      sliderQ1: document.getElementById('sliderQ1'),
+      inputQ1: document.getElementById('inputQ1'),
+      sliderQ2: document.getElementById('sliderQ2'),
+      inputQ2: document.getElementById('inputQ2'),
+      sliderR: document.getElementById('sliderR'),
+      inputR: document.getElementById('inputR'),
+      selectMedium: document.getElementById('selectMedium'),
+      lblEpsR: document.getElementById('lblEpsR'),
+
+      chkFieldLines: document.getElementById('chkFieldLines'),
+      chkEquipotential: document.getElementById('chkEquipotential'),
+      chkProbe: document.getElementById('chkProbe'),
+      chkForceVectors: document.getElementById('chkForceVectors'),
+
+      btnSubPaint: document.getElementById('btnSubPaint'),
+      btnSubLightning: document.getElementById('btnSubLightning'),
+      hvStatusPill: document.getElementById('hvStatusPill'),
+      btnToggleHV: document.getElementById('btnToggleHV'),
+      lblSprayChargeTitle: document.getElementById('lblSprayChargeTitle'),
+      sliderSprayCharge: document.getElementById('sliderSprayCharge'),
+      inputSprayCharge: document.getElementById('inputSprayCharge'),
+      btnCleanAndSpray: document.getElementById('btnCleanAndSpray'),
+      paintEffPct: document.getElementById('paintEffPct'),
+      paintEffBar: document.getElementById('paintEffBar'),
+      paintHitCount: document.getElementById('paintHitCount'),
+      paintMissCount: document.getElementById('paintMissCount'),
+
+      telR: document.getElementById('telR'),
+      telRm: document.getElementById('telRm'),
+      telFeMn: document.getElementById('telFeMn'),
+      telFeSci: document.getElementById('telFeSci'),
+      telE1: document.getElementById('telE1'),
+      telEp: document.getElementById('telEp'),
+      telProbeE: document.getElementById('telProbeE'),
+      telProbePhi: document.getElementById('telProbePhi'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Fyzikální výpočet Coulombovy síly, intenzity pole a potenciálu dvou nábojů
+     */
+    function computeCoulombPhysics(
+      q1Nc = state.q1Nc,
+      q2Nc = state.q2Nc,
+      rCm = state.rCm,
+      epsR = state.epsR
+    ) {
+      const q1 = q1Nc * 1e-9;
+      const q2 = q2Nc * 1e-9;
+      const rM = Math.max(0.005, rCm / 100);
+      const kEff = K_COULOMB / epsR;
+
+      const feN = (kEff * Math.abs(q1 * q2)) / (rM * rM);
+      const feMn = feN * 1000;
+
+      // Velikost intenzity od Q1 v místě Q2 a od Q2 v místě Q1 [V/m]
+      const e1At2Vm = (kEff * Math.abs(q1)) / (rM * rM);
+      const e2At1Vm = (kEff * Math.abs(q2)) / (rM * rM);
+
+      // Potenciální energie soustavy Ep [J] -> [uJ]
+      const epJ = (kEff * q1 * q2) / rM;
+      const epUj = epJ * 1e6;
+
+      const isAttractive = q1 * q2 < 0;
+      const isZero = Math.abs(q1 * q2) < 1e-22;
+
+      return {
+        q1,
+        q2,
+        rM,
+        kEff,
+        feN,
+        feMn,
+        e1At2Kvm: e1At2Vm / 1000,
+        e2At1Kvm: e2At1Vm / 1000,
+        epUj,
+        isAttractive,
+        isZero,
+      };
+    }
+
+    /**
+     * Výpočet vektoru elektrické intenzity E (Ex, Ey) [V/m] a potenciálu phi [V] v bodě (xCm, yCm)
+     */
+    function evaluateFieldAtCm(xCm, yCm) {
+      const halfR = state.rCm * 0.5;
+      const x1 = -halfR, y1 = 0;
+      const x2 = halfR, y2 = 0;
+      const kEff = K_COULOMB / state.epsR;
+
+      const dx1 = (xCm - x1) / 100;
+      const dy1 = (yCm - y1) / 100;
+      const r1Sq = Math.max(1e-5, dx1 * dx1 + dy1 * dy1);
+      const r1 = Math.sqrt(r1Sq);
+
+      const dx2 = (xCm - x2) / 100;
+      const dy2 = (yCm - y2) / 100;
+      const r2Sq = Math.max(1e-5, dx2 * dx2 + dy2 * dy2);
+      const r2 = Math.sqrt(r2Sq);
+
+      const q1 = state.q1Nc * 1e-9;
+      const q2 = state.q2Nc * 1e-9;
+
+      const e1Mag = (kEff * q1) / r1Sq;
+      const e2Mag = (kEff * q2) / r2Sq;
+
+      const ex = e1Mag * (dx1 / r1) + e2Mag * (dx2 / r2);
+      const ey = e1Mag * (dy1 / r1) + e2Mag * (dy2 / r2);
+      const eMag = Math.hypot(ex, ey);
+
+      const phi = (kEff * q1) / r1 + (kEff * q2) / r2;
+
+      return { ex, ey, eMag, phi };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      setupCanvasInteraction();
+      initChart();
+      applyMission(1);
+      updateCalcA();
+      updateCalcB();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val.toFixed(digits);
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val.toFixed(digits);
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Přepínač hlavních režimů
+      dom.btnModeCoulomb.addEventListener('click', () => setLabMode('coulomb'));
+      dom.btnModePaint.addEventListener('click', () => setLabMode('paint'));
+
+      // 3 badatelské mise
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Posuvníky Režimu 1
+      bindSliderPair(dom.sliderQ1, dom.inputQ1, -10, 10, 1, (v) => {
+        state.q1Nc = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderQ2, dom.inputQ2, -10, 10, 1, (v) => {
+        state.q2Nc = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderR, dom.inputR, 1.0, 10.0, 1, (v) => {
+        state.rCm = v;
+        refreshAll();
+      });
+
+      dom.selectMedium.addEventListener('change', () => {
+        state.epsR = parseFloat(dom.selectMedium.value);
+        refreshAll();
+      });
+
+      // Zaškrtávátka vrstev
+      dom.chkFieldLines.addEventListener('change', () => { state.showFieldLines = dom.chkFieldLines.checked; });
+      dom.chkEquipotential.addEventListener('change', () => { state.showEquipotential = dom.chkEquipotential.checked; });
+      dom.chkProbe.addEventListener('change', () => { state.showProbe = dom.chkProbe.checked; });
+      dom.chkForceVectors.addEventListener('change', () => { state.showForceVectors = dom.chkForceVectors.checked; });
+
+      // Ovládání Režimu 2 (Lakovna / Bleskosvod)
+      dom.btnSubPaint.addEventListener('click', () => {
+        state.paintSubMode = 'car';
+        dom.btnSubPaint.className = 'py-1.5 px-2 rounded-lg font-bold bg-indigo-600 text-white shadow-2xs';
+        dom.btnSubLightning.className = 'py-1.5 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950';
+        dom.lblSprayChargeTitle.textContent = 'Náboj rozprášených kapek +q';
+        resetPaintShop();
+      });
+      dom.btnSubLightning.addEventListener('click', () => {
+        state.paintSubMode = 'lightning';
+        dom.btnSubLightning.className = 'py-1.5 px-2 rounded-lg font-bold bg-amber-500 text-slate-950 shadow-2xs';
+        dom.btnSubPaint.className = 'py-1.5 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950';
+        dom.lblSprayChargeTitle.textContent = 'Náboj bouřkového mraku (indukce na hrotu)';
+        resetPaintShop();
+      });
+
+      dom.btnToggleHV.addEventListener('click', () => {
+        state.hvEnabled = !state.hvEnabled;
+        if (state.hvEnabled) {
+          dom.btnToggleHV.className = 'px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-2xs transition-all';
+          dom.btnToggleHV.textContent = 'ZAPNUTO ✓';
+          dom.hvStatusPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          dom.hvStatusPill.textContent = 'VN NABÍJENÍ ZAP';
+        } else {
+          dom.btnToggleHV.className = 'px-3 py-1 rounded-lg bg-slate-600 hover:bg-slate-700 text-white font-extrabold text-xs shadow-2xs transition-all';
+          dom.btnToggleHV.textContent = 'VYPNUTO ✕';
+          dom.hvStatusPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+          dom.hvStatusPill.textContent = 'BEZ NABÍJENÍ';
+        }
+      });
+
+      bindSliderPair(dom.sliderSprayCharge, dom.inputSprayCharge, 1, 10, 1, (v) => {
+        state.sprayChargeNc = v;
+      });
+
+      dom.btnCleanAndSpray.addEventListener('click', resetPaintShop);
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setLabMode(mode) {
+      state.labMode = mode;
+      if (mode === 'coulomb') {
+        dom.btnModeCoulomb.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow-2xs';
+        dom.btnModePaint.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsCoulomb.classList.remove('hidden');
+        dom.controlsPaint.classList.add('hidden');
+      } else {
+        dom.btnModePaint.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs';
+        dom.btnModeCoulomb.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsPaint.classList.remove('hidden');
+        dom.controlsCoulomb.classList.add('hidden');
+        resetPaintShop();
+      }
+      refreshAll();
+    }
+
+    function resetPaintShop() {
+      state.droplets = [];
+      state.coatedPoints = [];
+      state.paintHits = 0;
+      state.paintMisses = 0;
+      updatePaintStatsUI();
+    }
+
+    function updatePaintStatsUI() {
+      const total = state.paintHits + state.paintMisses;
+      const pct = total > 0 ? Math.round((state.paintHits / total) * 100) : (state.hvEnabled ? 95 : 35);
+      dom.paintEffPct.textContent = `${pct} %`;
+      dom.paintEffBar.style.width = `${pct}%`;
+      dom.paintEffBar.className = pct >= 75 ? 'h-full bg-emerald-500 transition-all' : 'h-full bg-amber-500 transition-all';
+      dom.paintHitCount.textContent = state.paintHits;
+      dom.paintMissCount.textContent = state.paintMisses;
+    }
+
+    /**
+     * Aplikace 3 klikacích badatelských misí
+     */
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 transition-all shadow-2xs';
+        state.q1Nc = 4.0;
+        state.q2Nc = -2.5;
+        state.rCm = 3.0;
+        state.epsR = 1.0;
+        setLabMode('coulomb');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs';
+        state.q1Nc = 4.0;
+        state.q2Nc = -2.5;
+        state.rCm = 3.0;
+        state.epsR = 2.2;
+        setLabMode('coulomb');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-rose-600 bg-rose-50/70 transition-all shadow-2xs';
+        state.hvEnabled = true;
+        state.sprayChargeNc = 6.5;
+        state.paintSubMode = 'car';
+        setLabMode('paint');
+      }
+
+      syncInputsFromState();
+      refreshAll();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderQ1.value = state.q1Nc.toFixed(1);
+      dom.inputQ1.value = state.q1Nc.toFixed(1);
+      dom.sliderQ2.value = state.q2Nc.toFixed(1);
+      dom.inputQ2.value = state.q2Nc.toFixed(1);
+      dom.sliderR.value = state.rCm.toFixed(1);
+      dom.inputR.value = state.rCm.toFixed(1);
+      dom.selectMedium.value = state.epsR.toFixed(1);
+    }
+
+    /**
+     * PŘETAHOVÁNÍ NÁBOJŮ Q1, Q2 NEBO ZKUŠEBNÍ SONDY MYŠÍ / DOTYKEM PŘÍMO NA PLÁTNĚ
+     */
+    function getCanvasCmLayout(width, height) {
+      // Šířka scény odpovídá 14,0 cm (od -7,0 cm do +7,0 cm)
+      const pxPerCm = width / 14.0;
+      const cx = width * 0.5;
+      const cy = height * 0.48;
+      return { pxPerCm, cx, cy };
+    }
+
+    function setupCanvasInteraction() {
+      const canvas = dom.electroCanvas;
+
+      const getPointerCm = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        const { pxPerCm, cx, cy } = getCanvasCmLayout(rect.width, rect.height);
+        return {
+          xCm: (px - cx) / pxPerCm,
+          yCm: (py - cy) / pxPerCm,
+        };
+      };
+
+      const startDrag = (clientX, clientY) => {
+        if (state.labMode !== 'coulomb') return;
+        const { xCm, yCm } = getPointerCm(clientX, clientY);
+        const halfR = state.rCm * 0.5;
+
+        const dQ1 = Math.hypot(xCm - (-halfR), yCm - 0);
+        const dQ2 = Math.hypot(xCm - halfR, yCm - 0);
+        const dProbe = Math.hypot(xCm - state.probeXCm, yCm - state.probeYCm);
+
+        if (state.showProbe && dProbe < 0.85) {
+          state.draggingTarget = 'probe';
+        } else if (dQ1 < 0.85) {
+          state.draggingTarget = 'q1';
+        } else if (dQ2 < 0.85) {
+          state.draggingTarget = 'q2';
+        } else if (state.showProbe) {
+          // Kliknutí kamkoliv do prostoru přesune zkušební sondu
+          state.probeXCm = Math.max(-6.4, Math.min(6.4, xCm));
+          state.probeYCm = Math.max(-3.6, Math.min(3.6, yCm));
+          state.draggingTarget = 'probe';
+          refreshAll();
+        }
+      };
+
+      const moveDrag = (clientX, clientY) => {
+        if (!state.draggingTarget || state.labMode !== 'coulomb') return;
+        const { xCm, yCm } = getPointerCm(clientX, clientY);
+
+        if (state.draggingTarget === 'probe') {
+          state.probeXCm = Math.max(-6.4, Math.min(6.4, xCm));
+          state.probeYCm = Math.max(-3.6, Math.min(3.6, yCm));
+          refreshAll();
+        } else if (state.draggingTarget === 'q1' || state.draggingTarget === 'q2') {
+          const newHalfR = Math.max(0.5, Math.min(5.0, Math.abs(xCm)));
+          state.rCm = Number((newHalfR * 2).toFixed(1));
+          syncInputsFromState();
+          refreshAll();
+        }
+      };
+
+      canvas.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', () => { state.draggingTarget = null; });
+
+      canvas.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length > 0) {
+            startDrag(e.touches[0].clientX, e.touches[0].clientY);
+            if (state.draggingTarget) e.preventDefault();
+          }
+        },
+        { passive: false }
+      );
+      window.addEventListener(
+        'touchmove',
+        (e) => {
+          if (state.draggingTarget && e.touches.length > 0) {
+            moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+            e.preventDefault();
+          }
+        },
+        { passive: false }
+      );
+      window.addEventListener('touchend', () => { state.draggingTarget = null; });
+    }
+
+    /**
+     * Aktualizace všech textů, telemetrie a grafů
+     */
+    function refreshAll() {
+      const phys = computeCoulombPhysics();
+      const probe = evaluateFieldAtCm(state.probeXCm, state.probeYCm);
+
+      dom.lblEpsR.textContent = fmt(state.epsR, 1);
+
+      if (phys.isZero) {
+        dom.forceNaturePill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        dom.forceNaturePill.textContent = 'NULOVÁ SÍLA (Q = 0)';
+      } else if (phys.isAttractive) {
+        dom.forceNaturePill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800';
+        dom.forceNaturePill.textContent = 'PŘITAŽLIVÁ SÍLA';
+      } else {
+        dom.forceNaturePill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        dom.forceNaturePill.textContent = 'ODPUDIVÁ SÍLA';
+      }
+
+      // Telemetrické karty pod plátnem
+      dom.telR.textContent = fmt(state.rCm, 2);
+      dom.telRm.textContent = fmt(phys.rM, 3);
+      dom.telFeMn.textContent = fmt(phys.feMn, 3);
+      dom.telFeSci.textContent = fmtSci(phys.feN);
+      dom.telE1.textContent = fmt(phys.e1At2Kvm, 1);
+      dom.telEp.textContent = `${phys.epUj >= 0 ? '+' : ''}${fmt(phys.epUj, 2)}`;
+
+      dom.telProbeE.textContent = fmt(probe.eMag / 1000, 1);
+      dom.telProbePhi.textContent = `${probe.phi >= 0 ? '+' : ''}${Math.round(probe.phi).toLocaleString('cs-CZ')}`;
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka (kapičky barvy v lakovně + překreslení plátna)
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.labMode === 'paint') {
+        stepPaintShopParticles(dt);
+      }
+
+      renderElectroCanvas(ts * 0.001);
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * Fyzikální krok kapiček barvy v elektrostatické lakovně (přitažlivost k uzemněné karoserii i zezadu)
+     */
+    function stepPaintShopParticles(dt) {
+      state.spawnTimer += dt * 36;
+      while (state.spawnTimer >= 1.0 && state.droplets.length < 130) {
+        state.spawnTimer -= 1.0;
+        const spreadAngle = (Math.random() - 0.5) * 0.42;
+        const speed = 235 + Math.random() * 40;
+        state.droplets.push({
+          xFrac: 0.16,
+          yFrac: 0.50 + (Math.random() - 0.5) * 0.05,
+          vx: Math.cos(spreadAngle) * speed,
+          vy: Math.sin(spreadAngle) * speed,
+          charged: state.hvEnabled,
+        });
+      }
+
+      // Cíl: kovový díl karoserie uprostřed vpravo (xFrac = 0.68, yFrac = 0.50, poloměr ~ 0.11 výšky)
+      const targetX = 0.68;
+      const targetY = 0.50;
+
+      for (let i = state.droplets.length - 1; i >= 0; i--) {
+        const d = state.droplets[i];
+        const dx = targetX - d.xFrac;
+        const dy = targetY - d.yFrac;
+        const dist = Math.hypot(dx, dy);
+
+        // Elektrostatická síla přitahující nabité kapky (+q) k uzemněnému dílu karoserie (včetně zavinutí na zadní stranu!)
+        if (d.charged && dist > 0.02) {
+          const pullStrength = (state.sprayChargeNc / 6.0) * 145;
+          const ax = (dx / Math.pow(dist, 1.35)) * pullStrength;
+          const ay = (dy / Math.pow(dist, 1.35)) * pullStrength;
+          d.vx = d.vx * 0.96 + ax * dt;
+          d.vy = d.vy * 0.96 + ay * dt;
+        }
+
+        d.xFrac += (d.vx * dt) / 720;
+        d.yFrac += (d.vy * dt) / 440;
+
+        // Kontrola dopadu na kovový díl karoserie
+        if (dist < 0.115) {
+          state.paintHits += 1;
+          if (state.coatedPoints.length < 260) {
+            const ang = Math.atan2(d.yFrac - targetY, d.xFrac - targetX);
+            state.coatedPoints.push({
+              ang,
+              rFrac: 0.85 + Math.random() * 0.16,
+            });
+          }
+          state.droplets.splice(i, 1);
+          updatePaintStatsUI();
+        } else if (d.xFrac > 1.02 || d.yFrac < 0.02 || d.yFrac > 0.98) {
+          state.paintMisses += 1;
+          state.droplets.splice(i, 1);
+          updatePaintStatsUI();
+        }
+      }
+    }
+
+    /**
+     * 2. VYKRESLENÍ HLAVNÍHO PLÁTNA (REŽIM 1: COULOMBŮV ZÁKON | REŽIM 2: LAKOVNA A BLESKOSVOD)
+     */
+    function renderElectroCanvas(timeSec) {
+      const canvas = dom.electroCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      // Tmavé laboratorní pozadí s jemným rastrem
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < width; gx += 32) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      if (state.labMode === 'coulomb') {
+        renderCoulombFieldScene(ctx, width, height);
+      } else if (state.paintSubMode === 'car') {
+        renderElectrostaticPaintShopScene(ctx, width, height, timeSec);
+      } else {
+        renderLightningRodScene(ctx, width, height, timeSec);
+      }
+    }
+
+    /**
+     * Režim 1: Dva bodové náboje Q1 a Q2, siločáry, ekvipotenciální plochy, vektory Fe a zkušební sonda E
+     */
+    function renderCoulombFieldScene(ctx, width, height) {
+      const phys = computeCoulombPhysics();
+      const { pxPerCm, cx, cy } = getCanvasCmLayout(width, height);
+
+      const halfRPx = (state.rCm * 0.5) * pxPerCm;
+      const q1X = cx - halfRPx;
+      const q2X = cx + halfRPx;
+
+      // 1. Ekvipotenciální plochy (hladiny elektrického potenciálu phi kolem nábojů)
+      if (state.showEquipotential) {
+        drawEquipotentialContours(ctx, cx, cy, pxPerCm);
+      }
+
+      // 2. Siločáry elektrického pole (trasování podél směru vektoru E)
+      if (state.showFieldLines) {
+        drawElectricFieldLines(ctx, cx, cy, pxPerCm, q1X, q2X);
+      }
+
+      // 3. Centimetrové pravítko vzdálenosti r dole pod náboji
+      drawDistanceRuler(ctx, q1X, q2X, cy + 92, state.rCm);
+
+      // 4. Vektory Coulombovy síly Fe na oba náboje (zákon akce a reakce: modrá přitažlivá / červená odpudivá)
+      if (state.showForceVectors && !phys.isZero) {
+        const fLen = Math.min(88, Math.max(22, Math.sqrt(phys.feMn) * 145));
+        const fColor = phys.isAttractive ? '#38bdf8' : '#f43f5e';
+        const fBg = phys.isAttractive ? '#e0f2fe' : '#ffe4e6';
+        const fFg = phys.isAttractive ? '#075985' : '#9f1239';
+        const dir1 = phys.isAttractive ? 1 : -1;
+        const dir2 = phys.isAttractive ? -1 : 1;
+
+        drawArrow(ctx, q1X, cy, q1X + dir1 * fLen, cy, fColor, 3.2);
+        drawArrow(ctx, q2X, cy, q2X + dir2 * fLen, cy, fColor, 3.2);
+
+        drawTag(ctx, q1X + dir1 * fLen * 0.5, cy - 30, `Fe = ${fmt(phys.feMn, 3)} mN`, fBg, fFg);
+        drawTag(ctx, q2X + dir2 * fLen * 0.5, cy - 30, `Fe = ${fmt(phys.feMn, 3)} mN`, fBg, fFg);
+      }
+
+      // 5. Samotné koule bodových nábojů Q1 a Q2
+      drawPointChargeSphere(ctx, q1X, cy, state.q1Nc, 'Q₁');
+      drawPointChargeSphere(ctx, q2X, cy, state.q2Nc, 'Q₂');
+
+      // 6. Pohyblivá zkušební sonda (náboj q = +1 nC) s lokálním vektorem intenzity E
+      if (state.showProbe) {
+        const probePxX = cx + state.probeXCm * pxPerCm;
+        const probePxY = cy + state.probeYCm * pxPerCm;
+        const probeField = evaluateFieldAtCm(state.probeXCm, state.probeYCm);
+
+        if (probeField.eMag > 10) {
+          const eLen = Math.min(68, Math.max(18, Math.sqrt(probeField.eMag / 1000) * 9));
+          const ux = probeField.ex / probeField.eMag;
+          const uy = probeField.ey / probeField.eMag;
+          drawArrow(ctx, probePxX, probePxY, probePxX + ux * eLen, probePxY + uy * eLen, '#10b981', 2.8);
+        }
+
+        ctx.save();
+        ctx.fillStyle = '#10b981';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(probePxX, probePxY, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        drawTag(
+          ctx,
+          probePxX,
+          probePxY - 18,
+          `Sonda: E=${fmt(probeField.eMag / 1000, 1)} kV/m | φ=${Math.round(probeField.phi)} V`,
+          '#064e3b',
+          '#6ee7b7'
+        );
+        ctx.restore();
+      }
+    }
+
+    function drawPointChargeSphere(ctx, x, y, qNc, name) {
+      ctx.save();
+      const r = 16 + Math.abs(qNc) * 0.7;
+      const isPos = qNc > 0.01;
+      const isNeg = qNc < -0.01;
+
+      const col = isPos ? '#ef4444' : isNeg ? '#2563eb' : '#64748b';
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 16;
+
+      ctx.fillStyle = col;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(isPos ? '+' : isNeg ? '−' : '0', x, y + 4.5);
+
+      drawTag(ctx, x, y + r + 15, `${name} = ${qNc > 0 ? '+' : ''}${fmt(qNc, 1)} nC`, '#0f172a', '#ffffff');
+      ctx.restore();
+    }
+
+    function drawElectricFieldLines(ctx, cx, cy, pxPerCm, q1X, q2X) {
+      ctx.save();
+      const seeds = [];
+      const count1 = Math.min(18, Math.round(Math.abs(state.q1Nc) * 2.2));
+      const count2 = Math.min(18, Math.round(Math.abs(state.q2Nc) * 2.2));
+
+      if (Math.abs(state.q1Nc) >= 0.2) {
+        const dir = state.q1Nc > 0 ? 1 : -1;
+        for (let i = 0; i < count1; i++) {
+          const ang = (i * Math.PI * 2) / count1 + 0.15;
+          seeds.push({ x: q1X + Math.cos(ang) * 18, y: cy + Math.sin(ang) * 18, dir });
+        }
+      }
+      if (Math.abs(state.q2Nc) >= 0.2 && state.q1Nc * state.q2Nc >= 0) {
+        const dir = state.q2Nc > 0 ? 1 : -1;
+        for (let i = 0; i < count2; i++) {
+          const ang = (i * Math.PI * 2) / count2 + 0.15;
+          seeds.push({ x: q2X + Math.cos(ang) * 18, y: cy + Math.sin(ang) * 18, dir });
+        }
+      }
+
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.52)';
+      ctx.lineWidth = 1.4;
+
+      seeds.forEach((s) => {
+        let px = s.x;
+        let py = s.y;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+
+        for (let step = 0; step < 110; step++) {
+          const xCm = (px - cx) / pxPerCm;
+          const yCm = (py - cy) / pxPerCm;
+          const f = evaluateFieldAtCm(xCm, yCm);
+          if (f.eMag < 1) break;
+
+          const nx = (f.ex / f.eMag) * s.dir * 6.5;
+          const ny = (f.ey / f.eMag) * s.dir * 6.5;
+          px += nx;
+          py += ny;
+          ctx.lineTo(px, py);
+
+          // Zastavení při dosažení druhého náboje nebo okraje plátna
+          if (Math.hypot(px - q1X, py - cy) < 15 && step > 4) break;
+          if (Math.hypot(px - q2X, py - cy) < 15 && step > 4) break;
+          if (px < 0 || px > cx * 2 || py < 0 || py > cy * 2.2) break;
+        }
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    function drawEquipotentialContours(ctx, cx, cy, pxPerCm) {
+      ctx.save();
+      const stepPx = 18;
+      for (let px = 16; px < cx * 2 - 16; px += stepPx) {
+        for (let py = 16; py < cy * 2 - 16; py += stepPx) {
+          const xCm = (px - cx) / pxPerCm;
+          const yCm = (py - cy) / pxPerCm;
+          const { phi } = evaluateFieldAtCm(xCm, yCm);
+          if (Math.abs(phi) < 40) continue;
+          const alpha = Math.min(0.28, Math.abs(phi) / 6000);
+          ctx.fillStyle = phi > 0 ? `rgba(244, 63, 94, ${alpha})` : `rgba(56, 189, 248, ${alpha})`;
+          ctx.fillRect(px - stepPx * 0.5, py - stepPx * 0.5, stepPx, stepPx);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawDistanceRuler(ctx, x1, x2, y, rCm) {
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x1, y - 6);
+      ctx.lineTo(x1, y + 6);
+      ctx.moveTo(x2, y - 6);
+      ctx.lineTo(x2, y + 6);
+      ctx.moveTo(x1, y);
+      ctx.lineTo(x2, y);
+      ctx.stroke();
+
+      drawTag(ctx, (x1 + x2) * 0.5, y + 14, `r = ${fmt(rCm, 1)} cm`, '#1e293b', '#fde047');
+      ctx.restore();
+    }
+
+    /**
+     * Režim 2A: Elektrostatická lakovna karoserií
+     */
+    function renderElectrostaticPaintShopScene(ctx, width, height, timeSec) {
+      ctx.save();
+      const gunX = width * 0.14;
+      const gunY = height * 0.50;
+      const carX = width * 0.68;
+      const carY = height * 0.50;
+      const carR = Math.min(54, height * 0.12);
+
+      // 1. Vysokonapěťový zdroj a uzemnění karoserie
+      drawTag(
+        ctx,
+        width * 0.5,
+        24,
+        state.hvEnabled
+          ? 'ELEKTROSTATICKÁ LAKOVNA: Kapičky barvy (+q) obalují uzemněnou karoserii i zezadu!'
+          : 'VYPNUTÉ POLE: Nenabité kapičky letí rovně a velká část mine karoserii!',
+        state.hvEnabled ? '#065f46' : '#991b1b',
+        '#ffffff'
+      );
+
+      // Siločáry mezi tryskou a uzemněným dílem karoserie při zapnutém VN
+      if (state.hvEnabled) {
+        ctx.strokeStyle = 'rgba(129, 140, 248, 0.35)';
+        ctx.lineWidth = 1.4;
+        [-0.35, -0.18, 0, 0.18, 0.35].forEach((offset) => {
+          ctx.beginPath();
+          ctx.moveTo(gunX + 18, gunY);
+          ctx.bezierCurveTo(
+            width * 0.42,
+            gunY + offset * height * 0.85,
+            width * 0.84,
+            carY + offset * height * 0.85,
+            carX + (Math.abs(offset) > 0.2 ? 12 : -carR),
+            carY + offset * 45
+          );
+          ctx.stroke();
+        });
+      }
+
+      // 2. Lakovací pistole vlevo
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(gunX - 36, gunY - 12, 52, 24, 6);
+      ctx.fill();
+      ctx.stroke();
+      drawTag(ctx, gunX - 10, gunY - 26, state.hvEnabled ? `Tryska (+${fmt(state.sprayChargeNc, 1)} nC)` : 'Tryska (0 nC)', '#1e293b', '#fde047');
+
+      // 3. Kovový díl karoserie vpravo se symbolem uzemnění
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(carX, carY, carR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Vrstva naneseného červeného laku na povrchu karoserie
+      state.coatedPoints.forEach((pt) => {
+        const lx = carX + Math.cos(pt.ang) * carR;
+        const ly = carY + Math.sin(pt.ang) * carR;
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(lx, ly, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Symbol uzemnění pod karoserií
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(carX, carY + carR);
+      ctx.lineTo(carX, carY + carR + 28);
+      ctx.moveTo(carX - 14, carY + carR + 28);
+      ctx.lineTo(carX + 14, carY + carR + 28);
+      ctx.moveTo(carX - 9, carY + carR + 34);
+      ctx.lineTo(carX + 9, carY + carR + 34);
+      ctx.moveTo(carX - 4, carY + carR + 40);
+      ctx.lineTo(carX + 4, carY + carR + 40);
+      ctx.stroke();
+
+      drawTag(ctx, carX, carY, 'UZEMNĚNÁ KAROSERIE', '#0f172a', '#ffffff');
+
+      // 4. Letící rozprášené kapičky barvy
+      state.droplets.forEach((d) => {
+        const px = d.xFrac * width;
+        const py = d.yFrac * height;
+        ctx.fillStyle = d.charged ? '#fb7185' : '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    /**
+     * Režim 2B: Hrot bleskosvodu – zhuštění siločar a intenzity pole u ostrého hrotu
+     */
+    function renderLightningRodScene(ctx, width, height, timeSec) {
+      ctx.save();
+      const cloudY = 58;
+      const rodX = width * 0.5;
+      const rodTipY = height * 0.54;
+      const roofY = height - 48;
+
+      // Bouřkový mrak se záporným nábojem nahoře
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(width * 0.16, 24, width * 0.68, 52, 24);
+      ctx.fill();
+      drawTag(ctx, width * 0.5, 50, `BOUŘKOVÝ MRAK (−Q) • Indukovaný náboj na hrotu: +${fmt(state.sprayChargeNc, 1)} nC`, '#0f172a', '#38bdf8');
+
+      // Střecha budovy a kovový hrot bleskosvodu
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(width * 0.25, roofY, width * 0.5, height - roofY);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.moveTo(rodX - 10, roofY);
+      ctx.lineTo(rodX, rodTipY);
+      ctx.lineTo(rodX + 10, roofY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Zhuštěné siločáry směřující do ostrého hrotu bleskosvodu
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+      ctx.lineWidth = 1.6;
+      for (let i = -5; i <= 5; i++) {
+        const topX = rodX + i * 44;
+        ctx.beginPath();
+        ctx.moveTo(rodX + i * 1.4, rodTipY + 8);
+        ctx.quadraticCurveTo(rodX + i * 16, (rodTipY + cloudY) * 0.55, topX, cloudY + 18);
+        ctx.stroke();
+      }
+
+      // Korónový výboj na špičce hrotu při vysokém náboji a zapnutém VN
+      if (state.hvEnabled && state.sprayChargeNc >= 6.0) {
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.35)';
+        ctx.beginPath();
+        ctx.arc(rodX, rodTipY, 18 + Math.sin(timeSec * 20) * 4, 0, Math.PI * 2);
+        ctx.fill();
+        drawTag(ctx, rodX, rodTipY - 26, 'SRŠENÍ NÁBOJE Z HROTU (E_max)', '#0284c7', '#ffffff');
+      }
+
+      drawTag(ctx, rodX, roofY + 22, 'UZEMNĚNÝ SVOD BLESKOSVODU', '#0f172a', '#fde047');
+      ctx.restore();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 4) return;
+      const headLen = 8;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.electroChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const phys = computeCoulombPhysics();
+
+      if (state.chartTab === 'forceVsR') {
+        dom.chartMainTitle.innerHTML = 'Záložka 1: Závislost elektrické síly F<sub>e</sub>(r) na vzdálenosti r (1/r²)';
+        dom.chartMainSubtitle.innerHTML =
+          'Hyperbolický pokles síly se čtvercem vzdálenosti (1/r²) a porovnání aktuálního dielektrika se vzduchem (ε<sub>r</sub> = 1)';
+
+        const currCurve = [];
+        const airCurve = [];
+        for (let r = 1.0; r <= 10.01; r += 0.25) {
+          const pCurr = computeCoulombPhysics(state.q1Nc, state.q2Nc, r, state.epsR);
+          const pAir = computeCoulombPhysics(state.q1Nc, state.q2Nc, r, 1.0);
+          currCurve.push({ x: Number(r.toFixed(2)), y: Number(pCurr.feMn.toFixed(4)) });
+          airCurve.push({ x: Number(r.toFixed(2)), y: Number(pAir.feMn.toFixed(4)) });
+        }
+
+        const datasets = [
+          {
+            label: `Aktuální měření (r = ${fmt(state.rCm, 1)} cm, Fe = ${fmt(phys.feMn, 3)} mN)`,
+            data: [{ x: state.rCm, y: Number(phys.feMn.toFixed(4)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: `Síla v aktuálním prostředí Fe(r) [mN] (εr = ${fmt(state.epsR, 1)})`,
+            data: currCurve,
+            borderColor: '#2563eb',
+            borderWidth: 2.8,
+            pointRadius: 0,
+          },
+        ];
+
+        if (state.epsR > 1.05) {
+          datasets.push({
+            label: 'Srovnání: Vakuum / vzduch (εr = 1,0) [mN]',
+            data: airCurve,
+            borderColor: '#94a3b8',
+            borderWidth: 2,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 1,
+            max: 10,
+            title: { display: true, text: 'Vzdálenost nábojů r [cm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 1, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            suggestedMax: Math.max(0.25, phys.feMn * 1.4),
+            title: { display: true, text: 'Coulombova síla Fe [mN]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+        chartInstance.data.datasets = datasets;
+        chartInstance.update();
+      } else {
+        // Záložka 2: Intenzita elektrického pole Ex(x) podél spojnice obou nábojů
+        dom.chartMainTitle.textContent = 'Záložka 2: Intenzita elektrického pole Ex(x) podél spojnice obou nábojů';
+        dom.chartMainSubtitle.textContent =
+          'Zesílení pole mezi opačnými náboji nebo průchod nulovým bodem Ex = 0 mezi souhlasnými náboji';
+
+        const halfR = state.rCm * 0.5;
+        const pts = [];
+        for (let x = -6.5; x <= 6.501; x += 0.2) {
+          if (Math.abs(x - (-halfR)) < 0.35 || Math.abs(x - halfR) < 0.35) continue;
+          const f = evaluateFieldAtCm(x, 0);
+          const clampedExKvm = Math.max(-250, Math.min(250, f.ex / 1000));
+          pts.push({ x: Number(x.toFixed(1)), y: Number(clampedExKvm.toFixed(1)) });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: -6.5,
+            max: 6.5,
+            title: { display: true, text: 'Poloha na spojnici x [cm] (Q₁ v −r/2, Q₂ v +r/2)', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: -250,
+            max: 250,
+            title: { display: true, text: 'Složka intenzity Ex(x) [kV/m]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Složka intenzity elektrického pole Ex(x) [kV/m]',
+            data: pts,
+            borderColor: '#4f46e5',
+            borderWidth: 2.5,
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. DVOUREŽIMOVÁ KALKULAČKA (KaTeX) A KONTROLA BADATELSKÉHO ÚKOLU
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition-all';
+        tabB.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+        updateCalcA();
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all';
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+        updateCalcB();
+      });
+
+      document.getElementById('btnSyncCalcA').addEventListener('click', () => {
+        document.getElementById('caQ1').value = state.q1Nc.toFixed(1);
+        document.getElementById('caQ2').value = state.q2Nc.toFixed(1);
+        document.getElementById('caR').value = state.rCm.toFixed(1);
+        document.getElementById('caEps').value = state.epsR.toFixed(1);
+        updateCalcA();
+      });
+
+      ['caQ1', 'caQ2', 'caR', 'caEps'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      document.getElementById('btnApplyCalcAToSim').addEventListener('click', () => {
+        state.q1Nc = Math.max(-10, Math.min(10, Number((parseFloat(document.getElementById('caQ1').value) || 4.0).toFixed(1))));
+        state.q2Nc = Math.max(-10, Math.min(10, Number((parseFloat(document.getElementById('caQ2').value) || -2.5).toFixed(1))));
+        state.rCm = Math.max(1.0, Math.min(10.0, Number((parseFloat(document.getElementById('caR').value) || 3.0).toFixed(1))));
+        const eps = parseFloat(document.getElementById('caEps').value) || 1.0;
+        state.epsR = [1.0, 2.2, 5.0, 80.0].reduce((prev, curr) => (Math.abs(curr - eps) < Math.abs(prev - eps) ? curr : prev));
+
+        setLabMode('coulomb');
+        syncInputsFromState();
+        refreshAll();
+        dom.electroCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Režim B: Přepínač Hledám r / Hledám |Q2|
+      const btnR = document.getElementById('btnSolveR');
+      const btnQ2 = document.getElementById('btnSolveQ2');
+      btnR.addEventListener('click', () => {
+        state.calcBSolveTarget = 'r';
+        btnR.className = 'px-2 py-1 rounded font-bold bg-indigo-600 text-white';
+        btnQ2.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('cbQ2Wrap').classList.remove('hidden');
+        document.getElementById('cbRWrap').classList.add('hidden');
+        updateCalcB();
+      });
+      btnQ2.addEventListener('click', () => {
+        state.calcBSolveTarget = 'q2';
+        btnQ2.className = 'px-2 py-1 rounded font-bold bg-indigo-600 text-white';
+        btnR.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('cbRWrap').classList.remove('hidden');
+        document.getElementById('cbQ2Wrap').classList.add('hidden');
+        updateCalcB();
+      });
+
+      ['cbQ1', 'cbQ2', 'cbR', 'cbFeMn', 'cbEps'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+
+      document.getElementById('btnApplyCalcBToSim').addEventListener('click', () => {
+        const q1Abs = Math.max(0.1, Math.min(10, parseFloat(document.getElementById('cbQ1').value) || 4.0));
+        const feN = Math.max(1e-7, (parseFloat(document.getElementById('cbFeMn').value) || 0.025) / 1000);
+        const eps = Math.max(1.0, parseFloat(document.getElementById('cbEps').value) || 1.0);
+        const kEff = K_COULOMB / eps;
+
+        state.q1Nc = Number(q1Abs.toFixed(1));
+        state.epsR = [1.0, 2.2, 5.0, 80.0].reduce((prev, curr) => (Math.abs(curr - eps) < Math.abs(prev - eps) ? curr : prev));
+
+        if (state.calcBSolveTarget === 'r') {
+          const q2Abs = Math.max(0.1, Math.min(10, parseFloat(document.getElementById('cbQ2').value) || 2.5));
+          const rM = Math.sqrt((kEff * (q1Abs * 1e-9) * (q2Abs * 1e-9)) / feN);
+          state.q2Nc = Number((-q2Abs).toFixed(1));
+          state.rCm = Math.max(1.0, Math.min(10.0, Number((rM * 100).toFixed(1))));
+        } else {
+          const rCm = Math.max(1.0, Math.min(10.0, parseFloat(document.getElementById('cbR').value) || 3.0));
+          const rM = rCm / 100;
+          const q2CalcC = (feN * rM * rM) / (kEff * (q1Abs * 1e-9));
+          state.rCm = Number(rCm.toFixed(1));
+          state.q2Nc = Math.max(-10, Math.min(10, Number((-(q2CalcC * 1e9)).toFixed(1))));
+        }
+
+        setLabMode('coulomb');
+        syncInputsFromState();
+        refreshAll();
+        dom.electroCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcA() {
+      const q1 = parseFloat(document.getElementById('caQ1').value) || 0;
+      const q2 = parseFloat(document.getElementById('caQ2').value) || 0;
+      const r = Math.max(0.1, parseFloat(document.getElementById('caR').value) || 3.0);
+      const eps = Math.max(1.0, parseFloat(document.getElementById('caEps').value) || 1.0);
+
+      const p = computeCoulombPhysics(q1, q2, r, eps);
+      const out = document.getElementById('calcAOutput');
+
+      out.innerHTML = `
+        <div>• Coulombova síla: $F_e = k \\dfrac{|Q_1 Q_2|}{\\varepsilon_r r^2} = \\mathbf{${fmt(p.feMn, 3)}\\text{ mN}}$ ($\\mathbf{${fmtSci(p.feN)}\\text{ N}}$)</div>
+        <div>• Intenzity pole: $E_1 = \\mathbf{${fmt(p.e1At2Kvm, 1)}\\text{ kV/m}}$, &nbsp; $E_2 = \\mathbf{${fmt(p.e2At1Kvm, 1)}\\text{ kV/m}}$, &nbsp; $E_p = \\mathbf{${p.epUj >= 0 ? '+' : ''}${fmt(p.epUj, 2)}\\,\\mu\\text{J}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateCalcB() {
+      const q1 = Math.max(0.05, parseFloat(document.getElementById('cbQ1').value) || 4.0);
+      const feMn = Math.max(0.0001, parseFloat(document.getElementById('cbFeMn').value) || 0.025);
+      const feN = feMn / 1000;
+      const eps = Math.max(1.0, parseFloat(document.getElementById('cbEps').value) || 1.0);
+      const kEff = K_COULOMB / eps;
+
+      const out = document.getElementById('calcBOutput');
+      if (state.calcBSolveTarget === 'r') {
+        const q2 = Math.max(0.05, parseFloat(document.getElementById('cbQ2').value) || 2.5);
+        const rM = Math.sqrt((kEff * (q1 * 1e-9) * (q2 * 1e-9)) / feN);
+        out.innerHTML = `
+          <div>• Potřebná vzdálenost nábojů: $r = \\sqrt{\\dfrac{k |Q_1 Q_2|}{\\varepsilon_r F_e}} = \\mathbf{${fmt(rM, 4)}\\text{ m}} = \\mathbf{${fmt(rM * 100, 2)}\\text{ cm}}$</div>
+        `;
+      } else {
+        const rCm = Math.max(0.1, parseFloat(document.getElementById('cbR').value) || 3.0);
+        const rM = rCm / 100;
+        const q2Nc = ((feN * rM * rM) / (kEff * (q1 * 1e-9))) * 1e9;
+        out.innerHTML = `
+          <div>• Potřebná velikost druhého náboje: $|Q_2| = \\dfrac{\\varepsilon_r F_e r^2}{k |Q_1|} = \\mathbf{${fmt(q2Nc, 2)}\\text{ nC}}$</div>
+        `;
+      }
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleSolution').addEventListener('click', () => {
+        const box = document.getElementById('solutionStepsBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const f3 = parseFloat(document.getElementById('ansF3cm').value.replace(',', '.'));
+        const f6 = parseFloat(document.getElementById('ansF6cm').value.replace(',', '.'));
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(f3) || isNaN(f6)) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím obě hodnoty elektrické síly v milinewtonech (mN).';
+          return;
+        }
+
+        const ok3 = Math.abs(f3 - 0.100) <= 0.004;
+        const ok6 = Math.abs(f6 - 0.025) <= 0.002;
+
+        if (ok3 && ok6) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ SKVĚLÉ! Ve vzdálenosti 3,0 cm působí přitažlivá síla 0,100 mN (1,00·10⁻⁴ N) a při zdvojnásobení vzdálenosti na 6,0 cm klesne síla 4× na 0,025 mN.';
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): při 3,0 cm je síla 0,100 mN a při 6,0 cm je 4× menší (0,025 mN).';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

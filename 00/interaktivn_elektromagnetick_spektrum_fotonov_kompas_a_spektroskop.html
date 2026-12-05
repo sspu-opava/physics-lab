@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interaktivní elektromagnetické spektrum — Fotonový kompas a spektroskop</title>
+  <style>
+    :root {
+      --bg-deep: #060913;
+      --bg-panel: #0e1526;
+      --bg-card: #141e33;
+      --bg-input: #090e1a;
+      --border-dim: #24324d;
+      --border-glow: #38bdf8;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-sky: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --accent-purple: #c084fc;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 18% 8%, #131f3a 0%, #070b16 58%, #04060c 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* HORNÍ OBSERVATORNÍ LIŠTA */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 11, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 0.75rem 1.25rem;
+    }
+
+    .header-inner {
+      max-width: 1580px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(192, 132, 252, 0.15), rgba(251, 191, 36, 0.15));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
+      flex-shrink: 0;
+    }
+
+    .badge-top {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+    }
+
+    .formula-strip {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-left: 0.45rem;
+    }
+
+    h1 {
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-top: 0.15rem;
+    }
+
+    h1 span {
+      color: var(--accent-sky);
+    }
+
+    .telemetry-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .pill {
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .pill strong {
+      color: #ffffff;
+    }
+
+    .pill.ionizing-yes {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(251, 113, 133, 0.55);
+      color: #fecdd3;
+    }
+
+    .pill.ionizing-no {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+
+    /* HLAVNÍ KONTEJNER */
+    main {
+      flex: 1;
+      max-width: 1580px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.1rem 1.25rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(16, 24, 42, 0.96) 0%, rgba(11, 17, 30, 0.98) 100%);
+      border: 1px solid var(--border-dim);
+      border-radius: 22px;
+      padding: 1.1rem 1.25rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid rgba(36, 50, 77, 0.85);
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .panel-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* HORNÍ SPEKTRÁLNÍ PÁS (10^-16 m až 10^5 m) */
+    .spectrum-stage {
+      position: relative;
+      width: 100%;
+      height: 156px;
+      border-radius: 16px;
+      border: 1px solid #2b3c5c;
+      background: #050811;
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #spectrumBandCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .slider-row {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        #3b82f6 0%,
+        #06b6d4 24%,
+        #f97316 48%,
+        #ef4444 59%,
+        #eab308 61.5%,
+        #22c55e 63%,
+        #3b82f6 64.5%,
+        #a855f7 68%,
+        #ec4899 82%,
+        #f43f5e 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #090e1a;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.9);
+      margin-top: -8px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+      border-color: var(--accent-amber);
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 0.42rem;
+      margin-top: 0.75rem;
+    }
+
+    .preset-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 11px;
+      padding: 0.42rem 0.55rem;
+      color: #e2e8f0;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-sky);
+      background: #1b2842;
+      transform: translateY(-1px);
+    }
+
+    .preset-btn.active {
+      border: 1.5px solid var(--accent-amber);
+      background: rgba(251, 191, 36, 0.13);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.18);
+    }
+
+    .preset-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preset-meta {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: #7dd3fc;
+    }
+
+    /* STŘEDNÍ DVOUSLOUPCOVÁ SEKCE: KALKULÁTOR (5 sl.) + ŽIVÁ VIZUALIZACE VLNY A PRONIKÁNÍ (7 sl.) */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+    }
+
+    @media (min-width: 1140px) {
+      .mid-grid {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    .calc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .calc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 14px;
+      padding: 0.65rem 0.8rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .calc-card:focus-within {
+      border-color: var(--accent-sky);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+    }
+
+    .calc-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.35rem;
+      font-size: 0.75rem;
+    }
+
+    .calc-label {
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .calc-formula-hint {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .calc-input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .calc-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-input);
+      border: 1px solid #2c3d5e;
+      border-radius: 9px;
+      padding: 0.45rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .calc-input:focus {
+      border-color: var(--accent-sky);
+    }
+
+    .calc-select {
+      background: var(--bg-input);
+      border: 1px solid #2c3d5e;
+      border-radius: 9px;
+      padding: 0.45rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-sky);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .secondary-metrics {
+      margin-top: 0.75rem;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+    }
+
+    .metric-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 0.55rem 0.7rem;
+    }
+
+    .metric-title {
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+      margin-top: 0.15rem;
+    }
+
+    /* PLÁTNA PRO EM VLNU A PRONIKÁNÍ LÁTKAMI */
+    .viz-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      border-radius: 15px;
+      background: #050811;
+      border: 1px solid #263552;
+      overflow: hidden;
+    }
+
+    .wave-box {
+      height: 185px;
+    }
+
+    .penetration-box {
+      height: 225px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.74rem;
+    }
+
+    .btn-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      color: #cbd5e1;
+      border-radius: 9px;
+      padding: 0.35rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn-chip:hover {
+      border-color: var(--accent-sky);
+      color: #ffffff;
+    }
+
+    .btn-chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-sky);
+      color: #7dd3fc;
+    }
+
+    /* SPODNÍ SEKCE: PRAKTICKÉ APLIKACE A PŘÍRODNÍ SOUVISLOSTI */
+    .context-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (min-width: 900px) {
+      .context-grid {
+        grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      }
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 16px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .info-card-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-sky);
+    }
+
+    .info-card-main {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .info-card-desc {
+      font-size: 0.79rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .app-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.25rem;
+    }
+
+    .app-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #2b3c5c;
+      color: #e2e8f0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 0.85rem 1rem;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-dim);
+      background: rgba(6, 9, 19, 0.9);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HORNÍ LIŠTA -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <path d="M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0" stroke-linecap="round" />
+            <circle cx="12" cy="12" r="9.5" stroke="#fbbf24" stroke-dasharray="3 2" stroke-width="1.4" />
+          </svg>
+        </div>
+        <div>
+          <div>
+            <span class="badge-top">Fyzika vlnění &amp; fotonů</span>
+            <span class="formula-strip">c = λ · f &nbsp;•&nbsp; E = h · f = h · c / λ &nbsp;•&nbsp; λ_max · T = b</span>
+          </div>
+          <h1>Interaktivní elektromagnetické spektrum — <span>Fotonový kompas a spektroskop</span></h1>
+        </div>
+      </div>
+
+      <div class="telemetry-pills">
+        <div class="pill">Pásmo: <strong id="hdrBandName">Viditelné světlo</strong></div>
+        <div class="pill">λ = <strong id="hdrLambda">532 nm</strong></div>
+        <div class="pill">E = <strong id="hdrEnergyEv">2,33 eV</strong></div>
+        <div id="hdrIonizingPill" class="pill ionizing-no">● Neionizující záření</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main>
+
+    <!-- 1. HORNÍ PANEL: SOUVISLÝ LOGARITMICKÝ PÁS SPEKTRA (10^-16 m až 10^5 m) -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">
+            <span class="dot" style="background:#38bdf8; box-shadow:0 0 8px #38bdf8;"></span>
+            <span>Souvislé elektromagnetické spektrum (10⁵ m rádiové vlny → 10⁻¹⁶ m záření gama)</span>
+          </h2>
+          <p class="panel-sub">Klikněte nebo táhněte po spektrálním pásu, použijte kolečko myši či vyberte reálný příklad z praxe</p>
+        </div>
+        <div style="font-family: var(--font-mono); font-size: 0.76rem; color: #fde047; font-weight: 700;" id="scaleComparisonBadge">
+          Velikost vlny ≈ 532 nm (menší než bakterie, velikost viru)
+        </div>
+      </div>
+
+      <!-- Plátno souvislého spektrálního pásu s měřítkem λ, f a E -->
+      <div id="spectrumStage" class="spectrum-stage">
+        <canvas id="spectrumBandCanvas"></canvas>
+      </div>
+
+      <!-- Logaritmický posuvník -->
+      <div class="slider-row">
+        <input id="logLambdaSlider" type="range" min="-16" max="5" step="0.01" value="-6.274" aria-label="Logaritmus vlnové délky" />
+      </div>
+
+      <!-- 14 praktických předvoleb napříč celým spektrem -->
+      <div id="presetsGrid" class="presets-grid"></div>
+    </section>
+
+    <!-- 2. STŘEDNÍ SEKCE: KALKULÁTOR (VLEVO) + ŽIVÁ VLNĚNÍ A PRONIKÁNÍ HMOTOU (VPRAVO) -->
+    <div class="mid-grid">
+
+      <!-- LEVÝ SLOUPEC: OBOUSMĚRNÝ FYZIKÁLNÍ KALKULÁTOR -->
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">
+              <span class="dot" style="background:#fbbf24; box-shadow:0 0 8px #fbbf24;"></span>
+              <span>Obousměrný fotonový převodník</span>
+            </h2>
+            <p class="panel-sub">Zadejte libovolnou hodnotu — ostatní veličiny i spektrum se okamžitě sladí</p>
+          </div>
+        </div>
+
+        <div class="calc-list">
+          <!-- Vlnová délka lambda -->
+          <div class="calc-card">
+            <div class="calc-card-top">
+              <span class="calc-label" style="color:#7dd3fc;">Vlnová délka λ</span>
+              <span class="calc-formula-hint">λ = c / f = h·c / E</span>
+            </div>
+            <div class="calc-input-row">
+              <input id="inpLambda" class="calc-input" type="text" value="532" />
+              <select id="unitLambda" class="calc-select">
+                <option value="1e-15">fm</option>
+                <option value="1e-12">pm</option>
+                <option value="1e-9" selected>nm</option>
+                <option value="1e-6">µm</option>
+                <option value="1e-3">mm</option>
+                <option value="1e-2">cm</option>
+                <option value="1">m</option>
+                <option value="1e3">km</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Frekvence f -->
+          <div class="calc-card">
+            <div class="calc-card-top">
+              <span class="calc-label" style="color:#6ee7b7;">Frekvence f</span>
+              <span class="calc-formula-hint">f = c / λ</span>
+            </div>
+            <div class="calc-input-row">
+              <input id="inpFreq" class="calc-input" type="text" value="563.52" />
+              <select id="unitFreq" class="calc-select" style="color:#6ee7b7;">
+                <option value="1">Hz</option>
+                <option value="1e3">kHz</option>
+                <option value="1e6">MHz</option>
+                <option value="1e9">GHz</option>
+                <option value="1e12" selected>THz</option>
+                <option value="1e15">PHz</option>
+                <option value="1e18">EHz</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Energie fotonu v eV -->
+          <div class="calc-card">
+            <div class="calc-card-top">
+              <span class="calc-label" style="color:#fde047;">Energie fotonu E [eV]</span>
+              <span class="calc-formula-hint">E = h·f / e</span>
+            </div>
+            <div class="calc-input-row">
+              <input id="inpEnergyEv" class="calc-input" type="text" value="2.331" />
+              <select id="unitEnergyEv" class="calc-select" style="color:#fde047;">
+                <option value="1e-6">µeV</option>
+                <option value="1e-3">meV</option>
+                <option value="1" selected>eV</option>
+                <option value="1e3">keV</option>
+                <option value="1e6">MeV</option>
+                <option value="1e9">GeV</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Energie fotonu v Joulech -->
+          <div class="calc-card">
+            <div class="calc-card-top">
+              <span class="calc-label" style="color:#d8b4fe;">Energie fotonu E [J]</span>
+              <span class="calc-formula-hint">E = h · f (h = 6,626·10⁻³⁴ J·s)</span>
+            </div>
+            <div class="calc-input-row">
+              <input id="inpEnergyJ" class="calc-input" type="text" value="3.734e-19" />
+              <span style="font-family: var(--font-mono); font-size:0.82rem; font-weight:700; color:#d8b4fe; padding:0 0.5rem;">J</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doplňkové spektroskopické veličiny -->
+        <div class="secondary-metrics">
+          <div class="metric-box">
+            <div class="metric-title">Vlnové číslo (1 / λ)</div>
+            <div class="metric-val" id="valWaveNumber">18 797 cm⁻¹</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-title">Wienova teplota (T = b / λ)</div>
+            <div class="metric-val" id="valWienTemp">5 447 K (5 174 °C)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-title">Hybnost fotonu (p = h / λ)</div>
+            <div class="metric-val" id="valPhotonMomentum">1,25 · 10⁻²⁷ N·s</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-title">Energie 1 molu fotonů</div>
+            <div class="metric-val" id="valMolarEnergy">224,9 kJ/mol</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRAVÝ SLOUPEC: ANIMOVANÁ EM VLNA + PRONIKÁNÍ ATMOSFÉROU A HMOTOU -->
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">
+              <span class="dot" style="background:#34d399; box-shadow:0 0 8px #34d399;"></span>
+              <span>Šíření elektromagnetické vlny &amp; pronikání látkami</span>
+            </h2>
+            <p class="panel-sub">Příčné kmitání vektorů elektrické intenzity E a magnetické indukce B + absorpce v materiálech</p>
+          </div>
+          <div class="viz-controls">
+            <button id="btnToggleWaveAnim" type="button" class="btn-chip active">⏸ Animace vlny</button>
+            <button id="btnToggleBVector" type="button" class="btn-chip active">Vektory E + B</button>
+          </div>
+        </div>
+
+        <div class="viz-stack">
+          <!-- 1. Plátno příčné elektromagnetické vlny / fotonového kvanta -->
+          <div class="canvas-box wave-box">
+            <canvas id="emWaveCanvas"></canvas>
+          </div>
+
+          <!-- 2. Plátno pronikání záření zemskou atmosférou a laboratorními bariérami -->
+          <div class="canvas-box penetration-box">
+            <canvas id="penetrationCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. SPODNÍ SEKCE: KONTEXTOVÝ ATLAS VYUŽITÍ V PRAXI A PŘÍRODNÍCH JEVŮ -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">
+            <span class="dot" style="background:#c084fc; box-shadow:0 0 8px #c084fc;"></span>
+            <span>Využití v praxi, zdroje, detektory a fyzikální souvislosti pásma</span>
+          </h2>
+          <p class="panel-sub">Podrobný profil aktuálně naladěné oblasti elektromagnetického spektra</p>
+        </div>
+        <span id="bandRangeSummary" style="font-family:var(--font-mono); font-size:0.75rem; color:#7dd3fc; font-weight:700;">
+          Rozsah pásma: 380 nm – 750 nm
+        </span>
+      </div>
+
+      <div class="context-grid">
+        <div class="info-card">
+          <div class="info-card-tag">Aktuální pásmo a charakteristika</div>
+          <div class="info-card-main" id="ctxBandTitle">Viditelné světlo (zelená oblast)</div>
+          <p class="info-card-desc" id="ctxBandDesc">
+            Úzký výsek elektromagnetického spektra, na který je citlivé lidské oko i fotosyntetické pigmenty rostlin. Zemská atmosféra je v tomto okně téměř dokonale průhledná.
+          </p>
+          <div class="app-tags" id="ctxAppTags"></div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-tag">Typické zdroje záření</div>
+          <div class="info-card-main" id="ctxSourceTitle">Slunce, LED diody, lasery</div>
+          <p class="info-card-desc" id="ctxSourceDesc">
+            Tepelné záření rozžhavených těles (fotosféra Slunce ~5 778 K), přechody valenčních elektronů v atomech a stimulovaná emise v polovodičových či pevnolátkových laserech.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-tag">Detektory a snímače</div>
+          <div class="info-card-main" id="ctxDetectorTitle">Lidské oko, CMOS / CCD čipy</div>
+          <p class="info-card-desc" id="ctxDetectorDesc">
+            Tyčinky a čípky na sítnici oka, křemíkové fotodiody, fotonásobiče a astronomické spektrografy.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-tag">Interakce s hmotou a atmosférou</div>
+          <div class="info-card-main" id="ctxMatterTitle">Odraz, lom a excitace elektronů</div>
+          <p class="info-card-desc" id="ctxMatterDesc">
+            Prochází zemskou atmosférou a čirým sklem, pohlcuje se v pigmentech a vyvolává fotoelektrický jev či chemické reakce při fotosyntéze.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Interaktivní elektromagnetické spektrum • Fotonový kompas a spektroskop (10⁵ m až 10⁻¹⁶ m)
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Fyzikální konstanty (SI)
+      const C_LIGHT = 2.99792458e8;          // Rychlost světla ve vakuu [m/s]
+      const H_PLANCK = 6.62607015e-34;       // Planckova konstanta [J·s]
+      const E_CHARGE = 1.602176634e-19;      // Elementární náboj [C]
+      const WIEN_B = 2.897771955e-3;         // Wienova posunovací konstanta [m·K]
+      const AVOGADRO = 6.02214076e23;        // Avogadrova konstanta [mol^-1]
+
+      const MIN_EXP = -16; // 10^-16 m (tvrdé gama záření)
+      const MAX_EXP = 5;   // 10^5 m (velmi dlouhé rádiové vlny)
+
+      // Hlavní pásma elektromagnetického spektra (seřazeno od nejkratších po nejdelší vlny)
+      const EM_BANDS = [
+        {
+          id: "gamma",
+          name: "Záření gama (γ)",
+          shortName: "GAMA",
+          minM: 1e-17,
+          maxM: 1e-11,
+          rangeLabel: "< 10 pm (10⁻¹¹ m)",
+          color: "#f43f5e",
+          desc: "Nejenergetičtější forma elektromagnetického záření vznikající při radioaktivních přeměnách atomových jader, anihilaci částic a astrofyzikálních explozích.",
+          sources: "Radioaktivní jádra (⁶⁰Co, ⁹⁹ᵐTc), pozitronová anihilace, supernovy, pulzary a gama záblesky.",
+          detectors: "Scintilační detektory (NaI), polovodičové germaniové detektory (HPGe), Geiger-Müllerovy trubice.",
+          matter: "Velmi vysoká pronikavost a silně ionizující účinek; bezpečně je zeslabí až silná vrstva olova (Pb) nebo barytového betonu.",
+          apps: ["Radioterapie nádorů (gama nůž)", "PET tomografie (511 keV)", "Sterilizace lékařských nástrojů", "Gama defektoskopie svárů", "Gama astronomie"]
+        },
+        {
+          id: "xray",
+          name: "Rentgenové záření (RTG)",
+          shortName: "RENTGEN",
+          minM: 1e-11,
+          maxM: 1e-8,
+          rangeLabel: "10 pm – 10 nm",
+          color: "#ec4899",
+          desc: "Pronikavé ionizující záření s vlnovou délkou srovnatelnou s rozměry atomů a meziatomovými vzdálenostmi v krystalech.",
+          sources: "Rentgenky (brzdné a charakteristické záření dopadajících elektronů), synchrotrony, horká sluneční koróna.",
+          detectors: "Digitální ploché RTG detektory, scintilační panely, fotografické filmy, CCD kamery pro RTG astronomii.",
+          matter: "Proniká měkkými tkáněmi a papírem, ale silně se absorbuje v prvcích s vyšším protonovým číslem (vápník v kostech, kovy, olovo).",
+          apps: ["Lékařská radiodiagnostika a CT", "Letištní bezpečnostní skenery", "Rentgenová krystalografie (struktura DNA)", "Kontrola odlitků a spojů", "Rentgenová astronomie"]
+        },
+        {
+          id: "uv",
+          name: "Ultrafialové záření (UV)",
+          shortName: "UV",
+          minM: 1e-8,
+          maxM: 3.8e-7,
+          rangeLabel: "10 nm – 380 nm",
+          color: "#a855f7",
+          desc: "Záření s vyšší energií fotonů než viditelné světlo; dělí se na UVA (315–380 nm), UVB (280–315 nm) a germicidní UVC (100–280 nm).",
+          sources: "Slunce, rtuťové a xenonové výbojky, excimerové lasery, UV LED diody, elektrický oblouk při svařování.",
+          detectors: "UV fotodiody (SiC, GaN), fotonásobiče, luminiscenční stínítka (převod na viditelné světlo).",
+          matter: "UVC a většinu UVB zachytí ozonová vrstva atmosféry i běžné okenní sklo; v kůži spouští tvorbu vitaminu D i opálení.",
+          apps: ["Dezinfekce vody a vzduchu (UVC)", "Ověřování bankovek a dokladů", "Fotolitografie mikročipů", "Vytvrzování pryskyřic", "UV astronomie horkých hvězd"]
+        },
+        {
+          id: "visible",
+          name: "Viditelné světlo",
+          shortName: "VIDITELNÉ",
+          minM: 3.8e-7,
+          maxM: 7.5e-7,
+          rangeLabel: "380 nm – 750 nm",
+          color: "#22c55e",
+          desc: "Úzké elektromagnetické okno vnímané lidským zrakem (od fialové 380 nm přes modrou, zelenou a žlutou po červenou 750 nm).",
+          sources: "Fotosféra Slunce (5 778 K), žárovky, LED světelné zdroje, lasery, bioluminiscence, plameny.",
+          detectors: "Lidské oko (čípky a tyčinky), CMOS a CCD snímače fotoaparátů, křemíkové fotodiody a solární články.",
+          matter: "Zemská atmosféra je pro viditelné světlo téměř průhledná; v látkách dochází k odrazu, lomu, rozptylu i absorpci v pigmentech.",
+          apps: ["Lidské vidění a osvětlení", "Optická mikroskopie a teleskopy", "Fotosyntéza rostlin", "Fotovoltaické elektrárny", "Lasery a optické sítě"]
+        },
+        {
+          id: "ir",
+          name: "Infračervené záření (IR)",
+          shortName: "INFRAČERVENÉ",
+          minM: 7.5e-7,
+          maxM: 1e-3,
+          rangeLabel: "750 nm – 1 mm",
+          color: "#ef4444",
+          desc: "Tepelné záření vyzařované všemi tělesy o běžné teplotě; souvisí s vibračními a rotačními stavy molekul.",
+          sources: "Všechna tělesa nad absolutní nulou (lidské tělo vyzařuje maximum kolem 9,4 µm), IR LED, topná tělesa, Slunce.",
+          detectors: "Mikrobolometry v termokamerách, InGaAs a HgCdTe senzory, termočlánky, pyrometry.",
+          matter: "Částečně pohlcováno vodní párou a CO₂ v atmosféře (skleníkový efekt); blízké IR (1 550 nm) se s minimálními ztrátami šíří optickými vlákny.",
+          apps: ["Termovize a bezkontaktní teploměry", "Optická internetová vlákna (1 550 nm)", "Dálkové ovladače (940 nm)", "Noční vidění", "Infračervená astronomie (JWST)"]
+        },
+        {
+          id: "microwave",
+          name: "Mikrovlnné záření",
+          shortName: "MIKROVLNY",
+          minM: 1e-3,
+          maxM: 1,
+          rangeLabel: "1 mm – 1 m (300 MHz – 300 GHz)",
+          color: "#f97316",
+          desc: "Vysokofrekvenční rádiové pásmo ideální pro směrové bezdrátové přenosy, radary i dielektrický ohřev polárních molekul.",
+          sources: "Magnetrony v mikrovlnných troubách, polovodičové oscilátory (Wi-Fi, 5G, Bluetooth), satelity, reliktní záření vesmíru.",
+          detectors: "Parabolické antény, horn antény, mikrovlnné diody, radioteleskopy.",
+          matter: "Proniká mraky, sklem, papírem i plasty; pohlcuje se ve vodě a tucích (ohřev v mikrovlnce) a odráží se od kovů.",
+          apps: ["Wi-Fi (2,4 a 5 GHz) a mobilní sítě 5G", "Mikrovlnná trouba (2,45 GHz)", "Letecké a meteorologické radary", "Satelitní navigace GPS a Starlink", "Výzkum reliktního záření (CMB)"]
+        },
+        {
+          id: "radio",
+          name: "Rádiové vlny",
+          shortName: "RÁDIOVÉ VLNY",
+          minM: 1,
+          maxM: 1e6,
+          rangeLabel: "> 1 m (< 300 MHz)",
+          color: "#38bdf8",
+          desc: "Nejdelší elektromagnetické vlny (VKV/FM, KV, SV, DV až ELF), které snadno obtékají terénní překážky a odrážejí se od ionosféry.",
+          sources: "Vysílací stožáry (FM, DAB+, TV), elektrické výboje blesků, magnetosféry planet a kosmické zdroje (pulzary).",
+          detectors: "Dipólové a feritové antény, rezonanční LC obvody v přijímačích, pole radioteleskopů (ALMA, LOFAR).",
+          matter: "Snadno pronikají zdmi budov i atmosférou; vlny s frekvencí pod ~30 MHz se odrážejí od ionosféry zpět k Zemi (spojení na tisíce km).",
+          apps: ["Rozhlasové vysílání FM a AM", "Magnetická rezonance v medicíně (MRI)", "Bezdrátové čipy RFID a NFC", "Komunikace s ponorkami (VLF/ELF)", "Radioastronomie (čára vodíku 21 cm)"]
+        }
+      ];
+
+      // 14 reálných příkladů z praxe a přírody pro rychlý výběr jedním kliknutím
+      const PRACTICAL_PRESETS = [
+        { id: "elf", title: "Ponorkové ELF", meta: "100 Hz • 3 000 km", lambdaM: 3e6 },
+        { id: "am", title: "AM střední vlny", meta: "1 MHz • 300 m", lambdaM: 300 },
+        { id: "fm", title: "FM rádio (VKV)", meta: "100 MHz • 3,0 m", lambdaM: 3.0 },
+        { id: "h21", title: "Vodík 21 cm (vesmír)", meta: "1,42 GHz • 21 cm", lambdaM: 0.211 },
+        { id: "wifi", title: "Wi-Fi / Mikrovlnka", meta: "2,45 GHz • 12,2 cm", lambdaM: 0.1224 },
+        { id: "5g", title: "Radar / 5G mmWave", meta: "30 GHz • 1,0 cm", lambdaM: 0.01 },
+        { id: "thermo", title: "Termokamera (tělo)", meta: "30 THz • 10 µm", lambdaM: 1e-5 },
+        { id: "remote", title: "Dálkový ovladač", meta: "319 THz • 940 nm", lambdaM: 9.4e-7 },
+        { id: "red", title: "Červený laser", meta: "461 THz • 650 nm", lambdaM: 6.5e-7 },
+        { id: "green", title: "Zelený laser / Slunce", meta: "564 THz • 532 nm", lambdaM: 5.32e-7 },
+        { id: "violet", title: "Blu-ray laser (UV-A)", meta: "740 THz • 405 nm", lambdaM: 4.05e-7 },
+        { id: "uvc", title: "Germicidní UVC lampa", meta: "1,18 PHz • 254 nm", lambdaM: 2.54e-7 },
+        { id: "xray", title: "Lékařský rentgen", meta: "30 EHz • 10 pm", lambdaM: 1e-11 },
+        { id: "gamma", title: "Anihilace 511 keV", meta: "124 EHz • 2,43 pm", lambdaM: 2.426e-12 }
+      ];
+
+      // Srovnávací objekty pro intuitivní představu velikosti vlnové délky
+      const SIZE_COMPARISONS = [
+        { m: 1e5, text: "vzdálenost mezi městy (100 km)" },
+        { m: 8849, text: "výška Mount Everestu (8,8 km)" },
+        { m: 330, text: "výška Eiffelovy věže (330 m)" },
+        { m: 100, text: "délka fotbalového hřiště (100 m)" },
+        { m: 1.75, text: "výška dospělého člověka (1,75 m)" },
+        { m: 0.22, text: "průměr fotbalového míče (22 cm)" },
+        { m: 0.01, text: "šířka nehtu na prstu (1 cm)" },
+        { m: 1e-3, text: "zrnko písku nebo špendlíková hlavička (1 mm)" },
+        { m: 8e-5, text: "tloušťka lidského vlasu (80 µm)" },
+        { m: 7.5e-6, text: "průměr červené krvinky (7,5 µm)" },
+        { m: 1e-6, text: "velikost bakterie (1 µm)" },
+        { m: 1e-7, text: "velikost viru (100 nm)" },
+        { m: 2e-9, text: "průměr šroubovice DNA (2 nm)" },
+        { m: 1e-10, text: "průměr jediného atomu vodíku (0,1 nm)" },
+        { m: 1e-14, text: "průměr atomového jádra (10 fm)" },
+        { m: 1.6e-15, text: "průměr jediného protonu (1,6 fm)" }
+      ];
+
+      // Centrální stav aplikace
+      const state = {
+        lambdaM: 5.32e-7,         // Aktuální vlnová délka v metrech [10^-16 .. 10^5]
+        waveAnimating: true,
+        showBVector: true,
+        wavePhase: 0,
+        draggingBand: false
+      };
+
+      // Formátování čísel v českém vědeckém zápisu
+      function formatSci(val, digits = 2) {
+        if (!isFinite(val) || val === 0) return "0";
+        const absV = Math.abs(val);
+        if (absV >= 0.01 && absV < 100000) {
+          return val.toLocaleString("cs-CZ", {
+            minimumFractionDigits: digits,
+            maximumFractionDigits: digits
+          });
+        }
+        const exp = Math.floor(Math.log10(absV));
+        const mant = val / Math.pow(10, exp);
+        return `${mant.toFixed(digits).replace(".", ",")} · 10^${exp}`;
+      }
+
+      function formatHumanLambda(m) {
+        if (m >= 1000) return `${formatSci(m / 1000, 2)} km`;
+        if (m >= 1) return `${formatSci(m, 2)} m`;
+        if (m >= 1e-2) return `${formatSci(m * 100, 2)} cm`;
+        if (m >= 1e-3) return `${formatSci(m * 1000, 2)} mm`;
+        if (m >= 1e-6) return `${formatSci(m * 1e6, 2)} µm`;
+        if (m >= 1e-9) return `${formatSci(m * 1e9, 1)} nm`;
+        if (m >= 1e-12) return `${formatSci(m * 1e12, 2)} pm`;
+        return `${formatSci(m * 1e15, 2)} fm`;
+      }
+
+      function formatHumanEnergyEv(ev) {
+        if (ev >= 1e9) return `${formatSci(ev / 1e9, 2)} GeV`;
+        if (ev >= 1e6) return `${formatSci(ev / 1e6, 2)} MeV`;
+        if (ev >= 1e3) return `${formatSci(ev / 1e3, 2)} keV`;
+        if (ev >= 0.1) return `${formatSci(ev, 2)} eV`;
+        if (ev >= 1e-4) return `${formatSci(ev * 1e3, 2)} meV`;
+        return `${formatSci(ev * 1e6, 2)} µeV`;
+      }
+
+      // Převod viditelné vlnové délky [380..750 nm] na realistickou barvu RGB
+      function visibleWavelengthToRgb(nm) {
+        if (nm < 380) return { r: 168, g: 85, b: 247, css: "#a855f7", label: "Ultrafialová" };
+        if (nm > 750) return { r: 239, g: 68, b: 68, css: "#ef4444", label: "Infračervená" };
+        let r = 0, g = 0, b = 0, label = "Viditelná";
+        if (nm < 440) {
+          r = -(nm - 440) / 60;
+          b = 1;
+          label = "Fialová";
+        } else if (nm < 490) {
+          g = (nm - 440) / 50;
+          b = 1;
+          label = nm > 475 ? "Azurová" : "Modrá";
+        } else if (nm < 510) {
+          g = 1;
+          b = -(nm - 510) / 20;
+          label = "Modrozelená";
+        } else if (nm < 580) {
+          r = (nm - 510) / 70;
+          g = 1;
+          label = nm > 560 ? "Žlutozelená" : "Zelená";
+        } else if (nm < 645) {
+          r = 1;
+          g = -(nm - 645) / 65;
+          label = nm < 610 ? "Oranžová" : "Červená";
+        } else {
+          r = 1;
+          label = "Tmavě červená";
+        }
+        return {
+          r: Math.round(r * 255),
+          g: Math.round(g * 255),
+          b: Math.round(b * 255),
+          css: `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`,
+          label
+        };
+      }
+
+      function getBandForLambda(m) {
+        for (const b of EM_BANDS) {
+          if (m >= b.minM && m < b.maxM) return b;
+        }
+        return m < 1e-11 ? EM_BANDS[0] : EM_BANDS[EM_BANDS.length - 1];
+      }
+
+      function getActiveWaveColor(m) {
+        const nm = m * 1e9;
+        if (nm >= 380 && nm <= 750) {
+          return visibleWavelengthToRgb(nm).css;
+        }
+        return getBandForLambda(m).color;
+      }
+
+      /* =======================================================================
+         1. VYKRESLENÍ HORNÍHO SPEKTRÁLNÍHO PÁSU (CANVAS 1)
+         ======================================================================= */
+      const bandCanvas = document.getElementById("spectrumBandCanvas");
+      const bctx = bandCanvas.getContext("2d");
+      const spectrumStage = document.getElementById("spectrumStage");
+
+      function expToX(exp, w) {
+        // Zleva doprava: 10^5 m (vlevo, dlouhé vlny) -> 10^-16 m (vpravo, vysoká energie)
+        const u = (MAX_EXP - exp) / (MAX_EXP - MIN_EXP);
+        return Math.max(0, Math.min(w, u * w));
+      }
+
+      function xToExp(x, w) {
+        const u = Math.max(0, Math.min(1, x / Math.max(1, w)));
+        return MAX_EXP - u * (MAX_EXP - MIN_EXP);
+      }
+
+      function renderSpectrumBand() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = bandCanvas.width / dpr;
+        const h = bandCanvas.height / dpr;
+
+        bctx.clearRect(0, 0, w, h);
+
+        const stripTop = 34;
+        const stripH = 74;
+
+        // 1. Vykreslení barevných sektorů hlavních pásem
+        EM_BANDS.forEach((b) => {
+          const e1 = Math.min(MAX_EXP, Math.log10(b.maxM));
+          const e2 = Math.max(MIN_EXP, Math.log10(b.minM));
+          const x1 = expToX(e1, w);
+          const x2 = expToX(e2, w);
+          const segW = Math.max(2, x2 - x1);
+
+          if (b.id === "visible") {
+            // Reálná duha pro viditelné světlo (750 nm vlevo -> 380 nm vpravo)
+            const visGrad = bctx.createLinearGradient(x1, 0, x2, 0);
+            visGrad.addColorStop(0.0, "#ef4444");
+            visGrad.addColorStop(0.22, "#f97316");
+            visGrad.addColorStop(0.40, "#eab308");
+            visGrad.addColorStop(0.58, "#22c55e");
+            visGrad.addColorStop(0.78, "#3b82f6");
+            visGrad.addColorStop(1.0, "#8b5cf6");
+            bctx.fillStyle = visGrad;
+            bctx.fillRect(x1, stripTop, segW, stripH);
+          } else {
+            bctx.fillStyle = b.color + "33";
+            bctx.fillRect(x1, stripTop, segW, stripH);
+          }
+
+          // Oddělovací svislá hranice pásma
+          bctx.strokeStyle = "rgba(226, 232, 240, 0.28)";
+          bctx.lineWidth = 1;
+          bctx.beginPath();
+          bctx.moveTo(x1, stripTop);
+          bctx.lineTo(x1, stripTop + stripH);
+          bctx.stroke();
+
+          // Název pásma uvnitř nebo nad pruhem
+          if (segW > 46) {
+            bctx.fillStyle = b.id === "visible" ? "#060913" : "#f8fafc";
+            bctx.font = "800 10.5px Inter, sans-serif";
+            bctx.textAlign = "center";
+            bctx.fillText(b.shortName, x1 + segW / 2, stripTop + stripH / 2 + 4);
+          }
+        });
+
+        // Zvětšený výřez viditelného světla jako světelný kužel nahoře nad úzkým páskem
+        const visBand = EM_BANDS.find((x) => x.id === "visible");
+        const vx1 = expToX(Math.log10(visBand.maxM), w);
+        const vx2 = expToX(Math.log10(visBand.minM), w);
+        const vMid = (vx1 + vx2) / 2;
+        const calloutW = Math.min(220, w * 0.24);
+        const cx1 = Math.max(8, vMid - calloutW / 2);
+        const cx2 = Math.min(w - 8, vMid + calloutW / 2);
+
+        bctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+        bctx.beginPath();
+        bctx.moveTo(vx1, stripTop);
+        bctx.lineTo(cx1, 22);
+        bctx.lineTo(cx2, 22);
+        bctx.lineTo(vx2, stripTop);
+        bctx.closePath();
+        bctx.fill();
+
+        const miniRainbow = bctx.createLinearGradient(cx1, 0, cx2, 0);
+        miniRainbow.addColorStop(0, "#ef4444");
+        miniRainbow.addColorStop(0.25, "#f59e0b");
+        miniRainbow.addColorStop(0.5, "#22c55e");
+        miniRainbow.addColorStop(0.75, "#3b82f6");
+        miniRainbow.addColorStop(1, "#a855f7");
+        bctx.fillStyle = miniRainbow;
+        bctx.fillRect(cx1, 8, cx2 - cx1, 13);
+        bctx.strokeStyle = "rgba(255,255,255,0.45)";
+        bctx.strokeRect(cx1, 8, cx2 - cx1, 13);
+
+        bctx.fillStyle = "#060913";
+        bctx.font = "800 8.5px JetBrains Mono, monospace";
+        bctx.textAlign = "center";
+        bctx.fillText("750 nm   VIDITELNÉ SVĚTLO   380 nm", (cx1 + cx2) / 2, 17.5);
+
+        // 2. Dekádové rysky a popisky dole (vlnová délka lambda a frekvence f)
+        bctx.font = "600 9.5px JetBrains Mono, monospace";
+        bctx.textAlign = "center";
+        for (let exp = -15; exp <= 4; exp += 2) {
+          const tx = expToX(exp, w);
+          bctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+          bctx.beginPath();
+          bctx.moveTo(tx, stripTop + stripH);
+          bctx.lineTo(tx, stripTop + stripH + 6);
+          bctx.stroke();
+
+          bctx.fillStyle = "#cbd5e1";
+          bctx.fillText(`10^${exp} m`, tx, stripTop + stripH + 18);
+
+          const freqExp = Math.round(Math.log10(C_LIGHT) - exp);
+          bctx.fillStyle = "#64748b";
+          bctx.fillText(`~10^${freqExp} Hz`, tx, stripTop + stripH + 31);
+        }
+
+        // 3. Svislý zaměřovací kurzor aktuální vlnové délky
+        const curExp = Math.log10(state.lambdaM);
+        const curX = expToX(curExp, w);
+        const waveCol = getActiveWaveColor(state.lambdaM);
+
+        bctx.strokeStyle = "#ffffff";
+        bctx.shadowColor = waveCol;
+        bctx.shadowBlur = 12;
+        bctx.lineWidth = 2.6;
+        bctx.beginPath();
+        bctx.moveTo(curX, stripTop - 6);
+        bctx.lineTo(curX, stripTop + stripH + 6);
+        bctx.stroke();
+        bctx.shadowBlur = 0;
+
+        bctx.fillStyle = waveCol;
+        bctx.beginPath();
+        bctx.arc(curX, stripTop - 6, 5.5, 0, Math.PI * 2);
+        bctx.fill();
+        bctx.strokeStyle = "#060913";
+        bctx.lineWidth = 1.5;
+        bctx.stroke();
+      }
+
+      /* =======================================================================
+         2. ANIMACE PŘÍČNÉ ELEKTROMAGNETICKÉ VLNY (CANVAS 2)
+         ======================================================================= */
+      const waveCanvas = document.getElementById("emWaveCanvas");
+      const wctx = waveCanvas.getContext("2d");
+
+      function renderEmWaveCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = waveCanvas.width / dpr;
+        const h = waveCanvas.height / dpr;
+
+        wctx.clearRect(0, 0, w, h);
+
+        const padL = 36;
+        const padR = 24;
+        const plotW = w - padL - padR;
+        const midY = h * 0.54;
+        const ampE = h * 0.30;
+        const ampB = h * 0.16;
+
+        // Osa šíření vlny (směr c)
+        wctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        wctx.lineWidth = 1.4;
+        wctx.beginPath();
+        wctx.moveTo(padL, midY);
+        wctx.lineTo(padL + plotW, midY);
+        wctx.stroke();
+
+        // Šipka směru šíření c vpravo
+        wctx.fillStyle = "#94a3b8";
+        wctx.beginPath();
+        wctx.moveTo(padL + plotW + 6, midY);
+        wctx.lineTo(padL + plotW - 4, midY - 4);
+        wctx.lineTo(padL + plotW - 4, midY + 4);
+        wctx.closePath();
+        wctx.fill();
+
+        const curExp = Math.log10(state.lambdaM);
+        // Počet zobrazených period na plátně plynule roste od 1,5 (dlouhé vlny) po 16 (gama)
+        const normShortness = (MAX_EXP - curExp) / (MAX_EXP - MIN_EXP); // 0..1
+        const cycles = 1.5 + Math.pow(normShortness, 1.35) * 16.5;
+        const waveCol = getActiveWaveColor(state.lambdaM);
+
+        // 1. Složka magnetické indukce B (šikmá perspektivní projekce)
+        if (state.showBVector) {
+          wctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+          wctx.lineWidth = 1.8;
+          wctx.beginPath();
+          for (let px = 0; px <= plotW; px += 2) {
+            const kPhase = (px / plotW) * cycles * Math.PI * 2 - state.wavePhase;
+            const s = Math.sin(kPhase);
+            const bx = padL + px + s * ampB * 0.55;
+            const by = midY + s * ampB * 0.45;
+            if (px === 0) wctx.moveTo(bx, by);
+            else wctx.lineTo(bx, by);
+          }
+          wctx.stroke();
+        }
+
+        // 2. Složka elektrické intenzity E (svislé kmitání v barvě daného pásma)
+        wctx.strokeStyle = waveCol;
+        wctx.shadowColor = waveCol;
+        wctx.shadowBlur = 10;
+        wctx.lineWidth = 2.8;
+        wctx.beginPath();
+        for (let px = 0; px <= plotW; px += 2) {
+          const kPhase = (px / plotW) * cycles * Math.PI * 2 - state.wavePhase;
+          const ey = midY - Math.sin(kPhase) * ampE;
+          if (px === 0) wctx.moveTo(padL + px, ey);
+          else wctx.lineTo(padL + px, ey);
+        }
+        wctx.stroke();
+        wctx.shadowBlur = 0;
+
+        // Vektorové šipky E a B podél vlny
+        const vectorStep = Math.max(18, Math.round(plotW / 24));
+        for (let px = 10; px < plotW - 10; px += vectorStep) {
+          const kPhase = (px / plotW) * cycles * Math.PI * 2 - state.wavePhase;
+          const s = Math.sin(kPhase);
+          if (Math.abs(s) > 0.15) {
+            const ey = midY - s * ampE;
+            wctx.strokeStyle = waveCol;
+            wctx.lineWidth = 1.2;
+            wctx.beginPath();
+            wctx.moveTo(padL + px, midY);
+            wctx.lineTo(padL + px, ey);
+            wctx.stroke();
+
+            if (state.showBVector) {
+              wctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+              wctx.beginPath();
+              wctx.moveTo(padL + px, midY);
+              wctx.lineTo(padL + px + s * ampB * 0.55, midY + s * ampB * 0.45);
+              wctx.stroke();
+            }
+          }
+        }
+
+        // Popisky nahoře v plátně
+        wctx.font = "700 10.5px JetBrains Mono, monospace";
+        wctx.textAlign = "left";
+        wctx.fillStyle = waveCol;
+        wctx.fillText("● Elektrická složka E(x,t)", 14, 18);
+
+        if (state.showBVector) {
+          wctx.fillStyle = "#38bdf8";
+          wctx.fillText("● Magnetická složka B(x,t) ⊥ E", 205, 18);
+        }
+
+        wctx.textAlign = "right";
+        wctx.fillStyle = "#cbd5e1";
+        wctx.fillText(`c = 299 792 km/s`, w - 14, 18);
+      }
+
+      /* =======================================================================
+         3. SIMULACE PRONIKÁNÍ ZÁŘENÍ ATMOSFÉROU A BARIÉRAMI (CANVAS 3)
+         ======================================================================= */
+      const penCanvas = document.getElementById("penetrationCanvas");
+      const pctx = penCanvas.getContext("2d");
+
+      // Výpočet propustnosti (0..1) pro 6 vrstev (Atmosféra Země + 5 laboratorních materiálů)
+      function computeLayerTransmissions(m) {
+        const band = getBandForLambda(m).id;
+        const nm = m * 1e9;
+
+        // 1. Zemská atmosféra (rádiové okno + optické okno jsou průhledné; UV, RTG a gama pohlcuje ozon a ionosféra)
+        let atmos = 0.05;
+        if (band === "visible") atmos = 0.94;
+        else if (band === "radio") atmos = m > 30 ? 0.15 : 0.96; // dlouhé vlny odráží ionosféra
+        else if (band === "microwave") atmos = m > 0.01 ? 0.92 : 0.45;
+        else if (band === "ir") atmos = nm < 2500 ? 0.72 : 0.25;
+        else if (band === "uv") atmos = nm > 315 ? 0.65 : 0.02; // UVA projde, UVB/UVC zadrží ozon
+        else atmos = 0.0; // RTG a gama pohlcuje horní atmosféra
+
+        // 2. Kancelářský papír (0,1 mm)
+        let paper = 0.0;
+        if (band === "radio" || band === "microwave") paper = 0.99;
+        else if (band === "ir") paper = 0.25;
+        else if (band === "visible" || band === "uv") paper = 0.03;
+        else if (band === "xray") paper = 0.96;
+        else paper = 0.995;
+
+        // 3. Lidská kůže a měkké tkáně (2 cm)
+        let skin = 0.0;
+        if (band === "radio") skin = 0.95;
+        else if (band === "microwave") skin = 0.35; // pohlcuje se ve vodě tkání
+        else if (band === "ir") skin = 0.02;
+        else if (band === "visible") skin = 0.01;
+        else if (band === "uv") skin = 0.0;
+        else if (band === "xray") skin = 0.78;
+        else skin = 0.94;
+
+        // 4. Okenní sklo (6 mm)
+        let glass = 0.0;
+        if (band === "radio" || band === "microwave") glass = 0.96;
+        else if (band === "ir") glass = nm < 2500 ? 0.85 : 0.04; // sklo nepropouští tepelné IR (skleníkový efekt)
+        else if (band === "visible") glass = 0.92;
+        else if (band === "uv") glass = nm > 320 ? 0.45 : 0.01;
+        else if (band === "xray") glass = 0.68;
+        else glass = 0.92;
+
+        // 5. Betonová stěna (20 cm)
+        let concrete = 0.0;
+        if (band === "radio") concrete = m > 1 ? 0.65 : 0.35;
+        else if (band === "microwave") concrete = 0.12;
+        else if (band === "xray") concrete = 0.04;
+        else if (band === "gamma") concrete = 0.32;
+
+        // 6. Olověná deska (5 cm Pb)
+        let lead = 0.0;
+        if (band === "radio" && m > 100) lead = 0.12;
+        else if (band === "xray") lead = 0.001;
+        else if (band === "gamma") lead = 0.04;
+
+        return [
+          { name: "Atmosféra", sub: "100 km vzduch", pass: atmos },
+          { name: "Papír", sub: "0,1 mm", pass: paper },
+          { name: "Lidská kůže", sub: "tkáň 2 cm", pass: skin },
+          { name: "Sklo", sub: "6 mm SiO₂", pass: glass },
+          { name: "Beton", sub: "stěna 20 cm", pass: concrete },
+          { name: "Olovo (Pb)", sub: "deska 5 cm", pass: lead }
+        ];
+      }
+
+      function renderPenetrationCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = penCanvas.width / dpr;
+        const h = penCanvas.height / dpr;
+
+        pctx.clearRect(0, 0, w, h);
+
+        const layers = computeLayerTransmissions(state.lambdaM);
+        const waveCol = getActiveWaveColor(state.lambdaM);
+
+        pctx.fillStyle = "#e2e8f0";
+        pctx.font = "800 10.5px Inter, sans-serif";
+        pctx.textAlign = "left";
+        pctx.fillText("PRONIKÁNÍ ZÁŘENÍ ZEMSKOU ATMOSFÉROU A LABORATORNÍMI BARIÉRAMI (PROPUSTNOST V %):", 14, 18);
+
+        const startX = 18;
+        const endX = w - 18;
+        const usableW = endX - startX;
+        const colW = usableW / layers.length;
+        const barTop = 34;
+        const barH = h - 78;
+
+        layers.forEach((lay, idx) => {
+          const cx = startX + idx * colW + colW / 2;
+          const bx = startX + idx * colW + 6;
+          const bw = colW - 12;
+
+          // Rámeček materiálu
+          pctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+          pctx.strokeStyle = "rgba(71, 85, 105, 0.55)";
+          pctx.lineWidth = 1.2;
+          pctx.beginPath();
+          pctx.roundRect(bx, barTop, bw, barH, 8);
+          pctx.fill();
+          pctx.stroke();
+
+          // Sloupec propustnosti (vyplněný zezdola nahoru)
+          const passPct = Math.round(lay.pass * 100);
+          const fillH = Math.max(0, lay.pass * (barH - 6));
+          if (fillH > 1) {
+            pctx.fillStyle = waveCol + "55";
+            pctx.beginPath();
+            pctx.roundRect(bx + 3, barTop + barH - 3 - fillH, bw - 6, fillH, 5);
+            pctx.fill();
+          }
+
+          // Animovaný paprsek procházející vrstvou
+          const beamY = barTop + barH * 0.45;
+          pctx.strokeStyle = waveCol;
+          pctx.lineWidth = Math.max(1.2, lay.pass * 5);
+          pctx.globalAlpha = Math.max(0.12, lay.pass);
+          pctx.beginPath();
+          pctx.moveTo(bx + 4, beamY);
+          pctx.lineTo(bx + bw - 4, beamY);
+          pctx.stroke();
+          pctx.globalAlpha = 1;
+
+          // Procentuální hodnota uprostřed sloupce
+          pctx.fillStyle = passPct >= 50 ? "#ffffff" : passPct > 5 ? "#cbd5e1" : "#64748b";
+          pctx.font = "800 12px JetBrains Mono, monospace";
+          pctx.textAlign = "center";
+          pctx.fillText(passPct === 0 && lay.pass > 0 ? "< 1 %" : `${passPct} %`, cx, barTop + barH * 0.48 + 4);
+
+          // Název a tloušťka materiálu dole
+          pctx.fillStyle = "#f1f5f9";
+          pctx.font = "700 10px Inter, sans-serif";
+          pctx.fillText(lay.name, cx, barTop + barH + 16);
+
+          pctx.fillStyle = "#94a3b8";
+          pctx.font = "500 9px JetBrains Mono, monospace";
+          pctx.fillText(lay.sub, cx, barTop + barH + 29);
+        });
+      }
+
+      /* =======================================================================
+         4. HLAVNÍ AKTUALIZACE VŠECH PŘEPOČTŮ, TEXTŮ A KARTY SOUVISLOSTÍ
+         ======================================================================= */
+      function setWavelengthMeters(newLambdaM, sourceField = null) {
+        const clampedM = Math.max(1e-16, Math.min(1e5, Number(newLambdaM) || 5.32e-7));
+        state.lambdaM = clampedM;
+
+        const freqHz = C_LIGHT / clampedM;
+        const energyJ = H_PLANCK * freqHz;
+        const energyEv = energyJ / E_CHARGE;
+        const waveNumCm = 1 / (clampedM * 100);
+        const wienTempK = WIEN_B / clampedM;
+        const momentumNs = H_PLANCK / clampedM;
+        const molarKj = (energyJ * AVOGADRO) / 1000;
+
+        const band = getBandForLambda(clampedM);
+        const nm = clampedM * 1e9;
+        const isVis = nm >= 380 && nm <= 750;
+        const visInfo = isVis ? visibleWavelengthToRgb(nm) : null;
+
+        // 1. Horní telemetrie
+        document.getElementById("hdrBandName").textContent = isVis
+          ? `Viditelné (${visInfo.label.toLowerCase()})`
+          : band.name;
+        document.getElementById("hdrLambda").textContent = formatHumanLambda(clampedM);
+        document.getElementById("hdrEnergyEv").textContent = formatHumanEnergyEv(energyEv);
+
+        const ionPill = document.getElementById("hdrIonizingPill");
+        if (energyEv >= 12.4) {
+          ionPill.className = "pill ionizing-yes";
+          ionPill.textContent = "☢ Ionizující záření (≥ 12,4 eV)";
+        } else {
+          ionPill.className = "pill ionizing-no";
+          ionPill.textContent = "● Neionizující záření";
+        }
+
+        // 2. Srovnání velikosti vlny s reálným objektem
+        let bestComp = SIZE_COMPARISONS[0];
+        let minLogD = Infinity;
+        for (const sc of SIZE_COMPARISONS) {
+          const d = Math.abs(Math.log10(sc.m) - Math.log10(clampedM));
+          if (d < minLogD) {
+            minLogD = d;
+            bestComp = sc;
+          }
+        }
+        document.getElementById("scaleComparisonBadge").textContent =
+          `Velikost vlny: ${formatHumanLambda(clampedM)} ≈ ${bestComp.text}`;
+
+        // 3. Synchronizace posuvníku
+        document.getElementById("logLambdaSlider").value = Math.log10(clampedM).toFixed(3);
+
+        // 4. Synchronizace vstupních polí převodníku (s automatickým výběrem vhodné jednotky, pokud uživatel nepíše přímo do pole)
+        const fmtInput = (v) => (v >= 0.01 && v < 1e6 ? Number(v.toPrecision(5)).toString() : v.toExponential(3));
+
+        if (sourceField !== "lambda") {
+          const uL = parseFloat(document.getElementById("unitLambda").value) || 1e-9;
+          document.getElementById("inpLambda").value = fmtInput(clampedM / uL);
+        }
+        if (sourceField !== "freq") {
+          const uF = parseFloat(document.getElementById("unitFreq").value) || 1e12;
+          document.getElementById("inpFreq").value = fmtInput(freqHz / uF);
+        }
+        if (sourceField !== "ev") {
+          const uE = parseFloat(document.getElementById("unitEnergyEv").value) || 1;
+          document.getElementById("inpEnergyEv").value = fmtInput(energyEv / uE);
+        }
+        if (sourceField !== "joule") {
+          document.getElementById("inpEnergyJ").value = energyJ.toExponential(3);
+        }
+
+        // 5. Doplňkové metriky
+        document.getElementById("valWaveNumber").textContent = `${formatSci(waveNumCm, 2)} cm⁻¹`;
+        document.getElementById("valWienTemp").textContent =
+          wienTempK >= 1
+            ? `${formatSci(wienTempK, 2)} K (${formatSci(wienTempK - 273.15, 2)} °C)`
+            : `${formatSci(wienTempK, 2)} K`;
+        document.getElementById("valPhotonMomentum").textContent = `${formatSci(momentumNs, 2)} N·s`;
+        document.getElementById("valMolarEnergy").textContent =
+          molarKj >= 1000 ? `${formatSci(molarKj / 1000, 2)} MJ/mol` : `${formatSci(molarKj, 2)} kJ/mol`;
+
+        // 6. Zvýraznění nejbližší předvolby
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          const pLam = parseFloat(btn.dataset.lam);
+          const isMatch = Math.abs(Math.log10(pLam) - Math.log10(clampedM)) < 0.08;
+          btn.classList.toggle("active", isMatch);
+        });
+
+        // 7. Aktualizace spodního kontextového atlasu
+        document.getElementById("bandRangeSummary").textContent = `Rozsah pásma: ${band.rangeLabel}`;
+        document.getElementById("ctxBandTitle").textContent = isVis
+          ? `Viditelné světlo — ${visInfo.label} (${Math.round(nm)} nm)`
+          : band.name;
+        document.getElementById("ctxBandDesc").textContent = band.desc;
+        document.getElementById("ctxSourceDesc").textContent = band.sources;
+        document.getElementById("ctxDetectorDesc").textContent = band.detectors;
+        document.getElementById("ctxMatterDesc").textContent = band.matter;
+
+        document.getElementById("ctxAppTags").innerHTML = band.apps
+          .map((a) => `<span class="app-tag">✦ ${a}</span>`)
+          .join("");
+
+        renderSpectrumBand();
+        renderPenetrationCanvas();
+      }
+
+      /* =======================================================================
+         5. INICIALIZACE PŘEDVOLEB A OVLÁDACÍCH UDÁLOSTÍ
+         ======================================================================= */
+      function buildPresetsGrid() {
+        const grid = document.getElementById("presetsGrid");
+        grid.innerHTML = PRACTICAL_PRESETS.map(
+          (p) => `
+          <button type="button" class="preset-btn" data-lam="${p.lambdaM}">
+            <span class="preset-title">${p.title}</span>
+            <span class="preset-meta">${p.meta}</span>
+          </button>
+        `
+        ).join("");
+
+        grid.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const lam = parseFloat(btn.dataset.lam);
+            // Automaticky nastavíme nejpřehlednější jednotky v převodníku pro daný řád
+            if (lam >= 1) {
+              document.getElementById("unitLambda").value = "1";
+              document.getElementById("unitFreq").value = "1e6";
+              document.getElementById("unitEnergyEv").value = "1e-6";
+            } else if (lam >= 1e-3) {
+              document.getElementById("unitLambda").value = "1e-2";
+              document.getElementById("unitFreq").value = "1e9";
+              document.getElementById("unitEnergyEv").value = "1e-6";
+            } else if (lam >= 1e-9) {
+              document.getElementById("unitLambda").value = "1e-9";
+              document.getElementById("unitFreq").value = "1e12";
+              document.getElementById("unitEnergyEv").value = "1";
+            } else {
+              document.getElementById("unitLambda").value = "1e-12";
+              document.getElementById("unitFreq").value = "1e18";
+              document.getElementById("unitEnergyEv").value = "1e3";
+            }
+            setWavelengthMeters(lam);
+          });
+        });
+      }
+
+      // Interakce se spektrálním pásem (kliknutí, tažení, kolečko myši)
+      function updateFromSpectrumClientX(clientX) {
+        const rect = bandCanvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const exp = xToExp(px, rect.width);
+        setWavelengthMeters(Math.pow(10, exp));
+      }
+
+      bandCanvas.addEventListener("pointerdown", (e) => {
+        state.draggingBand = true;
+        bandCanvas.setPointerCapture(e.pointerId);
+        updateFromSpectrumClientX(e.clientX);
+      });
+
+      bandCanvas.addEventListener("pointermove", (e) => {
+        if (state.draggingBand) updateFromSpectrumClientX(e.clientX);
+      });
+
+      bandCanvas.addEventListener("pointerup", (e) => {
+        state.draggingBand = false;
+        try {
+          bandCanvas.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+      });
+
+      bandCanvas.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const curExp = Math.log10(state.lambdaM);
+          const step = e.deltaY > 0 ? -0.18 : 0.18;
+          setWavelengthMeters(Math.pow(10, curExp + step));
+        },
+        { passive: false }
+      );
+
+      document.getElementById("logLambdaSlider").addEventListener("input", (e) => {
+        setWavelengthMeters(Math.pow(10, parseFloat(e.target.value)));
+      });
+
+      // Obousměrné vstupy převodníku
+      const parseNum = (str) => parseFloat(String(str).trim().replace(",", "."));
+
+      document.getElementById("inpLambda").addEventListener("input", (e) => {
+        const v = parseNum(e.target.value);
+        const mult = parseFloat(document.getElementById("unitLambda").value) || 1;
+        if (isFinite(v) && v > 0) setWavelengthMeters(v * mult, "lambda");
+      });
+      document.getElementById("unitLambda").addEventListener("change", () => setWavelengthMeters(state.lambdaM));
+
+      document.getElementById("inpFreq").addEventListener("input", (e) => {
+        const v = parseNum(e.target.value);
+        const mult = parseFloat(document.getElementById("unitFreq").value) || 1;
+        if (isFinite(v) && v > 0) setWavelengthMeters(C_LIGHT / (v * mult), "freq");
+      });
+      document.getElementById("unitFreq").addEventListener("change", () => setWavelengthMeters(state.lambdaM));
+
+      document.getElementById("inpEnergyEv").addEventListener("input", (e) => {
+        const v = parseNum(e.target.value);
+        const mult = parseFloat(document.getElementById("unitEnergyEv").value) || 1;
+        if (isFinite(v) && v > 0) {
+          const eJoule = v * mult * E_CHARGE;
+          setWavelengthMeters((H_PLANCK * C_LIGHT) / eJoule, "ev");
+        }
+      });
+      document.getElementById("unitEnergyEv").addEventListener("change", () => setWavelengthMeters(state.lambdaM));
+
+      document.getElementById("inpEnergyJ").addEventListener("input", (e) => {
+        const v = parseNum(e.target.value);
+        if (isFinite(v) && v > 0) {
+          setWavelengthMeters((H_PLANCK * C_LIGHT) / v, "joule");
+        }
+      });
+
+      // Tlačítka ovládání vlny
+      document.getElementById("btnToggleWaveAnim").addEventListener("click", (e) => {
+        state.waveAnimating = !state.waveAnimating;
+        e.target.textContent = state.waveAnimating ? "⏸ Animace vlny" : "▶ Animace vlny";
+        e.target.classList.toggle("active", state.waveAnimating);
+      });
+
+      document.getElementById("btnToggleBVector").addEventListener("click", (e) => {
+        state.showBVector = !state.showBVector;
+        e.target.textContent = state.showBVector ? "Vektory E + B" : "Pouze vektor E";
+        e.target.classList.toggle("active", state.showBVector);
+      });
+
+      function resizeAllCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [
+          { canvas: bandCanvas, ctx: bctx },
+          { canvas: waveCanvas, ctx: wctx },
+          { canvas: penCanvas, ctx: pctx }
+        ].forEach((item) => {
+          const rect = item.canvas.parentElement.getBoundingClientRect();
+          item.canvas.width = Math.max(1, Math.round(rect.width * dpr));
+          item.canvas.height = Math.max(1, Math.round(rect.height * dpr));
+          item.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        });
+      }
+
+      window.addEventListener("resize", () => {
+        resizeAllCanvases();
+        renderSpectrumBand();
+        renderEmWaveCanvas();
+        renderPenetrationCanvas();
+      });
+
+      let lastFrame = performance.now();
+      function animate(now) {
+        const dt = (now - lastFrame) / 1000;
+        lastFrame = now;
+        if (state.waveAnimating) {
+          state.wavePhase += dt * 4.5;
+        }
+        renderEmWaveCanvas();
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        resizeAllCanvases();
+        buildPresetsGrid();
+        setWavelengthMeters(5.32e-7); // Výchozí: zelený laser 532 nm
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Vazebná energie jádra a fúze lehkých prvků – Jak svítí Slunce a termojaderný reaktor</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- KaTeX pro matematickou sazbu vzorců (s bezpečným fallbackem) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro plynulé ovládání myší i na dotykové obrazovce */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A LIŠTA 3 BADATELSKÝCH MISÍ -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-100 via-cyan-50 to-amber-100 border border-sky-200 flex items-center justify-center shrink-0 text-sky-700 shadow-2xs">
+            <!-- SVG ikona vazebné energie a sluneční fúze -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="8.5" cy="12" r="4.5" class="text-amber-500" stroke="currentColor" />
+              <circle cx="15.5" cy="12" r="4.5" class="text-sky-600" stroke="currentColor" />
+              <circle cx="12" cy="12" r="1.5" class="text-rose-500" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+                Fyzika mikrosvěta • Experiment #4 (Část 8.4)
+              </span>
+              <span class="text-xs text-slate-500 font-mono">Δm = Z·mₚ + N·mₙ − m_jádra • Eᵥ = Δm·c² • 1 u ≈ 931,494 MeV/c²</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Vazebná energie jádra a fúze lehkých prvků – Jak svítí Slunce a termojaderný reaktor
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Hmotnostní defekt, křivka vazebné energie na nukleon, sluneční p–p řetězec a fúze D–T v tokamaku
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač dvou režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Režim laboratoře">
+          <button id="btnModeBinding" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs">
+            1. Křivka vazebné energie a hmotnostní defekt
+          </button>
+          <button id="btnModeFusion" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            2. Termojaderná fúze v nitru Slunce a tokamaku
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběh -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold shrink-0">
+            SLUNCE A TOKAMAK
+          </span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Hmotnost svázaného atomového jádra je vždy menší než součet klidových hmotností volných protonů a neutronů, z nichž se skládá. Tento <strong>hmotnostní defekt &Delta;m</strong> odpovídá vazebné energii <strong>E<sub>v</sub> = &Delta;m·c²</strong>, která jádro drží pohromadě. Sloučením lehkých jader ve Slunci (<strong>proton-protonový řetězec</strong>) nebo v termojaderném reaktoru (<strong>deuterium + tritium</strong>) vzniká pevnější jádro s vyšší vazebnou energií na nukleon a uvolňuje se obrovské množství energie.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>1 u ≈ <strong class="text-sky-700">931,49 MeV/c²</strong></div>
+          <div>Max. Eᵥ/A: <strong class="text-amber-700">⁵⁶Fe (~8,79 MeV)</strong></div>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-950">Mise 1: Vazebná energie ⁴He, ⁵⁶Fe a ²³⁵U</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 font-bold">Eᵥ / A [MeV]</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Porovnej vazebnou energii na nukleon u helia-4 (~7,07 MeV), železa-56 (~8,79 MeV, maximum stability) a uranu-235 (~7,59 MeV).
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-900">Mise 2: Fúze ²H + ³H → ⁴He + n (17,6 MeV)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">Tokamak D–T</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Sleduj srážky a slučování jader deuteria a tritia při vysoké teplotě plazmatu se zobrazením uvolněné energie (~17,6 MeV).
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-orange-900">Mise 3 (Úkol): Sluneční p–p řetězec a fúze vs. štěpení</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-orange-100 text-orange-900 font-bold">15 MK • Srovnání</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Zkoumej proton-protonový řetězec v nitru Slunce (T ≈ 15 MK) a porovnej zisk energie na nukleon při fúzi oproti štěpení ²³⁵U.
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ DVOUSLOUPCOVÁ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PRVKY + TEORETICKÝ TAHÁK -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+              <span>Ovládání simulace</span>
+            </h2>
+            <span id="activeModeBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900">
+              VAZEBNÁ ENERGIE
+            </span>
+          </div>
+
+          <!-- 1. Výběr nuklidu podél křivky vazebné energie -->
+          <div class="bg-sky-50/75 border border-sky-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-sky-950">
+              <label for="selectNuclide">Nuklid (Z protonů, N neutronů)</label>
+              <span class="font-mono">A = <strong id="lblMassNumberA">4</strong></span>
+            </div>
+            <select id="selectNuclide"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border border-sky-300 rounded-xl text-slate-800">
+              <option value="H2">²H – Deuterium (Z = 1, N = 1, A = 2)</option>
+              <option value="H3">³H – Tritium (Z = 1, N = 2, A = 3)</option>
+              <option value="He4" selected>⁴He – Helium-4 / částice α (Z = 2, N = 2, A = 4)</option>
+              <option value="C12">¹²C – Uhlík-12 (Z = 6, N = 6, A = 12)</option>
+              <option value="O16">¹⁶O – Kyslík-16 (Z = 8, N = 8, A = 16)</option>
+              <option value="Fe56">⁵⁶Fe – Železo-56 (Z = 26, N = 30, A = 56)</option>
+              <option value="Sn120">¹²⁰Sn – Cín-120 (Z = 50, N = 70, A = 120)</option>
+              <option value="U235">²³⁵U – Uran-235 (Z = 92, N = 143, A = 235)</option>
+            </select>
+
+            <!-- Rychlá tlačítka pro hlavní srovnávané nuklidy -->
+            <div class="grid grid-cols-3 gap-1.5 pt-0.5 text-[11px] font-mono">
+              <button type="button" data-nuc="He4" class="nuc-quick-btn py-1 rounded-lg border-2 border-sky-600 bg-white font-extrabold text-sky-950">⁴He</button>
+              <button type="button" data-nuc="Fe56" class="nuc-quick-btn py-1 rounded-lg border border-sky-200 bg-white hover:bg-sky-100 font-bold text-slate-700">⁵⁶Fe</button>
+              <button type="button" data-nuc="U235" class="nuc-quick-btn py-1 rounded-lg border border-sky-200 bg-white hover:bg-sky-100 font-bold text-slate-700">²³⁵U</button>
+            </div>
+          </div>
+
+          <!-- 2. Typ fúzní reakce (D–T vs. sluneční p–p řetězec) -->
+          <div class="bg-amber-50/75 border border-amber-200 rounded-xl p-3 space-y-2">
+            <span class="block text-xs font-extrabold text-amber-950">Typ termojaderné fúzní reakce:</span>
+            <div class="grid grid-cols-2 gap-1.5 text-xs">
+              <button id="btnFusionDT" type="button"
+                class="py-2 px-2 rounded-lg font-bold bg-amber-500 text-slate-950 shadow-2xs text-center transition-all">
+                D–T fúze<br/><span class="font-mono text-[10px]">²H + ³H → ⁴He + n</span>
+              </button>
+              <button id="btnFusionPP" type="button"
+                class="py-2 px-2 rounded-lg font-semibold bg-white hover:bg-amber-100 border border-amber-300 text-amber-950 text-center transition-all">
+                Sluneční p–p<br/><span class="font-mono text-[10px]">4 p → ⁴He + …</span>
+              </button>
+            </div>
+
+            <!-- Teplota plazmatu T [MK] (10 až 200 MK) -->
+            <div class="space-y-1 pt-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderTempMk" class="font-bold text-amber-950">Teplota plazmatu T</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputTempMk" type="number" min="10" max="200" step="5" value="15"
+                    class="w-18 px-1.5 py-0.5 text-right font-bold border border-amber-300 bg-white rounded-lg text-amber-950" />
+                  <span class="text-slate-600 font-bold">MK</span>
+                </div>
+              </div>
+              <input id="sliderTempMk" type="range" min="10" max="200" step="5" value="15" class="w-full" />
+              <div class="flex justify-between text-[10px] font-mono text-amber-900">
+                <button type="button" id="btnSetSun15Mk" class="underline hover:text-amber-700 font-bold">Slunce: 15 MK</button>
+                <button type="button" id="btnSetTokamak150Mk" class="underline hover:text-amber-700 font-bold">Tokamak: 150 MK</button>
+              </div>
+            </div>
+
+            <!-- Hustota / pravděpodobnost srážek (10 % až 100 %) -->
+            <div class="space-y-1 pt-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderDensityPct" class="font-bold text-amber-950">Hustota / pravděpodobnost srážek</label>
+                <span class="font-mono text-xs font-extrabold text-amber-950"><span id="lblDensityPct">65</span> %</span>
+              </div>
+              <input id="sliderDensityPct" type="range" min="10" max="100" step="5" value="65" class="w-full" />
+            </div>
+          </div>
+
+          <!-- 3. Tlačítka Start / Pauza, Jednotlivá fúze / Reset -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btnStartPause" type="button"
+              class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow transition-all">
+              <span id="btnStartPauseText">⏸ Pauza</span>
+            </button>
+            <button id="btnSingleFusion" type="button"
+              class="py-2.5 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow transition-all">
+              🔥 Jednotlivá fúze
+            </button>
+            <button id="btnResetSim" type="button"
+              class="col-span-2 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-all">
+              ↺ Reset simulace
+            </button>
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>Vazebná energie a termojaderná fúze (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Hmotnostní defekt:</strong> $\Delta m = Z m_p + N m_n - m_{\text{jádra}}$</div>
+            <div>• <strong>Vazebná energie:</strong> $E_v = \Delta m \cdot c^2$ ($1\text{ u} \approx 931{,}494\text{ MeV}/c^2$)</div>
+            <div>• <strong>Fúze D–T:</strong> ${}^{2}_{1}\text{H} + {}^{3}_{1}\text{H} \rightarrow {}^{4}_{2}\text{He} + {}^{1}_{0}\text{n} + 17{,}59\text{ MeV}$</div>
+            <div>• <strong>Sluneční p–p cyklus:</strong> $4\,{}^{1}_{1}\text{p} \rightarrow {}^{4}_{2}\text{He} + 2\text{e}^+ + 2\nu_e + 26{,}73\text{ MeV}$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): PLÁTNO, TELEMETRIE, ŽIVÉ GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRIE -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-rose-700">
+                <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> Proton (p⁺)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-sky-700">
+                <span class="w-3 h-3 rounded-full bg-sky-500 inline-block"></span> Neutron (n⁰)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-amber-700">
+                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> Uvolněná energie / záblesk fúze
+              </span>
+            </div>
+
+            <span id="canvasModeBadge" class="text-xs font-mono font-bold text-sky-950 bg-sky-100 px-2.5 py-0.5 rounded-lg border border-sky-200">
+              Skladba jádra ⁴He a srovnání hmotností nukleonů vs. jádra
+            </span>
+          </div>
+
+          <div class="canvas-wrap bg-slate-950">
+            <canvas id="nuclearCanvas" class="block w-full h-[420px] sm:h-[470px] lg:h-[495px]"></canvas>
+          </div>
+
+          <!-- TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center bg-sky-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-sky-800 font-sans font-bold">Hmotnostní defekt &Delta;m</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-950 mt-0.5"><span id="telDeltaMu">0,0304</span> <span class="text-xs font-normal text-sky-700">u</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Vazebná energie E<sub>v</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-950 mt-0.5"><span id="telEvMev">28,30</span> <span class="text-xs font-normal text-indigo-700">MeV</span></div>
+              <div class="text-[10px] text-slate-500">(<span id="telEvPj">4,53</span> pJ)</div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Na nukleon E<sub>v</sub> / A</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telEvPerA">7,07</span> <span class="text-xs font-normal text-amber-700">MeV</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-orange-800 font-sans font-bold">Energie fúze Q</div>
+              <div class="text-xs sm:text-sm font-extrabold text-orange-950 mt-0.5"><span id="telFusionQ">17,59</span> <span class="text-xs font-normal text-orange-700">MeV</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Proběhlé fúze</div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-900 mt-0.5"><span id="telFusionCount">0</span></div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-emerald-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Celkem uvolněno</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5"><span id="telTotalFusionMev">0,0</span> <span class="text-xs font-normal text-emerald-700">MeV</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Křivka vazebné energie na nukleon Eᵥ / A [MeV] v závislosti na nukleonovém čísle A
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Maximum stability kolem ⁵⁶Fe (~8,79 MeV/nukleon): fúze lehkých jader (vlevo) a štěpení těžkých jader (vpravo) uvolňují energii
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="bindingCurve" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all">
+                Křivka Eᵥ / A (A)
+              </button>
+              <button type="button" data-chart="fusionVsFission" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Fúze vs. Štěpení [MeV/nukl.]
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="bindingChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. KALKULAČKA HMOTNOSTNÍHO DEFEKTU A FÚZE (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- KALKULAČKA HMOTNOSTNÍHO DEFEKTU A VAZEBNÉ ENERGIE (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kalkulačka hmotnostního defektu a fúze</h2>
+                  <p class="text-[11px] text-slate-400">Výpočet Δm, vazebné energie Eᵥ [MeV, J] a energetického zisku reakce</p>
+                </div>
+              </div>
+
+              <button id="btnSyncCalc" type="button"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-sky-200">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                <div>
+                  <label class="block text-[11px] font-semibold text-rose-800 mb-1">Protonové číslo Z</label>
+                  <input id="calcZ" type="number" step="1" min="1" max="110" value="2"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-rose-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-sky-900 mb-1">Počet neutronů N</label>
+                  <input id="calcN" type="number" step="1" min="0" max="160" value="2"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Hmotnost jádra [u]</label>
+                  <input id="calcMassU" type="number" step="0.0001" min="0.5" value="4.0015"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div id="calcBindingOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+
+              <button id="btnApplyCalcToSim" type="button"
+                class="w-full py-2 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                Přenést do simulace →
+              </button>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Energie na nukleon: Fúze vs. Štěpení</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-sky-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Porovnejte zisk energie při štěpení jednoho jádra $^{235}\text{U}$ ($\approx 200\text{ MeV}$, tj. $\approx 0{,}85\text{ MeV}$ na nukleon) oproti fúzi lehkých jader na $^4\text{He}$ ($\approx 17{,}6\text{ MeV}$ u D–T, tj. $\approx 3{,}5\text{ MeV}$ na nukleon). Kolikrát vyšší je zisk energie na nukleon při fúzi D–T než při štěpení $^{235}\text{U}$?
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-amber-50/90 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-950 space-y-1">
+              <div>• Štěpení $^{235}\text{U}$: $\dfrac{200\text{ MeV}}{235} \approx \mathbf{0{,}85\text{ MeV/nukleon}}$.</div>
+              <div>• Fúze D–T (5 nukleonů na vstupu): $\dfrac{17{,}6\text{ MeV}}{5} \approx \mathbf{3{,}52\text{ MeV/nukleon}}$.</div>
+              <div>• Poměr zisku na nukleon: $\dfrac{3{,}52}{0{,}85} \approx \mathbf{4{,}1\times}$ více energie na nukleon uvolní fúze!</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansFusionPerNuc" class="block font-bold text-amber-900 mb-1">Fúze D–T [MeV/nukl.]</label>
+                <input id="ansFusionPerNuc" type="number" step="0.05" placeholder="např. 3,52"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansRatioGain" class="block font-bold text-sky-900 mb-1">Kolikrát vyšší zisk [×]</label>
+                <input id="ansRatioGain" type="number" step="0.1" placeholder="např. 4,1"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="col-span-2 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition-all">
+                Zkontrolovat řešení a spustit fúzi D–T v simulaci
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Vazebná energie jádra a fúze lehkých prvků – Jak svítí Slunce a termojaderný reaktor
+  </footer>
+
+  <!-- JAVASCRIPT JADERNÝ A TERMOJADERNÝ ENGINE, 60FPS CANVAS, GRAFY A KALKULAČKA -->
+  <script>
+    const M_PROTON_U = 1.0072765;  // Klidová hmotnost protonu [u]
+    const M_NEUTRON_U = 1.0086649; // Klidová hmotnost neutronu [u]
+    const U_TO_MEV = 931.494102;   // Ekvivalent 1 u v MeV/c^2
+    const MEV_TO_J = 1.602176634e-13;
+
+    // Databáze vybraných nuklidů s přesnými experimentálními hmotnostmi v atomových hmotnostních jednotkách [u]
+    const NUCLEI_DB = {
+      H2: { symbol: '²H', name: 'Deuterium', z: 1, n: 1, massU: 2.0141018 },
+      H3: { symbol: '³H', name: 'Tritium', z: 1, n: 2, massU: 3.0160493 },
+      He4: { symbol: '⁴He', name: 'Helium-4', z: 2, n: 2, massU: 4.0026032 },
+      C12: { symbol: '¹²C', name: 'Uhlík-12', z: 6, n: 6, massU: 12.0000000 },
+      O16: { symbol: '¹⁶O', name: 'Kyslík-16', z: 8, n: 8, massU: 15.9949146 },
+      Fe56: { symbol: '⁵⁶Fe', name: 'Železo-56', z: 26, n: 30, massU: 55.9349375 },
+      Sn120: { symbol: '¹²⁰Sn', name: 'Cín-120', z: 50, n: 70, massU: 119.9021947 },
+      U235: { symbol: '²³⁵U', name: 'Uran-235', z: 92, n: 143, massU: 235.0439299 },
+    };
+
+    // Body křivky vazebné energie na nukleon E_v / A [MeV] pro graf
+    const BINDING_CURVE_POINTS = [
+      { a: 2, evPerA: 1.11 },
+      { a: 3, evPerA: 2.83 },
+      { a: 4, evPerA: 7.07 },
+      { a: 12, evPerA: 7.68 },
+      { a: 16, evPerA: 7.98 },
+      { a: 28, evPerA: 8.45 },
+      { a: 40, evPerA: 8.64 },
+      { a: 56, evPerA: 8.79 },
+      { a: 62, evPerA: 8.795 },
+      { a: 90, evPerA: 8.71 },
+      { a: 120, evPerA: 8.50 },
+      { a: 160, evPerA: 8.22 },
+      { a: 208, evPerA: 7.87 },
+      { a: 235, evPerA: 7.59 },
+      { a: 238, evPerA: 7.57 },
+    ];
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Výpočet hmotnostního defektu Delta m [u] a vazebné energie Ev [MeV, pJ]
+     */
+    function computeBindingMetrics(z, n, massU) {
+      const a = z + n;
+      const freeNucleonsU = z * M_PROTON_U + n * M_NEUTRON_U;
+      const deltaMu = Math.max(0, freeNucleonsU - massU);
+      const evMev = deltaMu * U_TO_MEV;
+      const evPj = (evMev * MEV_TO_J) / 1e-12;
+      const evPerNucleonMev = a > 0 ? evMev / a : 0;
+
+      return { a, freeNucleonsU, deltaMu, evMev, evPj, evPerNucleonMev };
+    }
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      labMode: 'binding',     // 'binding' | 'fusion'
+      nuclideKey: 'He4',
+      fusionType: 'DT',       // 'DT' (Deuterium + Tritium -> 4He + n) | 'PP' (Sluneční p-p řetězec)
+      tempMk: 15,             // teplota plazmatu [MK] (10..200)
+      densityPct: 65,         // pravděpodobnost srážek [%] (10..100)
+
+      isRunning: true,
+      fusionCount: 0,
+      totalFusionMev: 0,
+
+      // Částice plazmatu v režimu fúze: { x, y, vx, vy, kind: 'D'|'T'|'p' }
+      plasmaParticles: [],
+      // Krátkodobé záblesky proběhlé fúze: { x, y, life, label }
+      fusionFlashes: [],
+      spawnTimer: 0,
+
+      // Grafy
+      chartTab: 'bindingCurve', // 'bindingCurve' | 'fusionVsFission'
+    };
+
+    const dom = {
+      nuclearCanvas: document.getElementById('nuclearCanvas'),
+      bindingChart: document.getElementById('bindingChart'),
+
+      btnModeBinding: document.getElementById('btnModeBinding'),
+      btnModeFusion: document.getElementById('btnModeFusion'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      activeModeBadge: document.getElementById('activeModeBadge'),
+      selectNuclide: document.getElementById('selectNuclide'),
+      lblMassNumberA: document.getElementById('lblMassNumberA'),
+
+      btnFusionDT: document.getElementById('btnFusionDT'),
+      btnFusionPP: document.getElementById('btnFusionPP'),
+      sliderTempMk: document.getElementById('sliderTempMk'),
+      inputTempMk: document.getElementById('inputTempMk'),
+      btnSetSun15Mk: document.getElementById('btnSetSun15Mk'),
+      btnSetTokamak150Mk: document.getElementById('btnSetTokamak150Mk'),
+      sliderDensityPct: document.getElementById('sliderDensityPct'),
+      lblDensityPct: document.getElementById('lblDensityPct'),
+
+      btnStartPause: document.getElementById('btnStartPause'),
+      btnStartPauseText: document.getElementById('btnStartPauseText'),
+      btnSingleFusion: document.getElementById('btnSingleFusion'),
+      btnResetSim: document.getElementById('btnResetSim'),
+
+      canvasModeBadge: document.getElementById('canvasModeBadge'),
+
+      telDeltaMu: document.getElementById('telDeltaMu'),
+      telEvMev: document.getElementById('telEvMev'),
+      telEvPj: document.getElementById('telEvPj'),
+      telEvPerA: document.getElementById('telEvPerA'),
+      telFusionQ: document.getElementById('telFusionQ'),
+      telFusionCount: document.getElementById('telFusionCount'),
+      telTotalFusionMev: document.getElementById('telTotalFusionMev'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      initPlasmaPool();
+      applyMission(1);
+      updateBindingCalculator();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindControls() {
+      dom.btnModeBinding.addEventListener('click', () => setLabMode('binding'));
+      dom.btnModeFusion.addEventListener('click', () => setLabMode('fusion'));
+
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Výběr nuklidu
+      dom.selectNuclide.addEventListener('change', () => {
+        state.nuclideKey = dom.selectNuclide.value;
+        highlightQuickNuclide(state.nuclideKey);
+        refreshAll();
+      });
+
+      document.querySelectorAll('.nuc-quick-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.nuclideKey = btn.dataset.nuc;
+          dom.selectNuclide.value = state.nuclideKey;
+          highlightQuickNuclide(state.nuclideKey);
+          refreshAll();
+        });
+      });
+
+      // Typ fúzní reakce
+      dom.btnFusionDT.addEventListener('click', () => setFusionType('DT'));
+      dom.btnFusionPP.addEventListener('click', () => setFusionType('PP'));
+
+      // Teplota plazmatu T [MK]
+      dom.sliderTempMk.addEventListener('input', () => {
+        state.tempMk = parseFloat(dom.sliderTempMk.value);
+        dom.inputTempMk.value = state.tempMk;
+        refreshAll();
+      });
+      dom.inputTempMk.addEventListener('change', () => {
+        let v = parseFloat(dom.inputTempMk.value) || 15;
+        v = Math.max(10, Math.min(200, v));
+        state.tempMk = v;
+        dom.inputTempMk.value = v;
+        dom.sliderTempMk.value = v;
+        refreshAll();
+      });
+
+      dom.btnSetSun15Mk.addEventListener('click', () => {
+        state.tempMk = 15;
+        dom.sliderTempMk.value = 15;
+        dom.inputTempMk.value = 15;
+        setFusionType('PP');
+        refreshAll();
+      });
+      dom.btnSetTokamak150Mk.addEventListener('click', () => {
+        state.tempMk = 150;
+        dom.sliderTempMk.value = 150;
+        dom.inputTempMk.value = 150;
+        setFusionType('DT');
+        refreshAll();
+      });
+
+      // Hustota / pravděpodobnost srážek
+      dom.sliderDensityPct.addEventListener('input', () => {
+        state.densityPct = parseInt(dom.sliderDensityPct.value, 10);
+        initPlasmaPool();
+        refreshAll();
+      });
+
+      // Start / Pauza, Jednotlivá fúze, Reset
+      dom.btnStartPause.addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        dom.btnStartPauseText.textContent = state.isRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+
+      dom.btnSingleFusion.addEventListener('click', () => {
+        setLabMode('fusion');
+        triggerSingleFusionEvent();
+      });
+
+      dom.btnResetSim.addEventListener('click', () => {
+        state.fusionCount = 0;
+        state.totalFusionMev = 0;
+        state.fusionFlashes = [];
+        initPlasmaPool();
+        refreshAll();
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setLabMode(mode) {
+      state.labMode = mode;
+      if (mode === 'binding') {
+        dom.btnModeBinding.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs';
+        dom.btnModeFusion.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.activeModeBadge.textContent = 'VAZEBNÁ ENERGIE';
+        dom.canvasModeBadge.textContent = 'Skladba jádra a srovnání hmotností volných nukleonů vs. jádra';
+      } else {
+        dom.btnModeFusion.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-2xs';
+        dom.btnModeBinding.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.activeModeBadge.textContent = 'TERMOJADERNÁ FÚZE';
+        dom.canvasModeBadge.textContent =
+          state.fusionType === 'DT'
+            ? 'Fúze deuteria a tritia (²H + ³H → ⁴He + n) v plazmatu'
+            : 'Proton-protonový řetězec v nitru Slunce (4 p → ⁴He + energie)';
+      }
+      refreshAll();
+    }
+
+    function setFusionType(fType) {
+      state.fusionType = fType;
+      if (fType === 'DT') {
+        dom.btnFusionDT.className = 'py-2 px-2 rounded-lg font-bold bg-amber-500 text-slate-950 shadow-2xs text-center transition-all';
+        dom.btnFusionPP.className = 'py-2 px-2 rounded-lg font-semibold bg-white hover:bg-amber-100 border border-amber-300 text-amber-950 text-center transition-all';
+      } else {
+        dom.btnFusionPP.className = 'py-2 px-2 rounded-lg font-bold bg-amber-500 text-slate-950 shadow-2xs text-center transition-all';
+        dom.btnFusionDT.className = 'py-2 px-2 rounded-lg font-semibold bg-white hover:bg-amber-100 border border-amber-300 text-amber-950 text-center transition-all';
+      }
+      initPlasmaPool();
+      if (state.labMode === 'fusion') {
+        dom.canvasModeBadge.textContent =
+          fType === 'DT'
+            ? 'Fúze deuteria a tritia (²H + ³H → ⁴He + n) v plazmatu'
+            : 'Proton-protonový řetězec v nitru Slunce (4 p → ⁴He + energie)';
+      }
+      refreshAll();
+    }
+
+    function highlightQuickNuclide(key) {
+      document.querySelectorAll('.nuc-quick-btn').forEach((btn) => {
+        btn.className =
+          btn.dataset.nuc === key
+            ? 'nuc-quick-btn py-1 rounded-lg border-2 border-sky-600 bg-white font-extrabold text-sky-950'
+            : 'nuc-quick-btn py-1 rounded-lg border border-sky-200 bg-white hover:bg-sky-100 font-bold text-slate-700';
+      });
+    }
+
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all shadow-2xs';
+        state.nuclideKey = 'He4';
+        dom.selectNuclide.value = 'He4';
+        highlightQuickNuclide('He4');
+        setLabMode('binding');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-amber-500 bg-amber-50/70 transition-all shadow-2xs';
+        state.fusionType = 'DT';
+        state.tempMk = 150;
+        dom.sliderTempMk.value = 150;
+        dom.inputTempMk.value = 150;
+        setFusionType('DT');
+        setLabMode('fusion');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-orange-500 bg-orange-50/70 transition-all shadow-2xs';
+        state.fusionType = 'PP';
+        state.tempMk = 15;
+        dom.sliderTempMk.value = 15;
+        dom.inputTempMk.value = 15;
+        setFusionType('PP');
+        setLabMode('fusion');
+      }
+
+      refreshAll();
+    }
+
+    function initPlasmaPool() {
+      const count = Math.round(14 + (state.densityPct / 100) * 32);
+      const speedScale = 0.08 + (state.tempMk / 200) * 0.34;
+      state.plasmaParticles = [];
+
+      for (let i = 0; i < count; i++) {
+        const kind = state.fusionType === 'DT' ? (i % 2 === 0 ? 'D' : 'T') : 'p';
+        const ang = Math.random() * Math.PI * 2;
+        state.plasmaParticles.push({
+          x: 0.14 + Math.random() * 0.72,
+          y: 0.22 + Math.random() * 0.54,
+          vx: Math.cos(ang) * speedScale,
+          vy: Math.sin(ang) * speedScale,
+          kind,
+        });
+      }
+    }
+
+    function triggerSingleFusionEvent() {
+      const qVal = state.fusionType === 'DT' ? 17.59 : 26.73;
+      const lbl = state.fusionType === 'DT' ? '⁴He + n (+17,6 MeV)' : '⁴He (+26,7 MeV)';
+      state.fusionCount += 1;
+      state.totalFusionMev += qVal;
+      state.fusionFlashes.push({
+        x: 0.35 + Math.random() * 0.30,
+        y: 0.32 + Math.random() * 0.32,
+        life: 1.0,
+        label: lbl,
+      });
+      refreshAll();
+    }
+
+    function refreshAll() {
+      const nuc = NUCLEI_DB[state.nuclideKey] || NUCLEI_DB.He4;
+      const bm = computeBindingMetrics(nuc.z, nuc.n, nuc.massU);
+      const fusionQ = state.fusionType === 'DT' ? 17.59 : 26.73;
+
+      dom.lblMassNumberA.textContent = bm.a;
+      dom.lblDensityPct.textContent = state.densityPct;
+
+      dom.telDeltaMu.textContent = fmt(bm.deltaMu, 4);
+      dom.telEvMev.textContent = fmt(bm.evMev, 2);
+      dom.telEvPj.textContent = fmt(bm.evPj, 2);
+      dom.telEvPerA.textContent = fmt(bm.evPerNucleonMev, 2);
+      dom.telFusionQ.textContent = fmt(fusionQ, 2);
+      dom.telFusionCount.textContent = state.fusionCount;
+      dom.telTotalFusionMev.textContent = fmt(state.totalFusionMev, 1);
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isRunning) {
+        stepPlasmaSimulation(dt);
+      }
+
+      renderNuclearCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    function stepPlasmaSimulation(dt) {
+      const speedScale = 0.08 + (state.tempMk / 200) * 0.34;
+      const fusionProbPerSec = (state.densityPct / 100) * (state.tempMk / 200) * 2.4;
+
+      state.plasmaParticles.forEach((p) => {
+        const curSpeed = Math.hypot(p.vx, p.vy) || 0.05;
+        p.vx = (p.vx / curSpeed) * speedScale;
+        p.vy = (p.vy / curSpeed) * speedScale;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        if (p.x < 0.08 || p.x > 0.92) p.vx *= -1;
+        if (p.y < 0.16 || p.y > 0.80) p.vy *= -1;
+      });
+
+      state.spawnTimer += fusionProbPerSec * dt;
+      while (state.spawnTimer >= 1.0) {
+        state.spawnTimer -= 1.0;
+        triggerSingleFusionEvent();
+      }
+
+      for (let i = state.fusionFlashes.length - 1; i >= 0; i--) {
+        state.fusionFlashes[i].life -= dt * 1.4;
+        if (state.fusionFlashes[i].life <= 0) state.fusionFlashes.splice(i, 1);
+      }
+    }
+
+    /**
+     * 2. VYKRESLENÍ HLAVNÍHO PLÁTNA (VAZEBNÁ ENERGIE JÁDRA VS. TERMOJADERNÁ FÚZE)
+     */
+    function renderNuclearCanvas() {
+      const canvas = dom.nuclearCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      if (state.labMode === 'binding') {
+        renderBindingNucleusScene(ctx, width, height);
+      } else {
+        renderFusionPlasmaScene(ctx, width, height);
+      }
+    }
+
+    /**
+     * Režim 1: Skladba vybraného jádra (protony + neutrony) vlevo a srovnání klidové hmotnosti volných nukleonů vs. jádra vpravo
+     */
+    function renderBindingNucleusScene(ctx, width, height) {
+      const nuc = NUCLEI_DB[state.nuclideKey] || NUCLEI_DB.He4;
+      const bm = computeBindingMetrics(nuc.z, nuc.n, nuc.massU);
+      const cy = height * 0.48;
+
+      ctx.save();
+      // 1. Vlevo: Skladba atomového jádra (shluk protonů a neutronů)
+      const nucCenterX = width * 0.28;
+      drawTag(ctx, nucCenterX, 24, `JÁDRO ${nuc.symbol} (${nuc.name}) • Z=${nuc.z}, N=${nuc.n}`, '#1e293b', '#7dd3fc');
+
+      const displayNucleons = Math.min(84, bm.a);
+      const protonRatio = bm.z / Math.max(1, bm.a);
+      const clusterR = Math.min(92, 22 + Math.sqrt(displayNucleons) * 9.5);
+
+      for (let i = 0; i < displayNucleons; i++) {
+        const goldenAng = i * 2.39996323;
+        const rFrac = Math.sqrt((i + 0.5) / displayNucleons);
+        const px = nucCenterX + Math.cos(goldenAng) * rFrac * clusterR * 0.85;
+        const py = cy + Math.sin(goldenAng) * rFrac * clusterR * 0.85;
+        const isProton = i < Math.round(displayNucleons * protonRatio);
+
+        ctx.fillStyle = isProton ? '#ef4444' : '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(px, py, displayNucleons > 45 ? 4.5 : 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      drawTag(ctx, nucCenterX, cy + clusterR + 24, `Eᵥ / A = ${fmt(bm.evPerNucleonMev, 2)} MeV/nukleon`, '#0f172a', '#fde047');
+
+      // 2. Vpravo: Sloupcové srovnání hmotnosti volných nukleonů vs. hmotnosti svázaného jádra [u]
+      const barBaseY = height - 64;
+      const maxBarH = height * 0.48;
+      const maxMass = Math.max(4.5, bm.freeNucleonsU);
+
+      const freeH = (bm.freeNucleonsU / maxMass) * maxBarH;
+      const boundH = (nuc.massU / maxMass) * maxBarH;
+      const defH = Math.max(4, ((bm.deltaMu) / maxMass) * maxBarH);
+
+      const xFree = width * 0.62;
+      const xBound = width * 0.80;
+      const barW = 58;
+
+      drawTag(ctx, width * 0.71, 24, 'HMOTNOSTNÍ DEFEKT Δm = (Z·mₚ + N·mₙ) − m_jádra', '#1e293b', '#fbbf24');
+
+      // Sloupec 1: Volné nukleony
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(xFree - barW * 0.5, barBaseY - freeH, barW, freeH);
+      drawTag(ctx, xFree, barBaseY - freeH - 12, `${fmt(bm.freeNucleonsU, 3)} u`, '#0f172a', '#7dd3fc');
+      drawTag(ctx, xFree, barBaseY + 18, 'Volné nukleony', '#1e293b', '#e2e8f0');
+
+      // Sloupec 2: Svázané jádro + červeně vyznačený hmotnostní defekt nahoře
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(xBound - barW * 0.5, barBaseY - boundH, barW, boundH);
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillRect(xBound - barW * 0.5, barBaseY - boundH - defH, barW, defH);
+
+      drawTag(ctx, xBound, barBaseY - boundH - defH - 12, `Δm = ${fmt(bm.deltaMu, 4)} u`, '#991b1b', '#ffffff');
+      drawTag(ctx, xBound, barBaseY + 18, `Jádro ${nuc.symbol}`, '#1e293b', '#6ee7b7');
+
+      ctx.restore();
+    }
+
+    /**
+     * Režim 2: Plazma v nitru Slunce / tokamaku, srážky a záblesky uvolněné energie fúze
+     */
+    function renderFusionPlasmaScene(ctx, width, height) {
+      const isDT = state.fusionType === 'DT';
+      ctx.save();
+
+      // Jemná plazmová záře uvnitř reaktorové / sluneční komory
+      const glow = ctx.createRadialGradient(width * 0.5, height * 0.48, 20, width * 0.5, height * 0.48, width * 0.42);
+      if (isDT) {
+        glow.addColorStop(0, 'rgba(245, 158, 11, 0.16)');
+        glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      } else {
+        glow.addColorStop(0, 'rgba(251, 146, 60, 0.22)');
+        glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      }
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      // Pohybující se jádra plazmatu
+      state.plasmaParticles.forEach((p) => {
+        const px = p.x * width;
+        const py = p.y * height;
+        const r = p.kind === 'T' ? 8.5 : p.kind === 'D' ? 7.0 : 5.5;
+        ctx.fillStyle = p.kind === 'T' ? '#a855f7' : p.kind === 'D' ? '#38bdf8' : '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Záblesky proběhlých fúzí
+      state.fusionFlashes.forEach((fl) => {
+        const fx = fl.x * width;
+        const fy = fl.y * height;
+        ctx.strokeStyle = `rgba(250, 204, 21, ${fl.life})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(fx, fy, (1.5 - fl.life) * 44, 0, Math.PI * 2);
+        ctx.stroke();
+
+        drawTag(ctx, fx, fy - 18, fl.label, '#78350f', '#fef08a');
+      });
+
+      drawTag(
+        ctx,
+        width * 0.5,
+        22,
+        `${isDT ? 'TOKAMAK D–T PLAZMA' : 'NITRO SLUNCE (p–p ŘETĚZEC)'} • Teplota T = ${state.tempMk} MK | Hustota ${state.densityPct} %`,
+        '#0f172a',
+        '#fde047'
+      );
+
+      drawTag(
+        ctx,
+        width * 0.5,
+        height - 22,
+        `Proběhlé fúze: ${state.fusionCount} | Uvolněno: ${fmt(state.totalFusionMev, 1)} MeV`,
+        '#0f172a',
+        '#6ee7b7'
+      );
+
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.bindingChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const nuc = NUCLEI_DB[state.nuclideKey] || NUCLEI_DB.He4;
+      const bm = computeBindingMetrics(nuc.z, nuc.n, nuc.massU);
+
+      if (state.chartTab === 'bindingCurve') {
+        dom.chartMainTitle.textContent = 'Záložka 1: Křivka vazebné energie na nukleon Eᵥ / A [MeV] v závislosti na nukleonovém čísle A';
+        dom.chartMainSubtitle.textContent =
+          'Maximum stability kolem ⁵⁶Fe (~8,79 MeV/nukleon): fúze lehkých jader (vlevo) a štěpení těžkých jader (vpravo) uvolňují energii';
+
+        chartInstance.config.type = 'line';
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 245,
+            title: { display: true, text: 'Nukleonové číslo A (počet protonů a neutronů)', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 10,
+            title: { display: true, text: 'Vazebná energie na nukleon Eᵥ / A [MeV]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Vybraný nuklid ${nuc.symbol} (A = ${bm.a}, Eᵥ/A = ${fmt(bm.evPerNucleonMev, 2)} MeV)`,
+            data: [{ x: bm.a, y: Number(bm.evPerNucleonMev.toFixed(2)) }],
+            borderColor: '#0f172a',
+            backgroundColor: '#f59e0b',
+            pointRadius: 8,
+            showLine: false,
+          },
+          {
+            label: 'Křivka vazebné energie na nukleon Eᵥ / A [MeV]',
+            data: BINDING_CURVE_POINTS.map((pt) => ({ x: pt.a, y: pt.evPerA })),
+            borderColor: '#0284c7',
+            backgroundColor: 'rgba(2, 132, 199, 0.12)',
+            borderWidth: 2.8,
+            pointRadius: 3.5,
+            fill: true,
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Srovnání uvolněné energie na nukleon při fúzi a štěpení
+        dom.chartMainTitle.textContent = 'Záložka 2: Srovnání uvolněné energie na nukleon při fúzi a štěpení [MeV/nukleon]';
+        dom.chartMainSubtitle.textContent =
+          'Sluneční p–p řetězec (~6,68 MeV/nukl.) a fúze D–T (~3,52 MeV/nukl.) oproti štěpení ²³⁵U (~0,85 MeV/nukl.)';
+
+        chartInstance.config.type = 'bar';
+        chartInstance.data.labels = ['Štěpení ²³⁵U (200 MeV / 235)', 'Fúze D–T (17,6 MeV / 5)', 'Sluneční p–p (26,7 MeV / 4)'];
+        chartInstance.options.scales = {
+          x: {
+            type: 'category',
+            ticks: { font: { size: 10.5, weight: '700' } },
+            grid: { display: false },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            max: 8,
+            title: { display: true, text: 'Uvolněná energie na nukleon [MeV]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Uvolněná energie na nukleon [MeV]',
+            data: [0.85, 3.52, 6.68],
+            backgroundColor: ['#0284c7', '#f59e0b', '#ea580c'],
+            borderRadius: 8,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. KALKULAČKA HMOTNOSTNÍHO DEFEKTU (KaTeX) A BADATELSKÝ ÚKOL ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      document.getElementById('btnSyncCalc').addEventListener('click', () => {
+        const nuc = NUCLEI_DB[state.nuclideKey] || NUCLEI_DB.He4;
+        document.getElementById('calcZ').value = nuc.z;
+        document.getElementById('calcN').value = nuc.n;
+        document.getElementById('calcMassU').value = nuc.massU.toFixed(4);
+        updateBindingCalculator();
+      });
+
+      ['calcZ', 'calcN', 'calcMassU'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateBindingCalculator);
+      });
+
+      document.getElementById('btnApplyCalcToSim').addEventListener('click', () => {
+        const z = parseInt(document.getElementById('calcZ').value, 10) || 2;
+        const n = parseInt(document.getElementById('calcN').value, 10) || 2;
+        const a = z + n;
+
+        // Najde nejbližší nuklid v databázi podle nukleonového čísla A
+        let bestKey = 'He4';
+        let minDiff = Infinity;
+        Object.keys(NUCLEI_DB).forEach((k) => {
+          const item = NUCLEI_DB[k];
+          const d = Math.abs(item.z + item.n - a);
+          if (d < minDiff) {
+            minDiff = d;
+            bestKey = k;
+          }
+        });
+
+        state.nuclideKey = bestKey;
+        dom.selectNuclide.value = bestKey;
+        highlightQuickNuclide(bestKey);
+        setLabMode('binding');
+        refreshAll();
+        dom.nuclearCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateBindingCalculator() {
+      const z = Math.max(1, parseInt(document.getElementById('calcZ').value, 10) || 2);
+      const n = Math.max(0, parseInt(document.getElementById('calcN').value, 10) || 2);
+      const massU = Math.max(0.1, parseFloat(document.getElementById('calcMassU').value) || 4.0026);
+
+      const bm = computeBindingMetrics(z, n, massU);
+      const out = document.getElementById('calcBindingOutput');
+
+      out.innerHTML = `
+        <div>• Hmotnostní defekt: $\\Delta m = ${z}\\cdot m_p + ${n}\\cdot m_n - ${fmt(massU, 4)} = \\mathbf{${fmt(bm.deltaMu, 4)}\\text{ u}}$</div>
+        <div>• Vazebná energie: $E_v = \\mathbf{${fmt(bm.evMev, 2)}\\text{ MeV}}$ ($\\mathbf{${fmt(bm.evPj, 2)}\\text{ pJ}}$), &nbsp; na nukleon: $\\dfrac{E_v}{A} = \\mathbf{${fmt(bm.evPerNucleonMev, 2)}\\text{ MeV}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const fusUser = parseFloat(document.getElementById('ansFusionPerNuc').value.replace(',', '.'));
+        const ratUser = parseFloat(document.getElementById('ansRatioGain').value.replace(',', '.'));
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(fusUser) || isNaN(ratUser)) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím energii fúze na nukleon [MeV] i kolikrát je zisk vyšší oproti štěpení ²³⁵U.';
+          return;
+        }
+
+        const okFus = Math.abs(fusUser - 3.52) <= 0.15;
+        const okRat = Math.abs(ratUser - 4.1) <= 0.35;
+
+        if (okFus && okRat) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Při fúzi D–T (17,6 MeV na 5 nukleonů) získáme ~3,52 MeV na nukleon, což je přibližně 4,1× více než při štěpení ²³⁵U (~0,85 MeV na nukleon)!';
+          applyMission(2);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): 17,6 / 5 ≈ 3,52 MeV/nukleon a 3,52 / 0,85 ≈ 4,1× vyšší zisk než štěpení ²³⁵U.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

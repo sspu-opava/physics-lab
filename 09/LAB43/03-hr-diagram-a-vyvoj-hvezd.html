@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: H-R diagram a vývoj hvězd – Od mlhoviny přes červeného obra po bílého trpaslíka či černou díru</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX pro matematickou sazbu vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1d4ed8;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A 3 BADATELSKÉ MISE -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-100 via-sky-50 to-indigo-100 border border-indigo-200 flex items-center justify-center shrink-0 text-indigo-700 shadow-2xs">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5" class="text-amber-500" fill="currentColor" />
+              <path stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" class="text-amber-600" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+                Astrofyzika a vývoj hvězd • Experiment #3 (Část 9.3)
+              </span>
+              <span class="text-xs text-slate-500 font-mono">L = 4πR²σT⁴ • λ_max·T = b • τ ~ M⁻²·⁵ • R_s = 2GM/c²</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              H-R diagram a vývoj hvězd – Od mlhoviny přes červeného obra po bílého trpaslíka či černou díru
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Interaktivní Hertzsprungův-Russellův diagram, jaderné reakce v nitru hvězd a spektrální záření černého tělesa
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač dvou režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group">
+          <button id="btnModeEvolution" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow-2xs">
+            ✨ Vývoj hvězdy v H-R diagramu
+          </button>
+          <button id="btnModeRadiation" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            🌈 Záření hvězd a Wienův posunovací zákon
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběh -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold shrink-0">
+            ASTROFYZIKÁLNÍ LABORATOŘ
+          </span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Astrofyzik sleduje, jak se mění povrchová teplota <strong>T</strong>, poloměr <strong>R</strong> a zářivý výkon <strong>L</strong> hvězdy během jejího života v <strong>Hertzsprungově-Russellově (H-R) diagramu</strong> v závislosti na její počáteční hmotnosti <strong>M</strong> na hlavní posloupnosti. Zatímco hvězdy slunečního typu končí jako <strong>bílí trpaslíci</strong> obklopení planetární mlhovinou, hmotní veleobři explodují jako <strong>supernova</strong> a zanechají <strong>neutronovou hvězdu</strong> nebo <strong>černou díru</strong>.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>Slunce: <strong class="text-amber-700">5 778 K • 1,00 L☉</strong></div>
+          <div>Wienův b: <strong class="text-indigo-700">2,898·10⁻³ m·K</strong></div>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-blue-950">Mise 1: Život Slunce (M = 1,0 M☉)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">→ Bílý trpaslík</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Hlavní posloupnost (10 mld. let) → Rudý obr (hoření He) → Planetární mlhovina → Bílý trpaslík (0,6 M☉, R ≈ 0,01 R☉).
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-indigo-900">Mise 2: Hmotný modrý veleobr (M = 15 M☉)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold">→ Supernova / Černá díra</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Rychlé spalování (jen ~12 mil. let) → Rudý veleobr (syntéza těžkých prvků až po Fe) → Exploze supernovy → Neutronová hvězda / černá díra.
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-900">Mise 3 (Úkol): Horká vs. chladná hvězda (Wien)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold">T = 5 800 K</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Určení barvy hvězdy a vlnové délky maxima vyzařování λ_max pro povrchovou teplotu 5 800 K (~500 nm) podle Wienova posunovacího zákona.
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ DVOUSLOUPCOVÁ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL + TEORIE -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              <span>Ovládací prvky hvězdy</span>
+            </h2>
+            <span id="specClassPill" class="text-xs font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950">
+              Třída G2 (Žlutobílá)
+            </span>
+          </div>
+
+          <!-- OVLÁDÁNÍ REŽIMU 1: VÝVOJ HVĚZDY V H-R DIAGRAMU -->
+          <div id="controlsEvolution" class="space-y-4">
+            <!-- 1. Počáteční hmotnost hvězdy M (0,3 až 30 M_sun) -->
+            <div class="bg-blue-50/75 border border-blue-200 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderStarMass" class="font-bold text-blue-950">Počáteční hmotnost M</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputStarMass" type="number" min="0.3" max="30" step="0.1" value="1.0"
+                    class="w-20 px-2 py-0.5 text-right font-bold border border-blue-300 bg-white rounded-lg text-blue-950" />
+                  <span class="text-xs text-slate-600 font-bold w-6">M☉</span>
+                </div>
+              </div>
+              <input id="sliderStarMass" type="range" min="0.3" max="30" step="0.1" value="1.0" class="w-full" />
+
+              <!-- 5 rychlých předvoleb hmotnosti hvězd -->
+              <div class="grid grid-cols-5 gap-1 pt-0.5 text-[10px] font-mono">
+                <button type="button" data-m="0.4" class="mass-preset-btn py-1 px-0.5 rounded-lg border border-blue-200 bg-white hover:bg-blue-100 font-bold text-slate-700 text-center">Trpaslík<br/>0,4 M☉</button>
+                <button type="button" data-m="1.0" class="mass-preset-btn py-1 px-0.5 rounded-lg border-2 border-blue-600 bg-white font-extrabold text-blue-950 text-center">Slunce<br/>1,0 M☉</button>
+                <button type="button" data-m="2.1" class="mass-preset-btn py-1 px-0.5 rounded-lg border border-blue-200 bg-white hover:bg-blue-100 font-bold text-slate-700 text-center">Sírius<br/>2,1 M☉</button>
+                <button type="button" data-m="15.0" class="mass-preset-btn py-1 px-0.5 rounded-lg border border-blue-200 bg-white hover:bg-blue-100 font-bold text-slate-700 text-center">Hmotná<br/>15 M☉</button>
+                <button type="button" data-m="25.0" class="mass-preset-btn py-1 px-0.5 rounded-lg border border-blue-200 bg-white hover:bg-blue-100 font-bold text-slate-700 text-center">Veleobr<br/>25 M☉</button>
+              </div>
+            </div>
+
+            <!-- 2. Vývojová fáze / stáří hvězdy (0..100 % životního cyklu + 6 fází) -->
+            <div class="bg-amber-50/75 border border-amber-200 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderEvoProgress" class="font-bold text-amber-950">Vývojová fáze hvězdy</label>
+                <span class="font-mono font-extrabold text-amber-950"><span id="lblEvoPct">35</span> %</span>
+              </div>
+              <input id="sliderEvoProgress" type="range" min="0" max="100" step="1" value="35" class="w-full" />
+
+              <!-- 6 rychlých fází vývoje -->
+              <div class="grid grid-cols-3 gap-1 pt-0.5 text-[10px]">
+                <button type="button" data-stage="5" class="stage-btn py-1 px-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-semibold text-slate-700 text-center">1. Zrod / Mlhovina</button>
+                <button type="button" data-stage="35" class="stage-btn py-1 px-1 rounded-lg border-2 border-amber-600 bg-amber-100 font-bold text-amber-950 text-center">2. Hlavní posloup.</button>
+                <button type="button" data-stage="62" class="stage-btn py-1 px-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-semibold text-slate-700 text-center">3. Rudý obr / veleobr</button>
+                <button type="button" data-stage="76" class="stage-btn py-1 px-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-semibold text-slate-700 text-center">4. Hoření He / jádra</button>
+                <button type="button" data-stage="88" class="stage-btn py-1 px-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-semibold text-slate-700 text-center">5. Mlhovina / Supernova</button>
+                <button type="button" data-stage="100" class="stage-btn py-1 px-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-semibold text-slate-700 text-center">6. Závěrečný stav</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button id="btnPlayPauseEvo" type="button"
+                  class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow transition-all">
+                  <span id="btnPlayPauseEvoText">▶ Spustit evoluci</span>
+                </button>
+                <button id="btnResetEvo" type="button"
+                  class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-all">
+                  ↺ Znovu od zrodu
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Filtr spektroskopických tříd O, B, A, F, G, K, M -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>Filtr spektroskopické třídy na H-R diagramu:</span>
+                <button id="btnClearSpecFilter" type="button" class="text-[11px] text-blue-700 hover:underline">Všechny</button>
+              </div>
+              <div class="grid grid-cols-7 gap-1 font-mono text-xs">
+                <button type="button" data-spec="O" class="spec-filter-btn py-1.5 rounded-lg border border-slate-200 bg-sky-100 text-sky-950 font-extrabold">O</button>
+                <button type="button" data-spec="B" class="spec-filter-btn py-1.5 rounded-lg border border-slate-200 bg-blue-100 text-blue-950 font-extrabold">B</button>
+                <button type="button" data-spec="A" class="spec-filter-btn py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-900 font-extrabold">A</button>
+                <button type="button" data-spec="F" class="spec-filter-btn py-1.5 rounded-lg border border-slate-200 bg-yellow-50 text-yellow-900 font-extrabold">F</button>
+                <button type="button" data-spec="G" class="spec-filter-btn py-1.5 rounded-lg border border-slate-200 bg-amber-100 text-amber-950 font-extrabold">G</button>
+                <button type="button" data-spec="K" class="spec-filter-btn py-1.5 rounded-lg border border-slate-200 bg-orange-100 text-orange-950 font-extrabold">K</button>
+                <button type="button" data-spec="M" class="spec-filter-btn py-1.5 rounded-lg border border-slate-200 bg-rose-100 text-rose-950 font-extrabold">M</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- OVLÁDÁNÍ REŽIMU 2: ZÁŘENÍ HVĚZD A WIENŮV POSUNOVACÍ ZÁKON -->
+          <div id="controlsRadiation" class="hidden space-y-4">
+            <div class="bg-amber-50/75 border border-amber-200 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderSurfTemp" class="font-bold text-amber-950">Povrchová teplota hvězdy T</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputSurfTemp" type="number" min="2500" max="35000" step="100" value="5800"
+                    class="w-22 px-2 py-0.5 text-right font-bold border border-amber-300 bg-white rounded-lg text-amber-950" />
+                  <span class="text-xs text-slate-600 font-bold w-4">K</span>
+                </div>
+              </div>
+              <input id="sliderSurfTemp" type="range" min="2500" max="35000" step="100" value="5800" class="w-full" />
+
+              <div class="grid grid-cols-4 gap-1 pt-0.5 text-[10px] font-mono">
+                <button type="button" data-t="3200" class="temp-preset-btn py-1 rounded-lg border border-rose-300 bg-rose-50 font-bold text-rose-950">3 200 K<br/><span class="font-sans font-normal">červená</span></button>
+                <button type="button" data-t="5800" class="temp-preset-btn py-1 rounded-lg border-2 border-amber-600 bg-white font-extrabold text-amber-950">5 800 K<br/><span class="font-sans font-normal">Slunce</span></button>
+                <button type="button" data-t="9900" class="temp-preset-btn py-1 rounded-lg border border-sky-300 bg-sky-50 font-bold text-sky-950">9 900 K<br/><span class="font-sans font-normal">Sírius</span></button>
+                <button type="button" data-t="28000" class="temp-preset-btn py-1 rounded-lg border border-indigo-300 bg-indigo-50 font-bold text-indigo-950">28 000 K<br/><span class="font-sans font-normal">modrá</span></button>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderStarRadius" class="font-semibold text-slate-700">Poloměr hvězdy R</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputStarRadius" type="number" min="0.01" max="200" step="0.1" value="1.0"
+                    class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                  <span class="text-xs text-slate-500 font-bold w-6">R☉</span>
+                </div>
+              </div>
+              <input id="sliderStarRadius" type="range" min="0.1" max="100" step="0.1" value="1.0" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span>Astrofyzikální zákony záření a hvězd (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Stefanův-Boltzmannův zákon:</strong> $L = 4\pi R^2 \sigma T^4 \implies \dfrac{L}{L_\odot} = \left(\dfrac{R}{R_\odot}\right)^2 \left(\dfrac{T}{T_\odot}\right)^4$</div>
+            <div>• <strong>Wienův posunovací zákon:</strong> $\lambda_{\max} \cdot T = b \approx 2{,}898 \cdot 10^{-3}\text{ m}\cdot\text{K}$</div>
+            <div>• <strong>Délka života na hlavní posloupnosti:</strong> $\tau \approx 10^{10}\text{ let} \cdot \left(\dfrac{M}{M_\odot}\right)^{-2{,}5}$</div>
+            <div>• <strong>Schwarzschildův poloměr černé díry:</strong> $R_s = \dfrac{2 G M}{c^2} \approx 2{,}95\text{ km} \cdot \dfrac{M}{M_\odot}$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): INTERAKTIVNÍ H-R DIAGRAM + ŘEZ HVĚZDOU, TELEMETRIE, GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (H-R DIAGRAM + VIZUALIZACE HVĚZDY A NITRA) + TELEMETRIE -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span id="stageHeadlineBadge" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 font-bold">
+                Fáze: Hlavní posloupnost (termojaderné spalování vodíku 4p → ⁴He v jádře)
+              </span>
+            </div>
+
+            <span id="remnantBadge" class="text-xs font-mono font-bold text-indigo-900 bg-indigo-50 px-2.5 py-0.5 rounded-lg border border-indigo-200">
+              Budoucí konec: Bílý trpaslík
+            </span>
+          </div>
+
+          <!-- HTML5 Canvas (HiDPI): Vlevo H-R diagram, vpravo hvězda s reálnou barvou a vnitřní jadernou reakcí -->
+          <div class="canvas-wrap bg-[#060913]">
+            <canvas id="hrCanvas" class="block w-full h-[450px] sm:h-[495px] lg:h-[520px]"></canvas>
+          </div>
+
+          <!-- ŽIVÝ TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Teplota T / Třída</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telTemp">5 778</span> K</div>
+              <div class="text-[10px] text-amber-700 font-bold" id="telSpecClass">Třída G2</div>
+            </div>
+            <div class="p-2.5 text-center bg-blue-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-blue-800 font-sans font-bold">Zářivý výkon L</div>
+              <div class="text-xs sm:text-sm font-extrabold text-blue-950 mt-0.5"><span id="telLum">1,00</span> <span class="text-xs font-normal">L☉</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-800 font-sans font-bold">Poloměr hvězdy R</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-950 mt-0.5"><span id="telRadius">1,00</span> <span class="text-xs font-normal">R☉</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-purple-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-purple-800 font-sans font-bold">Maximum &lambda;<sub>max</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-purple-950 mt-0.5"><span id="telLambdaMax">501,5</span> <span class="text-xs font-normal">nm</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Život na hl. posl. &tau;</div>
+              <div class="text-xs font-bold text-emerald-950 mt-0.5" id="telLifetime">10,0 mld. let</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-slate-50">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Schwarzschild R<sub>s</sub></div>
+              <div class="text-xs font-extrabold text-slate-900 mt-0.5"><span id="telRsKm">2,95</span> <span class="text-xs font-normal">km</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Planckova křivka vyzařování absolutně černého tělesa I(λ) a Wienův posunovací zákon
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Spektrální hustota vyzařování pro aktuální teplotu hvězdy T s vyznačeným viditelným pásmem (380–750 nm) a vrcholem λ_max
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="planck" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-2xs transition-all">
+                Planckova křivka I(&lambda;)
+              </button>
+              <button type="button" data-chart="lifetimeMass" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Délka života &tau;(M) a L(M)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="starChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. INTERAKTIVNÍ KALKULAČKA (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- ASTROFYZIKÁLNÍ KALKULAČKA (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Astrofyzikální kalkulačka hvězd</h2>
+                  <p class="text-[11px] text-slate-400">Stefanův-Boltzmannův zákon L, Wienův zákon λ_max a Schwarzschildův poloměr R_s</p>
+                </div>
+              </div>
+
+              <button id="btnSyncCalc" type="button"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-amber-200">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                <div>
+                  <label class="block text-[11px] font-semibold text-amber-900 mb-1">Teplota T [K]</label>
+                  <input id="calcT" type="number" step="100" min="1000" max="60000" value="5800"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-sky-900 mb-1">Poloměr R [R☉]</label>
+                  <input id="calcR" type="number" step="0.1" min="0.005" max="1000" value="1.0"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-indigo-900 mb-1">Hmotnost M [M☉]</label>
+                  <input id="calcM" type="number" step="0.5" min="0.1" max="100" value="1.0"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div id="calcStarOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+
+              <button id="btnApplyCalcToSim" type="button"
+                class="w-full py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                Nastavit do simulace →
+              </button>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Wienův zákon a vývoj 1 M☉ vs. 15 M☉</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-blue-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Určete <strong>vlnovou délku maxima vyzařování $\lambda_{\max}$ (v $\text{nm}$)</strong> hvězdy s povrchovou teplotou $T = 5\,800\text{ K}$ podle Wienova posunovacího zákona ($\lambda_{\max} T = 2{,}898\cdot 10^{-3}\text{ m}\cdot\text{K}$) a vyberte <strong>konečné stadium hvězdy o hmotnosti $1\,M_\odot$ a $15\,M_\odot$</strong>.
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-amber-50/90 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-950 space-y-1">
+              <div>• Wienův zákon: $\lambda_{\max} = \dfrac{2{,}898 \cdot 10^{-3}\text{ m}\cdot\text{K}}{5\,800\text{ K}} = 4{,}997 \cdot 10^{-7}\text{ m} \approx \mathbf{500\text{ nm}}$ (žlutozelená oblast).</div>
+              <div>• Hvězda o hmotnosti $1\,M_\odot$ (Slunce) skončí jako <strong>bílý trpaslík</strong>; hmotná hvězda $15\,M_\odot$ vybuchne jako supernova a zanechá <strong>neutronovou hvězdu nebo černou díru</strong>.</div>
+            </div>
+
+            <div class="space-y-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansWienNm" class="block font-bold text-amber-900 mb-1">Maximum vyzařování &lambda;<sub>max</sub> pro 5 800 K [nm]</label>
+                <input id="ansWienNm" type="number" step="1" placeholder="např. 500"
+                  class="w-full px-2 py-1 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="ansEnd1M" class="block font-bold text-slate-800 mb-1">Konec hvězdy 1 M☉</label>
+                  <select id="ansEnd1M" class="w-full px-1.5 py-1 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                    <option value="">— vyber —</option>
+                    <option value="wd">Bílý trpaslík</option>
+                    <option value="ns_bh">Neutronová hvězda / Černá díra</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="ansEnd15M" class="block font-bold text-slate-800 mb-1">Konec hvězdy 15 M☉</label>
+                  <select id="ansEnd15M" class="w-full px-1.5 py-1 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                    <option value="">— vyber —</option>
+                    <option value="wd">Bílý trpaslík</option>
+                    <option value="ns_bh">Neutronová hvězda / Černá díra</option>
+                  </select>
+                </div>
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all">
+                Zkontrolovat odpovědi
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • H-R diagram a vývoj hvězd – Od mlhoviny přes červeného obra po bílého trpaslíka či černou díru
+  </footer>
+
+  <!-- JAVASCRIPT ASTROFYZIKÁLNÍ ENGINE (H-R DIAGRAM, EVOLUČNÍ TRAJEKTORIE HVĚZD, PLANCKŮV A WIENŮV ZÁKON) -->
+  <script>
+    const WIEN_B_MK = 2.897771955e-3; // Wienova posunovací konstanta [m·K]
+    const T_SUN_K = 5778;             // Efektivní teplota Slunce [K]
+    const L_SUN_W = 3.828e26;         // Zářivý výkon Slunce [W]
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Převod povrchové teploty hvězdy T [K] na spektrální třídu (O, B, A, F, G, K, M) a RGB barvu hvězdy
+     */
+    function getStarSpectralAndColor(tempK) {
+      let specClass = 'M';
+      if (tempK >= 30000) specClass = 'O';
+      else if (tempK >= 10000) specClass = 'B';
+      else if (tempK >= 7500) specClass = 'A';
+      else if (tempK >= 6000) specClass = 'F';
+      else if (tempK >= 5200) specClass = 'G';
+      else if (tempK >= 3700) specClass = 'K';
+
+      let rgb = '#ff6b4a';
+      let colorName = 'Červená';
+      if (tempK >= 25000) { rgb = '#93c5fd'; colorName = 'Modrá'; }
+      else if (tempK >= 10000) { rgb = '#bfdbfe'; colorName = 'Modrobílá'; }
+      else if (tempK >= 7500) { rgb = '#f8fafc'; colorName = 'Bílá'; }
+      else if (tempK >= 6000) { rgb = '#fef9c3'; colorName = 'Žlutobílá'; }
+      else if (tempK >= 5000) { rgb = '#fde047'; colorName = 'Žlutá'; }
+      else if (tempK >= 3700) { rgb = '#fb923c'; colorName = 'Oranžová'; }
+
+      return { specClass, rgb, colorName };
+    }
+
+    /**
+     * Výpočet kompletní evoluční dráhy hvězdy na H-R diagramu pro zadanou počáteční hmotnost M [M_sun]
+     * a aktuální stav v progresu evoPct (0..100 %)
+     */
+    function computeStarEvolutionState(massSolar, evoPct) {
+      const m = Math.max(0.3, Math.min(30, massSolar));
+      const isMassive = m >= 8.0;
+
+      // Vlastnosti hvězdy na hlavní posloupnosti (MS)
+      const msLum = Math.pow(m, 3.5);
+      const msTemp = Math.min(40000, Math.max(2900, T_SUN_K * Math.pow(m, 0.54)));
+      const msRadius = Math.sqrt(msLum) * Math.pow(T_SUN_K / msTemp, 2);
+
+      // Délka života na hlavní posloupnosti tau ~ 10 mld. let * M^(-2,5)
+      const lifetimeYears = 1e10 * Math.pow(m, -2.5);
+      let lifetimeStr = '';
+      if (lifetimeYears >= 1e9) lifetimeStr = `${fmt(lifetimeYears / 1e9, 1)} mld. let`;
+      else if (lifetimeYears >= 1e6) lifetimeStr = `${fmt(lifetimeYears / 1e6, 1)} mil. let`;
+      else lifetimeStr = `${Math.round(lifetimeYears / 1000)} tis. let`;
+
+      // Klíčové uzly vývojové trajektorie (t ∈ [0..100])
+      const nodes = isMassive
+        ? [
+            { p: 0, temp: 3600, lum: msLum * 1.4, stage: 'Zrod z molekulárního mračna (protohvězda)', core: 'Gravitační smršťování mračna', remnant: m >= 20 ? 'Černá díra' : 'Neutronová hvězda', isRemnant: false, isExploding: false },
+            { p: 20, temp: msTemp, lum: msLum, stage: 'Hlavní posloupnost (spalování vodíku CNO cyklem)', core: 'Vodík H → Helium He (CNO cyklus)', remnant: m >= 20 ? 'Černá díra' : 'Neutronová hvězda', isRemnant: false, isExploding: false },
+            { p: 55, temp: msTemp * 0.92, lum: msLum * 1.35, stage: 'Konec hlavní posloupnosti (vyčerpání H v jádře)', core: 'Slupkové hoření vodíku kolem He jádra', remnant: m >= 20 ? 'Černá díra' : 'Neutronová hvězda', isRemnant: false, isExploding: false },
+            { p: 72, temp: 3800, lum: msLum * 3.5, stage: 'Rudý veleobr (expanze obálky)', core: 'Hoření helia He → Uhlík C / Kyslík O', remnant: m >= 20 ? 'Černá díra' : 'Neutronová hvězda', isRemnant: false, isExploding: false },
+            { p: 84, temp: 4200, lum: msLum * 4.5, stage: 'Veleobr – cibulovitá struktura (syntéza až po železo Fe)', core: 'Syntéza C, Ne, O, Si → Železné jádro Fe', remnant: m >= 20 ? 'Černá díra' : 'Neutronová hvězda', isRemnant: false, isExploding: false },
+            { p: 92, temp: 22000, lum: 5e5, stage: 'Exploze SUPERNOVY II. typu!', core: 'Kolaps železného jádra a rázová vlna', remnant: m >= 20 ? 'Černá díra' : 'Neutronová hvězda', isRemnant: false, isExploding: true },
+            { p: 100, temp: m >= 20 ? 12000 : 32000, lum: m >= 20 ? 1e-4 : 3e-3, stage: m >= 20 ? 'Konečný stav: ČERNÁ DÍRA (singularita + horizont)' : 'Konečný stav: NEUTRONOVÁ HVĚZDA (pulsar)', core: m >= 20 ? 'Gravitační kolaps pod Schwarzschildův poloměr' : 'Degenerovaný neutronový plyn (ρ ~ 10¹⁷ kg/m³)', remnant: m >= 20 ? 'Černá díra' : 'Neutronová hvězda', isRemnant: true, isExploding: false },
+          ]
+        : [
+            { p: 0, temp: 3400, lum: Math.max(0.2, msLum * 1.6), stage: 'Zrod z molekulárního mračna (protohvězda)', core: 'Gravitační smršťování a zahřívání jádra', remnant: 'Bílý trpaslík', isRemnant: false, isExploding: false },
+            { p: 20, temp: msTemp, lum: msLum, stage: 'Hlavní posloupnost (termojaderné hoření H → He)', core: 'Proton-protonový řetězec: 4 p → ⁴He', remnant: 'Bílý trpaslík', isRemnant: false, isExploding: false },
+            { p: 52, temp: msTemp * 0.95, lum: msLum * 1.5, stage: 'Podobr (rozpínání vnějších vrstev)', core: 'Hoření vodíku ve slupce kolem He jádra', remnant: 'Bílý trpaslík', isRemnant: false, isExploding: false },
+            { p: 68, temp: 3600, lum: Math.max(45, msLum * 180), stage: 'Rudý obr (obří expanze obálky)', core: 'Zapálení helia (3α reakce: 3 ⁴He → ¹²C)', remnant: 'Bílý trpaslík', isRemnant: false, isExploding: false },
+            { p: 80, temp: 4700, lum: Math.max(35, msLum * 70), stage: 'Horizontální větev / Asymptotický obr', core: 'Hoření He a H ve dvojité slupce kolem C/O jádra', remnant: 'Bílý trpaslík', isRemnant: false, isExploding: false },
+            { p: 90, temp: 28000, lum: Math.max(80, msLum * 120), stage: 'Odhazování obálky – PLANETÁRNÍ MLHOVINA', core: 'Obnažené žhavé uhlíko-kyslíkové jádro', remnant: 'Bílý trpaslík', isRemnant: false, isExploding: true },
+            { p: 100, temp: 16000, lum: 4e-3, stage: 'Konečný stav: BÍLÝ TRPASLÍK (postupné chladnutí)', core: 'Degenerovaný elektronový plyn (bez jaderných reakcí)', remnant: 'Bílý trpaslík', isRemnant: true, isExploding: false },
+          ];
+
+      // Interpolace log(T) a log(L) podél vývojových uzlů
+      const pClamped = Math.max(0, Math.min(100, evoPct));
+      let segIdx = 0;
+      for (let i = 0; i < nodes.length - 1; i++) {
+        if (pClamped >= nodes[i].p && pClamped <= nodes[i + 1].p) {
+          segIdx = i;
+          break;
+        }
+      }
+      const n1 = nodes[segIdx];
+      const n2 = nodes[segIdx + 1];
+      const frac = n2.p > n1.p ? (pClamped - n1.p) / (n2.p - n1.p) : 0;
+
+      const logT = Math.log10(n1.temp) + frac * (Math.log10(n2.temp) - Math.log10(n1.temp));
+      const logL = Math.log10(n1.lum) + frac * (Math.log10(n2.lum) - Math.log10(n1.lum));
+      const tempK = Math.pow(10, logT);
+      const lumSolar = Math.pow(10, logL);
+      const radiusSolar = Math.sqrt(lumSolar) * Math.pow(T_SUN_K / tempK, 2);
+
+      const lambdaMaxNm = (WIEN_B_MK / tempK) * 1e9;
+      const rsKm = 2.953 * m; // Schwarzschildův poloměr Rs = 2GM/c^2 [km]
+      const activeNode = frac < 0.5 ? n1 : n2;
+
+      return {
+        massSolar: m,
+        isMassive,
+        tempK,
+        lumSolar,
+        radiusSolar,
+        lambdaMaxNm,
+        lifetimeStr,
+        rsKm,
+        stageLabel: activeNode.stage,
+        coreProcess: activeNode.core,
+        remnantName: activeNode.remnant,
+        isRemnant: pClamped >= 96,
+        isExploding: activeNode.isExploding,
+        trackNodes: nodes,
+      };
+    }
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      labMode: 'evolution',  // 'evolution' (H-R diagram a vývoj) | 'radiation' (Záření a Wienův zákon)
+      massSolar: 1.0,        // počáteční hmotnost M [M_sun] (0,3..30)
+      evoProgress: 35,       // vývojová fáze [%] (0..100)
+      specFilter: null,      // 'O' | 'B' | 'A' | 'F' | 'G' | 'K' | 'M' | null
+
+      // Parametry v režimu spektrálního záření (Režim 2)
+      radTempK: 5800,
+      radRadiusSolar: 1.0,
+
+      // Animace evoluce hvězdy
+      isPlayingEvo: false,
+      pulsePhase: 0.0,
+
+      // Grafy
+      chartTab: 'planck',    // 'planck' | 'lifetimeMass'
+    };
+
+    const dom = {
+      hrCanvas: document.getElementById('hrCanvas'),
+      starChart: document.getElementById('starChart'),
+
+      btnModeEvolution: document.getElementById('btnModeEvolution'),
+      btnModeRadiation: document.getElementById('btnModeRadiation'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      specClassPill: document.getElementById('specClassPill'),
+      controlsEvolution: document.getElementById('controlsEvolution'),
+      sliderStarMass: document.getElementById('sliderStarMass'),
+      inputStarMass: document.getElementById('inputStarMass'),
+      sliderEvoProgress: document.getElementById('sliderEvoProgress'),
+      lblEvoPct: document.getElementById('lblEvoPct'),
+      btnPlayPauseEvo: document.getElementById('btnPlayPauseEvo'),
+      btnPlayPauseEvoText: document.getElementById('btnPlayPauseEvoText'),
+      btnResetEvo: document.getElementById('btnResetEvo'),
+      btnClearSpecFilter: document.getElementById('btnClearSpecFilter'),
+
+      controlsRadiation: document.getElementById('controlsRadiation'),
+      sliderSurfTemp: document.getElementById('sliderSurfTemp'),
+      inputSurfTemp: document.getElementById('inputSurfTemp'),
+      sliderStarRadius: document.getElementById('sliderStarRadius'),
+      inputStarRadius: document.getElementById('inputStarRadius'),
+
+      stageHeadlineBadge: document.getElementById('stageHeadlineBadge'),
+      remnantBadge: document.getElementById('remnantBadge'),
+
+      telTemp: document.getElementById('telTemp'),
+      telSpecClass: document.getElementById('telSpecClass'),
+      telLum: document.getElementById('telLum'),
+      telRadius: document.getElementById('telRadius'),
+      telLambdaMax: document.getElementById('telLambdaMax'),
+      telLifetime: document.getElementById('telLifetime'),
+      telRsKm: document.getElementById('telRsKm'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateStarCalculator();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      dom.btnModeEvolution.addEventListener('click', () => setLabMode('evolution'));
+      dom.btnModeRadiation.addEventListener('click', () => setLabMode('radiation'));
+
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Počáteční hmotnost M
+      bindSliderPair(dom.sliderStarMass, dom.inputStarMass, 0.3, 30, 1, (v) => {
+        state.massSolar = v;
+        highlightMassPreset(v);
+        refreshAll();
+      });
+
+      document.querySelectorAll('.mass-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.massSolar = parseFloat(btn.dataset.m);
+          dom.sliderStarMass.value = state.massSolar.toFixed(1);
+          dom.inputStarMass.value = state.massSolar.toFixed(1);
+          highlightMassPreset(state.massSolar);
+          refreshAll();
+        });
+      });
+
+      // Vývojová fáze hvězdy
+      dom.sliderEvoProgress.addEventListener('input', () => {
+        state.isPlayingEvo = false;
+        dom.btnPlayPauseEvoText.textContent = '▶ Spustit evoluci';
+        state.evoProgress = parseInt(dom.sliderEvoProgress.value, 10);
+        refreshAll();
+      });
+
+      document.querySelectorAll('.stage-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.isPlayingEvo = false;
+          dom.btnPlayPauseEvoText.textContent = '▶ Spustit evoluci';
+          state.evoProgress = parseInt(btn.dataset.stage, 10);
+          dom.sliderEvoProgress.value = state.evoProgress;
+          refreshAll();
+        });
+      });
+
+      dom.btnPlayPauseEvo.addEventListener('click', () => {
+        if (state.evoProgress >= 100) state.evoProgress = 0;
+        state.isPlayingEvo = !state.isPlayingEvo;
+        dom.btnPlayPauseEvoText.textContent = state.isPlayingEvo ? '⏸ Pozastavit' : '▶ Spustit evoluci';
+      });
+
+      dom.btnResetEvo.addEventListener('click', () => {
+        state.isPlayingEvo = false;
+        dom.btnPlayPauseEvoText.textContent = '▶ Spustit evoluci';
+        state.evoProgress = 0;
+        dom.sliderEvoProgress.value = 0;
+        refreshAll();
+      });
+
+      // Filtr spektroskopických tříd O..M
+      document.querySelectorAll('.spec-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sp = btn.dataset.spec;
+          state.specFilter = state.specFilter === sp ? null : sp;
+          highlightSpecFilterButtons();
+        });
+      });
+      dom.btnClearSpecFilter.addEventListener('click', () => {
+        state.specFilter = null;
+        highlightSpecFilterButtons();
+      });
+
+      // Ovládací prvky Režimu 2 (Záření hvězd a Wienův zákon)
+      bindSliderPair(dom.sliderSurfTemp, dom.inputSurfTemp, 2500, 35000, 0, (v) => {
+        state.radTempK = v;
+        refreshAll();
+      });
+      document.querySelectorAll('.temp-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.radTempK = parseFloat(btn.dataset.t);
+          dom.sliderSurfTemp.value = state.radTempK;
+          dom.inputSurfTemp.value = state.radTempK;
+          refreshAll();
+        });
+      });
+      bindSliderPair(dom.sliderStarRadius, dom.inputStarRadius, 0.01, 200, 1, (v) => {
+        state.radRadiusSolar = v;
+        refreshAll();
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setLabMode(mode) {
+      state.labMode = mode;
+      if (mode === 'evolution') {
+        dom.btnModeEvolution.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow-2xs';
+        dom.btnModeRadiation.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsEvolution.classList.remove('hidden');
+        dom.controlsRadiation.classList.add('hidden');
+      } else {
+        dom.btnModeRadiation.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-2xs';
+        dom.btnModeEvolution.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsRadiation.classList.remove('hidden');
+        dom.controlsEvolution.classList.add('hidden');
+      }
+      refreshAll();
+    }
+
+    function highlightMassPreset(mVal) {
+      document.querySelectorAll('.mass-preset-btn').forEach((btn) => {
+        const m = parseFloat(btn.dataset.m);
+        btn.className =
+          Math.abs(m - mVal) < 0.05
+            ? 'mass-preset-btn py-1 px-0.5 rounded-lg border-2 border-blue-600 bg-white font-extrabold text-blue-950 text-center'
+            : 'mass-preset-btn py-1 px-0.5 rounded-lg border border-blue-200 bg-white hover:bg-blue-100 font-bold text-slate-700 text-center';
+      });
+    }
+
+    function highlightSpecFilterButtons() {
+      document.querySelectorAll('.spec-filter-btn').forEach((btn) => {
+        const isSel = btn.dataset.spec === state.specFilter;
+        btn.style.outline = isSel ? '2.5px solid #0f172a' : 'none';
+      });
+    }
+
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      state.isPlayingEvo = false;
+      dom.btnPlayPauseEvoText.textContent = '▶ Spustit evoluci';
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 transition-all shadow-2xs';
+        state.massSolar = 1.0;
+        state.evoProgress = 35;
+        setLabMode('evolution');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs';
+        state.massSolar = 15.0;
+        state.evoProgress = 25;
+        setLabMode('evolution');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 transition-all shadow-2xs';
+        state.radTempK = 5800;
+        state.radRadiusSolar = 1.0;
+        setLabMode('radiation');
+      }
+
+      dom.sliderStarMass.value = state.massSolar.toFixed(1);
+      dom.inputStarMass.value = state.massSolar.toFixed(1);
+      highlightMassPreset(state.massSolar);
+      dom.sliderEvoProgress.value = state.evoProgress;
+      dom.sliderSurfTemp.value = state.radTempK;
+      dom.inputSurfTemp.value = state.radTempK;
+      dom.sliderStarRadius.value = state.radRadiusSolar.toFixed(1);
+      dom.inputStarRadius.value = state.radRadiusSolar.toFixed(1);
+
+      refreshAll();
+    }
+
+    function getActiveStarSnapshot() {
+      if (state.labMode === 'evolution') {
+        return computeStarEvolutionState(state.massSolar, state.evoProgress);
+      } else {
+        const tempK = state.radTempK;
+        const radiusSolar = state.radRadiusSolar;
+        const lumSolar = radiusSolar * radiusSolar * Math.pow(tempK / T_SUN_K, 4);
+        const lambdaMaxNm = (WIEN_B_MK / tempK) * 1e9;
+        const rsKm = 2.953 * state.massSolar;
+        return {
+          massSolar: state.massSolar,
+          isMassive: false,
+          tempK,
+          lumSolar,
+          radiusSolar,
+          lambdaMaxNm,
+          lifetimeStr: '—',
+          rsKm,
+          stageLabel: `Spektrální analýza hvězdy (T = ${Math.round(tempK).toLocaleString('cs-CZ')} K, R = ${fmt(radiusSolar, 2)} R☉)`,
+          coreProcess: 'Tepelné záření fotosféry (Wienův a Stefanův-Boltzmannův zákon)',
+          remnantName: '—',
+          isRemnant: false,
+          isExploding: false,
+          trackNodes: null,
+        };
+      }
+    }
+
+    function refreshAll() {
+      const snap = getActiveStarSnapshot();
+      const spec = getStarSpectralAndColor(snap.tempK);
+
+      dom.lblEvoPct.textContent = Math.round(state.evoProgress);
+      dom.specClassPill.textContent = `Třída ${spec.specClass} (${spec.colorName})`;
+      dom.stageHeadlineBadge.textContent = snap.stageLabel;
+      dom.remnantBadge.textContent = state.labMode === 'evolution' ? `Konečné stadium: ${snap.remnantName}` : `λ_max = ${fmt(snap.lambdaMaxNm, 1)} nm`;
+
+      // Telemetrie pod plátnem
+      dom.telTemp.textContent = Math.round(snap.tempK).toLocaleString('cs-CZ');
+      dom.telSpecClass.textContent = `Třída ${spec.specClass} (${spec.colorName})`;
+
+      if (snap.lumSolar >= 1000) {
+        dom.telLum.textContent = Math.round(snap.lumSolar).toLocaleString('cs-CZ');
+      } else if (snap.lumSolar >= 0.01) {
+        dom.telLum.textContent = fmt(snap.lumSolar, 2);
+      } else {
+        dom.telLum.textContent = fmt(snap.lumSolar, 4);
+      }
+
+      dom.telRadius.textContent = snap.radiusSolar >= 10 ? fmt(snap.radiusSolar, 1) : fmt(snap.radiusSolar, 2);
+      dom.telLambdaMax.textContent = fmt(snap.lambdaMaxNm, 1);
+      dom.telLifetime.textContent = snap.lifetimeStr;
+      dom.telRsKm.textContent = fmt(snap.rsKm, 2);
+
+      // Zvýraznění tlačítek vývojových fází
+      document.querySelectorAll('.stage-btn').forEach((btn) => {
+        const sVal = parseInt(btn.dataset.stage, 10);
+        const isNear = Math.abs(sVal - state.evoProgress) <= 7;
+        btn.className = isNear
+          ? 'stage-btn py-1 px-1 rounded-lg border-2 border-amber-600 bg-amber-100 font-bold text-amber-950 text-center'
+          : 'stage-btn py-1 px-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-semibold text-slate-700 text-center';
+      });
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka (plynulá evoluce hvězdy po H-R diagramu a pulsování koróny)
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      state.pulsePhase += dt * 3.0;
+
+      if (state.isPlayingEvo && state.labMode === 'evolution') {
+        state.evoProgress += dt * 8.5;
+        if (state.evoProgress >= 100) {
+          state.evoProgress = 100;
+          state.isPlayingEvo = false;
+          dom.btnPlayPauseEvoText.textContent = '▶ Spustit evoluci';
+        }
+        dom.sliderEvoProgress.value = Math.round(state.evoProgress);
+        refreshAll();
+      }
+
+      renderHrAndStarCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ INTERAKTIVNÍHO H-R DIAGRAMU (VLEVO) A VIZUALIZACE HVĚZDY S JÁDREM (VPRAVO)
+     */
+    function renderHrAndStarCanvas() {
+      const canvas = dom.hrCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      // Hluboké astronomické pozadí
+      ctx.fillStyle = '#060913';
+      ctx.fillRect(0, 0, width, height);
+
+      const rightPanelW = Math.min(255, Math.max(205, width * 0.30));
+      const hrLeft = 58;
+      const hrRight = width - rightPanelW - 18;
+      const hrTop = 42;
+      const hrBot = height - 46;
+      const hrW = hrRight - hrLeft;
+      const hrH = hrBot - hrTop;
+
+      const snap = getActiveStarSnapshot();
+
+      // Logaritmické mapování souřadnic H-R diagramu:
+      // Vodorovná osa T: zleva doprava obráceně od 40 000 K do 2 500 K
+      const logTMax = Math.log10(42000);
+      const logTMin = Math.log10(2400);
+      const tempToX = (t) => {
+        const clampedT = Math.max(2400, Math.min(42000, t));
+        const u = (logTMax - Math.log10(clampedT)) / (logTMax - logTMin);
+        return hrLeft + u * hrW;
+      };
+
+      // Svislá osa L / L_sun: log10(L) od -4 do +6
+      const lumToY = (l) => {
+        const clampedL = Math.max(1e-4, Math.min(1e6, l));
+        const u = (Math.log10(clampedL) - (-4)) / (6 - (-4));
+        return hrBot - u * hrH;
+      };
+
+      // 1. Mřížka a osy H-R diagramu
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      for (let exp = -4; exp <= 6; exp += 2) {
+        const y = lumToY(Math.pow(10, exp));
+        ctx.beginPath();
+        ctx.moveTo(hrLeft, y);
+        ctx.lineTo(hrRight, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 9.5px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`10^${exp}`, hrLeft - 6, y + 3);
+      }
+
+      // Spektroskopické třídy O, B, A, F, G, K, M nahoře nad H-R diagramem
+      const specClasses = [
+        { cls: 'O', t: 34000, col: '#93c5fd' },
+        { cls: 'B', t: 18000, col: '#bfdbfe' },
+        { cls: 'A', t: 8800, col: '#f8fafc' },
+        { cls: 'F', t: 6700, col: '#fef9c3' },
+        { cls: 'G', t: 5600, col: '#fde047' },
+        { cls: 'K', t: 4400, col: '#fb923c' },
+        { cls: 'M', t: 3100, col: '#f87171' },
+      ];
+      specClasses.forEach((sc) => {
+        const sx = tempToX(sc.t);
+        const isFiltered = state.specFilter === sc.cls;
+        if (isFiltered) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.12)';
+          ctx.fillRect(sx - 18, hrTop, 36, hrH);
+        }
+        drawTag(ctx, sx, hrTop - 14, sc.cls, isFiltered ? '#78350f' : '#1e293b', sc.col);
+      });
+
+      // Popisky teploty dole pod H-R diagramem
+      [30000, 15000, 8000, 5800, 4000, 2800].forEach((tTick) => {
+        const tx = tempToX(tTick);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 9px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${tTick / 1000}k K`, tx, hrBot + 14);
+      });
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 10px Inter, sans-serif';
+      ctx.fillText('Povrchová teplota T [K] (horké vlevo → chladné vpravo)', hrLeft + hrW * 0.5, hrBot + 31);
+
+      // 2. Linie konstantních poloměrů hvězd (0,01 R_sun, 1 R_sun, 10 R_sun, 100 R_sun)
+      [0.01, 1, 10, 100].forEach((rSol) => {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        let started = false;
+        for (let t = 40000; t >= 2500; t -= 1500) {
+          const lum = rSol * rSol * Math.pow(t / T_SUN_K, 4);
+          if (lum >= 1e-4 && lum <= 1e6) {
+            const px = tempToX(t);
+            const py = lumToY(lum);
+            if (!started) { ctx.moveTo(px, py); started = true; }
+            else ctx.lineTo(px, py);
+          }
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      // 3. Oblasti H-R diagramu: Hlavní posloupnost, Obři, Veleobři, Bílí trpaslíci
+      // Pás hlavní posloupnosti
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.lineWidth = 18;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      [0.35, 0.6, 1.0, 1.8, 3.5, 8.0, 20.0].forEach((mPt, idx) => {
+        const lMs = Math.pow(mPt, 3.5);
+        const tMs = Math.min(40000, Math.max(2900, T_SUN_K * Math.pow(mPt, 0.54)));
+        const px = tempToX(tMs);
+        const py = lumToY(lMs);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      drawTag(ctx, tempToX(9500), lumToY(25), 'HLAVNÍ POSLOUPNOST', 'rgba(15,23,42,0.8)', '#7dd3fc');
+      drawTag(ctx, tempToX(4200), lumToY(150), 'OBŘI', 'rgba(15,23,42,0.8)', '#fdba74');
+      drawTag(ctx, tempToX(5500), lumToY(6e4), 'VELEOBŘI', 'rgba(15,23,42,0.8)', '#fca5a5');
+      drawTag(ctx, tempToX(16000), lumToY(4e-3), 'BÍLÍ TRPASLÍCI', 'rgba(15,23,42,0.8)', '#e2e8f0');
+
+      // 4. Zvýrazněná vývojová trajektorie aktuální hvězdy v H-R diagramu
+      if (snap.trackNodes) {
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        snap.trackNodes.forEach((nd, idx) => {
+          const px = tempToX(nd.temp);
+          const py = lumToY(nd.lum);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+
+      // 5. Aktuální poloha hvězdy na H-R diagramu
+      const starX = tempToX(snap.tempK);
+      const starY = lumToY(snap.lumSolar);
+      const starSpec = getStarSpectralAndColor(snap.tempK);
+
+      ctx.fillStyle = starSpec.rgb;
+      ctx.shadowColor = starSpec.rgb;
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(starX, starY, 7.5 + Math.sin(state.pulsePhase) * 1.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.restore();
+
+      // 6. PRAVÝ PANEL: Vizualizace samotné hvězdy, vnitřní jaderné reakce a konečného stadia
+      drawStarStructurePanel(ctx, width - rightPanelW, 0, rightPanelW, height, snap, starSpec);
+    }
+
+    function drawStarStructurePanel(ctx, x, y, w, h, snap, starSpec) {
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+
+      const cx = x + w * 0.5;
+      const cy = h * 0.38;
+
+      drawTag(ctx, cx, 22, `HVĚZDA ${fmt(snap.massSolar, 1)} M☉`, '#1e293b', '#fde047');
+
+      // Vizuální poloměr hvězdy na panelu (logaritmicky škálovaný od bílého trpaslíka po veleobra)
+      let visualR = 34;
+      if (snap.isRemnant && snap.massSolar >= 20) {
+        visualR = 16; // Černá díra s akrečním diskem
+      } else if (snap.isRemnant) {
+        visualR = 13; // Bílý trpaslík nebo neutronová hvězda
+      } else {
+        const logR = Math.log10(Math.max(0.01, snap.radiusSolar));
+        visualR = Math.max(16, Math.min(72, 34 + logR * 18));
+      }
+
+      // Speciální vykreslení Černé díry vs. Exploze supernovy/mlhoviny vs. Hvězdy
+      if (snap.isRemnant && snap.massSolar >= 20) {
+        // Akreční disk a horizont událostí černé díry
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 48, 12, -0.25, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#000000';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        if (snap.isExploding) {
+          // Expandující obálka planetární mlhoviny nebo supernovy
+          const shellR = visualR + 24 + Math.sin(state.pulsePhase) * 5;
+          ctx.strokeStyle = snap.isMassive ? 'rgba(244, 63, 94, 0.65)' : 'rgba(56, 189, 248, 0.65)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(cx, cy, shellR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Fotosféra hvězdy s reálnou teplotní barvou
+        ctx.fillStyle = starSpec.rgb;
+        ctx.shadowColor = starSpec.rgb;
+        ctx.shadowBlur = 24;
+        ctx.beginPath();
+        ctx.arc(cx, cy, visualR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Aktivní termojaderné jádro uvnitř hvězdy
+        if (!snap.isRemnant) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.max(5, visualR * 0.28), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Informační karty pod hvězdou (Jaderná reakce v jádře + Konečný pozůstatek)
+      const infoTop = h * 0.64;
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(x + 12, infoTop, w - 24, 62, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '800 9px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('JADERNÉ PROCESY V JÁDŘE:', cx, infoTop + 16);
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const coreWords = snap.coreProcess.split('(')[0].trim();
+      ctx.fillText(coreWords.slice(0, 28), cx, infoTop + 34);
+      if (coreWords.length > 28) {
+        ctx.fillText(coreWords.slice(28, 56), cx, infoTop + 49);
+      }
+
+      drawTag(ctx, cx, h - 24, `Konec: ${snap.remnantName}`, '#1e1b4b', '#a5b4fc');
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.starChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const snap = getActiveStarSnapshot();
+
+      if (state.chartTab === 'planck') {
+        dom.chartMainTitle.textContent =
+          'Záložka 1: Planckova křivka vyzařování absolutně černého tělesa I(λ) a Wienův posunovací zákon';
+        dom.chartMainSubtitle.textContent =
+          `Normovaná spektrální intenzita záření pro T = ${Math.round(snap.tempK).toLocaleString('cs-CZ')} K (maximum λ_max = ${fmt(snap.lambdaMaxNm, 1)} nm)`;
+
+        // Normovaný Planckův zákon B(lambda, T) / B_max na rozmezí 100..2000 nm
+        const T = Math.max(2000, snap.tempK);
+        const c2 = 1.438776877e7; // h*c / k_B v jednotkách [nm * K]
+        const lamMax = WIEN_B_MK * 1e9 / T;
+        const peakRaw = 1 / (Math.pow(lamMax, 5) * (Math.exp(c2 / (lamMax * T)) - 1));
+
+        const pts = [];
+        for (let wl = 100; wl <= 2000; wl += 25) {
+          const expo = Math.min(80, c2 / (wl * T));
+          const raw = 1 / (Math.pow(wl, 5) * (Math.exp(expo) - 1));
+          const normPct = Math.min(100, (raw / peakRaw) * 100);
+          pts.push({ x: wl, y: Number(normPct.toFixed(1)) });
+        }
+
+        const specCol = getStarSpectralAndColor(T).rgb;
+        const datasets = [
+          {
+            label: `Spektrum hvězdy (T = ${Math.round(T).toLocaleString('cs-CZ')} K, λ_max = ${fmt(lamMax, 0)} nm)`,
+            data: pts,
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.14)',
+            borderWidth: 2.8,
+            pointRadius: 0,
+            fill: true,
+          },
+          {
+            label: 'Viditelné světlo (380–750 nm)',
+            data: [
+              { x: 380, y: 100 },
+              { x: 750, y: 100 },
+            ],
+            borderColor: '#10b981',
+            borderWidth: 2,
+            borderDash: [5, 4],
+            pointRadius: 3,
+          },
+        ];
+
+        if (lamMax >= 100 && lamMax <= 2000) {
+          datasets.unshift({
+            label: `Wienovo maximum λ_max = ${fmt(lamMax, 1)} nm`,
+            data: [{ x: Math.round(lamMax), y: 100 }],
+            borderColor: '#0f172a',
+            backgroundColor: specCol,
+            pointRadius: 7,
+            showLine: false,
+          });
+        }
+
+        chartInstance.config.type = 'line';
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 100,
+            max: 2000,
+            title: { display: true, text: 'Vlnová délka λ [nm] (viditelné spektrum: 380–750 nm)', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 200, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 108,
+            title: { display: true, text: 'Normovaná intenzita vyzařování [%]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+        chartInstance.data.datasets = datasets;
+        chartInstance.update();
+      } else {
+        // Záložka 2: Porovnání délky života hvězdy na hlavní posloupnosti tau(M) [mld. let]
+        dom.chartMainTitle.textContent = 'Záložka 2: Porovnání délky života hvězdy na hlavní posloupnosti τ ~ M⁻²·⁵ [mld. let]';
+        dom.chartMainSubtitle.textContent =
+          'Hmotné hvězdy spalují své jaderné palivo mnohonásobně rychleji než Slunce a žijí jen miliony let';
+
+        const masses = [0.5, 1.0, 2.0, 5.0, 15.0];
+        const lifetimesGyr = masses.map((m) => Number((10 * Math.pow(m, -2.5)).toFixed(3)));
+
+        chartInstance.config.type = 'bar';
+        chartInstance.data.labels = masses.map((m) => `M = ${fmt(m, 1)} M☉`);
+        chartInstance.options.scales = {
+          x: {
+            type: 'category',
+            ticks: { font: { size: 10.5, weight: '700' } },
+            grid: { display: false },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            title: { display: true, text: 'Délka života na hlavní posloupnosti τ [mld. let]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Délka života τ [mld. let]',
+            data: lifetimesGyr,
+            backgroundColor: ['#f43f5e', '#f59e0b', '#38bdf8', '#2563eb', '#4f46e5'],
+            borderRadius: 8,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. ASTROFYZIKÁLNÍ KALKULAČKA (KaTeX) A BADATELSKÝ ÚKOL ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      document.getElementById('btnSyncCalc').addEventListener('click', () => {
+        const snap = getActiveStarSnapshot();
+        document.getElementById('calcT').value = Math.round(snap.tempK);
+        document.getElementById('calcR').value = snap.radiusSolar.toFixed(2);
+        document.getElementById('calcM').value = snap.massSolar.toFixed(1);
+        updateStarCalculator();
+      });
+
+      ['calcT', 'calcR', 'calcM'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateStarCalculator);
+      });
+
+      document.getElementById('btnApplyCalcToSim').addEventListener('click', () => {
+        const tVal = Math.max(2500, Math.min(35000, Math.round(parseFloat(document.getElementById('calcT').value) || 5800)));
+        const rVal = Math.max(0.01, Math.min(200, Number((parseFloat(document.getElementById('calcR').value) || 1.0).toFixed(2))));
+        const mVal = Math.max(0.3, Math.min(30, Number((parseFloat(document.getElementById('calcM').value) || 1.0).toFixed(1))));
+
+        state.radTempK = tVal;
+        state.radRadiusSolar = rVal;
+        state.massSolar = mVal;
+
+        dom.sliderSurfTemp.value = tVal;
+        dom.inputSurfTemp.value = tVal;
+        dom.sliderStarRadius.value = Math.min(100, rVal);
+        dom.inputStarRadius.value = rVal;
+        dom.sliderStarMass.value = mVal.toFixed(1);
+        dom.inputStarMass.value = mVal.toFixed(1);
+
+        setLabMode('radiation');
+        refreshAll();
+        dom.hrCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateStarCalculator() {
+      const tVal = Math.max(500, parseFloat(document.getElementById('calcT').value) || 5800);
+      const rSol = Math.max(0.001, parseFloat(document.getElementById('calcR').value) || 1.0);
+      const mSol = Math.max(0.1, parseFloat(document.getElementById('calcM').value) || 1.0);
+
+      const lamMaxNm = (WIEN_B_MK / tVal) * 1e9;
+      const lumRatio = rSol * rSol * Math.pow(tVal / T_SUN_K, 4);
+      const rsKm = 2.953 * mSol;
+
+      const out = document.getElementById('calcStarOutput');
+      out.innerHTML = `
+        <div>• Wienův zákon: $\\lambda_{\\max} = \\dfrac{2{,}898\\cdot 10^{-3}}{${Math.round(tVal)}} = \\mathbf{${fmt(lamMaxNm, 1)}\\text{ nm}}$, &nbsp; $R_s = \\mathbf{${fmt(rsKm, 2)}\\text{ km}}$</div>
+        <div>• Stefanův-Boltzmannův zákon: $\\dfrac{L}{L_\\odot} = \\left(\\dfrac{R}{R_\\odot}\\right)^2 \\left(\\dfrac{T}{T_\\odot}\\right)^4 = \\mathbf{${lumRatio >= 100 ? Math.round(lumRatio).toLocaleString('cs-CZ') : fmt(lumRatio, 3)}\\,L_\\odot}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const wlUser = parseFloat(document.getElementById('ansWienNm').value.replace(',', '.'));
+        const end1 = document.getElementById('ansEnd1M').value;
+        const end15 = document.getElementById('ansEnd15M').value;
+
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(wlUser) || !end1 || !end15) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím vlnovou délku λ_max v nm a vyber konečné stadium pro hvězdu 1 M☉ i 15 M☉.';
+          return;
+        }
+
+        const okWl = Math.abs(wlUser - 500) <= 5;
+        const ok1 = end1 === 'wd';
+        const ok15 = end15 === 'ns_bh';
+
+        if (okWl && ok1 && ok15) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Hvězda o teplotě 5 800 K má maximum vyzařování při λ_max ≈ 500 nm. Hvězda o hmotnosti 1 M☉ skončí jako bílý trpaslík, zatímco hmotná hvězda 15 M☉ exploduje jako supernova a zanechá neutronovou hvězdu nebo černou díru!';
+          applyMission(3);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus odpovědi ještě překontrolovat (klikni na „Odkrýt postup“): λ_max = 2,898·10⁻³ / 5 800 ≈ 500 nm, 1 M☉ → bílý trpaslík, 15 M☉ → neutronová hvězda / černá díra.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Záchrana potopeného vraku pomocí vztlakových vaků (Archimédův zákon a hustota)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX pro matematickou sazbu vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Jemné stylování posuvníků pro plynulé ovládání na desktopu i dotykové tabuli */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA A MOTIVAČNÍ PŘÍBĚH -->
+  <header class="bg-gradient-to-r from-slate-950 via-sky-950 to-teal-950 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Název a odznak -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center shrink-0 text-cyan-300 shadow-inner">
+            <!-- SVG ikona vztlakového vaku a lodního zvonu -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-3.5 0-6 2.5-6 6 0 2.2 1.8 4 6 4s6-1.8 6-4c0-3.5-2.5-6-6-6z" class="text-amber-400" stroke="currentColor" />
+              <path stroke-linecap="round" d="M9 13l1.5 3M15 13l-1.5 3" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 16h5l1.5 4H8l1.5-4z" class="text-cyan-300" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+                Mechanika tekutin a plynů • Experiment #2
+              </span>
+              <span class="text-xs text-slate-300">Archimédův zákon • Hustota látek • Vztlaková síla (g = 9,81 m/s²)</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+              Záchrana potopeného vraku – Archimédův zákon a hustota
+            </h1>
+            <p class="text-xs sm:text-sm text-cyan-200/90 font-medium">Vyzvednutí potopeného litinového lodního zvonu ze dna přehrady pomocí vztlakových vaků</p>
+          </div>
+        </div>
+
+        <!-- Tlačítko rychlého skoku na teoretický box -->
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="#theoryAndCalcSection"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Vzorce a kalkulačka ↓</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Přepínač 3 badatelských misí -->
+      <div class="mt-3.5 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-300 mr-1">Badatelské mise:</span>
+        <button type="button" data-mission="m1"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow">
+          Mise 1: Odlepení litinového zvonu ode dna
+        </button>
+        <button type="button" data-mission="m2"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Mise 2: Bezpečný výstup vs. nekontrolovaný výstřel
+        </button>
+        <button type="button" data-mission="m3"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Mise 3: Sladká přehrada vs. Mrtvé moře
+        </button>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="mt-3 bg-slate-900/75 border border-cyan-500/25 rounded-xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span id="missionTag" class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold shrink-0">
+            ZÁCHRANNÁ MISE
+          </span>
+          <p id="missionStoryText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Techničtí potápěči potřebují ze dna přehrady (hloubka <strong>20 m</strong>) vyzvednout potopený litinový lodní zvon o hmotnosti <strong>720 kg</strong> (hustota litiny <strong>7 200 kg/m³</strong>). K břemenu připevní nafukovací vztlakové vaky, do kterých vhánějí stlačený vzduch. Když vaků nafouknou málo, zvon se neodlepí ode dna; když příliš mnoho, vystřelí k hladině nebezpečnou rychlostí!
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0 text-xs font-mono bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-700">
+          <span class="text-slate-400">Hloubka dna:</span>
+          <span class="text-cyan-300 font-bold">20,0 m</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">Limit zrychlení:</span>
+          <span class="text-amber-300 font-bold">a<sub>max</sub> = 1,5 m/s²</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- 2. HLAVNÍ INTERAKTIVNÍ SIMULACE (2/3 Canvas vlevo + 1/3 Ovládací panel vpravo) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ ČÁST (8 sloupců = 2/3 šířky): PLÁTNO S PRŮŘEZEM VODNÍ NÁDRŽÍ + OVLÁDÁNÍ -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta plátna s legendou vektorů sil a přepínači -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-rose-700">
+                <span class="w-3.5 h-1 rounded bg-rose-600 inline-block"></span> F<sub>G</sub> (tíhová síla)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-sky-700">
+                <span class="w-3.5 h-1 rounded bg-sky-600 inline-block"></span> F<sub>vz</sub> (vztlaková síla)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                <span class="w-3.5 h-1 rounded bg-emerald-600 inline-block"></span> F<sub>výsl</sub> / F<sub>N</sub> (výslednice / dno)
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowVectors" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4" />
+                <span>Zobrazit vektory sil</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowBubbles" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4" />
+                <span>Vzduchové bublinky</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas -->
+          <div class="canvas-container bg-sky-950">
+            <canvas id="tankCanvas" class="block w-full h-[430px] sm:h-[490px] lg:h-[520px]"></canvas>
+
+            <!-- Plovoucí stavový štítek fyzikálního režimu -->
+            <div id="statePillBanner"
+              class="absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-slate-900/90 border-slate-600 text-slate-100">
+              <span id="stateDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span id="statePillText">LEŽÍ NA DNĚ (Fvz,max &lt; FG)</span>
+            </div>
+
+            <!-- Varovný banner při nebezpečně rychlém výstupu (a > 1,5 m/s²) -->
+            <div id="rapidAscentBanner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-lg rounded-2xl shadow-2xl border-2 border-rose-500 bg-rose-950/95 text-rose-100 px-4 py-3 backdrop-blur-md z-10">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-extrabold text-lg animate-pulse">
+                  ⚠
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h3 class="font-extrabold text-xs sm:text-sm uppercase tracking-wide text-rose-200">
+                    NEBEZPEČNĚ RYCHLÝ VÝSTUP! (a &gt; 1,5 m/s²)
+                  </h3>
+                  <p id="rapidAscentText" class="text-xs mt-0.5 leading-snug text-rose-100">
+                    Vztlakové vaky jsou přefouknuté! Břemeno stoupá zrychlením nad 1,5 m/s² a hrozí poškození záchranné lodě na hladině.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ovládací tlačítka pod plátnem -->
+          <div class="p-3 sm:px-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnStartResume" type="button"
+                class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-1.5">
+                <span id="btnStartResumeText">▶ Spustit / Pokračovat</span>
+              </button>
+
+              <button id="btnPause" type="button" disabled
+                class="px-3.5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold text-sm transition-all">
+                ⏸ Pozastavit
+              </button>
+
+              <button id="btnResetBottom" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs sm:text-sm transition-all">
+                ⚓ Reset na dno (20 m)
+              </button>
+
+              <button id="btnPlaceMidWater" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 border border-sky-400/40 text-sky-200 font-semibold text-xs sm:text-sm transition-all"
+                title="Umístí břemeno doprostřed vodního sloupce (h = 10 m) pro ověření klesání, vznášení nebo stoupání">
+                🌊 Umístit do hloubky 10 m
+              </button>
+            </div>
+
+            <!-- Časový ukazatel -->
+            <div class="text-xs font-mono text-slate-300 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+              Čas t = <strong id="telSimTime" class="text-white">0,0</strong> s
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (CHART.JS) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Analýza sil F<sub>vz</sub>(V<sub>vak</sub>) a F<sub>G</sub>
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Průsečík modré přímky F<sub>vz,max</sub> s červenou tíhovou silou F<sub>G</sub> určuje kritický objem vaků V<sub>vak,min</sub> pro odlepení ode dna
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center shrink-0">
+              <button type="button" data-chart="forceAnalysis" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm">
+                Analýza sil F<sub>vz</sub>(V<sub>vak</sub>) a F<sub>G</sub>
+              </button>
+              <button type="button" data-chart="timeSeries" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">
+                Průběh výstupu h(t) a v(t)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="archimedesChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRAVÁ ČÁST (4 sloupce = 1/3 šířky): OVLÁDACÍ POSUVNÍKY A ŽIVÁ TELEMETRIE -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <svg class="w-5 h-5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span>Parametry kapaliny, vraku a vaků</span>
+            </h2>
+            <span class="text-xs font-mono font-semibold text-slate-500">g = 9,81 m/s²</span>
+          </div>
+
+          <!-- 1. Hustota kapaliny rho_k (700–1400 kg/m³) + předvolby -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="selectLiquid" class="font-semibold text-slate-700">Kapalina a hustota &rho;<sub>k</sub></label>
+              <span class="font-mono text-xs font-bold text-sky-800"><span id="lblRhoK">1 000</span> kg/m³</span>
+            </div>
+
+            <select id="selectLiquid"
+              class="w-full px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-sky-500">
+              <option value="1000" selected>Sladká voda (1 000 kg/m³)</option>
+              <option value="1025">Mořská voda (1 025 kg/m³)</option>
+              <option value="1240">Mrtvé moře (1 240 kg/m³)</option>
+              <option value="850">Nafta / olej (850 kg/m³)</option>
+              <option value="custom">Vlastní hustota kapaliny</option>
+            </select>
+
+            <div class="flex items-center gap-2">
+              <input id="sliderRhoK" type="range" min="700" max="1400" step="5" value="1000" class="flex-1" />
+              <input id="inputRhoK" type="number" min="700" max="1400" step="5" value="1000"
+                class="w-22 px-2 py-0.5 text-right font-mono text-xs font-bold border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <!-- 2. Materiál a hustota břemene rho_t (500–9000 kg/m³) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="selectMaterial" class="font-semibold text-slate-700">Materiál břemene &rho;<sub>t</sub></label>
+              <span class="font-mono text-xs font-bold text-slate-800"><span id="lblRhoT">7 200</span> kg/m³</span>
+            </div>
+
+            <select id="selectMaterial"
+              class="w-full px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-sky-500">
+              <option value="7200" selected>Litina – lodní zvon (7 200 kg/m³)</option>
+              <option value="2500">Beton / žula (2 500 kg/m³)</option>
+              <option value="2700">Hliník – díl trupu (2 700 kg/m³)</option>
+              <option value="800">Dubové dřevo – trám (800 kg/m³)</option>
+              <option value="custom">Vlastní hustota tělesa</option>
+            </select>
+
+            <div class="flex items-center gap-2">
+              <input id="sliderRhoT" type="range" min="500" max="9000" step="20" value="7200" class="flex-1" />
+              <input id="inputRhoT" type="number" min="500" max="9000" step="20" value="7200"
+                class="w-22 px-2 py-0.5 text-right font-mono text-xs font-bold border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <!-- 3. Hmotnost břemene m_t (100–2000 kg, výchozí 720 kg) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderMass" class="font-semibold text-slate-700">Hmotnost břemene m<sub>t</sub></label>
+              <div class="flex items-center gap-1">
+                <input id="inputMass" type="number" min="100" max="2000" step="10" value="720"
+                  class="w-22 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-5">kg</span>
+              </div>
+            </div>
+            <input id="sliderMass" type="range" min="100" max="2000" step="10" value="720" class="w-full" />
+          </div>
+
+          <!-- 4. Objem nafouknutých vztlakových vaků V_vak (0,00–1,50 m³, krok 0,01 m³) -->
+          <div class="space-y-1 bg-amber-50/80 border border-amber-200 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderVbag" class="font-bold text-amber-950">Objem vztlakových vaků V<sub>vak</sub></label>
+              <div class="flex items-center gap-1">
+                <input id="inputVbag" type="number" min="0" max="1.50" step="0.01" value="0.20"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-amber-300 bg-white rounded-lg" />
+                <span class="text-xs text-slate-600 w-6">m³</span>
+              </div>
+            </div>
+            <input id="sliderVbag" type="range" min="0" max="1.50" step="0.01" value="0.20" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-amber-900">
+              <span>V litrech: <strong id="lblVbagLiters">200</strong> l</span>
+              <span>Min. pro odlepení: <strong id="lblVbagMin" class="text-sky-800">0,62 m³</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PŘEHLEDNÉ TELEMETRICKÉ KARTY V PRAVÉM PANELU -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Živá fyzikální telemetrie</h3>
+            <span id="telemetryStateBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">
+              Leží na dně
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-slate-500 block font-sans text-[11px]">Hloubka h</span>
+              <strong class="text-sm text-slate-900" id="cardH">20,00 m</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-slate-500 block font-sans text-[11px]">Objem tělesa V<sub>t</sub></span>
+              <strong class="text-sm text-slate-900" id="cardVt">0,100 m³</strong>
+              <span class="block text-[10px] text-slate-500">(<span id="cardVtL">100</span> l)</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200">
+              <span class="text-sky-800 block font-sans text-[11px]">Ponořený objem V<sub>pon</sub></span>
+              <strong class="text-sm text-sky-950" id="cardVpon">0,300 m³</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-slate-500 block font-sans text-[11px]">Prům. hustota &rho;<sub>prům</sub></span>
+              <strong class="text-sm text-slate-900" id="cardRhoAvg">2 400 kg/m³</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200">
+              <span class="text-rose-800 block font-sans text-[11px]">Tíhová síla F<sub>G</sub></span>
+              <strong class="text-sm text-rose-900" id="cardFg">7 063 N</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200">
+              <span class="text-sky-800 block font-sans text-[11px]">Vztlaková síla F<sub>vz</sub></span>
+              <strong class="text-sm text-sky-900" id="cardFvz">2 943 N</strong>
+            </div>
+            <div class="col-span-2 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between">
+              <span class="text-emerald-900 font-sans font-bold text-xs" id="cardFnetLabel">Reakce dna F<sub>N</sub> (F<sub>G</sub> &minus; F<sub>vz</sub>):</span>
+              <strong class="text-sm text-emerald-950" id="cardFnet">4 120 N</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 4. TEORETICKÝ PŘEHLED A DVOUREŽIMOVÁ KALKULAČKA (s KaTeX vzorci a přenosem do simulace) -->
+    <section id="theoryAndCalcSection" class="space-y-5">
+      <!-- Stručný teoretický box se vzorci v KaTeX -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2.5 mb-3.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+          <span>Teoretický přehled – Archimédův zákon, průměrná hustota a záchranné vaky (g = 9,81 m/s²)</span>
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm text-slate-700">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1.5">
+            <div class="font-bold text-sky-900">1. Tíhová a vztlaková síla</div>
+            <p class="text-xs text-slate-600">Těleso nadlehčuje vztlaková síla rovná tíze kapaliny vytlačené ponořeným objemem $V_{\text{pon}}$:</p>
+            <div class="text-xs space-y-1 text-slate-900 pt-1">
+              <div>• Tíhová síla břemene: $F_G = m_t \cdot g$</div>
+              <div>• Vztlaková síla: $F_{vz} = \rho_k \cdot V_{\text{pon}} \cdot g$</div>
+              <div>• Celkový objem soustavy: $V_{\text{celk}} = V_t + V_{\text{vak}} = \dfrac{m_t}{\rho_t} + V_{\text{vak}}$</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1.5">
+            <div class="font-bold text-emerald-900">2. Chování tělesa v kapalině ($\rho_{\text{prům}} = \frac{m_t}{V_{\text{celk}}}$)</div>
+            <ul class="text-xs space-y-1.5 text-slate-800 pt-1">
+              <li>• <strong>Potápí se / leží na dně:</strong> $F_{vz,\max} &lt; F_G \iff \rho_{\text{prům}} &gt; \rho_k$</li>
+              <li>• <strong>Vznáší se v kapalině:</strong> $F_{vz,\max} = F_G \iff \rho_{\text{prům}} = \rho_k$</li>
+              <li>• <strong>Stoupá a plove na hladině:</strong> $F_{vz,\max} &gt; F_G \iff \rho_{\text{prům}} &lt; \rho_k$ (na hladině se vynoří část objemu $V_{\text{vynoř}} = V_{\text{celk}} - \frac{m_t}{\rho_k}$)</li>
+            </ul>
+          </div>
+
+          <div class="bg-amber-50/80 p-3.5 rounded-xl border border-amber-200 space-y-1.5">
+            <div class="font-bold text-amber-950">3. Minimální objem vaků pro odlepení ode dna</div>
+            <p class="text-xs text-amber-900">Z rovnováhy $F_{vz,\max} = F_G \implies \rho_k (V_t + V_{\text{vak},\min}) g = m_t g$ vyplývá:</p>
+            <div class="text-xs space-y-1 text-amber-950 pt-1">
+              <div>$$V_{\text{vak},\min} = \frac{m_t}{\rho_k} - \frac{m_t}{\rho_t}$$</div>
+              <div class="text-[11px] opacity-85">(Hmotnost stlačeného vzduchu uvnitř vaků v úloze zanedbáváme.)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interaktivní dvourežimová kalkulačka -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="2" width="16" height="20" rx="2" />
+                <line x1="8" y1="6" x2="16" y2="6" />
+                <line x1="8" y1="10" x2="8" y2="10.01" />
+                <line x1="12" y1="10" x2="12" y2="10.01" />
+                <line x1="16" y1="10" x2="16" y2="10.01" />
+                <line x1="8" y1="14" x2="8" y2="14.01" />
+                <line x1="12" y1="14" x2="12" y2="14.01" />
+                <line x1="16" y1="14" x2="16" y2="14.01" />
+                <line x1="8" y1="18" x2="12" y2="18" />
+                <line x1="16" y1="18" x2="16" y2="18.01" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">Fyzikální kalkulačka potápěčů</h2>
+              <p class="text-xs text-slate-400">Vypočítej rovnováhu sil pro zadaný objem vaků nebo urči přesný minimální objem vaků V<sub>vak,min</sub></p>
+            </div>
+          </div>
+
+          <!-- Přepínač Režimu A / Režimu B -->
+          <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+            <button id="tabCalcA" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+              Režim A: Výpočet sil a rovnováhy
+            </button>
+            <button id="tabCalcB" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+              Režim B: Návrh minimálního objemu vaků
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-6">
+          <!-- REŽIM A: VÝPOČET SIL A ROVNOVÁHY -->
+          <div id="panelCalcA" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">Vstupní parametry ponoru</h3>
+                <button id="btnSyncToCalcA" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg">
+                  ↓ Načíst aktuální ze simulace
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Hmotnost m<sub>t</sub> [kg]</label>
+                  <input id="caM" type="number" step="10" min="10" value="720" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Hustota tělesa &rho;<sub>t</sub> [kg/m³]</label>
+                  <input id="caRhoT" type="number" step="50" min="100" value="7200" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Hustota kapaliny &rho;<sub>k</sub> [kg/m³]</label>
+                  <input id="caRhoK" type="number" step="5" min="500" value="1000" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-amber-800 mb-1">Objem vaků V<sub>vak</sub> [m³]</label>
+                  <input id="caVbag" type="number" step="0.01" min="0" value="0.20" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-amber-300 rounded-lg" />
+                </div>
+              </div>
+
+              <button id="btnApplyCalcAToSim" type="button"
+                class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+                <span>Přenést do simulace</span>
+                <span>→</span>
+              </button>
+            </div>
+
+            <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+              <h3 class="text-sm font-extrabold text-slate-800">Výsledky silové a objemové analýzy</h3>
+              <div id="calcAOutput" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+            </div>
+          </div>
+
+          <!-- REŽIM B: NÁVRH MINIMÁLNÍHO OBJEMU VAKŮ -->
+          <div id="panelCalcB" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">Zadání záchranné operace</h3>
+                <button id="btnSyncToCalcB" type="button" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                  ↓ Načíst aktuální ze simulace
+                </button>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Hmotnost m<sub>t</sub> [kg]</label>
+                  <input id="cbM" type="number" step="10" min="10" value="720" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Hustota &rho;<sub>t</sub> [kg/m³]</label>
+                  <input id="cbRhoT" type="number" step="50" min="100" value="7200" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kapalina &rho;<sub>k</sub> [kg/m³]</label>
+                  <input id="cbRhoK" type="number" step="5" min="500" value="1000" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button id="btnSetHoveringSim" type="button"
+                  class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow transition-all">
+                  Nastavit vznášení (V<sub>min</sub>) →
+                </button>
+                <button id="btnSetSafeAscentSim" type="button"
+                  class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition-all">
+                  Nastavit bezpečný výstup →
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+              <h3 class="text-sm font-extrabold text-slate-800">Výpočet potřebného objemu vzduchu ve vztlakových vacích</h3>
+              <div id="calcBOutput" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální fyzikální laboratoř • Mechanika tekutin a plynů: Záchrana potopeného vraku pomocí vztlakových vaků • Vytvořeno pro interaktivní výuku fyziky
+  </footer>
+
+  <!-- JAVASCRIPT FYZIKÁLNÍ ENGINE ARCHIMÉDOVA ZÁKONA, VYKRESLOVÁNÍ NÁDRŽE, GRAFŮ A KALKULAČKY -->
+  <script>
+    const G = 9.81;             // Tíhové zrychlení [m/s^2]
+    const TANK_DEPTH_M = 20.0;  // Hloubka přehrady od hladiny (0 m) po dno (20 m)
+    const ACCEL_WARN_LIMIT = 1.5; // Limit bezpečného zrychlení výstupu [m/s^2]
+
+    // České formátování čísel s desetinnou čárkou
+    function fmt(num, digits = 2) {
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      mission: 'm1',
+      rhoK: 1000,       // hustota kapaliny [kg/m^3] (700..1400)
+      rhoT: 7200,       // hustota materiálu břemene [kg/m^3] (500..9000)
+      massT: 720,       // hmotnost břemene [kg] (100..2000)
+      vBag: 0.20,       // objem nafouknutých vztlakových vaků [m^3] (0.00..1.50)
+
+      // Kinematický stav břemene (h = 0 m na hladině, h = 20 m na dně)
+      depthH: 20.0,
+      velocityV: 0.0,   // kladná rychlost = stoupá k hladině (-dh/dt), záporná = klesá ke dnu
+      simTime: 0.0,
+      status: 'idle',   // 'idle' | 'running' | 'paused'
+
+      // Vizuální vrstvy
+      showVectors: true,
+      showBubbles: true,
+      bubbles: [],
+
+      // Grafy
+      chartTab: 'forceAnalysis', // 'forceAnalysis' | 'timeSeries'
+      timeHistory: [],
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      tankCanvas: document.getElementById('tankCanvas'),
+      archimedesChart: document.getElementById('archimedesChart'),
+
+      missionTag: document.getElementById('missionTag'),
+      missionStoryText: document.getElementById('missionStoryText'),
+
+      chkShowVectors: document.getElementById('chkShowVectors'),
+      chkShowBubbles: document.getElementById('chkShowBubbles'),
+
+      statePillBanner: document.getElementById('statePillBanner'),
+      stateDot: document.getElementById('stateDot'),
+      statePillText: document.getElementById('statePillText'),
+
+      rapidAscentBanner: document.getElementById('rapidAscentBanner'),
+      rapidAscentText: document.getElementById('rapidAscentText'),
+
+      btnStartResume: document.getElementById('btnStartResume'),
+      btnStartResumeText: document.getElementById('btnStartResumeText'),
+      btnPause: document.getElementById('btnPause'),
+      btnResetBottom: document.getElementById('btnResetBottom'),
+      btnPlaceMidWater: document.getElementById('btnPlaceMidWater'),
+      telSimTime: document.getElementById('telSimTime'),
+
+      selectLiquid: document.getElementById('selectLiquid'),
+      sliderRhoK: document.getElementById('sliderRhoK'),
+      inputRhoK: document.getElementById('inputRhoK'),
+      lblRhoK: document.getElementById('lblRhoK'),
+
+      selectMaterial: document.getElementById('selectMaterial'),
+      sliderRhoT: document.getElementById('sliderRhoT'),
+      inputRhoT: document.getElementById('inputRhoT'),
+      lblRhoT: document.getElementById('lblRhoT'),
+
+      sliderMass: document.getElementById('sliderMass'),
+      inputMass: document.getElementById('inputMass'),
+
+      sliderVbag: document.getElementById('sliderVbag'),
+      inputVbag: document.getElementById('inputVbag'),
+      lblVbagLiters: document.getElementById('lblVbagLiters'),
+      lblVbagMin: document.getElementById('lblVbagMin'),
+
+      telemetryStateBadge: document.getElementById('telemetryStateBadge'),
+      cardH: document.getElementById('cardH'),
+      cardVt: document.getElementById('cardVt'),
+      cardVtL: document.getElementById('cardVtL'),
+      cardVpon: document.getElementById('cardVpon'),
+      cardRhoAvg: document.getElementById('cardRhoAvg'),
+      cardFg: document.getElementById('cardFg'),
+      cardFvz: document.getElementById('cardFvz'),
+      cardFnetLabel: document.getElementById('cardFnetLabel'),
+      cardFnet: document.getElementById('cardFnet'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný fyzikální výpočet Archimédova zákona a rovnováhy sil
+     */
+    function computeArchimedesPhysics(
+      m = state.massT,
+      rhoT = state.rhoT,
+      rhoK = state.rhoK,
+      vBag = state.vBag,
+      h = state.depthH
+    ) {
+      const vBody = m / rhoT;               // objem samotného břemene [m^3]
+      const vTotal = vBody + vBag;          // celkový objem soustavy (břemeno + vaky) [m^3]
+      const rhoAvg = m / vTotal;            // průměrná hustota soustavy [kg/m^3]
+
+      const fgN = m * G;                    // tíhová síla směřující dolů [N]
+      const fVzMaxN = rhoK * vTotal * G;    // maximální vztlaková síla při úplném ponoření [N]
+
+      // Minimální objem vaků potřebný k odlepení ode dna (Fvz,max = FG)
+      const vBagMin = Math.max(0, m / rhoK - vBody);
+      const vBagSafeAscent = vBagMin * 1.10;
+
+      // Počáteční zrychlení při úplném ponoření (bez odporu prostředí)
+      const netFullSubmergedN = fVzMaxN - fgN;
+      const initialAccelUp = netFullSubmergedN / m;
+
+      // Aktuální ponořený objem a vztlaková síla podle polohy (pod hladinou vs. plování na hladině h <= 0)
+      const isAtSurfaceFloating = h <= 0.001 && fVzMaxN >= fgN;
+      let vSubmerged, vEmerged, fVzCurrentN;
+
+      if (isAtSurfaceFloating) {
+        // Na hladině se vynoří část objemu tak, aby Fvz = FG => V_pon = m / rho_k
+        vSubmerged = m / rhoK;
+        vEmerged = Math.max(0, vTotal - vSubmerged);
+        fVzCurrentN = fgN;
+      } else {
+        vSubmerged = vTotal;
+        vEmerged = 0;
+        fVzCurrentN = fVzMaxN;
+      }
+
+      // Určení kvalitativního stavu
+      let regime = 'sinking'; // 'bottom' | 'sinking' | 'hovering' | 'rising' | 'floating'
+      const diffN = fVzMaxN - fgN;
+
+      if (isAtSurfaceFloating) {
+        regime = 'floating';
+      } else if (Math.abs(diffN) <= 15) {
+        regime = 'hovering';
+      } else if (diffN < 0) {
+        regime = h >= TANK_DEPTH_M - 0.001 ? 'bottom' : 'sinking';
+      } else {
+        regime = 'rising';
+      }
+
+      return {
+        vBody,
+        vTotal,
+        rhoAvg,
+        fgN,
+        fVzMaxN,
+        fVzCurrentN,
+        vBagMin,
+        vBagSafeAscent,
+        initialAccelUp,
+        vSubmerged,
+        vEmerged,
+        regime,
+        diffN,
+      };
+    }
+
+    function renderKatexIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace aplikace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderKatexIn(document.body);
+      initBubbles();
+      bindControls();
+      initChart();
+      applyMission('m1');
+      updateCalcA();
+      updateCalcB();
+      requestAnimationFrame(animationLoop);
+    });
+
+    function initBubbles() {
+      state.bubbles = [];
+      for (let i = 0; i < 34; i++) {
+        state.bubbles.push({
+          xFrac: 0.12 + Math.random() * 0.76,
+          yFrac: Math.random(),
+          r: 1.5 + Math.random() * 3.0,
+          speed: 0.04 + Math.random() * 0.09,
+        });
+      }
+    }
+
+    function bindSliderPair(slider, input, min, max, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Badatelské mise
+      document.querySelectorAll('.mission-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyMission(btn.dataset.mission));
+      });
+
+      // Hustota kapaliny rho_k
+      dom.selectLiquid.addEventListener('change', () => {
+        const val = dom.selectLiquid.value;
+        if (val !== 'custom') {
+          state.rhoK = parseFloat(val);
+          dom.sliderRhoK.value = state.rhoK;
+          dom.inputRhoK.value = state.rhoK;
+          onParameterChanged();
+        }
+      });
+      bindSliderPair(dom.sliderRhoK, dom.inputRhoK, 700, 1400, (val) => {
+        state.rhoK = val;
+        matchSelectOption(dom.selectLiquid, val);
+        onParameterChanged();
+      });
+
+      // Hustota tělesa rho_t
+      dom.selectMaterial.addEventListener('change', () => {
+        const val = dom.selectMaterial.value;
+        if (val !== 'custom') {
+          state.rhoT = parseFloat(val);
+          dom.sliderRhoT.value = state.rhoT;
+          dom.inputRhoT.value = state.rhoT;
+          onParameterChanged();
+        }
+      });
+      bindSliderPair(dom.sliderRhoT, dom.inputRhoT, 500, 9000, (val) => {
+        state.rhoT = val;
+        matchSelectOption(dom.selectMaterial, val);
+        onParameterChanged();
+      });
+
+      // Hmotnost břemene m_t
+      bindSliderPair(dom.sliderMass, dom.inputMass, 100, 2000, (val) => {
+        state.massT = val;
+        onParameterChanged();
+      });
+
+      // Objem vztlakových vaků V_vak
+      bindSliderPair(dom.sliderVbag, dom.inputVbag, 0, 1.50, (val) => {
+        state.vBag = val;
+        onParameterChanged();
+      });
+
+      // Přepínače vektorů a bublinek
+      dom.chkShowVectors.addEventListener('change', () => {
+        state.showVectors = dom.chkShowVectors.checked;
+        renderTankScene();
+      });
+      dom.chkShowBubbles.addEventListener('change', () => {
+        state.showBubbles = dom.chkShowBubbles.checked;
+        renderTankScene();
+      });
+
+      // Ovládací tlačítka pod plátnem
+      dom.btnStartResume.addEventListener('click', startOrResumeSimulation);
+      dom.btnPause.addEventListener('click', pauseSimulation);
+      dom.btnResetBottom.addEventListener('click', () => resetAtDepth(TANK_DEPTH_M));
+      dom.btnPlaceMidWater.addEventListener('click', () => resetAtDepth(10.0));
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        renderTankScene();
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function matchSelectOption(selectEl, numVal) {
+      const options = Array.from(selectEl.options);
+      const match = options.find((o) => o.value !== 'custom' && Math.abs(parseFloat(o.value) - numVal) < 1);
+      selectEl.value = match ? match.value : 'custom';
+    }
+
+    /**
+     * Reakce na změnu libovolného parametru (umožňuje i živé přifukování vaků během simulace!)
+     */
+    function onParameterChanged() {
+      // Pokud břemeno plove na hladině (h = 0), ale uživatel zmenší objem vaků pod V_min, začne se znovu potápět
+      const phys = computeArchimedesPhysics();
+      if (state.depthH <= 0.01 && phys.fVzMaxN < phys.fgN && state.status === 'idle') {
+        state.depthH = 0.05;
+      }
+      updateAllUI();
+      renderTankScene();
+      updateChart();
+    }
+
+    /**
+     * Aplikace 3 badatelských misí jedním kliknutím
+     */
+    function applyMission(missionId) {
+      state.mission = missionId;
+      document.querySelectorAll('.mission-btn').forEach((btn) => {
+        if (btn.dataset.mission === missionId) {
+          btn.className = 'mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow';
+        } else {
+          btn.className = 'mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700';
+        }
+      });
+
+      if (missionId === 'm1') {
+        state.massT = 720;
+        state.rhoT = 7200;
+        state.rhoK = 1000;
+        state.vBag = 0.20;
+        dom.missionTag.textContent = 'MISE 1 • ODLEPENÍ ODE DNA';
+        dom.missionStoryText.innerHTML =
+          '<strong>Mise 1 (Odlepení litinového zvonu ode dna):</strong> Litinový zvon (<strong>m<sub>t</sub> = 720 kg</strong>, <strong>&rho;<sub>t</sub> = 7 200 kg/m³</strong>) leží na dně sladkovodní přehrady (<strong>&rho;<sub>k</sub> = 1 000 kg/m³</strong>). Nyní je ve vacích jen <strong>0,20 m³</strong> vzduchu (F<sub>vz</sub> &lt; F<sub>G</sub>). Spočítej v kalkulačce minimální objem <strong>V<sub>vak,min</sub> = 0,62 m³</strong> pro vznášení a zvedni zvon ode dna!';
+      } else if (missionId === 'm2') {
+        state.massT = 720;
+        state.rhoT = 7200;
+        state.rhoK = 1000;
+        state.vBag = 1.30;
+        dom.missionTag.textContent = 'MISE 2 • RYCHLÝ VÝSTŘEL';
+        dom.missionStoryText.innerHTML =
+          '<strong>Mise 2 (Bezpečný výstup vs. nekontrolovaný výstřel):</strong> Potápěči nafoukli vaky u litinového zvonu (<strong>720 kg</strong>) až na <strong>V<sub>vak</sub> = 1,30 m³</strong>! Spusť výstup a sleduj varování při zrychlení <strong>a &gt; 1,5 m/s²</strong> i vynoření vaků na hladině. Poté najdi bezpečný objem kolem <strong>0,68–0,72 m³</strong>.';
+      } else if (missionId === 'm3') {
+        state.massT = 500;
+        state.rhoT = 2500;
+        state.rhoK = 1000;
+        state.vBag = 0.30;
+        dom.missionTag.textContent = 'MISE 3 • SLADKÁ VS. SLANÁ';
+        dom.missionStoryText.innerHTML =
+          '<strong>Mise 3 (Sladká přehrada vs. Mrtvé moře):</strong> Betonový blok (<strong>m<sub>t</sub> = 500 kg</strong>, <strong>&rho;<sub>t</sub> = 2 500 kg/m³</strong>) má objem <strong>0,20 m³</strong>. Porovnej v kalkulačce i v simulaci, jaký minimální objem vaků potřebuješ ve sladké vodě (<strong>1 000 kg/m³</strong> &rarr; 0,30 m³) oproti silně slanému Mrtvému moři (<strong>1 240 kg/m³</strong> &rarr; 0,203 m³)!';
+      }
+
+      syncInputsFromState();
+      resetAtDepth(TANK_DEPTH_M);
+    }
+
+    function syncInputsFromState() {
+      dom.sliderRhoK.value = state.rhoK;
+      dom.inputRhoK.value = state.rhoK;
+      matchSelectOption(dom.selectLiquid, state.rhoK);
+
+      dom.sliderRhoT.value = state.rhoT;
+      dom.inputRhoT.value = state.rhoT;
+      matchSelectOption(dom.selectMaterial, state.rhoT);
+
+      dom.sliderMass.value = state.massT;
+      dom.inputMass.value = state.massT;
+
+      dom.sliderVbag.value = state.vBag.toFixed(2);
+      dom.inputVbag.value = state.vBag.toFixed(2);
+    }
+
+    /**
+     * Reset břemene do zadané hloubky (20 m na dno nebo 10 m doprostřed sloupce)
+     */
+    function resetAtDepth(depthMeters) {
+      state.depthH = depthMeters;
+      state.velocityV = 0.0;
+      state.simTime = 0.0;
+      state.status = 'idle';
+
+      dom.btnStartResumeText.textContent = '▶ Spustit / Pokračovat';
+      dom.btnPause.disabled = true;
+
+      const phys = computeArchimedesPhysics();
+      state.timeHistory = [
+        {
+          t: 0,
+          h: Number(state.depthH.toFixed(2)),
+          v: 0,
+        },
+      ];
+
+      updateAllUI();
+      renderTankScene();
+      updateChart();
+    }
+
+    function startOrResumeSimulation() {
+      if (state.status === 'running') return;
+      state.status = 'running';
+      dom.btnPause.disabled = false;
+      updateAllUI();
+    }
+
+    function pauseSimulation() {
+      if (state.status === 'running') {
+        state.status = 'paused';
+        dom.btnPause.disabled = true;
+      }
+    }
+
+    /**
+     * Aktualizace všech textových štítků, telemetrických karet a varování
+     */
+    function updateAllUI() {
+      const phys = computeArchimedesPhysics();
+
+      dom.lblRhoK.textContent = state.rhoK.toLocaleString('cs-CZ');
+      dom.lblRhoT.textContent = state.rhoT.toLocaleString('cs-CZ');
+      dom.lblVbagLiters.textContent = Math.round(state.vBag * 1000).toLocaleString('cs-CZ');
+      dom.lblVbagMin.textContent = `${fmt(phys.vBagMin, 2)} m³`;
+      dom.telSimTime.textContent = fmt(state.simTime, 1);
+
+      // Telemetrické karty v pravém panelu
+      dom.cardH.textContent = `${fmt(state.depthH, 2)} m`;
+      dom.cardVt.textContent = `${fmt(phys.vBody, 3)} m³`;
+      dom.cardVtL.textContent = Math.round(phys.vBody * 1000).toLocaleString('cs-CZ');
+      dom.cardVpon.textContent = `${fmt(phys.vSubmerged, 3)} m³`;
+      dom.cardRhoAvg.textContent = `${Math.round(phys.rhoAvg).toLocaleString('cs-CZ')} kg/m³`;
+      dom.cardFg.textContent = `${Math.round(phys.fgN).toLocaleString('cs-CZ')} N`;
+      dom.cardFvz.textContent = `${Math.round(phys.fVzCurrentN).toLocaleString('cs-CZ')} N`;
+
+      // Stavový štítek a výslednice sil / reakce dna
+      if (phys.regime === 'bottom') {
+        const fn = phys.fgN - phys.fVzMaxN;
+        dom.cardFnetLabel.innerHTML = 'Reakce dna F<sub>N</sub> (F<sub>G</sub> &minus; F<sub>vz</sub>):';
+        dom.cardFnet.textContent = `${Math.round(fn).toLocaleString('cs-CZ')} N`;
+        dom.telemetryStateBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
+        dom.telemetryStateBadge.textContent = 'Leží na dně';
+
+        dom.statePillBanner.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-slate-900/90 border-amber-500/60 text-amber-200';
+        dom.stateDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        dom.statePillText.textContent = `LEŽÍ NA DNĚ (Fvz,max < FG • chybí ${fmt(Math.max(0, phys.vBagMin - state.vBag), 2)} m³)`;
+      } else if (phys.regime === 'sinking') {
+        const fDown = phys.fgN - phys.fVzMaxN;
+        dom.cardFnetLabel.innerHTML = 'Výslednice dolů F<sub>výsl</sub>:';
+        dom.cardFnet.textContent = `${Math.round(fDown).toLocaleString('cs-CZ')} N (↓)`;
+        dom.telemetryStateBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900';
+        dom.telemetryStateBadge.textContent = 'Klesá ke dnu ↓';
+
+        dom.statePillBanner.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-rose-950/90 border-rose-500 text-rose-200';
+        dom.stateDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        dom.statePillText.textContent = `POTÁPÍ SE KE DNU (ρprům > ρk)`;
+      } else if (phys.regime === 'hovering') {
+        dom.cardFnetLabel.innerHTML = 'Výslednice sil F<sub>výsl</sub>:';
+        dom.cardFnet.textContent = '0 N (rovnováha)';
+        dom.telemetryStateBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900';
+        dom.telemetryStateBadge.textContent = 'Vznáší se';
+
+        dom.statePillBanner.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-sky-950/90 border-sky-400 text-sky-200';
+        dom.stateDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
+        dom.statePillText.textContent = 'VZNÁŠÍ SE V KAPALINĚ (Fvz = FG • ρprům = ρk)';
+      } else if (phys.regime === 'rising') {
+        const fUp = phys.fVzMaxN - phys.fgN;
+        dom.cardFnetLabel.innerHTML = 'Vztlakový tah vzhůru F<sub>výsl</sub>:';
+        dom.cardFnet.textContent = `+${Math.round(fUp).toLocaleString('cs-CZ')} N (↑)`;
+        dom.telemetryStateBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900';
+        dom.telemetryStateBadge.textContent = 'Stoupá k hladině ↑';
+
+        dom.statePillBanner.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-emerald-950/90 border-emerald-400 text-emerald-200';
+        dom.stateDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+        dom.statePillText.textContent = `STOUPÁ K HLADINĚ (a₀ = ${fmt(phys.initialAccelUp, 2)} m/s²)`;
+      } else {
+        // Plování na hladině
+        dom.cardFnetLabel.innerHTML = 'Vynořený objem vaků V<sub>vynoř</sub>:';
+        dom.cardFnet.textContent = `${fmt(phys.vEmerged, 3)} m³ (${Math.round(phys.vEmerged * 1000)} l)`;
+        dom.telemetryStateBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900';
+        dom.telemetryStateBadge.textContent = 'Plove na hladině';
+
+        dom.statePillBanner.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-teal-950/90 border-teal-400 text-teal-200';
+        dom.stateDot.className = 'w-2.5 h-2.5 rounded-full bg-teal-300';
+        dom.statePillText.textContent = `PLOVE NA HLADINĚ (Fvz = FG • vynořeno ${Math.round(phys.vEmerged * 1000)} l vaků)`;
+      }
+
+      // Varování při nebezpečně rychlém výstupu (a_0 > 1,5 m/s²)
+      if (phys.initialAccelUp > ACCEL_WARN_LIMIT && (phys.regime === 'rising' || phys.regime === 'floating')) {
+        dom.rapidAscentBanner.classList.remove('hidden');
+        dom.rapidAscentText.textContent = `Počáteční zrychlení výstupu a₀ = ${fmt(phys.initialAccelUp, 2)} m/s² překračuje bezpečný limit 1,50 m/s²! Upusť vzduch z vaků na cca ${fmt(phys.vBagSafeAscent, 2)} m³.`;
+      } else {
+        dom.rapidAscentBanner.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Krok fyzikální simulace pohybu břemene ve vodním sloupci (s hydrodynamickým odporem vody)
+     */
+    function stepSimulation(dt) {
+      const phys = computeArchimedesPhysics();
+      state.simTime += dt;
+
+      // Hydrodynamický odpor vody F_odpor = k * v * |v| pro realistickou ustálenou rychlost výstupu/klesání
+      const dragCoeff = 0.5 * state.rhoK * 0.85 * Math.max(0.25, phys.vTotal);
+
+      if (state.depthH <= 0.001 && phys.fVzMaxN >= phys.fgN) {
+        // Břemeno dorazilo na hladinu a ustavilo rovnováhu plování (Fvz = FG)
+        state.depthH = 0.0;
+        state.velocityV = 0.0;
+        state.status = 'idle';
+        dom.btnPause.disabled = true;
+      } else if (state.depthH >= TANK_DEPTH_M - 0.001 && phys.fVzMaxN <= phys.fgN) {
+        // Břemeno leží na dně a nemá dostatečný vztlak k odlepení
+        state.depthH = TANK_DEPTH_M;
+        state.velocityV = 0.0;
+      } else {
+        // Pohyb ve volném vodním sloupci (0 < h < 20 m)
+        const netBuoyancy = phys.fVzMaxN - phys.fgN;
+        const dragForce = dragCoeff * state.velocityV * Math.abs(state.velocityV);
+        const accel = (netBuoyancy - dragForce) / state.massT;
+
+        state.velocityV += accel * dt;
+        // Kladná rychlost znamená pohyb vzhůru (zmenšování hloubky h)
+        state.depthH -= state.velocityV * dt;
+
+        if (state.depthH <= 0.0) {
+          state.depthH = 0.0;
+          state.velocityV = 0.0;
+          state.status = 'idle';
+          dom.btnPause.disabled = true;
+        } else if (state.depthH >= TANK_DEPTH_M) {
+          state.depthH = TANK_DEPTH_M;
+          state.velocityV = 0.0;
+          state.status = 'idle';
+          dom.btnPause.disabled = true;
+        }
+      }
+
+      // Záznam do časového grafu h(t) a v(t)
+      if (state.simTime <= 35.0) {
+        state.timeHistory.push({
+          t: Number(state.simTime.toFixed(2)),
+          h: Number(state.depthH.toFixed(2)),
+          v: Number(state.velocityV.toFixed(2)),
+        });
+      }
+
+      updateAllUI();
+      if (state.chartTab === 'timeSeries') updateChart();
+    }
+
+    /**
+     * Hlavní animační smyčka (60 FPS)
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      // Animace stoupajících vzduchových bublinek
+      if (state.showBubbles) {
+        state.bubbles.forEach((b) => {
+          b.yFrac -= b.speed * rawDt;
+          if (b.yFrac < 0) {
+            b.yFrac = 1.0;
+            b.xFrac = 0.12 + Math.random() * 0.76;
+          }
+        });
+      }
+
+      if (state.status === 'running') {
+        stepSimulation(rawDt);
+      }
+
+      renderTankScene();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * VYKRESLENÍ VODNÍ NÁDRŽE (0–20 m), ZÁCHRANNÉ LODI, VAKŮ, VRAKU A VEKTORŮ SIL NA CANVAS
+     */
+    function renderTankScene() {
+      const canvas = dom.tankCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+      const phys = computeArchimedesPhysics();
+
+      const waterTopY = 76;      // Hladina vody (h = 0 m)
+      const seabedY = height - 34; // Dno přehrady (h = 20 m)
+      const waterSpanPx = Math.max(120, seabedY - waterTopY);
+      const depthToPxY = (h) => waterTopY + (h / TANK_DEPTH_M) * waterSpanPx;
+
+      // 1. Obloha nad hladinou
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, waterTopY);
+      skyGrad.addColorStop(0, '#bae6fd');
+      skyGrad.addColorStop(1, '#e0f2fe');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, waterTopY);
+
+      // 2. Vodní sloupec (odstín podle hustoty kapaliny)
+      const waterGrad = ctx.createLinearGradient(0, waterTopY, 0, seabedY);
+      if (state.rhoK >= 1200) {
+        // Slané Mrtvé moře (sytě tyrkysová)
+        waterGrad.addColorStop(0, '#0d9488');
+        waterGrad.addColorStop(0.55, '#115e59');
+        waterGrad.addColorStop(1, '#042f2e');
+      } else if (state.rhoK < 920) {
+        // Nafta / olej (jantarově tmavá)
+        waterGrad.addColorStop(0, '#92400e');
+        waterGrad.addColorStop(1, '#1c1917');
+      } else {
+        // Sladká / mořská voda
+        waterGrad.addColorStop(0, '#0284c7');
+        waterGrad.addColorStop(0.5, '#0369a1');
+        waterGrad.addColorStop(1, '#082f49');
+      }
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, waterTopY, width, seabedY - waterTopY);
+
+      // Sluneční paprsky pronikající pod hladinu
+      ctx.save();
+      const rayGrad = ctx.createLinearGradient(0, waterTopY, 0, seabedY);
+      rayGrad.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+      rayGrad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+      ctx.fillStyle = rayGrad;
+      for (let r = 0; r < 4; r++) {
+        const rx = width * (0.18 + r * 0.21);
+        ctx.beginPath();
+        ctx.moveTo(rx, waterTopY);
+        ctx.lineTo(rx + 42, waterTopY);
+        ctx.lineTo(rx + 95, seabedY);
+        ctx.lineTo(rx + 15, seabedY);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Stoupající vzduchové bublinky pod hladinou
+      if (state.showBubbles) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.5)';
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.18)';
+        ctx.lineWidth = 1;
+        state.bubbles.forEach((b) => {
+          const bx = b.xFrac * width;
+          const by = waterTopY + 8 + b.yFrac * (waterSpanPx - 14);
+          ctx.beginPath();
+          ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // 3. Zvlněná hladina vody (h = 0 m)
+      ctx.save();
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      const wavePhase = performance.now() * 0.0025;
+      for (let wx = 0; wx <= width; wx += 12) {
+        const wy = waterTopY + Math.sin(wx * 0.04 + wavePhase) * 2.2;
+        if (wx === 0) ctx.moveTo(wx, wy);
+        else ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. Dno přehrady (h = 20 m)
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, seabedY, width, height - seabedY);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(0, seabedY, width, 5);
+
+      // 5. Metrická hloubková stupnice vlevo (0 m až 20 m po 2 m)
+      drawDepthRuler(ctx, 48, waterTopY, seabedY, state.depthH);
+
+      // 6. Záchranná loď s kompresorem vlevo na hladině + vzduchová hadice ke vztlakovým vakům
+      const shipX = Math.max(125, width * 0.22);
+      const rigCenterX = Math.max(shipX + 145, width * 0.54);
+
+      // Poloha dna břemene na plátně (při h = 20 m leží přesně na seabedY; při h = 0 m plove na hladině)
+      const loadBaseY = depthToPxY(state.depthH);
+      const loadH = 40;
+      const loadW = 58;
+      const loadTopY = loadBaseY - loadH;
+
+      // Vzduchová hadice z kompresoru na lodi ke vztlakovým vakům
+      const bagAttachY = loadTopY - 26;
+      drawRescueShipAndHose(ctx, shipX, waterTopY, rigCenterX, bagAttachY);
+
+      // 7. Vykreslení oranžových padákových vztlakových vaků nad břemenem
+      // Pokud břemeno plove na hladině (regime === 'floating'), vynořená část vaků vyčnívá nad waterTopY!
+      const emergedRatio = phys.vTotal > 0 ? phys.vEmerged / phys.vTotal : 0;
+      drawLiftBags(ctx, rigCenterX, loadTopY, state.vBag, emergedRatio, waterTopY);
+
+      // 8. Vykreslení potopeného břemene podle zvoleného materiálu
+      drawSubmergedObject(ctx, rigCenterX, loadTopY, loadW, loadH, state.rhoT, state.massT);
+
+      // 9. Vektory sil na plátně (FG červená dolů, Fvz modrá vzhůru, Fvýsl / FN zelená nebo oranžová)
+      if (state.showVectors) {
+        drawForcesOnRig(ctx, rigCenterX, loadTopY + loadH * 0.5, loadBaseY, phys);
+      }
+    }
+
+    function drawDepthRuler(ctx, x, topY, bottomY, currH) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x, topY);
+      ctx.lineTo(x, bottomY);
+      ctx.stroke();
+
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      for (let h = 0; h <= TANK_DEPTH_M; h += 2) {
+        const py = topY + (h / TANK_DEPTH_M) * (bottomY - topY);
+        const isMajor = h % 4 === 0;
+        ctx.beginPath();
+        ctx.moveTo(x - (isMajor ? 7 : 4), py);
+        ctx.lineTo(x, py);
+        ctx.stroke();
+
+        if (isMajor) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(`${h}m`, x - 9, py + 3.5);
+        }
+      }
+
+      // Aktuální ukazatel hloubky břemene
+      const currPy = topY + (currH / TANK_DEPTH_M) * (bottomY - topY);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(x, currPy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRescueShipAndHose(ctx, shipX, waterY, targetX, targetY) {
+      ctx.save();
+      // Trup záchranného plavidla na hladině
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(shipX - 54, waterY - 14);
+      ctx.lineTo(shipX + 54, waterY - 14);
+      ctx.lineTo(shipX + 42, waterY + 6);
+      ctx.lineTo(shipX - 44, waterY + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Nástavba a kompresor vzduchových vaků
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(shipX - 28, waterY - 30, 32, 16);
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(shipX - 22, waterY - 26, 12, 7);
+
+      // Vzduchový kompresor na zádi lodi
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.roundRect(shipX + 12, waterY - 25, 22, 11, 3);
+      ctx.fill();
+
+      drawCanvasTag(ctx, shipX, waterY - 39, 'ZÁCHRANNÁ LOĎ & KOMPRESOR', 'rgba(15, 23, 42, 0.85)', '#f8fafc');
+
+      // Ohebná tlaková hadice vedoucí od kompresoru k vztlakovým vakům
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(shipX + 34, waterY - 18);
+      ctx.bezierCurveTo(
+        shipX + 65,
+        waterY + 45,
+        targetX - 55,
+        Math.max(waterY + 20, targetY + 10),
+        targetX - 10,
+        targetY
+      );
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * Oranžové padákové vztlakové vaky nad břemenem (mění velikost podle V_vak a vynořují se na hladině)
+     */
+    function drawLiftBags(ctx, cx, loadTopY, vBag, emergedRatio, waterTopY) {
+      ctx.save();
+      // Závěsné popruhy od břemene k vakům
+      const bagBottomY = loadTopY - 18;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, loadTopY);
+      ctx.lineTo(cx, bagBottomY);
+      ctx.moveTo(cx + 12, loadTopY);
+      ctx.lineTo(cx, bagBottomY);
+      ctx.stroke();
+
+      if (vBag <= 0.005) {
+        // Vyfouknutý vak
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath();
+        ctx.roundRect(cx - 12, bagBottomY - 6, 24, 6, 3);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      // Velikost padákového vaku úměrná objemu V_vak (0,01 až 1,50 m³)
+      const scale = 0.45 + Math.pow(vBag / 1.5, 0.55) * 0.85;
+      const bagW = 54 * scale;
+      const bagH = 56 * scale;
+
+      // Pokud těleso plove na hladině, posuneme střed vaku tak, aby emergedRatio vyčnívalo nad waterTopY
+      let bagTopY = bagBottomY - bagH;
+      if (emergedRatio > 0) {
+        const desiredEmergedPx = Math.min(bagH * 0.85, emergedRatio * (bagH + 22));
+        bagTopY = Math.min(bagTopY, waterTopY - desiredEmergedPx);
+      }
+      const bagCenterY = bagTopY + bagH * 0.5;
+
+      // Padákový tvar vztlakového vaku (oranžovo-červený)
+      const bagGrad = ctx.createRadialGradient(
+        cx - bagW * 0.15,
+        bagCenterY - bagH * 0.15,
+        4,
+        cx,
+        bagCenterY,
+        bagW * 0.7
+      );
+      bagGrad.addColorStop(0, '#fb923c');
+      bagGrad.addColorStop(1, '#c2410c');
+
+      ctx.fillStyle = bagGrad;
+      ctx.strokeStyle = '#ffedd5';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(cx - bagW * 0.32, bagTopY + bagH);
+      ctx.bezierCurveTo(
+        cx - bagW * 0.65,
+        bagTopY + bagH * 0.45,
+        cx - bagW * 0.48,
+        bagTopY,
+        cx,
+        bagTopY
+      );
+      ctx.bezierCurveTo(
+        cx + bagW * 0.48,
+        bagTopY,
+        cx + bagW * 0.65,
+        bagTopY + bagH * 0.45,
+        cx + bagW * 0.32,
+        bagTopY + bagH
+      );
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Štítek objemu vaků na vaku
+      drawCanvasTag(ctx, cx, bagCenterY, `Vvak=${fmt(vBag, 2)}m³`, 'rgba(15, 23, 42, 0.82)', '#fed7aa');
+      ctx.restore();
+    }
+
+    /**
+     * Vykreslení potopeného břemene podle zvoleného materiálu (litinový zvon, beton, hliník, dřevo)
+     */
+    function drawSubmergedObject(ctx, cx, topY, w, h, rhoT, mass) {
+      ctx.save();
+      const left = cx - w * 0.5;
+      const botY = topY + h;
+
+      if (rhoT >= 6000) {
+        // Litinový historický lodní zvon
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, topY);
+        ctx.lineTo(cx + 10, topY);
+        ctx.bezierCurveTo(cx + 22, topY + 6, cx + 22, botY - 12, cx + 30, botY);
+        ctx.lineTo(cx - 30, botY);
+        ctx.bezierCurveTo(cx - 22, botY - 12, cx - 22, topY + 6, cx - 10, topY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Srdce zvonu
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(cx, botY + 2, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (rhoT <= 1000) {
+        // Dubový dřevěný trám
+        ctx.fillStyle = '#92400e';
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(left - 6, topY + 8, w + 12, h - 8, 5);
+        ctx.fill();
+        ctx.stroke();
+      } else if (rhoT >= 2650 && rhoT <= 2800) {
+        // Hliníkový díl trupu lodi
+        ctx.fillStyle = '#94a3b8';
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(left, topY + 6);
+        ctx.lineTo(left + w, topY + 6);
+        ctx.lineTo(left + w - 8, botY);
+        ctx.lineTo(left + 8, botY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Betonový / žulový blok
+        ctx.fillStyle = '#64748b';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(left, topY + 4, w, h - 4, 4);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      drawCanvasTag(ctx, cx, botY + 14, `mt = ${mass} kg (ρt = ${rhoT})`, 'rgba(15, 23, 42, 0.88)', '#ffffff');
+      ctx.restore();
+    }
+
+    /**
+     * Vektory sil na plátně: FG (červená dolů), Fvz (modrá vzhůru), Fvýsl / FN (zelená / oranžová)
+     */
+    function drawForcesOnRig(ctx, cx, midY, baseY, phys) {
+      const maxRefForce = Math.max(phys.fgN, phys.fVzCurrentN, 8000);
+      const scale = 64 / maxRefForce;
+
+      // 1. Tíhová síla FG (červená dolů)
+      const fgLen = Math.max(20, phys.fgN * scale);
+      drawArrow(ctx, cx - 18, midY, cx - 18, midY + fgLen, '#ef4444', 2.8);
+      drawCanvasTag(ctx, cx - 48, midY + fgLen + 8, `FG=${Math.round(phys.fgN)}N`, '#fee2e2', '#991b1b');
+
+      // 2. Vztlaková síla Fvz (modrá vzhůru)
+      const fvzLen = Math.max(16, phys.fVzCurrentN * scale);
+      drawArrow(ctx, cx + 18, midY, cx + 18, midY - fvzLen, '#38bdf8', 2.8);
+      drawCanvasTag(ctx, cx + 52, midY - fvzLen - 8, `Fvz=${Math.round(phys.fVzCurrentN)}N`, '#e0f2fe', '#075985');
+
+      // 3. Výslednice sil Fvýsl nebo normálová reakce dna FN
+      if (phys.regime === 'bottom') {
+        const fn = phys.fgN - phys.fVzMaxN;
+        const fnLen = Math.max(14, fn * scale);
+        drawArrow(ctx, cx + 44, baseY, cx + 44, baseY - fnLen, '#f97316', 2.6);
+        drawCanvasTag(ctx, cx + 76, baseY - fnLen - 6, `FN=${Math.round(fn)}N`, '#ffedd5', '#9a3412');
+      } else if (Math.abs(phys.diffN) > 20 && phys.regime !== 'floating') {
+        const netLen = Math.max(14, Math.abs(phys.diffN) * scale);
+        const dirUp = phys.diffN > 0 ? -1 : 1; // -1 = vzhůru na plátně, +1 = dolů
+        drawArrow(ctx, cx + 54, midY, cx + 54, midY + dirUp * netLen, '#10b981', 3.0);
+        drawCanvasTag(
+          ctx,
+          cx + 88,
+          midY + dirUp * netLen,
+          `Fvýsl=${Math.round(Math.abs(phys.diffN))}N`,
+          '#d1fae5',
+          '#065f46'
+        );
+      }
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 4) return;
+      const headLen = 7.5;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCanvasTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px "JetBrains Mono", monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI (animation: false)
+     */
+    function initChart() {
+      const ctx = dom.archimedesChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { family: 'Inter', size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { family: 'JetBrains Mono', size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { family: 'JetBrains Mono', size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const phys = computeArchimedesPhysics();
+
+      if (state.chartTab === 'forceAnalysis') {
+        dom.chartMainTitle.innerHTML = 'Záložka 1: Analýza sil F<sub>vz</sub>(V<sub>vak</sub>) a F<sub>G</sub>';
+        dom.chartMainSubtitle.innerHTML = 'Průsečík modré přímky F<sub>vz,max</sub> s červenou tíhovou silou F<sub>G</sub> určuje kritický objem vaků V<sub>vak,min</sub> pro odlepení ode dna';
+
+        const fvzLine = [];
+        const fgLine = [];
+        for (let v = 0; v <= 1.501; v += 0.05) {
+          const vTotal = phys.vBody + v;
+          fvzLine.push({ x: Number(v.toFixed(2)), y: Math.round(state.rhoK * vTotal * G) });
+          fgLine.push({ x: Number(v.toFixed(2)), y: Math.round(phys.fgN) });
+        }
+
+        const datasets = [
+          {
+            label: `Aktuální pracovní bod (Vvak = ${fmt(state.vBag, 2)} m³)`,
+            data: [{ x: state.vBag, y: Math.round(phys.fVzMaxN) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: 'Maximální vztlaková síla Fvz,max(Vvak) [N]',
+            data: fvzLine,
+            borderColor: '#0284c7',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+          {
+            label: `Tíhová síla břemene FG = ${Math.round(phys.fgN)} N`,
+            data: fgLine,
+            borderColor: '#dc2626',
+            borderWidth: 2.2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+          },
+        ];
+
+        if (phys.vBagMin <= 1.5) {
+          datasets.push({
+            label: `Kritický objem odlepení Vvak,min = ${fmt(phys.vBagMin, 2)} m³`,
+            data: [{ x: Number(phys.vBagMin.toFixed(3)), y: Math.round(phys.fgN) }],
+            borderColor: '#10b981',
+            backgroundColor: '#10b981',
+            pointRadius: 7,
+            pointStyle: 'rectRot',
+            showLine: false,
+          });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 1.5,
+            title: { display: true, text: 'Objem nafouknutých vztlakových vaků Vvak [m³]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 0.15, font: { family: 'JetBrains Mono', size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            title: { display: true, text: 'Velikost síly [N]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+          },
+        };
+        chartInstance.data.datasets = datasets;
+        chartInstance.update();
+      } else {
+        // Záložka 2: Časový průběh hloubky h(t) a rychlosti pohybu v(t)
+        dom.chartMainTitle.innerHTML = 'Záložka 2: Průběh výstupu v čase h(t) a v(t)';
+        dom.chartMainSubtitle.innerHTML = 'Živý průběh hloubky ponoru h(t) [m] (0 m = hladina, 20 m = dno) a rychlosti pohybu v(t) [m/s]';
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            suggestedMax: 10,
+            title: { display: true, text: 'Čas t [s]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            position: 'left',
+            min: 0,
+            max: 20,
+            title: { display: true, text: 'Hloubka ponoru h [m]', color: '#0284c7', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            grid: { drawOnChartArea: false },
+            title: { display: true, text: 'Rychlost v [m/s] (+ nahoru)', color: '#059669', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Hloubka ponoru h(t) [m]',
+            data: state.timeHistory.map((p) => ({ x: p.t, y: p.h })),
+            borderColor: '#0284c7',
+            borderWidth: 2.5,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Rychlost pohybu v(t) [m/s]',
+            data: state.timeHistory.map((p) => ({ x: p.t, y: p.v })),
+            borderColor: '#10b981',
+            borderWidth: 2.4,
+            pointRadius: 0,
+            yAxisID: 'y1',
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. DVOUREŽIMOVÁ INTERAKTIVNÍ KALKULAČKA S KATEX VZORCI A PŘENOSEM DO SIMULACE
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+      });
+
+      // Režim A: Načtení ze simulace a přenos do simulace
+      document.getElementById('btnSyncToCalcA').addEventListener('click', () => {
+        document.getElementById('caM').value = state.massT;
+        document.getElementById('caRhoT').value = state.rhoT;
+        document.getElementById('caRhoK').value = state.rhoK;
+        document.getElementById('caVbag').value = state.vBag.toFixed(2);
+        updateCalcA();
+      });
+
+      ['caM', 'caRhoT', 'caRhoK', 'caVbag'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      document.getElementById('btnApplyCalcAToSim').addEventListener('click', () => {
+        state.massT = Math.max(100, Math.min(2000, Math.round((parseFloat(document.getElementById('caM').value) || 720) / 10) * 10));
+        state.rhoT = Math.max(500, Math.min(9000, Math.round((parseFloat(document.getElementById('caRhoT').value) || 7200) / 20) * 20));
+        state.rhoK = Math.max(700, Math.min(1400, Math.round((parseFloat(document.getElementById('caRhoK').value) || 1000) / 5) * 5));
+        state.vBag = Math.max(0, Math.min(1.50, Number((parseFloat(document.getElementById('caVbag').value) || 0.20).toFixed(2))));
+
+        syncInputsFromState();
+        onParameterChanged();
+        dom.tankCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Režim B: Načtení ze simulace + 2 tlačítka (Vznášení V_min a Bezpečný výstup +10 %)
+      document.getElementById('btnSyncToCalcB').addEventListener('click', () => {
+        document.getElementById('cbM').value = state.massT;
+        document.getElementById('cbRhoT').value = state.rhoT;
+        document.getElementById('cbRhoK').value = state.rhoK;
+        updateCalcB();
+      });
+
+      ['cbM', 'cbRhoT', 'cbRhoK'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+
+      document.getElementById('btnSetHoveringSim').addEventListener('click', () => {
+        applyCalcBToSim(false);
+      });
+      document.getElementById('btnSetSafeAscentSim').addEventListener('click', () => {
+        applyCalcBToSim(true);
+      });
+    }
+
+    function applyCalcBToSim(addSafeMargin) {
+      const m = Math.max(100, Math.min(2000, Math.round((parseFloat(document.getElementById('cbM').value) || 720) / 10) * 10));
+      const rhoT = Math.max(500, Math.min(9000, Math.round((parseFloat(document.getElementById('cbRhoT').value) || 7200) / 20) * 20));
+      const rhoK = Math.max(700, Math.min(1400, Math.round((parseFloat(document.getElementById('cbRhoK').value) || 1000) / 5) * 5));
+
+      const res = computeArchimedesPhysics(m, rhoT, rhoK, 0, TANK_DEPTH_M);
+      const targetVbag = addSafeMargin ? res.vBagSafeAscent : res.vBagMin;
+
+      state.massT = m;
+      state.rhoT = rhoT;
+      state.rhoK = rhoK;
+      state.vBag = Math.max(0, Math.min(1.50, Number(targetVbag.toFixed(2))));
+
+      syncInputsFromState();
+      onParameterChanged();
+      dom.tankCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function updateCalcA() {
+      const m = Math.max(1, parseFloat(document.getElementById('caM').value) || 720);
+      const rhoT = Math.max(100, parseFloat(document.getElementById('caRhoT').value) || 7200);
+      const rhoK = Math.max(100, parseFloat(document.getElementById('caRhoK').value) || 1000);
+      const vBag = Math.max(0, parseFloat(document.getElementById('caVbag').value) || 0.20);
+
+      const res = computeArchimedesPhysics(m, rhoT, rhoK, vBag, TANK_DEPTH_M);
+      const out = document.getElementById('calcAOutput');
+
+      let verdictHtml = '';
+      if (res.fVzMaxN < res.fgN - 15) {
+        const fn = res.fgN - res.fVzMaxN;
+        verdictHtml = `<span class="text-amber-800 font-bold">Leží na dně / klesá</span> (tíha převažuje o ${fmt(fn, 1)} N; chybí ${fmt(res.vBagMin - vBag, 3)} m³ vzduchu ve vacích).`;
+      } else if (Math.abs(res.fVzMaxN - res.fgN) <= 15) {
+        verdictHtml = `<span class="text-sky-800 font-bold">Vznáší se v libovolné hloubce</span> ($F_{vz,\\max} \\approx F_G$, průměrná hustota $\\rho_{\\text{prům}} = ${Math.round(res.rhoAvg)}\\text{ kg/m}^3$).`;
+      } else {
+        const vEmerged = res.vTotal - m / rhoK;
+        verdictHtml = `<span class="text-emerald-800 font-bold">Stoupá k hladině a bude plovat!</span> Na hladině se vynoří $V_{\\text{vynoř}} = \\mathbf{${fmt(vEmerged, 3)}\\text{ m}^3}$ (${Math.round(vEmerged * 1000)} l) objemu vaků.`;
+      }
+
+      out.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+            <div class="text-[11px] text-slate-500">Objem tělesa $V_t = \\frac{m_t}{\\rho_t}$</div>
+            <div class="font-mono font-bold text-slate-900 text-sm mt-0.5">${fmt(res.vBody, 3)} m³ (${Math.round(res.vBody * 1000)} l)</div>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+            <div class="text-[11px] text-rose-700 font-semibold">Tíhová síla $F_G = m_t \\cdot g$</div>
+            <div class="font-mono font-extrabold text-rose-800 text-sm mt-0.5">${fmt(res.fgN, 1)} N</div>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+            <div class="text-[11px] text-sky-700 font-semibold">Max. vztlak $F_{vz,\\max} = \\rho_k(V_t+V_{\\text{vak}})g$</div>
+            <div class="font-mono font-extrabold text-sky-800 text-sm mt-0.5">${fmt(res.fVzMaxN, 1)} N</div>
+          </div>
+        </div>
+
+        <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
+          <div><strong>Průměrná hustota soustavy:</strong> $\\rho_{\\text{prům}} = \\dfrac{m_t}{V_t + V_{\\text{vak}}} = \\mathbf{${Math.round(res.rhoAvg)}\\text{ kg/m}^3}$ (kapalina $\\rho_k = ${rhoK}\\text{ kg/m}^3$)</div>
+          <div><strong>Výsledný stav:</strong> ${verdictHtml}</div>
+        </div>
+      `;
+      renderKatexIn(out);
+    }
+
+    function updateCalcB() {
+      const m = Math.max(1, parseFloat(document.getElementById('cbM').value) || 720);
+      const rhoT = Math.max(100, parseFloat(document.getElementById('cbRhoT').value) || 7200);
+      const rhoK = Math.max(100, parseFloat(document.getElementById('cbRhoK').value) || 1000);
+
+      const res = computeArchimedesPhysics(m, rhoT, rhoK, 0, TANK_DEPTH_M);
+      const out = document.getElementById('calcBOutput');
+
+      if (rhoT <= rhoK) {
+        out.innerHTML = `
+          <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-emerald-950">
+            <strong>Těleso samo plove i bez vaků!</strong> Hustota materiálu ($\\rho_t = ${rhoT}\\text{ kg/m}^3$) je menší nebo rovna hustotě kapaliny ($\\rho_k = ${rhoK}\\text{ kg/m}^3$), proto $V_{\\text{vak},\\min} = \\mathbf{0{,}00\\text{ m}^3}$.
+          </div>
+        `;
+      } else {
+        out.innerHTML = `
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+            <strong>1. Dosazení do rovnice rovnováhy:</strong>
+            $V_{\\text{vak},\\min} = \\dfrac{m_t}{\\rho_k} - \\dfrac{m_t}{\\rho_t} = \\dfrac{${m}}{${rhoK}} - \\dfrac{${m}}{${rhoT}} = ${fmt(m / rhoK, 3)} - ${fmt(res.vBody, 3)}$
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="bg-sky-50 p-3 rounded-xl border border-sky-200 text-sky-950">
+              <div class="text-xs font-bold">2. Minimální objem pro vznášení ($F_{vz} = F_G$):</div>
+              <div class="font-mono font-extrabold text-base mt-0.5">$V_{\\text{vak},\\min} = \\mathbf{${fmt(res.vBagMin, 3)}\\text{ m}^3}$ (${Math.round(res.vBagMin * 1000)} l)</div>
+            </div>
+            <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-emerald-950">
+              <div class="text-xs font-bold">3. Doporučený bezpečný výstup (+10 %):</div>
+              <div class="font-mono font-extrabold text-base mt-0.5">$V_{\\text{vak,dop}} = \\mathbf{${fmt(res.vBagSafeAscent, 3)}\\text{ m}^3}$ (${Math.round(res.vBagSafeAscent * 1000)} l)</div>
+            </div>
+          </div>
+        `;
+      }
+      renderKatexIn(out);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Keplerovy zákony a gravitační pole – Oběžné dráhy planet, komet a družic</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- KaTeX pro matematickou sazbu vzorců (s bezpečným textovým fallbackem) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro desktop i dotykové obrazovky */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1e3a8a;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A LIŠTA 3 BADATELSKÝCH MISÍ -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-100 via-indigo-50 to-amber-100 border border-blue-200 flex items-center justify-center shrink-0 text-[#1e3a8a] shadow-2xs">
+            <!-- SVG ikona eliptické dráhy s ohniskem -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <ellipse cx="12" cy="12" rx="9.5" ry="5.5" transform="rotate(-22 12 12)" class="text-blue-600" stroke="currentColor" />
+              <circle cx="8.5" cy="13.2" r="2.3" class="text-amber-500" fill="currentColor" />
+              <circle cx="19.5" cy="9.2" r="1.7" class="text-sky-600" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-blue-50 text-[#1e3a8a] border border-blue-200">
+                Astrofyzika a gravitace • Experiment #2 (Část 9.2)
+              </span>
+              <span class="text-xs text-slate-500 font-mono">M = E − e·sin(E) • ΔS/Δt = konst. • T² / a³ = 4π² / (G·M)</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Keplerovy zákony a gravitační pole – Oběžné dráhy planet, komet a družic
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Eliptické dráhy exoplanet a komet, zákon ploch, geostacionární družice a gravitační zrychlení
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač dvou režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Režim nebeské mechaniky">
+          <button id="btnModePlanet" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-[#2563eb] text-white shadow-2xs">
+            🪐 Eliptická dráha planety / komety
+          </button>
+          <button id="btnModeSatellite" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            🛰️ Družice kolem Země a geostacionární dráha
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold shrink-0">
+            NEBESKÁ MECHANIKA
+          </span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Planetární astronom zkoumá eliptickou dráhu <strong>exoplanety a komety</strong> kolem hvězdy i <strong>geostacionární oběžnou dráhu</strong> telekomunikační družice nad rovníkem Země. V přísluní (perihelu) se těleso přiblíží ke hvězdě a prudce zrychlí, v odsluní (afelu) zpomalí – průvodič však vždy opíše za stejný čas <strong>shodnou plochu &Delta;S</strong> (2. Keplerův zákon).
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>1 AU = <strong class="text-blue-700">1,496·10¹¹ m</strong></div>
+          <div>R<sub>Země</sub> = <strong class="text-indigo-700">6 378 km</strong></div>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-[#2563eb] bg-blue-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#1e3a8a]">Mise 1 (Úkol): Exoplaneta a = 4,0 AU (M = 1,0 M☉)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-bold">T = 8,00 let</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Podle 3. Keplerova zákona má exoplaneta ve vzdálenosti 4,0 AU oběžnou dobu <strong>T = 8,00 let</strong>. Při výstřednosti e = 0,50 je v přísluní <strong>3× rychlejší</strong> než v odsluní!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-900">Mise 2: Protáhlá dráha komety (e = 0,65) a zákon ploch</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">2. Keplerův zákon</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Protáhlá kometární dráha (a = 5,0 AU, e = 0,65) se zapnutými sektorovými plochami ΔS v přísluní (krátký průvodič, široký úhel) a odsluní (dlouhý průvodič, úzký úhel).
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-indigo-900">Mise 3: Geostacionární družice Země (T = 24,0 h)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold">a = 42 164 km</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Kruhová rovníková dráha (e = 0,00) ve vzdálenosti a = 42 164 km od středu Země (výška 35 786 km nad povrchem) s oběžnou dobou 23 h 56 min a rychlostí 3,07 km/s.
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ DVOUSLOUPCOVÁ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL + TEORIE -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#2563eb]"></span>
+              <span>Parametry oběžné dráhy</span>
+            </h2>
+            <span id="orbitTypePill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-[#1e3a8a]">
+              ELIPSA (e = 0,50)
+            </span>
+          </div>
+
+          <!-- 1. Hmotnost centrálního tělesa M -->
+          <div id="massControlBox" class="bg-amber-50/75 border border-amber-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderMassM" id="lblMassTitle" class="font-bold text-amber-950">Hmotnost centrální hvězdy M</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputMassM" type="number" min="0.2" max="5.0" step="0.1" value="1.0"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-amber-300 bg-white rounded-lg text-amber-950" />
+                <span id="lblMassUnit" class="text-xs text-slate-600 font-bold w-7">M☉</span>
+              </div>
+            </div>
+            <input id="sliderMassM" type="range" min="0.2" max="5.0" step="0.1" value="1.0" class="w-full" />
+            <div id="earthMassFixedNote" class="hidden text-[11px] font-mono text-indigo-900">
+              Centrální těleso: <strong>Země (M_Z = 5,972 · 10²⁴ kg)</strong>
+            </div>
+          </div>
+
+          <!-- 2. Velká poloosa dráhy a (v AU pro planety, v km pro družice) -->
+          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderSemiA" class="font-bold text-[#1e3a8a]">Velká poloosa dráhy a</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputSemiA" type="number" min="0.4" max="10.0" step="0.1" value="4.0"
+                  class="w-24 px-2 py-0.5 text-right font-bold border border-blue-300 bg-white rounded-lg text-[#1e3a8a]" />
+                <span id="lblSemiAUnit" class="text-xs text-slate-600 font-bold w-7">AU</span>
+              </div>
+            </div>
+            <input id="sliderSemiA" type="range" min="0.4" max="10.0" step="0.1" value="4.0" class="w-full" />
+
+            <div class="flex justify-between text-[11px] font-mono text-blue-900 pt-0.5">
+              <span>Vedlejší poloosa b = a·√(1 − e²):</span>
+              <strong><span id="lblSemiB">3,46 AU</span></strong>
+            </div>
+          </div>
+
+          <!-- 3. Výstřednost (numerická excentricita) dráhy e (0,00 až 0,85) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderEcc" class="font-bold text-slate-800">Výstřednost dráhy e</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputEcc" type="number" min="0.00" max="0.85" step="0.01" value="0.50"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+            <input id="sliderEcc" type="range" min="0.00" max="0.85" step="0.01" value="0.50" class="w-full" />
+            <div class="grid grid-cols-4 gap-1 pt-0.5 text-[10px] font-mono">
+              <button type="button" data-e="0.00" class="ecc-btn py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700">e=0,00<br/><span class="font-sans font-normal">kružnice</span></button>
+              <button type="button" data-e="0.20" class="ecc-btn py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700">e=0,20<br/><span class="font-sans font-normal">Merkur</span></button>
+              <button type="button" data-e="0.50" class="ecc-btn py-1 rounded-lg border-2 border-[#2563eb] bg-blue-50 font-extrabold text-[#1e3a8a]">e=0,50<br/><span class="font-sans font-normal">elipsa</span></button>
+              <button type="button" data-e="0.75" class="ecc-btn py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700">e=0,75<br/><span class="font-sans font-normal">kometa</span></button>
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 4. Přepínače zobrazení na plátně -->
+          <div class="space-y-2 text-xs font-semibold text-slate-700">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Vrstvy zobrazení na plátně</div>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="chkVectors" type="checkbox" checked class="w-4 h-4 rounded accent-[#2563eb]" />
+              <span>Vektory rychlosti <strong class="text-emerald-700">v</strong> a gravitační síly <strong class="text-rose-700">F<sub>g</sub></strong></span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="chkSectors" type="checkbox" checked class="w-4 h-4 rounded accent-amber-500" />
+              <span>Zobrazit sektorové plochy <strong class="text-amber-700">&Delta;S</strong> (2. Keplerův zákon)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="chkLabels" type="checkbox" checked class="w-4 h-4 rounded accent-indigo-600" />
+              <span>Popisky poloos (a, b), ohnisek, přísluní a odsluní</span>
+            </label>
+          </div>
+
+          <!-- 5. Rychlost animace a tlačítka Start / Pauza, Reset -->
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between text-xs">
+              <label for="sliderSimSpeed" class="font-semibold text-slate-700">Rychlost simulace</label>
+              <span class="font-mono font-bold text-slate-800"><span id="lblSimSpeed">1,0</span>×</span>
+            </div>
+            <input id="sliderSimSpeed" type="range" min="0.2" max="3.0" step="0.2" value="1.0" class="w-full" />
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="btnStartPause" type="button"
+                class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition-all">
+                <span id="btnStartPauseText">⏸ Pauza</span>
+              </button>
+              <button id="btnResetOrbit" type="button"
+                class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition-all">
+                ↺ Reset dráhy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK KEPLEROVÝCH ZÁKONŮ (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>Keplerovy zákony a gravitační pole (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>1. Keplerův zákon:</strong> Planety obíhají po elipsách s hlavní poloosou $a$ a vedlejší $b = a\sqrt{1-e^2}$; Slunce je v ohnisku ($c = a e$).</div>
+            <div>• <strong>2. Keplerův zákon:</strong> Plošná rychlost je konstantní: $\dfrac{\Delta S}{\Delta t} = \text{konst.}$, platí $r_p v_p = r_a v_a$.</div>
+            <div>• <strong>3. Keplerův zákon:</strong> $\dfrac{T^2}{a^3} = \dfrac{4\pi^2}{G M}$ (v astronomických jednotkách: $T[\text{roky}] = \sqrt{\dfrac{a[\text{AU}]^3}{M[M_\odot]}}$).</div>
+            <div>• <strong>Rychlosti v přísluní a odsluní:</strong> $v_p = \sqrt{\dfrac{GM}{a}\dfrac{1+e}{1-e}}, \quad v_a = \sqrt{\dfrac{GM}{a}\dfrac{1-e}{1+e}}$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): PLÁTNO OBĚŽNÉ DRÁHY, TELEMETRIE, ŽIVÉ GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRICKÉ ŠTÍTKY -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                <span class="w-3.5 h-1 rounded bg-emerald-500 inline-block"></span> Vektor rychlosti v
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-rose-700">
+                <span class="w-3.5 h-1 rounded bg-rose-500 inline-block"></span> Gravitační síla F<sub>g</sub>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-amber-700">
+                <span class="w-3 h-3 rounded-sm bg-amber-400/50 border border-amber-500 inline-block"></span> Shodné plochy &Delta;S (2. zákon)
+              </span>
+            </div>
+
+            <span id="sectorEqualityBadge" class="text-xs font-mono font-bold text-amber-900 bg-amber-50 px-2.5 py-0.5 rounded-lg border border-amber-200">
+              ΔS_přísluní = ΔS_odsluní = 1,26 AU²
+            </span>
+          </div>
+
+          <!-- HTML5 Canvas (60 FPS, přesný řešič Keplerovy rovnice) -->
+          <div class="canvas-wrap bg-[#060913]">
+            <canvas id="orbitCanvas" class="block w-full h-[435px] sm:h-[485px] lg:h-[510px]"></canvas>
+          </div>
+
+          <!-- ŽIVÝ TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center bg-blue-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-blue-800 font-sans font-bold">Aktuální vzdálenost r</div>
+              <div class="text-xs sm:text-sm font-extrabold text-blue-950 mt-0.5" id="telR">2,00 AU</div>
+            </div>
+            <div class="p-2.5 text-center bg-emerald-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Okamžitá rychlost v</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5"><span id="telV">25,79</span> <span class="text-xs font-normal text-emerald-700">km/s</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold" id="telVpTitle">Přísluní v<sub>p</sub> (r<sub>p</sub>)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telVp">25,79</span> km/s</div>
+              <div class="text-[10px] text-slate-500" id="telRp">r<sub>p</sub> = 2,00 AU</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-800 font-sans font-bold" id="telVaTitle">Odsluní v<sub>a</sub> (r<sub>a</sub>)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-950 mt-0.5"><span id="telVa">8,60</span> km/s</div>
+              <div class="text-[10px] text-slate-500" id="telRa">r<sub>a</sub> = 6,00 AU</div>
+            </div>
+            <div class="p-2.5 text-center bg-indigo-50/40">
+              <div class="text-[10px] uppercase tracking-wider text-[#1e3a8a] font-sans font-bold">Oběžná doba T</div>
+              <div class="text-xs sm:text-sm font-extrabold text-[#1e3a8a] mt-0.5" id="telPeriod">8,00 let</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Gravitační a<sub>g</sub></div>
+              <div class="text-xs sm:text-sm font-bold text-rose-900 mt-0.5"><span id="telAg">1,48</span> <span class="text-[10px] font-normal">mm/s²</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Časový průběh oběžné rychlosti v(t) a vzdálenosti r(t) během jednoho oběhu
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Zrcadlová závislost: v okamžiku průchodu přísluním (minimum r) dosahuje oběžná rychlost v svého maxima (2. Keplerův zákon)
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="vrTime" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#2563eb] text-white shadow-2xs transition-all">
+                Průběh v(t) a r(t)
+              </button>
+              <button type="button" data-chart="kepler3" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                3. Keplerův zákon T²(a³)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="keplerChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. INTERAKTIVNÍ KALKULAČKA (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- KALKULAČKA KEPLEROVÝCH ZÁKONŮ A RYCHLOSTÍ (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kalkulačka Keplerových zákonů a kosmických rychlostí</h2>
+                  <p class="text-[11px] text-slate-400">3. Keplerův zákon, rychlosti v přísluní/odsluní v_p, v_a a kruhová rychlost v_k</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+                <button id="tabCalcPlanet" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#2563eb] text-white transition-all">
+                  Planety &amp; Komety
+                </button>
+                <button id="tabCalcSat" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                  Družice Země v_k
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <!-- REŽIM A: PLANETY A KOMETY -->
+              <div id="panelCalcPlanet" class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-700">Parametry soustavy</span>
+                  <button id="btnSyncCalcPlanet" type="button"
+                    class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-semibold text-blue-900">
+                    ↓ Načíst ze simulace
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-amber-900 mb-1">Hmotnost M [M☉]</label>
+                    <input id="cpM" type="number" step="0.1" min="0.1" value="1.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-blue-900 mb-1">Poloosa a [AU]</label>
+                    <input id="cpA" type="number" step="0.1" min="0.1" value="4.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-blue-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Výstřednost e [-]</label>
+                    <input id="cpE" type="number" step="0.05" min="0" max="0.95" value="0.50"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcPlanetOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyPlanetCalcToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-[#2563eb] hover:bg-[#1e3a8a] text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést hodnoty do simulace →
+                </button>
+              </div>
+
+              <!-- REŽIM B: DRUŽICE KOLEM ZEMĚ A 1. KOSMICKÁ RYCHLOST -->
+              <div id="panelCalcSat" class="hidden space-y-3">
+                <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-indigo-900 mb-1">Poloměr dráhy r [km]</label>
+                    <input id="csRkm" type="number" step="100" min="6500" value="42164"
+                      class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Výška nad povrchem h [km]</label>
+                    <input id="csHkm" type="number" step="100" min="120" value="35786"
+                      class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcSatOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplySatCalcToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést do režimu Družice Země →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Exoplaneta na dráze a = 4,0 AU</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-blue-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Určete <strong>oběžnou dobu $T$ (v pozemských letech)</strong> exoplanety na dráze s velkou poloosou $a = 4{,}0\text{ AU}$ kolem hvězdy o hmotnosti Slunce ($M = 1{,}0\,M_\odot$) a vypočítejte její <strong>rychlost v přísluní $v_p$ a v odsluní $v_a$</strong> při výstřednosti dráhy $e = 0{,}50$ (kruhová rychlost Země v $1\text{ AU}$ je $v_0 \approx 29{,}78\text{ km/s}$).
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-blue-50/85 border border-blue-200 rounded-xl p-2.5 text-xs text-blue-950 space-y-1">
+              <div>• 3. Keplerův zákon: $T = \sqrt{\dfrac{a^3}{M}} = \sqrt{\dfrac{4{,}0^3}{1{,}0}} = \sqrt{64} = \mathbf{8{,}00\text{ let}}$</div>
+              <div>• Rychlost v přísluní: $v_p = \dfrac{v_0}{\sqrt{a}}\sqrt{\dfrac{1+e}{1-e}} = \dfrac{29{,}78}{2}\sqrt{\dfrac{1{,}5}{0{,}5}} = 14{,}89 \cdot \sqrt{3} \approx \mathbf{25{,}79\text{ km/s}}$</div>
+              <div>• Rychlost v odsluní: $v_a = \dfrac{v_0}{\sqrt{a}}\sqrt{\dfrac{1-e}{1+e}} = \dfrac{14{,}89}{\sqrt{3}} \approx \mathbf{8{,}60\text{ km/s}}$ (poměr $v_p : v_a = 3 : 1$)</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansPeriodT" class="block font-bold text-[#1e3a8a] mb-1">Doba T [let]</label>
+                <input id="ansPeriodT" type="number" step="0.1" placeholder="8,0"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-blue-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansVp" class="block font-bold text-amber-900 mb-1">Přísluní vₚ [km/s]</label>
+                <input id="ansVp" type="number" step="0.1" placeholder="25,8"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansVa" class="block font-bold text-indigo-900 mb-1">Odsluní vₐ [km/s]</label>
+                <input id="ansVa" type="number" step="0.1" placeholder="8,6"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="col-span-3 py-2 px-3 rounded-xl bg-[#2563eb] hover:bg-[#1e3a8a] text-white font-bold text-xs transition-all">
+                Zkontrolovat řešení a nastavit exoplanetu v simulaci
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Keplerovy zákony a gravitační pole – Oběžné dráhy planet, komet a družic
+  </footer>
+
+  <!-- JAVASCRIPT NEBESKÉ MECHANIKY (ŘEŠIČ KEPLEROVY ROVNICE M = E - e·sin E, 2. A 3. ZÁKON, GRAFY A KALKULAČKA) -->
+  <script>
+    const G_CONST = 6.67430e-11;     // Gravitační konstanta [N·m^2/kg^2]
+    const M_SUN_KG = 1.98847e30;     // Hmotnost Slunce [kg]
+    const M_EARTH_KG = 5.97219e24;   // Hmotnost Země [kg]
+    const R_EARTH_KM = 6378.1;       // Rovníkový poloměr Země [km]
+    const AU_M = 1.495978707e11;     // Astronomická jednotka [m]
+    const YEAR_SEC = 365.256 * 86400;// Siderický rok [s]
+
+    // Referenční body planet Sluneční soustavy pro graf T^2(a^3)
+    const SOLAR_PLANETS = [
+      { name: 'Merkur', a: 0.387, t: 0.241 },
+      { name: 'Venuše', a: 0.723, t: 0.615 },
+      { name: 'Země', a: 1.000, t: 1.000 },
+      { name: 'Mars', a: 1.524, t: 1.881 },
+      { name: 'Jupiter', a: 5.204, t: 11.86 },
+      { name: 'Saturn', a: 9.582, t: 29.45 },
+    ];
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Newton-Raphsonův numerický řešič Keplerovy rovnice: M = E - e * sin(E)
+     * Vrací excentrickou anomálii E [rad]
+     */
+    function solveKeplerEquation(meanAnomalyM, e) {
+      const twoPi = 2 * Math.PI;
+      let mNorm = ((meanAnomalyM % twoPi) + twoPi) % twoPi;
+      let E = e > 0.8 ? Math.PI : mNorm;
+      for (let iter = 0; iter < 14; iter++) {
+        const f = E - e * Math.sin(E) - mNorm;
+        const fPrime = 1 - e * Math.cos(E);
+        const delta = f / fPrime;
+        E -= delta;
+        if (Math.abs(delta) < 1e-9) break;
+      }
+      return E;
+    }
+
+    /**
+     * Centrální stav simulace nebeské mechaniky
+     */
+    const state = {
+      labMode: 'planet',     // 'planet' | 'satellite'
+      massSolar: 1.0,        // hmotnost hvězdy v M_sun (0,2..5,0)
+      semiA: 4.0,            // velká poloosa dráhy: v AU (0,4..10) nebo v km (6800..50000)
+      ecc: 0.50,             // numerická výstřednost e (0,00..0,85)
+
+      // Zobrazovací vrstvy
+      showVectors: true,
+      showSectors: true,
+      showLabels: true,
+
+      // Animace pohybu po dráze
+      isRunning: true,
+      simSpeed: 1.0,
+      meanAnomalyM: 0.0,     // střední anomálie M ∈ [0, 2π)
+
+      // Grafy
+      chartTab: 'vrTime',    // 'vrTime' | 'kepler3'
+    };
+
+    const dom = {
+      orbitCanvas: document.getElementById('orbitCanvas'),
+      keplerChart: document.getElementById('keplerChart'),
+
+      btnModePlanet: document.getElementById('btnModePlanet'),
+      btnModeSatellite: document.getElementById('btnModeSatellite'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      orbitTypePill: document.getElementById('orbitTypePill'),
+      lblMassTitle: document.getElementById('lblMassTitle'),
+      sliderMassM: document.getElementById('sliderMassM'),
+      inputMassM: document.getElementById('inputMassM'),
+      lblMassUnit: document.getElementById('lblMassUnit'),
+      earthMassFixedNote: document.getElementById('earthMassFixedNote'),
+
+      sliderSemiA: document.getElementById('sliderSemiA'),
+      inputSemiA: document.getElementById('inputSemiA'),
+      lblSemiAUnit: document.getElementById('lblSemiAUnit'),
+      lblSemiB: document.getElementById('lblSemiB'),
+
+      sliderEcc: document.getElementById('sliderEcc'),
+      inputEcc: document.getElementById('inputEcc'),
+
+      chkVectors: document.getElementById('chkVectors'),
+      chkSectors: document.getElementById('chkSectors'),
+      chkLabels: document.getElementById('chkLabels'),
+
+      sliderSimSpeed: document.getElementById('sliderSimSpeed'),
+      lblSimSpeed: document.getElementById('lblSimSpeed'),
+      btnStartPause: document.getElementById('btnStartPause'),
+      btnStartPauseText: document.getElementById('btnStartPauseText'),
+      btnResetOrbit: document.getElementById('btnResetOrbit'),
+
+      sectorEqualityBadge: document.getElementById('sectorEqualityBadge'),
+      telR: document.getElementById('telR'),
+      telV: document.getElementById('telV'),
+      telVpTitle: document.getElementById('telVpTitle'),
+      telVp: document.getElementById('telVp'),
+      telRp: document.getElementById('telRp'),
+      telVaTitle: document.getElementById('telVaTitle'),
+      telVa: document.getElementById('telVa'),
+      telRa: document.getElementById('telRa'),
+      telPeriod: document.getElementById('telPeriod'),
+      telAg: document.getElementById('telAg'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný fyzikální výpočet parametrů oběžné dráhy a okamžité polohy/rychlosti tělesa
+     */
+    function computeOrbitMetrics() {
+      const isPlanet = state.labMode === 'planet';
+      const centralMassKg = isPlanet ? state.massSolar * M_SUN_KG : M_EARTH_KG;
+      const gm = G_CONST * centralMassKg;
+
+      const aMeters = isPlanet ? state.semiA * AU_M : state.semiA * 1000;
+      const e = state.ecc;
+      const bMeters = aMeters * Math.sqrt(Math.max(0.001, 1 - e * e));
+
+      // Oběžná doba T ze 3. Keplerova zákona: T = 2*pi * sqrt(a^3 / GM)
+      const periodSec = 2 * Math.PI * Math.sqrt((aMeters * aMeters * aMeters) / gm);
+
+      // Přísluní (perihel / perigeum) a odsluní (afel / apogeum)
+      const rpMeters = aMeters * (1 - e);
+      const raMeters = aMeters * (1 + e);
+      const vpKms = Math.sqrt((gm / aMeters) * ((1 + e) / (1 - e))) / 1000;
+      const vaKms = Math.sqrt((gm / aMeters) * ((1 - e) / (1 + e))) / 1000;
+
+      // Okamžitá poloha z Keplerovy rovnice M = E - e*sin(E)
+      const E = solveKeplerEquation(state.meanAnomalyM, e);
+      const cosE = Math.cos(E);
+      const sinE = Math.sin(E);
+      const rMeters = aMeters * (1 - e * cosE);
+
+      // Okamžitá oběžná rychlost z rovnice vis-viva: v = sqrt(GM * (2/r - 1/a))
+      const vKms = Math.sqrt(Math.max(0, gm * (2 / rMeters - 1 / aMeters))) / 1000;
+      // Gravitační zrychlení ag = GM / r^2
+      const agMs2 = gm / (rMeters * rMeters);
+
+      // Souřadnice tělesa vůči ohnisku (hvězdě / Zemi) v souřadnicích [m]
+      const xFocusM = aMeters * (cosE - e);
+      const yFocusM = bMeters * sinE;
+
+      // Tečný vektor rychlosti v rovině dráhy (dx/dE, dy/dE)
+      const tx = -aMeters * sinE;
+      const ty = bMeters * cosE;
+      const tLen = Math.hypot(tx, ty) || 1;
+      const vxUnit = tx / tLen;
+      const vyUnit = ty / tLen;
+
+      // Obsah sektorové plochy opsané za časový interval dt = 0,06 * T (2. Keplerův zákon)
+      const totalEllipseArea = Math.PI * aMeters * bMeters;
+      const sectorAreaM2 = 0.06 * totalEllipseArea;
+
+      return {
+        isPlanet,
+        gm,
+        aMeters,
+        bMeters,
+        e,
+        periodSec,
+        rpMeters,
+        raMeters,
+        vpKms,
+        vaKms,
+        E,
+        rMeters,
+        vKms,
+        agMs2,
+        xFocusM,
+        yFocusM,
+        vxUnit,
+        vyUnit,
+        sectorAreaM2,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updatePlanetCalc();
+      updateSatCalc();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      dom.btnModePlanet.addEventListener('click', () => setLabMode('planet'));
+      dom.btnModeSatellite.addEventListener('click', () => setLabMode('satellite'));
+
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      bindSliderPair(dom.sliderMassM, dom.inputMassM, 0.2, 5.0, 1, (v) => {
+        state.massSolar = v;
+        refreshAll();
+      });
+
+      dom.sliderSemiA.addEventListener('input', () => {
+        state.semiA = parseFloat(dom.sliderSemiA.value);
+        dom.inputSemiA.value = state.labMode === 'planet' ? state.semiA.toFixed(1) : Math.round(state.semiA);
+        refreshAll();
+      });
+      dom.inputSemiA.addEventListener('change', () => {
+        const minA = state.labMode === 'planet' ? 0.4 : 6800;
+        const maxA = state.labMode === 'planet' ? 10.0 : 50000;
+        let v = parseFloat(dom.inputSemiA.value) || minA;
+        v = Math.max(minA, Math.min(maxA, v));
+        state.semiA = state.labMode === 'planet' ? Number(v.toFixed(1)) : Math.round(v);
+        dom.inputSemiA.value = state.labMode === 'planet' ? state.semiA.toFixed(1) : state.semiA;
+        dom.sliderSemiA.value = state.semiA;
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderEcc, dom.inputEcc, 0.00, 0.85, 2, (v) => {
+        state.ecc = v;
+        highlightEccPreset(v);
+        refreshAll();
+      });
+
+      document.querySelectorAll('.ecc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.ecc = parseFloat(btn.dataset.e);
+          dom.sliderEcc.value = state.ecc.toFixed(2);
+          dom.inputEcc.value = state.ecc.toFixed(2);
+          highlightEccPreset(state.ecc);
+          refreshAll();
+        });
+      });
+
+      dom.chkVectors.addEventListener('change', () => { state.showVectors = dom.chkVectors.checked; });
+      dom.chkSectors.addEventListener('change', () => { state.showSectors = dom.chkSectors.checked; });
+      dom.chkLabels.addEventListener('change', () => { state.showLabels = dom.chkLabels.checked; });
+
+      dom.sliderSimSpeed.addEventListener('input', () => {
+        state.simSpeed = parseFloat(dom.sliderSimSpeed.value);
+        dom.lblSimSpeed.textContent = fmt(state.simSpeed, 1);
+      });
+
+      dom.btnStartPause.addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        dom.btnStartPauseText.textContent = state.isRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+
+      dom.btnResetOrbit.addEventListener('click', () => {
+        state.meanAnomalyM = 0.0;
+        state.isRunning = true;
+        dom.btnStartPauseText.textContent = '⏸ Pauza';
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#2563eb] text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setLabMode(mode) {
+      state.labMode = mode;
+      if (mode === 'planet') {
+        dom.btnModePlanet.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-[#2563eb] text-white shadow-2xs';
+        dom.btnModeSatellite.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+
+        dom.sliderMassM.classList.remove('hidden');
+        dom.inputMassM.classList.remove('hidden');
+        dom.lblMassUnit.classList.remove('hidden');
+        dom.earthMassFixedNote.classList.add('hidden');
+        dom.lblMassTitle.textContent = 'Hmotnost centrální hvězdy M';
+
+        dom.sliderSemiA.min = '0.4';
+        dom.sliderSemiA.max = '10.0';
+        dom.sliderSemiA.step = '0.1';
+        if (state.semiA > 10) state.semiA = 4.0;
+        dom.sliderSemiA.value = state.semiA.toFixed(1);
+        dom.inputSemiA.value = state.semiA.toFixed(1);
+        dom.lblSemiAUnit.textContent = 'AU';
+
+        dom.telVpTitle.innerHTML = 'Přísluní v<sub>p</sub> (r<sub>p</sub>)';
+        dom.telVaTitle.innerHTML = 'Odsluní v<sub>a</sub> (r<sub>a</sub>)';
+      } else {
+        dom.btnModeSatellite.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-[#1e3a8a] text-white shadow-2xs';
+        dom.btnModePlanet.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+
+        dom.sliderMassM.classList.add('hidden');
+        dom.inputMassM.classList.add('hidden');
+        dom.lblMassUnit.classList.add('hidden');
+        dom.earthMassFixedNote.classList.remove('hidden');
+        dom.lblMassTitle.textContent = 'Centrální planeta';
+
+        dom.sliderSemiA.min = '6800';
+        dom.sliderSemiA.max = '50000';
+        dom.sliderSemiA.step = '100';
+        if (state.semiA < 6800) state.semiA = 42164;
+        dom.sliderSemiA.value = state.semiA;
+        dom.inputSemiA.value = state.semiA;
+        dom.lblSemiAUnit.textContent = 'km';
+
+        dom.telVpTitle.innerHTML = 'Perigeum v<sub>p</sub> (r<sub>p</sub>)';
+        dom.telVaTitle.innerHTML = 'Apogeum v<sub>a</sub> (r<sub>a</sub>)';
+      }
+      refreshAll();
+    }
+
+    function highlightEccPreset(eVal) {
+      document.querySelectorAll('.ecc-btn').forEach((btn) => {
+        const e = parseFloat(btn.dataset.e);
+        btn.className =
+          Math.abs(e - eVal) < 0.015
+            ? 'ecc-btn py-1 rounded-lg border-2 border-[#2563eb] bg-blue-50 font-extrabold text-[#1e3a8a]'
+            : 'ecc-btn py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700';
+      });
+    }
+
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      state.meanAnomalyM = 0.0;
+      state.isRunning = true;
+      dom.btnStartPauseText.textContent = '⏸ Pauza';
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-[#2563eb] bg-blue-50/70 transition-all shadow-2xs';
+        state.massSolar = 1.0;
+        state.semiA = 4.0;
+        state.ecc = 0.50;
+        setLabMode('planet');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-amber-500 bg-amber-50/70 transition-all shadow-2xs';
+        state.massSolar = 1.0;
+        state.semiA = 5.0;
+        state.ecc = 0.65;
+        state.showSectors = true;
+        dom.chkSectors.checked = true;
+        setLabMode('planet');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs';
+        state.semiA = 42164;
+        state.ecc = 0.00;
+        setLabMode('satellite');
+      }
+
+      dom.sliderMassM.value = state.massSolar.toFixed(1);
+      dom.inputMassM.value = state.massSolar.toFixed(1);
+      dom.sliderSemiA.value = state.semiA;
+      dom.inputSemiA.value = state.labMode === 'planet' ? state.semiA.toFixed(1) : state.semiA;
+      dom.sliderEcc.value = state.ecc.toFixed(2);
+      dom.inputEcc.value = state.ecc.toFixed(2);
+      highlightEccPreset(state.ecc);
+
+      refreshAll();
+    }
+
+    function refreshAll() {
+      const m = computeOrbitMetrics();
+
+      dom.orbitTypePill.textContent = m.e < 0.01 ? 'KRUŽNICE (e = 0,00)' : `ELIPSA (e = ${fmt(m.e, 2)})`;
+
+      if (m.isPlanet) {
+        const bAu = state.semiA * Math.sqrt(1 - m.e * m.e);
+        dom.lblSemiB.textContent = `${fmt(bAu, 2)} AU`;
+        dom.telRp.innerHTML = `r<sub>p</sub> = ${fmt(state.semiA * (1 - m.e), 2)} AU`;
+        dom.telRa.innerHTML = `r<sub>a</sub> = ${fmt(state.semiA * (1 + m.e), 2)} AU`;
+        const years = m.periodSec / YEAR_SEC;
+        dom.telPeriod.textContent = `${fmt(years, 2)} let`;
+        dom.telAg.textContent = `${fmt(m.agMs2 * 1000, 2)}`;
+        dom.telAg.nextElementSibling.textContent = 'mm/s²';
+
+        const sectorAu2 = 0.06 * Math.PI * state.semiA * bAu;
+        dom.sectorEqualityBadge.textContent = `ΔS_přísluní = ΔS_odsluní = ${fmt(sectorAu2, 2)} AU²`;
+      } else {
+        const bKm = state.semiA * Math.sqrt(1 - m.e * m.e);
+        dom.lblSemiB.textContent = `${Math.round(bKm).toLocaleString('cs-CZ')} km`;
+        dom.telRp.innerHTML = `r<sub>p</sub> = ${Math.round(state.semiA * (1 - m.e)).toLocaleString('cs-CZ')} km`;
+        dom.telRa.innerHTML = `r<sub>a</sub> = ${Math.round(state.semiA * (1 + m.e)).toLocaleString('cs-CZ')} km`;
+        const hours = m.periodSec / 3600;
+        dom.telPeriod.textContent = `${fmt(hours, 2)} h`;
+        dom.telAg.textContent = `${fmt(m.agMs2, 2)}`;
+        dom.telAg.nextElementSibling.textContent = 'm/s²';
+
+        const sectorKm2 = 0.06 * Math.PI * state.semiA * bKm;
+        dom.sectorEqualityBadge.textContent = `ΔS_perigeum = ΔS_apogeum = ${Math.round(sectorKm2 / 1e6).toLocaleString('cs-CZ')} mil. km²`;
+      }
+
+      dom.telVp.textContent = fmt(m.vpKms, 2);
+      dom.telVa.textContent = fmt(m.vaKms, 2);
+
+      updateLiveTelemetry(m);
+      updateChart();
+    }
+
+    function updateLiveTelemetry(m) {
+      if (m.isPlanet) {
+        dom.telR.textContent = `${fmt(m.rMeters / AU_M, 2)} AU`;
+      } else {
+        dom.telR.textContent = `${Math.round(m.rMeters / 1000).toLocaleString('cs-CZ')} km`;
+      }
+      dom.telV.textContent = fmt(m.vKms, 2);
+    }
+
+    /**
+     * 60 FPS animační smyčka (rovnoměrný nárůst střední anomálie M -> přesná proměnlivá úhlová rychlost podle Keplerova zákona)
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isRunning) {
+        state.meanAnomalyM = (state.meanAnomalyM + dt * 0.72 * state.simSpeed) % (2 * Math.PI);
+      }
+
+      const m = computeOrbitMetrics();
+      updateLiveTelemetry(m);
+      renderOrbitCanvas(m);
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ ELIPTICKÉ DRÁHY, OHNISEK, SEKTOROVÝCH PLOCH ΔS A VEKTORŮ NA HTML5 CANVAS
+     */
+    function renderOrbitCanvas(m) {
+      const canvas = dom.orbitCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      // 1. Temné kosmické hvězdné pozadí + jemná mřížka
+      ctx.fillStyle = '#060913';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < width; gx += 36) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += 36) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      // Deterministické hvězdy v pozadí
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.55)';
+      for (let s = 0; s < 42; s++) {
+        const sx = ((s * 173 + 29) % 997) / 997 * width;
+        const sy = ((s * 293 + 53) % 991) / 991 * height;
+        ctx.fillRect(sx, sy, (s % 3 === 0 ? 1.8 : 1.1), (s % 3 === 0 ? 1.8 : 1.1));
+      }
+
+      // Měřítko elipsy v pixelech (střed elipsy uprostřed plátna)
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const aPx = Math.min(width * 0.39, height * 0.38);
+      const bPx = aPx * Math.sqrt(Math.max(0.01, 1 - m.e * m.e));
+      const cPx = aPx * m.e; // ohnisková vzdálenost c = a * e
+
+      // Levé ohnisko F1 (zde leží centrální hvězda / Země -> přísluní je vlevo!)
+      const focus1X = cx - cPx;
+      const focus2X = cx + cPx;
+
+      ctx.save();
+
+      // 2. Hlavní a vedlejší poloosa (a, b) a ohniska
+      if (state.showLabels) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cx - aPx - 14, cy);
+        ctx.lineTo(cx + aPx + 14, cy);
+        ctx.moveTo(cx, cy - bPx - 14);
+        ctx.lineTo(cx, cy + bPx + 14);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Druhé prázdné ohnisko F2
+        if (m.e > 0.03) {
+          ctx.fillStyle = '#64748b';
+          ctx.beginPath();
+          ctx.arc(focus2X, cy, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          drawTag(ctx, focus2X, cy + 14, 'Ohnisko F₂', '#0f172a', '#94a3b8');
+        }
+      }
+
+      // 3. Sektorové plochy Delta S v přísluní (M in [-0.06*pi, +0.06*pi]) a odsluní (M in [pi - 0.06*pi, pi + 0.06*pi])
+      if (state.showSectors) {
+        drawKeplerSectorWedge(ctx, cx, cy, aPx, bPx, focus1X, m.e, -0.06 * Math.PI, 0.06 * Math.PI, 'rgba(245, 158, 11, 0.32)', '#fbbf24');
+        drawKeplerSectorWedge(ctx, cx, cy, aPx, bPx, focus1X, m.e, Math.PI - 0.06 * Math.PI, Math.PI + 0.06 * Math.PI, 'rgba(56, 189, 248, 0.28)', '#38bdf8');
+      }
+
+      // 4. Samotná eliptická oběžná dráha
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, aPx, bPx, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Popisky přísluní (vlevo) a odsluní (vpravo)
+      if (state.showLabels) {
+        drawTag(ctx, cx - aPx, cy - 16, m.isPlanet ? 'Přísluní (perihel)' : 'Perigeum', '#1e293b', '#fde047');
+        drawTag(ctx, cx + aPx, cy - 16, m.isPlanet ? 'Odsluní (afel)' : 'Apogeum', '#1e293b', '#7dd3fc');
+      }
+
+      // 5. Centrální hvězda / Země v ohnisku F1
+      if (m.isPlanet) {
+        ctx.fillStyle = '#facc15';
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 22;
+        ctx.beginPath();
+        ctx.arc(focus1X, cy, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        if (state.showLabels) drawTag(ctx, focus1X, cy + 26, `Hvězda (${fmt(state.massSolar, 1)} M☉)`, '#0f172a', '#fde047');
+      } else {
+        ctx.fillStyle = '#0284c7';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(focus1X, cy, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        if (state.showLabels) drawTag(ctx, focus1X, cy + 25, 'Země', '#0f172a', '#7dd3fc');
+      }
+
+      // 6. Průvodič r a obíhající planeta / kometa / družice
+      const bodyX = cx - aPx * Math.cos(m.E);
+      const bodyY = cy - bPx * Math.sin(m.E);
+
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(focus1X, cy);
+      ctx.lineTo(bodyX, bodyY);
+      ctx.stroke();
+
+      // Vektory okamžité rychlosti v a gravitační síly Fg
+      if (state.showVectors) {
+        // Vektor rychlosti v (tečna k elipse)
+        const vScale = Math.min(82, Math.max(18, (m.vKms / Math.max(1, m.vpKms)) * 68));
+        const txCanvas = aPx * Math.sin(m.E);
+        const tyCanvas = -bPx * Math.cos(m.E);
+        const tNorm = Math.hypot(txCanvas, tyCanvas) || 1;
+        drawArrow(
+          ctx,
+          bodyX,
+          bodyY,
+          bodyX + (txCanvas / tNorm) * vScale,
+          bodyY + (tyCanvas / tNorm) * vScale,
+          '#10b981',
+          2.8
+        );
+
+        // Vektor gravitační síly Fg směřující přímo do ohniska F1 (úměrný 1 / r^2)
+        const dxF = focus1X - bodyX;
+        const dyF = cy - bodyY;
+        const distF = Math.hypot(dxF, dyF) || 1;
+        const rRatio = m.rpMeters / Math.max(1, m.rMeters);
+        const fScale = Math.min(72, Math.max(14, rRatio * rRatio * 58));
+        drawArrow(
+          ctx,
+          bodyX,
+          bodyY,
+          bodyX + (dxF / distF) * fScale,
+          bodyY + (dyF / distF) * fScale,
+          '#f43f5e',
+          2.8
+        );
+      }
+
+      // Těleso planety / komety / družice
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(bodyX, bodyY, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawKeplerSectorWedge(ctx, cx, cy, aPx, bPx, focus1X, e, mStart, mEnd, fillCol, strokeCol) {
+      ctx.save();
+      ctx.fillStyle = fillCol;
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(focus1X, cy);
+      const steps = 16;
+      for (let i = 0; i <= steps; i++) {
+        const mVal = mStart + ((mEnd - mStart) * i) / steps;
+        const E = solveKeplerEquation(mVal, e);
+        const px = cx - aPx * Math.cos(E);
+        const py = cy - bPx * Math.sin(E);
+        ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 4) return;
+      const headLen = 8;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.keplerChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const m = computeOrbitMetrics();
+
+      if (state.chartTab === 'vrTime') {
+        dom.chartMainTitle.textContent =
+          'Záložka 1: Časový průběh oběžné rychlosti v(t) a vzdálenosti r(t) během jednoho oběhu';
+        dom.chartMainSubtitle.textContent =
+          'Zrcadlová závislost: v okamžiku průchodu přísluním (minimum r) dosahuje oběžná rychlost v svého maxima (2. Keplerův zákon)';
+
+        const vPts = [];
+        const rPts = [];
+        for (let pct = 0; pct <= 100; pct += 2) {
+          const mRad = (pct / 100) * 2 * Math.PI;
+          const E = solveKeplerEquation(mRad, m.e);
+          const rM = m.aMeters * (1 - m.e * Math.cos(E));
+          const vKms = Math.sqrt(Math.max(0, m.gm * (2 / rM - 1 / m.aMeters))) / 1000;
+          const rDisp = m.isPlanet ? rM / AU_M : rM / 1000;
+          vPts.push({ x: pct, y: Number(vKms.toFixed(2)) });
+          rPts.push({ x: pct, y: Number(rDisp.toFixed(2)) });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 100,
+            title: { display: true, text: 'Fáze oběhu t / T [%] (0 % a 100 % = přísluní, 50 % = odsluní)', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 10, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            position: 'left',
+            beginAtZero: true,
+            title: { display: true, text: 'Oběžná rychlost v [km/s]', color: '#10b981', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            beginAtZero: true,
+            grid: { drawOnChartArea: false },
+            title: { display: true, text: m.isPlanet ? 'Vzdálenost r [AU]' : 'Vzdálenost r [km]', color: '#2563eb', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Oběžná rychlost v(t) [km/s]',
+            data: vPts,
+            borderColor: '#10b981',
+            borderWidth: 2.8,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: m.isPlanet ? 'Vzdálenost od hvězdy r(t) [AU]' : 'Vzdálenost od středu Země r(t) [km]',
+            data: rPts,
+            borderColor: '#2563eb',
+            borderWidth: 2.4,
+            borderDash: [5, 4],
+            pointRadius: 0,
+            yAxisID: 'y1',
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Ověření 3. Keplerova zákona T^2(a^3)
+        dom.chartMainTitle.textContent = 'Záložka 2: Ověření 3. Keplerova zákona – lineární závislost T² na a³';
+        dom.chartMainSubtitle.textContent =
+          'Poměr T² / a³ je pro všechny planety obíhající kolem téže hvězdy konstantní (T² = a³ / M)';
+
+        const massSol = m.isPlanet ? state.massSolar : 1.0;
+        const aCurr = m.isPlanet ? state.semiA : 4.0;
+        const a3Curr = aCurr * aCurr * aCurr;
+        const t2Curr = a3Curr / massSol;
+
+        const maxA3 = Math.max(125, a3Curr * 1.15);
+        const linePts = [
+          { x: 0, y: 0 },
+          { x: Number(maxA3.toFixed(1)), y: Number((maxA3 / massSol).toFixed(1)) },
+        ];
+
+        const solarPts = SOLAR_PLANETS.filter((p) => p.a * p.a * p.a <= maxA3).map((p) => ({
+          x: Number((p.a * p.a * p.a).toFixed(2)),
+          y: Number((p.t * p.t).toFixed(2)),
+        }));
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: Math.round(maxA3),
+            title: { display: true, text: 'Třetí mocnina velké poloosy a³ [AU³]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            title: { display: true, text: 'Druhá mocnina oběžné doby T² [let²]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální exoplaneta (a³ = ${fmt(a3Curr, 1)} AU³, T² = ${fmt(t2Curr, 1)} let²)`,
+            data: [{ x: Number(a3Curr.toFixed(2)), y: Number(t2Curr.toFixed(2)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 8,
+            showLine: false,
+          },
+          {
+            label: `Teoretická přímka 3. Keplerova zákona (M = ${fmt(massSol, 1)} M☉)`,
+            data: linePts,
+            borderColor: '#2563eb',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+          {
+            label: 'Planety Sluneční soustavy (Merkur až Jupiter)',
+            data: solarPts,
+            borderColor: '#10b981',
+            backgroundColor: '#10b981',
+            pointRadius: 5,
+            showLine: false,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. KALKULAČKA KEPLEROVÝCH ZÁKONŮ (KaTeX) A BADATELSKÝ ÚKOL ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      const tabP = document.getElementById('tabCalcPlanet');
+      const tabS = document.getElementById('tabCalcSat');
+      const panelP = document.getElementById('panelCalcPlanet');
+      const panelS = document.getElementById('panelCalcSat');
+
+      tabP.addEventListener('click', () => {
+        tabP.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-[#2563eb] text-white transition-all';
+        tabS.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelP.classList.remove('hidden');
+        panelS.classList.add('hidden');
+        updatePlanetCalc();
+      });
+
+      tabS.addEventListener('click', () => {
+        tabS.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all';
+        tabP.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelS.classList.remove('hidden');
+        panelP.classList.add('hidden');
+        updateSatCalc();
+      });
+
+      document.getElementById('btnSyncCalcPlanet').addEventListener('click', () => {
+        document.getElementById('cpM').value = state.massSolar.toFixed(1);
+        document.getElementById('cpA').value = state.labMode === 'planet' ? state.semiA.toFixed(1) : '4.0';
+        document.getElementById('cpE').value = state.ecc.toFixed(2);
+        updatePlanetCalc();
+      });
+
+      ['cpM', 'cpA', 'cpE'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updatePlanetCalc);
+      });
+
+      document.getElementById('btnApplyPlanetCalcToSim').addEventListener('click', () => {
+        state.massSolar = Math.max(0.2, Math.min(5.0, Number((parseFloat(document.getElementById('cpM').value) || 1.0).toFixed(1))));
+        state.semiA = Math.max(0.4, Math.min(10.0, Number((parseFloat(document.getElementById('cpA').value) || 4.0).toFixed(1))));
+        state.ecc = Math.max(0.0, Math.min(0.85, Number((parseFloat(document.getElementById('cpE').value) || 0.50).toFixed(2))));
+
+        setLabMode('planet');
+        dom.sliderMassM.value = state.massSolar.toFixed(1);
+        dom.inputMassM.value = state.massSolar.toFixed(1);
+        dom.sliderSemiA.value = state.semiA.toFixed(1);
+        dom.inputSemiA.value = state.semiA.toFixed(1);
+        dom.sliderEcc.value = state.ecc.toFixed(2);
+        dom.inputEcc.value = state.ecc.toFixed(2);
+        highlightEccPreset(state.ecc);
+        refreshAll();
+        dom.orbitCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Družice Země: propojení poloměru r a výšky h = r - R_Země
+      document.getElementById('csRkm').addEventListener('input', () => {
+        const r = Math.max(6400, parseFloat(document.getElementById('csRkm').value) || 42164);
+        document.getElementById('csHkm').value = Math.round(r - R_EARTH_KM);
+        updateSatCalc();
+      });
+      document.getElementById('csHkm').addEventListener('input', () => {
+        const h = Math.max(100, parseFloat(document.getElementById('csHkm').value) || 35786);
+        document.getElementById('csRkm').value = Math.round(h + R_EARTH_KM);
+        updateSatCalc();
+      });
+
+      document.getElementById('btnApplySatCalcToSim').addEventListener('click', () => {
+        const rKm = Math.max(6800, Math.min(50000, Math.round(parseFloat(document.getElementById('csRkm').value) || 42164)));
+        state.semiA = rKm;
+        state.ecc = 0.00;
+        setLabMode('satellite');
+        dom.sliderSemiA.value = rKm;
+        dom.inputSemiA.value = rKm;
+        dom.sliderEcc.value = '0.00';
+        dom.inputEcc.value = '0.00';
+        highlightEccPreset(0.00);
+        refreshAll();
+        dom.orbitCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updatePlanetCalc() {
+      const mSol = Math.max(0.05, parseFloat(document.getElementById('cpM').value) || 1.0);
+      const aAu = Math.max(0.05, parseFloat(document.getElementById('cpA').value) || 4.0);
+      const e = Math.max(0, Math.min(0.95, parseFloat(document.getElementById('cpE').value) || 0.50));
+
+      const periodYears = Math.sqrt((aAu * aAu * aAu) / mSol);
+      const gm = G_CONST * mSol * M_SUN_KG;
+      const aMeters = aAu * AU_M;
+      const vpKms = Math.sqrt((gm / aMeters) * ((1 + e) / (1 - e))) / 1000;
+      const vaKms = Math.sqrt((gm / aMeters) * ((1 - e) / (1 + e))) / 1000;
+
+      const out = document.getElementById('calcPlanetOutput');
+      out.innerHTML = `
+        <div>• Oběžná doba: $T = \\sqrt{\\dfrac{a^3}{M}} = \\sqrt{\\dfrac{${fmt(aAu, 1)}^3}{${fmt(mSol, 1)}}} = \\mathbf{${fmt(periodYears, 2)}\\text{ let}}$</div>
+        <div>• Rychlosti: $v_p = \\mathbf{${fmt(vpKms, 2)}\\text{ km/s}}$ ($r_p = ${fmt(aAu * (1 - e), 2)}\\text{ AU}$), &nbsp; $v_a = \\mathbf{${fmt(vaKms, 2)}\\text{ km/s}}$ ($r_a = ${fmt(aAu * (1 + e), 2)}\\text{ AU}$)</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateSatCalc() {
+      const rKm = Math.max(6400, parseFloat(document.getElementById('csRkm').value) || 42164);
+      const rM = rKm * 1000;
+      const gm = G_CONST * M_EARTH_KG;
+      const vkKms = Math.sqrt(gm / rM) / 1000;
+      const periodH = (2 * Math.PI * Math.sqrt((rM * rM * rM) / gm)) / 3600;
+
+      const out = document.getElementById('calcSatOutput');
+      out.innerHTML = `
+        <div>• 1. kosmická (kruhová) rychlost: $v_k = \\sqrt{\\dfrac{G M_Z}{r}} = \\mathbf{${fmt(vkKms, 2)}\\text{ km/s}}$</div>
+        <div>• Oběžná doba družice: $T = 2\\pi \\sqrt{\\dfrac{r^3}{G M_Z}} = \\mathbf{${fmt(periodH, 2)}\\text{ h}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const tUser = parseFloat(document.getElementById('ansPeriodT').value.replace(',', '.'));
+        const vpUser = parseFloat(document.getElementById('ansVp').value.replace(',', '.'));
+        const vaUser = parseFloat(document.getElementById('ansVa').value.replace(',', '.'));
+
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if ([tUser, vpUser, vaUser].some((v) => isNaN(v))) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím všechny tři hodnoty (oběžnou dobu T v letech i rychlosti vₚ a vₐ v km/s).';
+          return;
+        }
+
+        const okT = Math.abs(tUser - 8.0) <= 0.15;
+        const okVp = Math.abs(vpUser - 25.79) <= 0.4;
+        const okVa = Math.abs(vaUser - 8.60) <= 0.3;
+
+        if (okT && okVp && okVa) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Oběžná doba exoplanety je T = 8,00 let. Při výstřednosti e = 0,50 má v přísluní rychlost vₚ ≈ 25,79 km/s a v odsluní vₐ ≈ 8,60 km/s (v přísluní je 3× rychlejší)!';
+          applyMission(1);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): T = √(4³ / 1) = 8,00 let, vₚ ≈ 25,79 km/s a vₐ ≈ 8,60 km/s.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

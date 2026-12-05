@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Tlumené kmitání a rezonance – Testovací stolice automobilových tlumičů</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX pro matematickou sazbu vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    input[type="range"]:disabled::-webkit-slider-thumb {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HLAVIČKA, PŘÍBĚH, 3 BADATELSKÉ MISE A ÚKOL PRO ŽÁKY -->
+  <header class="bg-gradient-to-r from-slate-950 via-slate-900 to-sky-950 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center shrink-0 text-amber-300 shadow-inner">
+            <!-- SVG ikona odpruženého kola a tlumiče -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="17" r="4" />
+              <circle cx="12" cy="17" r="1.5" />
+              <path stroke-linecap="round" d="M8 4v3l3 1.5-4 2 4 2-3 1.5" class="text-sky-300" stroke="currentColor" />
+              <path stroke-linecap="round" d="M16 4v9M14.5 9h3" class="text-amber-400" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                Mechanické kmitání a vlnění • Experiment #2
+              </span>
+              <span class="text-xs text-slate-400 font-mono">m·y'' + b·(y' − y_voz') + k·(y − y_voz) = 0 • f₀ = (1/2π)√(k/m)</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white mt-0.5">
+              Tlumené kmitání a rezonance – Testovací stolice automobilových tlumičů
+            </h1>
+            <p class="text-xs sm:text-sm text-sky-200/85">
+              Čtvrtinový model zavěšení kola na vibrační stolici a při jízdě po zvlněné vozovce (g = 9,81 m/s²)
+            </p>
+          </div>
+        </div>
+
+        <!-- Tlačítko rychlého skoku na teoretický přehled a kalkulačku -->
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="#theoryAndCalcSection"
+            class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs sm:text-sm transition-all">
+            📖 Vzorce a kalkulačka ↓
+          </a>
+        </div>
+      </div>
+
+      <!-- Motivační příběh zkušebních techniků -->
+      <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-extrabold shrink-0">
+            ZKUŠEBNA AUTOMOBILKY
+          </span>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Zkušební technici v automobilce testují zavěšení jednoho kola vozu na vibrační stolici a na zvlněné vozovce s pravidelnými nerovnostmi o rozteči <strong>L</strong>. Pokud má vůz opotřebené tlumiče (malý součinitel tlumení <strong>b</strong>) a rychlost jízdy <strong>v</strong> vyvolá budicí frekvenci <strong>f = v / L</strong> shodnou s vlastní frekvencí odpružení <strong>f₀</strong>, dojde k nebezpečné <strong>mechanické rezonanci</strong> a ztrátě přilnavosti pneumatiky k vozovce (<strong>F<sub>N</sub> = 0 N</strong>).
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-700 shrink-0 text-slate-300">
+          <div>Vlastní f₀: <strong id="headerF0" class="text-sky-300">1,51 Hz</strong></div>
+          <div>Kritická v<sub>krit</sub>: <strong id="headerVcrit" class="text-amber-300">24,5 km/h</strong></div>
+        </div>
+      </div>
+
+      <!-- 3 klikací badatelské mise -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-sky-400 bg-sky-500/15 transition-all shadow">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-300">Mise 1: Kritická rychlost a rezonance</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/25 text-sky-200">b = 900 N·s/m</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            m = 400 kg, k = 36 000 N/m, L = 4,5 m, opotřebený tlumič b = 900 N·s/m, v = 24,5 km/h (f ≈ 1,51 Hz = f₀).
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/85 hover:bg-slate-800 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-rose-300">Mise 2: Porucha tlumiče a odskočení kola</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-200">b = 220 N·s/m</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            m = 400 kg, k = 36 000 N/m, porucha tlumiče b = 220 N·s/m, L = 4,5 m, Y₀ = 3,5 cm — sleduj ztrátu přilnavosti (F<sub>N</sub> = 0 N)!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/85 hover:bg-slate-800 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-300">Mise 3: Přejezd retardéru (volné tlumené)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">Impulz y₀ = 12 cm</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            Režim volného tlumeného kmitání s počáteční výchylkou y₀ = 12 cm a exponenciální obálkou ±y₀·e<sup>−δt</sup>.
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- 2 & 3. INTERAKTIVNÍ SIMULACE NA CANVASU + TELEMETRIE + OVLÁDACÍ PANEL -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ ČÁST (8 sloupců): PŘEPÍNAČ REŽIMŮ TESTU, CANVAS, OVLÁDÁNÍ BĚHU, TELEMETRIE A ŽIVÉ GRAFY -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta s přepínačem Režimu 1 / Režimu 2 a vektory sil -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="bg-slate-200/80 p-1 rounded-xl border border-slate-300 flex flex-wrap items-center gap-1" role="group" aria-label="Režim testovací stolice">
+              <button id="btnTestForced" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs">
+                Režim 1: Vynucené kmitání (Zvlněná vozovka)
+              </button>
+              <button id="btnTestFree" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+                Režim 2: Volné tlumené kmitání (Retardér / impulz)
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowVectors" type="checkbox" checked class="w-4 h-4 rounded accent-sky-600" />
+                <span>Vektory F<sub>pruž</sub>, F<sub>tlum</sub>, F<sub>N</sub></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas (60 FPS, HiDPI) -->
+          <div class="canvas-container bg-slate-950">
+            <canvas id="suspensionCanvas" class="block w-full h-[425px] sm:h-[480px] lg:h-[510px]"></canvas>
+
+            <!-- Výrazné výstražné varování při ztrátě přilnavosti pneumatiky (F_N <= 0) -->
+            <div id="gripLossBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-lg rounded-2xl shadow-2xl border-2 border-rose-500 bg-rose-950/95 text-rose-100 px-4 py-2.5 backdrop-blur-md z-10">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-extrabold text-lg animate-ping">⚠</span>
+                <div class="text-xs">
+                  <div class="font-extrabold uppercase tracking-wide text-rose-200">ZTRÁTA PŘILNAVOSTI (F<sub>N</sub> = 0 N)!</div>
+                  <div class="text-rose-100 mt-0.5 leading-snug">
+                    Pneumatika se odlepila od vozovky! Vůz je neovladatelný — zpomal mimo rezonanci nebo vyměň opotřebený tlumič.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ovládací lišta pod plátnem -->
+          <div class="p-3 sm:px-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnStartPause" type="button"
+                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all">
+                <span id="btnStartPauseText">⏸ Pozastavit</span>
+              </button>
+
+              <button id="btnImpulse" type="button"
+                class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm shadow transition-all">
+                ⚡ Impulz / Stlačit kolo (y₀ = 12 cm)
+              </button>
+
+              <button id="btnReset" type="button"
+                class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs sm:text-sm transition-all">
+                ↺ Reset
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs font-mono text-slate-300 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+              <span>Čas t = <strong id="telSimTime" class="text-white">0,00</strong> s</span>
+              <span class="text-slate-600">|</span>
+              <span>Teplota oleje: <strong id="telOilTemp" class="text-amber-300">25,0 °C</strong></span>
+            </div>
+          </div>
+
+          <!-- ŽIVÝ TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-8 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Vlastní f₀</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-900 mt-0.5"><span id="telF0">1,51</span> <span class="text-[10px] font-normal">Hz</span></div>
+            </div>
+            <div class="p-2 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Perioda T₀</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5"><span id="telT0">0,662</span> <span class="text-[10px] font-normal">s</span></div>
+            </div>
+            <div class="p-2 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-amber-700 font-sans font-bold">Buzení f</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-800 mt-0.5"><span id="telF">1,51</span> <span class="text-[10px] font-normal">Hz</span></div>
+            </div>
+            <div class="p-2 text-center" id="telRatioBox">
+              <div class="text-[10px] uppercase tracking-wider font-sans font-bold opacity-80">Poměr f / f₀</div>
+              <div class="text-xs sm:text-sm font-extrabold mt-0.5"><span id="telRatio">1,00</span></div>
+            </div>
+            <div class="p-2 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Výchylka y(t)</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5"><span id="telY">0,0</span> <span class="text-[10px] font-normal">cm</span></div>
+            </div>
+            <div class="p-2 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Amplituda y<sub>m</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-900 mt-0.5"><span id="telYm">12,6</span> <span class="text-[10px] font-normal">cm</span></div>
+            </div>
+            <div class="p-2 text-center" id="telFnBox">
+              <div class="text-[10px] uppercase tracking-wider font-sans font-bold opacity-80">Přítlak F<sub>N</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold mt-0.5"><span id="telFn">3 924</span> <span class="text-[10px] font-normal">N</span></div>
+            </div>
+            <div class="p-2 text-center bg-rose-50/40">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Ztrátový P<sub>dis</sub></div>
+              <div class="text-xs sm:text-sm font-bold text-rose-800 mt-0.5"><span id="telPdis">0</span> <span class="text-[10px] font-normal">W</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. ŽIVÉ GRAFY (CHART.JS) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Časový průběh kmitání y(t) a exponenciální obálka
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Okamžitá výchylka karoserie y(t), nerovnosti vozovky y<sub>voz</sub>(t) a exponenciální obálka útlumu ±y₀·e<sup>−δt</sup> (δ = <span id="lblDeltaChart">1,13</span> s⁻¹)
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center gap-1">
+                <button type="button" data-chart="timeSeries" class="chart-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all">
+                  Časový průběh y(t) a obálka
+                </button>
+                <button type="button" data-chart="resonance" class="chart-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                  Rezonanční křivka y<sub>m</sub>(f)
+                </button>
+              </div>
+
+              <button id="btnSaveResCurve" type="button"
+                class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-semibold text-xs transition-all"
+                title="Uloží aktuální rezonanční křivku do srovnání v Záložce 2 (max. 3 křivky)">
+                + Uložit křivku do srovnání
+              </button>
+
+              <button id="btnClearResCurves" type="button"
+                class="hidden px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-semibold text-xs">
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <div id="savedCurvesBanner" class="hidden px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 flex flex-wrap items-center gap-2">
+            <span class="font-bold">Uložené křivky v rezonančním grafu:</span>
+            <span id="savedCurvesList" class="font-mono text-indigo-700"></span>
+          </div>
+
+          <div class="w-full h-64 relative">
+            <canvas id="damperChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PRAVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL ZAVĚŠENÍ A VOZOVKY -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+              <span>Parametry zavěšení a vozovky</span>
+            </h2>
+            <span class="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+              ζ = <span id="badgeZeta">0,119</span>
+            </span>
+          </div>
+
+          <!-- 1. Hmotnost připadající na kolo m (200 až 800 kg, výchozí 400 kg) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderM" class="font-semibold text-slate-700">Hmotnost na jedno kolo m</label>
+              <div class="flex items-center gap-1">
+                <input id="inputM" type="number" min="200" max="800" step="10" value="400"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">kg</span>
+              </div>
+            </div>
+            <input id="sliderM" type="range" min="200" max="800" step="10" value="400" class="w-full" />
+          </div>
+
+          <!-- 2. Tuhost vinuté pružiny k (15 000 až 80 000 N/m, výchozí 36 000 N/m) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderK" class="font-semibold text-slate-700">Tuhost vinuté pružiny k</label>
+              <div class="flex items-center gap-1">
+                <input id="inputK" type="number" min="15000" max="80000" step="500" value="36000"
+                  class="w-24 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-7">N/m</span>
+              </div>
+            </div>
+            <input id="sliderK" type="range" min="15000" max="80000" step="500" value="36000" class="w-full" />
+          </div>
+
+          <!-- 3. Součinitel tlumení b (100 až 6 000 N·s/m) + 3 tlačítka stavu tlumiče -->
+          <div class="space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderB" class="font-bold text-slate-800">Součinitel tlumení b</label>
+              <div class="flex items-center gap-1">
+                <input id="inputB" type="number" min="100" max="6000" step="20" value="900"
+                  class="w-22 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 bg-white rounded-lg" />
+                <span class="text-xs text-slate-500 w-10">N·s/m</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-b="3200" class="damper-preset-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold text-center">
+                <div>Nový tlumič</div>
+                <div class="font-mono text-[10px]">3 200</div>
+              </button>
+              <button type="button" data-b="900" class="damper-preset-btn py-1.5 px-1 rounded-lg border-2 border-amber-500 bg-amber-50 text-amber-950 text-[11px] font-bold text-center">
+                <div>Opotřebený</div>
+                <div class="font-mono text-[10px]">900</div>
+              </button>
+              <button type="button" data-b="220" class="damper-preset-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold text-center">
+                <div>Porucha</div>
+                <div class="font-mono text-[10px]">220</div>
+              </button>
+            </div>
+
+            <input id="sliderB" type="range" min="100" max="6000" step="20" value="900" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+              <span>Útlum δ = <strong id="lblDelta" class="text-slate-700">1,13</strong> s⁻¹</span>
+              <span>Kritické b<sub>krit</sub> = <strong id="lblBkrit" class="text-slate-700">7 589</strong></span>
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 4. Synchronizované posuvníky rychlosti vozidla v (0..100 km/h) a budicí frekvence f = v/L (0..6 Hz) -->
+          <div id="forcedControlsGroup" class="space-y-3 bg-sky-50/75 border border-sky-200 rounded-xl p-3 transition-opacity">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderVkmh" class="font-bold text-sky-950">Rychlost vozidla v</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputVkmh" type="number" min="0" max="100" step="0.1" value="24.5"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-sky-300 bg-white rounded-lg text-sky-900" />
+                  <span class="text-xs text-slate-600 w-9">km/h</span>
+                </div>
+              </div>
+              <input id="sliderVkmh" type="range" min="0" max="100" step="0.5" value="24.5" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderFreq" class="font-bold text-sky-950">Budicí frekvence f = v/L</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputFreq" type="number" min="0" max="6.0" step="0.01" value="1.51"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-sky-300 bg-white rounded-lg text-sky-900" />
+                  <span class="text-xs text-slate-600 w-6">Hz</span>
+                </div>
+              </div>
+              <input id="sliderFreq" type="range" min="0" max="6.0" step="0.02" value="1.51" class="w-full" />
+            </div>
+
+            <button id="btnSetResonance" type="button"
+              class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-2xs transition-all">
+              🎯 Nastavit přesnou rezonanci (f = f₀)
+            </button>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div>
+                <div class="flex items-center justify-between text-[11px] font-semibold text-slate-700 mb-0.5">
+                  <label for="sliderRoadL">Rozteč vln L</label>
+                  <span class="font-mono font-bold"><span id="lblRoadL">4,5</span> m</span>
+                </div>
+                <input id="sliderRoadL" type="range" min="2.0" max="8.0" step="0.1" value="4.5" class="w-full" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-[11px] font-semibold text-slate-700 mb-0.5">
+                  <label for="sliderRoadY0">Výška vln Y₀</label>
+                  <span class="font-mono font-bold"><span id="lblRoadY0">3,0</span> cm</span>
+                </div>
+                <input id="sliderRoadY0" type="range" min="1.0" max="6.0" step="0.1" value="3.0" class="w-full" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 5. TEORETICKÝ PŘEHLED, DVOUREŽIMOVÁ KALKULAČKA (KaTeX) A ÚKOL PRO ŽÁKY -->
+    <section id="theoryAndCalcSection" class="space-y-5">
+      <!-- Teoretický přehled vzorců v KaTeX -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2.5 mb-3.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+          <span>Teoretický přehled – Tlumené kmitání, vlastní frekvence a mechanická rezonance</span>
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1">
+            <div class="font-bold text-sky-900">1. Vlastní frekvence a kritická rychlost</div>
+            <div>$$\omega_0 = \sqrt{\frac{k}{m}}, \quad f_0 = \frac{1}{2\pi}\sqrt{\frac{k}{m}}, \quad T_0 = \frac{1}{f_0}$$</div>
+            <div>• Frekvence buzení na zvlněné silnici: $f = \dfrac{v}{L}$</div>
+            <div>• Kritická rychlost rezonance: $v_{\text{krit}} = f_0 \cdot L$</div>
+          </div>
+
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1">
+            <div class="font-bold text-amber-900">2. Součinitel útlumu $\delta$ a poměrný útlum $\zeta$</div>
+            <div>$$\delta = \frac{b}{2m}, \quad b_{\text{krit}} = 2\sqrt{k m}, \quad \zeta = \frac{b}{b_{\text{krit}}}$$</div>
+            <div>• Frekvence tlumeného kmitání: $f_d = \dfrac{1}{2\pi}\sqrt{\omega_0^2 - \delta^2}$</div>
+            <div>• Obálka volného tlumeného kmitání: $y_m(t) = y_0 e^{-\delta t}$</div>
+          </div>
+
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1">
+            <div class="font-bold text-rose-900">3. Ustálená amplituda vynuceného kmitání</div>
+            <div>$$y_m(f) = Y_0 \sqrt{\frac{\omega_0^4 + (2\delta\omega)^2}{(\omega_0^2 - \omega^2)^2 + (2\delta\omega)^2}}, \quad \omega = 2\pi f$$</div>
+            <div>• Přítlačná síla pneumatiky: $F_N(t) = m g - m \ddot{y}(t)$</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dvourežimová kalkulačka (7 sloupců) + Interaktivní úkol pro žáky (5 sloupců) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- DVOUREŽIMOVÁ KALKULAČKA -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-900 text-white px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-mono font-bold text-sm">
+                ∑
+              </span>
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold">Fyzikální kalkulačka zavěšení a rezonance</h2>
+                <p class="text-[11px] text-slate-400">Analýza vlastní frekvence a kritické rychlosti nebo konstrukční návrh pružiny a tlumiče</p>
+              </div>
+            </div>
+
+            <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+              <button id="tabCalcA" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+                Režim A: Analýza zavěšení
+              </button>
+              <button id="tabCalcB" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                Režim B: Návrh pružiny a tlumiče
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-3.5">
+            <!-- REŽIM A -->
+            <div id="panelCalcA" class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Vstupní údaje (Režim A)</span>
+                <button id="btnSyncCalcA" type="button"
+                  class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-semibold text-sky-800">
+                  ↓ Načíst ze simulace
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hmotnost m [kg]</label>
+                  <input id="caM" type="number" step="10" min="50" value="400"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tuhost k [N/m]</label>
+                  <input id="caK" type="number" step="500" min="1000" value="36000"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tlumení b</label>
+                  <input id="caB" type="number" step="20" min="10" value="900"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Rozteč L [m]</label>
+                  <input id="caL" type="number" step="0.1" min="0.5" value="4.5"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Vlny Y₀ [cm]</label>
+                  <input id="caY0" type="number" step="0.1" min="0.5" value="3.0"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div id="calcAOutput" class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2 text-xs text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+
+              <button id="btnApplyCalcAToSim" type="button"
+                class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                Přenést parametry a rezonanci do simulátoru →
+              </button>
+            </div>
+
+            <!-- REŽIM B -->
+            <div id="panelCalcB" class="hidden space-y-3">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hmotnost m [kg]</label>
+                  <input id="cbM" type="number" step="10" min="50" value="400"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-sky-800 mb-1">Cílová f₀ [Hz]</label>
+                  <input id="cbF0" type="number" step="0.05" min="0.3" max="5" value="1.20"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-emerald-800 mb-1">Poměrný útlum ζ</label>
+                  <input id="cbZeta" type="number" step="0.05" min="0.05" max="1.2" value="0.35"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-emerald-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Rozteč vln L [m]</label>
+                  <input id="cbL" type="number" step="0.1" min="1" value="4.5"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div id="calcBOutput" class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2 text-xs text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+
+              <button id="btnApplyCalcBToSim" type="button"
+                class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                Přenést návrh do simulátoru →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERAKTIVNÍ ÚKOL PRO ŽÁKY S ROZBALOVACÍM NÁPOVĚDNÝM POSTUPEM A KONTROLOU -->
+        <div class="lg:col-span-5 bg-amber-50/90 rounded-2xl shadow-sm border border-amber-200 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-amber-200/80 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-xs">ÚKOL PRO ŽÁKY</span>
+              <h2 class="text-sm sm:text-base font-extrabold text-amber-950">Kritická rychlost a rezonance</h2>
+            </div>
+            <button id="btnToggleHint" type="button"
+              class="text-xs font-bold text-amber-900 underline hover:text-amber-700">
+              Nápovědný postup
+            </button>
+          </div>
+
+          <p class="text-xs text-amber-950 leading-relaxed">
+            Pro kolo odpružené pružinou o tuhosti $k = 36\,000\text{ N/m}$ zatížené hmotností $m = 400\text{ kg}$ vypočítejte <strong>vlastní frekvenci kmitání $f_0$</strong> a určete <strong>kritickou rychlost v $\text{km/h}$</strong>, při které na zvlněné silnici s roztečí nerovností $L = 4{,}5\text{ m}$ nastane rezonance.
+          </p>
+
+          <!-- Rozbalitelný nápovědný postup -->
+          <div id="taskHintBox" class="hidden bg-white/90 border border-amber-300 rounded-xl p-2.5 text-xs text-slate-700 space-y-1">
+            <div>1. Vlastní frekvence: $f_0 = \dfrac{1}{2\pi}\sqrt{\dfrac{k}{m}} = \dfrac{1}{2\pi}\sqrt{\dfrac{36\,000}{400}} = \dfrac{9{,}487}{2\pi}\text{ Hz}$</div>
+            <div>2. Podmínka rezonance: $f = f_0 \implies \dfrac{v_{\text{krit}}}{L} = f_0 \implies v_{\text{krit}} = f_0 \cdot L\;[\text{m/s}]$</div>
+            <div>3. Převod na $\text{km/h}$: vynásob rychlost v $\text{m/s}$ číslem $3{,}6$.</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 bg-white p-3 rounded-xl border border-amber-200/90 text-xs">
+            <div>
+              <label for="ansF0" class="block font-bold text-slate-800 mb-1">Vlastní frekvence f₀ [Hz]</label>
+              <input id="ansF0" type="number" step="0.01" placeholder="např. 1,51"
+                class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-slate-50 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label for="ansVkrit" class="block font-bold text-slate-800 mb-1">Kritická rychlost [km/h]</label>
+              <input id="ansVkrit" type="number" step="0.1" placeholder="např. 24,5"
+                class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-slate-50 border border-slate-300 rounded-lg" />
+            </div>
+            <button id="btnCheckTask" type="button"
+              class="col-span-2 py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-all">
+              Ověřit výsledek a nastavit v simulátoru
+            </button>
+          </div>
+
+          <div id="taskFeedback" class="hidden p-2.5 rounded-lg text-xs font-semibold leading-snug"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Tlumené kmitání a rezonance – Testovací stolice automobilových tlumičů
+  </footer>
+
+  <!-- JAVASCRIPT FYZIKÁLNÍ ENGINE (RK4), 60FPS CANVAS STOLICE, REZONANČNÍ GRAFY A KALKULAČKA -->
+  <script>
+    const G = 9.81; // Tíhové zrychlení [m/s^2]
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function fmtSigned(num, digits = 1) {
+      const sign = num > 0.0001 ? '+' : '';
+      return sign + fmt(num, digits);
+    }
+
+    /**
+     * Centrální stav simulace zavěšení kola (čtvrtinový model vozidla)
+     */
+    const state = {
+      testMode: 'forced', // 'forced' (vynucené na zvlněné vozovce) | 'free' (volné tlumené po retardéru)
+      mass: 400,          // hmotnost připadající na kolo m [kg] (200..800)
+      stiffnessK: 36000,  // tuhost vinuté pružiny k [N/m] (15 000..80 000)
+      dampingB: 900,      // součinitel tlumení b [N·s/m] (100..6000)
+      vKmh: 24.5,         // rychlost jízdy v [km/h] (0..100)
+      roadLM: 4.5,        // rozteč nerovností vozovky L [m] (2,0..8,0)
+      roadY0Cm: 3.0,      // amplituda nerovností vozovky Y0 [cm] (1,0..6,0)
+
+      // Kinematický stav karoserie y(t), rychlost vy(t) a zrychlení ay(t)
+      isRunning: true,
+      simTime: 0.0,
+      yM: 0.0,
+      vyMs: 0.0,
+      ayMs2: 0.0,
+      freeInitY0M: 0.12,
+      freeStartTime: 0.0,
+      oilTempC: 25.0,
+      roadPhaseM: 0.0,
+
+      showVectors: true,
+
+      // Historie pro časový graf a uložené rezonanční křivky (max. 3)
+      timeHistory: [],
+      savedResonanceCurves: [],
+      chartTab: 'timeSeries', // 'timeSeries' | 'resonance'
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      suspensionCanvas: document.getElementById('suspensionCanvas'),
+      damperChart: document.getElementById('damperChart'),
+
+      headerF0: document.getElementById('headerF0'),
+      headerVcrit: document.getElementById('headerVcrit'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      btnTestForced: document.getElementById('btnTestForced'),
+      btnTestFree: document.getElementById('btnTestFree'),
+      chkShowVectors: document.getElementById('chkShowVectors'),
+      gripLossBanner: document.getElementById('gripLossBanner'),
+
+      btnStartPause: document.getElementById('btnStartPause'),
+      btnStartPauseText: document.getElementById('btnStartPauseText'),
+      btnImpulse: document.getElementById('btnImpulse'),
+      btnReset: document.getElementById('btnReset'),
+
+      telSimTime: document.getElementById('telSimTime'),
+      telOilTemp: document.getElementById('telOilTemp'),
+
+      telF0: document.getElementById('telF0'),
+      telT0: document.getElementById('telT0'),
+      telF: document.getElementById('telF'),
+      telRatioBox: document.getElementById('telRatioBox'),
+      telRatio: document.getElementById('telRatio'),
+      telY: document.getElementById('telY'),
+      telYm: document.getElementById('telYm'),
+      telFnBox: document.getElementById('telFnBox'),
+      telFn: document.getElementById('telFn'),
+      telPdis: document.getElementById('telPdis'),
+
+      badgeZeta: document.getElementById('badgeZeta'),
+      sliderM: document.getElementById('sliderM'),
+      inputM: document.getElementById('inputM'),
+      sliderK: document.getElementById('sliderK'),
+      inputK: document.getElementById('inputK'),
+      sliderB: document.getElementById('sliderB'),
+      inputB: document.getElementById('inputB'),
+      lblDelta: document.getElementById('lblDelta'),
+      lblBkrit: document.getElementById('lblBkrit'),
+
+      forcedControlsGroup: document.getElementById('forcedControlsGroup'),
+      sliderVkmh: document.getElementById('sliderVkmh'),
+      inputVkmh: document.getElementById('inputVkmh'),
+      sliderFreq: document.getElementById('sliderFreq'),
+      inputFreq: document.getElementById('inputFreq'),
+      btnSetResonance: document.getElementById('btnSetResonance'),
+      sliderRoadL: document.getElementById('sliderRoadL'),
+      lblRoadL: document.getElementById('lblRoadL'),
+      sliderRoadY0: document.getElementById('sliderRoadY0'),
+      lblRoadY0: document.getElementById('lblRoadY0'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+      lblDeltaChart: document.getElementById('lblDeltaChart'),
+      btnSaveResCurve: document.getElementById('btnSaveResCurve'),
+      btnClearResCurves: document.getElementById('btnClearResCurves'),
+      savedCurvesBanner: document.getElementById('savedCurvesBanner'),
+      savedCurvesList: document.getElementById('savedCurvesList'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Analytické parametry kmitavé soustavy a ustálená rezonanční křivka
+     */
+    function computeSystemSpecs(
+      m = state.mass,
+      k = state.stiffnessK,
+      b = state.dampingB,
+      vKmh = state.vKmh,
+      roadL = state.roadLM,
+      roadY0Cm = state.roadY0Cm
+    ) {
+      const omega0 = Math.sqrt(k / m);
+      const f0 = omega0 / (2 * Math.PI);
+      const t0 = 1 / f0;
+
+      const delta = b / (2 * m);
+      const bCrit = 2 * Math.sqrt(k * m);
+      const zeta = b / bCrit;
+      const fd = omega0 > delta ? Math.sqrt(omega0 * omega0 - delta * delta) / (2 * Math.PI) : 0;
+
+      const vMs = vKmh / 3.6;
+      const fDrive = roadL > 0 ? vMs / roadL : 0;
+      const vCritMs = f0 * roadL;
+      const vCritKmh = vCritMs * 3.6;
+
+      // Ustálená amplituda vynuceného kmitání ym(f)
+      const steadyYmCm = computeSteadyAmplitudeCm(fDrive, m, k, b, roadY0Cm);
+
+      // Maximální amplituda na rezonanční křivce
+      const maxResYmCm = computeSteadyAmplitudeCm(f0, m, k, b, roadY0Cm);
+
+      return {
+        omega0,
+        f0,
+        t0,
+        delta,
+        bCrit,
+        zeta,
+        fd,
+        vMs,
+        fDrive,
+        vCritMs,
+        vCritKmh,
+        steadyYmCm,
+        maxResYmCm,
+      };
+    }
+
+    function computeSteadyAmplitudeCm(fHz, m, k, b, y0Cm) {
+      const w0Sq = k / m;
+      const twoDelta = b / m;
+      const w = 2 * Math.PI * fHz;
+      const wSq = w * w;
+      const num = w0Sq * w0Sq + Math.pow(twoDelta * w, 2);
+      const den = Math.pow(w0Sq - wSq, 2) + Math.pow(twoDelta * w, 2);
+      return y0Cm * Math.sqrt(num / Math.max(1e-9, den));
+    }
+
+    /**
+     * Okamžitá poloha a rychlost podložky (vozovky) y_voz(t) a y_voz'(t)
+     */
+    function getRoadExcitation(t) {
+      if (state.testMode === 'free') {
+        return { yRoadM: 0, vyRoadMs: 0 };
+      }
+      const specs = computeSystemSpecs();
+      const omega = 2 * Math.PI * specs.fDrive;
+      const y0M = state.roadY0Cm / 100;
+      return {
+        yRoadM: y0M * Math.sin(omega * t),
+        vyRoadMs: y0M * omega * Math.cos(omega * t),
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace aplikace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateCalcA();
+      updateCalcB();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // 3 badatelské mise
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Přepínač režimu testu (Režim 1: Vynucené | Režim 2: Volné tlumené)
+      dom.btnTestForced.addEventListener('click', () => setTestMode('forced'));
+      dom.btnTestFree.addEventListener('click', () => setTestMode('free'));
+
+      // Vektory sil
+      dom.chkShowVectors.addEventListener('change', () => {
+        state.showVectors = dom.chkShowVectors.checked;
+      });
+
+      // Tlačítka průběhu
+      dom.btnStartPause.addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        dom.btnStartPauseText.textContent = state.isRunning ? '⏸ Pozastavit' : '▶ Spustit';
+      });
+
+      dom.btnImpulse.addEventListener('click', applyWheelImpulse);
+      dom.btnReset.addEventListener('click', resetSimulation);
+
+      // Posuvníky parametrů zavěšení
+      bindSliderPair(dom.sliderM, dom.inputM, 200, 800, 0, (v) => {
+        state.mass = v;
+        refreshDisplays();
+      });
+      bindSliderPair(dom.sliderK, dom.inputK, 15000, 80000, 0, (v) => {
+        state.stiffnessK = v;
+        refreshDisplays();
+      });
+      bindSliderPair(dom.sliderB, dom.inputB, 100, 6000, 0, (v) => {
+        state.dampingB = v;
+        highlightDamperPreset(v);
+        refreshDisplays();
+      });
+
+      // 3 předvolby stavu tlumiče
+      document.querySelectorAll('.damper-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = parseFloat(btn.dataset.b);
+          state.dampingB = val;
+          dom.sliderB.value = val;
+          dom.inputB.value = val;
+          highlightDamperPreset(val);
+          refreshDisplays();
+        });
+      });
+
+      // Synchronizované posuvníky rychlosti vozidla v [km/h] a budicí frekvence f = v/L [Hz]
+      bindSliderPair(dom.sliderVkmh, dom.inputVkmh, 0, 100, 1, (vKmh) => {
+        state.vKmh = vKmh;
+        const fHz = Math.min(6.0, (vKmh / 3.6) / state.roadLM);
+        dom.sliderFreq.value = fHz.toFixed(2);
+        dom.inputFreq.value = fHz.toFixed(2);
+        refreshDisplays();
+      });
+
+      bindSliderPair(dom.sliderFreq, dom.inputFreq, 0, 6.0, 2, (fHz) => {
+        const vKmh = Math.min(100, fHz * state.roadLM * 3.6);
+        state.vKmh = Number(vKmh.toFixed(1));
+        dom.sliderVkmh.value = state.vKmh.toFixed(1);
+        dom.inputVkmh.value = state.vKmh.toFixed(1);
+        refreshDisplays();
+      });
+
+      // Tlačítko Nastavit přesnou rezonanci (f = f0)
+      dom.btnSetResonance.addEventListener('click', () => {
+        const specs = computeSystemSpecs();
+        state.vKmh = Math.min(100, Number(specs.vCritKmh.toFixed(1)));
+        syncVelocityAndFreqInputs();
+        setTestMode('forced');
+        refreshDisplays();
+      });
+
+      // Rozteč nerovností L a výška vln Y0
+      dom.sliderRoadL.addEventListener('input', () => {
+        state.roadLM = parseFloat(dom.sliderRoadL.value);
+        syncVelocityAndFreqInputs();
+        refreshDisplays();
+      });
+      dom.sliderRoadY0.addEventListener('input', () => {
+        state.roadY0Cm = parseFloat(dom.sliderRoadY0.value);
+        refreshDisplays();
+      });
+
+      // Záložky grafů + ukládání křivek do rezonančního srovnání
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      dom.btnSaveResCurve.addEventListener('click', saveResonanceCurve);
+      dom.btnClearResCurves.addEventListener('click', () => {
+        state.savedResonanceCurves = [];
+        dom.savedCurvesBanner.classList.add('hidden');
+        dom.btnClearResCurves.classList.add('hidden');
+        updateChart();
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function highlightDamperPreset(bVal) {
+      document.querySelectorAll('.damper-preset-btn').forEach((btn) => {
+        const val = parseFloat(btn.dataset.b);
+        if (Math.abs(val - bVal) < 5) {
+          btn.className = 'damper-preset-btn py-1.5 px-1 rounded-lg border-2 border-amber-500 bg-amber-50 text-amber-950 text-[11px] font-bold text-center';
+        } else {
+          btn.className = 'damper-preset-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold text-center';
+        }
+      });
+    }
+
+    function syncVelocityAndFreqInputs() {
+      dom.sliderVkmh.value = state.vKmh.toFixed(1);
+      dom.inputVkmh.value = state.vKmh.toFixed(1);
+      const fHz = Math.min(6.0, (state.vKmh / 3.6) / state.roadLM);
+      dom.sliderFreq.value = fHz.toFixed(2);
+      dom.inputFreq.value = fHz.toFixed(2);
+    }
+
+    function setTestMode(mode) {
+      state.testMode = mode;
+      if (mode === 'forced') {
+        dom.btnTestForced.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs';
+        dom.btnTestFree.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.forcedControlsGroup.classList.remove('opacity-50', 'pointer-events-none');
+      } else {
+        dom.btnTestFree.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-2xs';
+        dom.btnTestForced.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.forcedControlsGroup.classList.add('opacity-50', 'pointer-events-none');
+      }
+      resetSimulation();
+    }
+
+    function applyWheelImpulse() {
+      state.yM = 0.12; // počáteční výchylka y0 = 12 cm
+      state.vyMs = 0.0;
+      state.freeInitY0M = 0.12;
+      state.freeStartTime = state.simTime;
+      state.isRunning = true;
+      dom.btnStartPauseText.textContent = '⏸ Pozastavit';
+    }
+
+    /**
+     * Aplikace 3 klikacích badatelských misí
+     */
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/85 hover:bg-slate-800 transition-all';
+      });
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-sky-400 bg-sky-500/15 transition-all shadow';
+        state.mass = 400;
+        state.stiffnessK = 36000;
+        state.dampingB = 900;
+        state.roadLM = 4.5;
+        state.roadY0Cm = 3.0;
+        state.vKmh = 24.5;
+        setTestMode('forced');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-rose-400 bg-rose-500/15 transition-all shadow';
+        state.mass = 400;
+        state.stiffnessK = 36000;
+        state.dampingB = 220;
+        state.roadLM = 4.5;
+        state.roadY0Cm = 3.5;
+        state.vKmh = 24.5;
+        setTestMode('forced');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 transition-all shadow';
+        state.mass = 400;
+        state.stiffnessK = 36000;
+        state.dampingB = 900;
+        setTestMode('free');
+        applyWheelImpulse();
+      }
+
+      syncAllInputsFromState();
+      refreshDisplays();
+    }
+
+    function syncAllInputsFromState() {
+      dom.sliderM.value = state.mass;
+      dom.inputM.value = state.mass;
+      dom.sliderK.value = state.stiffnessK;
+      dom.inputK.value = state.stiffnessK;
+      dom.sliderB.value = state.dampingB;
+      dom.inputB.value = state.dampingB;
+      highlightDamperPreset(state.dampingB);
+      dom.sliderRoadL.value = state.roadLM.toFixed(1);
+      dom.sliderRoadY0.value = state.roadY0Cm.toFixed(1);
+      syncVelocityAndFreqInputs();
+    }
+
+    function resetSimulation() {
+      state.simTime = 0.0;
+      state.freeStartTime = 0.0;
+      state.oilTempC = 25.0;
+      state.roadPhaseM = 0.0;
+
+      if (state.testMode === 'free') {
+        state.yM = 0.12;
+        state.vyMs = 0.0;
+        state.freeInitY0M = 0.12;
+      } else {
+        state.yM = 0.0;
+        state.vyMs = 0.0;
+      }
+      state.ayMs2 = -(state.stiffnessK / state.mass) * state.yM;
+
+      state.timeHistory = [];
+      refreshDisplays();
+    }
+
+    /**
+     * Uložení aktuální rezonanční křivky do srovnání v Záložce 2 (max. 3 křivky)
+     */
+    function saveResonanceCurve() {
+      const specs = computeSystemSpecs();
+      const palette = ['#0284c7', '#10b981', '#8b5cf6'];
+      const color = palette[state.savedResonanceCurves.length % palette.length];
+
+      const points = [];
+      for (let f = 0; f <= 4.501; f += 0.05) {
+        points.push({
+          x: Number(f.toFixed(2)),
+          y: Number(computeSteadyAmplitudeCm(f, state.mass, state.stiffnessK, state.dampingB, state.roadY0Cm).toFixed(2)),
+        });
+      }
+
+      if (state.savedResonanceCurves.length >= 3) {
+        state.savedResonanceCurves.shift();
+      }
+
+      state.savedResonanceCurves.push({
+        label: `b = ${state.dampingB} N·s/m (ζ = ${fmt(specs.zeta, 2)})`,
+        color,
+        points,
+      });
+
+      dom.savedCurvesBanner.classList.remove('hidden');
+      dom.btnClearResCurves.classList.remove('hidden');
+      dom.savedCurvesList.textContent = state.savedResonanceCurves.map((c) => c.label).join('  |  ');
+      updateChart();
+    }
+
+    /**
+     * Numerická integrace pohybové rovnice m*y'' + b*(y' - y_voz') + k*(y - y_voz) = 0 metodou RK4
+     */
+    function stepPhysicsRK4(dt) {
+      const subSteps = 6;
+      const h = dt / subSteps;
+
+      const accelFn = (tVal, yVal, vyVal) => {
+        const road = getRoadExcitation(tVal);
+        const fSpring = -state.stiffnessK * (yVal - road.yRoadM);
+        const fDamper = -state.dampingB * (vyVal - road.vyRoadMs);
+        return (fSpring + fDamper) / state.mass;
+      };
+
+      for (let i = 0; i < subSteps; i++) {
+        const t = state.simTime;
+        const y = state.yM;
+        const v = state.vyMs;
+
+        const k1y = v;
+        const k1v = accelFn(t, y, v);
+
+        const k2y = v + 0.5 * h * k1v;
+        const k2v = accelFn(t + 0.5 * h, y + 0.5 * h * k1y, k2y);
+
+        const k3y = v + 0.5 * h * k2v;
+        const k3v = accelFn(t + 0.5 * h, y + 0.5 * h * k2y, k3y);
+
+        const k4y = v + h * k3v;
+        const k4v = accelFn(t + h, y + h * k3y, k4y);
+
+        state.yM += (h / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+        state.vyMs += (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+        state.simTime += h;
+      }
+
+      state.ayMs2 = accelFn(state.simTime, state.yM, state.vyMs);
+
+      // Posun profilu vozovky a ohřev hydraulického oleje v tlumiči
+      const roadNow = getRoadExcitation(state.simTime);
+      const relVel = state.vyMs - roadNow.vyRoadMs;
+      const pDisW = state.dampingB * relVel * relVel;
+
+      if (state.testMode === 'forced') {
+        state.roadPhaseM += (state.vKmh / 3.6) * dt;
+      }
+
+      // Zahřívání tlumiče ztrátovým výkonem + přirozené chlazení vzduchem
+      state.oilTempC += (pDisW / 900) * dt - (state.oilTempC - 25.0) * 0.08 * dt;
+      state.oilTempC = Math.max(25.0, Math.min(140.0, state.oilTempC));
+
+      // Záznam dat do živého časového grafu (posledních 8 sekund)
+      const specs = computeSystemSpecs();
+      const dtFree = Math.max(0, state.simTime - state.freeStartTime);
+      const envCm = state.freeInitY0M * 100 * Math.exp(-specs.delta * dtFree);
+
+      state.timeHistory.push({
+        t: Number(state.simTime.toFixed(3)),
+        yCm: Number((state.yM * 100).toFixed(2)),
+        yRoadCm: Number((roadNow.yRoadM * 100).toFixed(2)),
+        envPlus: Number(envCm.toFixed(2)),
+        envMinus: Number((-envCm).toFixed(2)),
+      });
+
+      while (state.timeHistory.length > 0 && state.simTime - state.timeHistory[0].t > 8.0) {
+        state.timeHistory.shift();
+      }
+    }
+
+    /**
+     * Aktualizace všech textových údajů, telemetrie a stavových odznaků
+     */
+    function refreshDisplays() {
+      const specs = computeSystemSpecs();
+      const roadNow = getRoadExcitation(state.simTime);
+
+      dom.headerF0.textContent = `${fmt(specs.f0, 2)} Hz`;
+      dom.headerVcrit.textContent = `${fmt(specs.vCritKmh, 1)} km/h`;
+
+      dom.badgeZeta.textContent = fmt(specs.zeta, 3);
+      dom.lblDelta.textContent = fmt(specs.delta, 2);
+      dom.lblDeltaChart.textContent = fmt(specs.delta, 2);
+      dom.lblBkrit.textContent = Math.round(specs.bCrit).toLocaleString('cs-CZ');
+      dom.lblRoadL.textContent = fmt(state.roadLM, 1);
+      dom.lblRoadY0.textContent = fmt(state.roadY0Cm, 1);
+
+      // Telemetrické karty pod plátnem
+      dom.telSimTime.textContent = fmt(state.simTime, 2);
+      dom.telOilTemp.textContent = `${fmt(state.oilTempC, 1)} °C`;
+
+      dom.telF0.textContent = fmt(specs.f0, 2);
+      dom.telT0.textContent = fmt(specs.t0, 3);
+      dom.telF.textContent = state.testMode === 'forced' ? fmt(specs.fDrive, 2) : '0,00';
+
+      const ratio = state.testMode === 'forced' ? specs.fDrive / specs.f0 : 0;
+      dom.telRatio.textContent = fmt(ratio, 2);
+      const isResonanceBand = state.testMode === 'forced' && Math.abs(ratio - 1.0) <= 0.12;
+      dom.telRatioBox.className = isResonanceBand
+        ? 'p-2 text-center bg-amber-100 text-amber-950'
+        : 'p-2 text-center bg-slate-50 text-slate-900';
+
+      dom.telY.textContent = fmtSigned(state.yM * 100, 1);
+      dom.telYm.textContent = state.testMode === 'forced' ? fmt(specs.steadyYmCm, 1) : fmt(state.freeInitY0M * 100, 1);
+
+      // Normálová přítlačná síla pneumatiky F_N = m*g - m*y''
+      const rawFn = state.mass * G - state.mass * state.ayMs2;
+      const fnClamped = Math.max(0, rawFn);
+      const hasLostGrip = rawFn <= 0;
+
+      dom.telFn.textContent = Math.round(fnClamped).toLocaleString('cs-CZ');
+      if (hasLostGrip) {
+        dom.telFnBox.className = 'p-2 text-center bg-rose-100 text-rose-900';
+        dom.gripLossBanner.classList.remove('hidden');
+      } else {
+        dom.telFnBox.className = 'p-2 text-center bg-emerald-50/60 text-emerald-950';
+        dom.gripLossBanner.classList.add('hidden');
+      }
+
+      const relVel = state.vyMs - roadNow.vyRoadMs;
+      const pDisW = state.dampingB * relVel * relVel;
+      dom.telPdis.textContent = Math.round(pDisW).toLocaleString('cs-CZ');
+
+      if (state.chartTab === 'resonance') {
+        updateChart();
+      }
+    }
+
+    /**
+     * 60 FPS animační smyčka
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isRunning) {
+        stepPhysicsRK4(dt);
+        refreshDisplays();
+        if (state.chartTab === 'timeSeries') {
+          updateChart();
+        }
+      }
+
+      renderSuspensionCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ TESTOVACÍ STOLICE, ZVLNĚNÉ VOZOVKY, PRUŽINY, TLUMIČE A KAROSERIE NA CANVAS
+     */
+    function renderSuspensionCanvas() {
+      const canvas = dom.suspensionCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+      const specs = computeSystemSpecs();
+      const roadNow = getRoadExcitation(state.simTime);
+
+      // 1. Tmavé zkušební prostředí automobilky
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < width; gx += 36) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += 36) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      const rigCenterX = width * 0.45;
+      const roadBaseY = height - 68;
+      const bodyEqY = 128;
+
+      // Měřítko svislé výchylky v pixelech (1 m -> 420 px, tj. 10 cm -> 42 px)
+      const pxPerMeter = 420;
+      const roadOffsetPx = roadNow.yRoadM * pxPerMeter;
+      const bodyOffsetPx = state.yM * pxPerMeter;
+
+      const rawFn = state.mass * G - state.mass * state.ayMs2;
+      const wheelAirGapPx = rawFn < 0 ? Math.min(28, (-rawFn / (state.mass * G)) * 35) : 0;
+
+      const wheelRadius = 46;
+      const wheelCenterY = roadBaseY - roadOffsetPx - wheelRadius - wheelAirGapPx;
+      const bodyBotY = bodyEqY - bodyOffsetPx;
+
+      // 2. Pohybující se profil zvlněné vozovky / hydraulický píst stolice
+      drawWavyRoadProfile(ctx, width, height, roadBaseY, roadOffsetPx, state.roadLM, state.roadY0Cm, state.roadPhaseM);
+
+      // 3. Svislé měřítko výchylky karoserie y(t) v cm vlevo vedle karoserie
+      drawVerticalScale(ctx, rigCenterX - 156, bodyEqY, bodyBotY, state.yM * 100);
+
+      // 4. Vodicí sloupky zkušební stolice
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(rigCenterX - 118, 42);
+      ctx.lineTo(rigCenterX - 118, roadBaseY - 12);
+      ctx.moveTo(rigCenterX + 118, 42);
+      ctx.lineTo(rigCenterX + 118, roadBaseY - 12);
+      ctx.stroke();
+
+      // 5. Rameno zavěšení a kolo s pneumatikou a rotujícím ráfkem
+      drawWheelAndSuspensionArm(ctx, rigCenterX, wheelCenterY, wheelRadius, state.roadPhaseM, rawFn <= 0);
+
+      // 6. Vinutá pružina (vlevo od osy kola) a hydraulický tlumič (vpravo od osy kola)
+      const springX = rigCenterX - 36;
+      const damperX = rigCenterX + 36;
+      const lowerMountY = wheelCenterY - wheelRadius + 6;
+      const upperMountY = bodyBotY;
+
+      drawCoilSpring(ctx, springX, upperMountY, lowerMountY, 11, 15, state.yM - roadNow.yRoadM);
+      drawHydraulicDamper(ctx, damperX, upperMountY, lowerMountY, state.oilTempC);
+
+      // 7. Karoserie vozu (odpružená hmota m)
+      drawCarBodyBlock(ctx, rigCenterX, bodyBotY, state.mass);
+
+      // 8. Přepínatelné vektory sil (F_pruž, F_tlum, F_N)
+      if (state.showVectors) {
+        const fSpringN = -state.stiffnessK * (state.yM - roadNow.yRoadM);
+        const fDamperN = -state.dampingB * (state.vyMs - roadNow.vyRoadMs);
+        drawSuspensionVectors(ctx, springX, damperX, rigCenterX, upperMountY - 22, wheelCenterY + wheelRadius, fSpringN, fDamperN, Math.max(0, rawFn));
+      }
+
+      // 9. Pravý ukazatel zahřívání tlumiče a rezonanční blízkosti
+      drawDamperThermalGauge(ctx, width - 86, 110, state.oilTempC, specs);
+    }
+
+    function drawWavyRoadProfile(ctx, width, height, baseY, currRoadOffsetPx, roadLM, roadY0Cm, phaseM) {
+      ctx.save();
+      const pxPerMeterX = 38;
+      const waveLenPx = roadLM * pxPerMeterX;
+      const ampPx = (roadY0Cm / 100) * 420;
+
+      // Vyplněný asfaltový profil vozovky
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      if (state.testMode === 'forced') {
+        for (let px = 0; px <= width; px += 6) {
+          const dxM = (px - width * 0.45) / pxPerMeterX;
+          const localPhase = ((phaseM + dxM) / roadLM) * Math.PI * 2;
+          const py = baseY - Math.sin(localPhase) * ampPx;
+          ctx.lineTo(px, py);
+        }
+      } else {
+        ctx.lineTo(0, baseY);
+        ctx.lineTo(width, baseY);
+      }
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      ctx.fill();
+
+      // Horní povrch vozovky
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      if (state.testMode === 'forced') {
+        for (let px = 0; px <= width; px += 6) {
+          const dxM = (px - width * 0.45) / pxPerMeterX;
+          const localPhase = ((phaseM + dxM) / roadLM) * Math.PI * 2;
+          const py = baseY - Math.sin(localPhase) * ampPx;
+          if (px === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+      } else {
+        ctx.moveTo(0, baseY);
+        ctx.lineTo(width, baseY);
+      }
+      ctx.stroke();
+
+      // Kóta rozteče vln L a výšky Y0 v režimu jízdy po zvlněné silnici
+      if (state.testMode === 'forced') {
+        const x1 = width * 0.62;
+        const x2 = Math.min(width - 24, x1 + waveLenPx);
+        const dimY = baseY + 26;
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x1, dimY - 5);
+        ctx.lineTo(x1, dimY + 5);
+        ctx.moveTo(x2, dimY - 5);
+        ctx.lineTo(x2, dimY + 5);
+        ctx.moveTo(x1, dimY);
+        ctx.lineTo(x2, dimY);
+        ctx.stroke();
+
+        drawTag(ctx, (x1 + x2) * 0.5, dimY + 13, `Rozteč L = ${fmt(roadLM, 1)} m | Y₀ = ${fmt(roadY0Cm, 1)} cm`, '#0f172a', '#7dd3fc');
+      } else {
+        drawTag(ctx, width * 0.5, baseY + 24, 'ROVNÁ PODLOŽKA TESTOVACÍ STOLICE (y_voz = 0)', '#0f172a', '#cbd5e1');
+      }
+      ctx.restore();
+    }
+
+    function drawVerticalScale(ctx, x, eqY, currY, yCm) {
+      ctx.save();
+      const span = 68;
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x, eqY - span);
+      ctx.lineTo(x, eqY + span);
+      ctx.stroke();
+
+      // Nulová rovnovážná ryska y = 0
+      ctx.strokeStyle = '#10b981';
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x - 10, eqY);
+      ctx.lineTo(x + 42, eqY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Aktuální ukazatel výchylky karoserie
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(x, currY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawTag(ctx, x - 24, eqY, 'y = 0', '#065f46', '#ecfdf5');
+      drawTag(ctx, x - 28, currY, `${fmtSigned(yCm, 1)} cm`, '#0f172a', '#fde047');
+      ctx.restore();
+    }
+
+    function drawWheelAndSuspensionArm(ctx, cx, cy, r, roadPhaseM, isAirborne) {
+      ctx.save();
+      // Pneumatika
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = isAirborne ? '#ef4444' : '#475569';
+      ctx.lineWidth = isAirborne ? 3 : 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Hliníkový ráfek s rotujícími paprsky
+      const rimR = r * 0.62;
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.arc(cx, cy, rimR, 0, Math.PI * 2);
+      ctx.fill();
+
+      const rotAng = roadPhaseM / 0.32;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2.4;
+      for (let i = 0; i < 5; i++) {
+        const a = rotAng + (i * Math.PI * 2) / 5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * (rimR - 2), cy + Math.sin(a) * (rimR - 2));
+        ctx.stroke();
+      }
+
+      // Příčné rameno zavěšení kola
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 110, cy + 4);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCoilSpring(ctx, cx, topY, botY, coils, halfW, relDeflectionM) {
+      ctx.save();
+      const stress = Math.min(1, Math.abs(relDeflectionM) / 0.14);
+      ctx.strokeStyle = stress > 0.65 ? '#f59e0b' : '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(cx, topY);
+      const lead = 8;
+      ctx.lineTo(cx, topY + lead);
+
+      const span = Math.max(16, botY - topY - lead * 2);
+      const step = span / coils;
+      for (let i = 0; i < coils; i++) {
+        const y1 = topY + lead + i * step + step * 0.25;
+        const y2 = topY + lead + i * step + step * 0.75;
+        ctx.lineTo(cx + halfW, y1);
+        ctx.lineTo(cx - halfW, y2);
+      }
+      ctx.lineTo(cx, botY - lead);
+      ctx.lineTo(cx, botY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * Hydraulický tlumič s pístnicí měnící barvu válce podle teploty oleje
+     */
+    function drawHydraulicDamper(ctx, cx, topY, botY, oilTempC) {
+      ctx.save();
+      const midY = (topY + botY) * 0.5;
+      const heatFrac = Math.min(1, Math.max(0, (oilTempC - 25) / 85));
+      const rCol = Math.round(56 + heatFrac * 195);
+      const gCol = Math.round(130 - heatFrac * 80);
+      const bCol = Math.round(180 - heatFrac * 140);
+
+      // Horní pístnice
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx, topY);
+      ctx.lineTo(cx, midY + 12);
+      ctx.stroke();
+
+      // Spodní pracovní válec tlumiče naplněný olejem
+      const cylTop = midY - 6;
+      const cylH = Math.max(20, botY - cylTop);
+      ctx.fillStyle = `rgb(${rCol}, ${gCol}, ${bCol})`;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(cx - 10, cylTop, 20, cylH, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawCarBodyBlock(ctx, cx, botY, massKg) {
+      ctx.save();
+      const w = 216;
+      const h = 48;
+      const topY = botY - h;
+
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(cx - w * 0.5, topY, w, h, [14, 14, 4, 4]);
+      ctx.fill();
+      ctx.stroke();
+
+      drawTag(ctx, cx, topY + h * 0.5, `KAROSERIE VOZU • m = ${massKg} kg`, '#0f172a', '#ffffff');
+      ctx.restore();
+    }
+
+    function drawSuspensionVectors(ctx, springX, damperX, wheelX, bodyTopY, tireBotY, fSpringN, fDamperN, fnN) {
+      const scale = 55 / 4500;
+
+      // 1. Pružná síla F_pruž
+      if (Math.abs(fSpringN) > 40) {
+        const len = Math.min(54, Math.max(14, Math.abs(fSpringN) * scale));
+        const dirY = fSpringN > 0 ? -1 : 1; // kladná síla působí vzhůru (-Y na plátně)
+        drawArrow(ctx, springX, bodyTopY, springX, bodyTopY + dirY * len, '#38bdf8', 2.8);
+        drawTag(ctx, springX - 26, bodyTopY + dirY * len, `Fpruž=${Math.round(fSpringN)}N`, '#e0f2fe', '#075985');
+      }
+
+      // 2. Tlumicí síla F_tlum
+      if (Math.abs(fDamperN) > 30) {
+        const len = Math.min(54, Math.max(14, Math.abs(fDamperN) * scale * 1.6));
+        const dirY = fDamperN > 0 ? -1 : 1;
+        drawArrow(ctx, damperX, bodyTopY, damperX, bodyTopY + dirY * len, '#f59e0b', 2.8);
+        drawTag(ctx, damperX + 28, bodyTopY + dirY * len, `Ftlum=${Math.round(fDamperN)}N`, '#fef3c7', '#92400e');
+      }
+
+      // 3. Normálová přítlačná síla pneumatiky F_N
+      if (fnN > 10) {
+        const len = Math.min(48, Math.max(16, fnN * scale));
+        drawArrow(ctx, wheelX + 62, tireBotY, wheelX + 62, tireBotY - len, '#10b981', 2.8);
+        drawTag(ctx, wheelX + 96, tireBotY - len * 0.5, `FN=${Math.round(fnN)}N`, '#d1fae5', '#065f46');
+      }
+    }
+
+    function drawDamperThermalGauge(ctx, cx, topY, oilTempC, specs) {
+      ctx.save();
+      const boxW = 118;
+      const boxH = 145;
+      const left = cx - boxW * 0.5;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(left, topY, boxW, boxH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '800 9px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TEPLOTA TLUMIČE', cx, topY + 15);
+
+      const heatFrac = Math.min(1, Math.max(0, (oilTempC - 25) / 85));
+      const barH = 74;
+      const barTop = topY + 26;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(cx - 8, barTop, 16, barH);
+
+      const fillH = Math.max(4, heatFrac * barH);
+      ctx.fillStyle = heatFrac > 0.6 ? '#ef4444' : heatFrac > 0.3 ? '#f59e0b' : '#38bdf8';
+      ctx.fillRect(cx - 8, barTop + barH - fillH, 16, fillH);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 11px ui-monospace, monospace';
+      ctx.fillText(`${fmt(oilTempC, 1)} °C`, cx, barTop + barH + 17);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 9.5px ui-monospace, monospace';
+      ctx.fillText(`b = ${state.dampingB}`, cx, barTop + barH + 32);
+      ctx.restore();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 4) return;
+      const headLen = 7.5;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px ui-monospace, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 4. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.damperChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const specs = computeSystemSpecs();
+
+      if (state.chartTab === 'timeSeries') {
+        dom.chartMainTitle.textContent = 'Záložka 1: Časový průběh kmitání y(t) a exponenciální obálka';
+        dom.chartMainSubtitle.innerHTML =
+          `Okamžitá výchylka karoserie y(t) [cm], profil vozovky y<sub>voz</sub>(t) a exponenciální obálka útlumu ±y₀·e<sup>−δt</sup> (δ = ${fmt(specs.delta, 2)} s⁻¹)`;
+
+        const datasets = [
+          {
+            label: 'Výchylka karoserie y(t) [cm]',
+            data: state.timeHistory.map((p) => ({ x: p.t, y: p.yCm })),
+            borderColor: '#0284c7',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+        ];
+
+        if (state.testMode === 'forced') {
+          datasets.push({
+            label: 'Nerovnosti vozovky y_voz(t) [cm]',
+            data: state.timeHistory.map((p) => ({ x: p.t, y: p.yRoadCm })),
+            borderColor: '#f59e0b',
+            borderWidth: 1.8,
+            borderDash: [4, 3],
+            pointRadius: 0,
+          });
+        } else {
+          datasets.push({
+            label: 'Exponenciální obálka +y₀·e^(−δt) [cm]',
+            data: state.timeHistory.map((p) => ({ x: p.t, y: p.envPlus })),
+            borderColor: '#e11d48',
+            borderWidth: 1.8,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          });
+          datasets.push({
+            label: 'Exponenciální obálka −y₀·e^(−δt) [cm]',
+            data: state.timeHistory.map((p) => ({ x: p.t, y: p.envMinus })),
+            borderColor: '#e11d48',
+            borderWidth: 1.8,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            title: { display: true, text: 'Čas t [s]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            title: { display: true, text: 'Výchylka [cm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+        chartInstance.data.datasets = datasets;
+        chartInstance.update();
+      } else {
+        // Záložka 2: Rezonanční křivka ym(f) a ym(v)
+        dom.chartMainTitle.innerHTML = 'Záložka 2: Rezonanční křivka y<sub>m</sub>(f) a y<sub>m</sub>(v)';
+        dom.chartMainSubtitle.innerHTML =
+          `Ustálená amplituda kmitání karoserie v závislosti na budicí frekvenci f (vlastní frekvence f₀ = ${fmt(specs.f0, 2)} Hz odpovídá v_krit = ${fmt(specs.vCritKmh, 1)} km/h)`;
+
+        const currentCurve = [];
+        const f0VerticalLine = [
+          { x: Number(specs.f0.toFixed(2)), y: 0 },
+          { x: Number(specs.f0.toFixed(2)), y: Math.max(25, specs.maxResYmCm * 1.1) },
+        ];
+
+        for (let f = 0; f <= 4.501; f += 0.05) {
+          currentCurve.push({
+            x: Number(f.toFixed(2)),
+            y: Number(computeSteadyAmplitudeCm(f, state.mass, state.stiffnessK, state.dampingB, state.roadY0Cm).toFixed(2)),
+          });
+        }
+
+        const datasets = [
+          {
+            label: `Aktuální pracovní bod (f = ${fmt(specs.fDrive, 2)} Hz, v = ${fmt(state.vKmh, 1)} km/h)`,
+            data: [{ x: Number(specs.fDrive.toFixed(2)), y: Number(specs.steadyYmCm.toFixed(2)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: `Aktuální rezonanční křivka (b = ${state.dampingB} N·s/m)`,
+            data: currentCurve,
+            borderColor: '#e11d48',
+            borderWidth: 2.8,
+            pointRadius: 0,
+          },
+          {
+            label: `Vlastní frekvence f₀ = ${fmt(specs.f0, 2)} Hz (${fmt(specs.vCritKmh, 1)} km/h)`,
+            data: f0VerticalLine,
+            borderColor: '#0f172a',
+            borderWidth: 1.8,
+            borderDash: [6, 4],
+            pointRadius: 0,
+          },
+        ];
+
+        state.savedResonanceCurves.forEach((sc) => {
+          datasets.push({
+            label: `Uloženo: ${sc.label}`,
+            data: sc.points,
+            borderColor: sc.color,
+            borderWidth: 2,
+            borderDash: [4, 4],
+            pointRadius: 0,
+          });
+        });
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 4.5,
+            title: { display: true, text: `Budicí frekvence f [Hz]  (rychlost v [km/h] = f · ${fmt(state.roadLM, 1)} · 3,6)`, font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            title: { display: true, text: 'Ustálená amplituda karoserie ym [cm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+        chartInstance.data.datasets = datasets;
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 5. DVOUREŽIMOVÁ KALKULAČKA (KaTeX) A KONTROLA ÚKOLU PRO ŽÁKY
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabB.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+        updateCalcA();
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+        updateCalcB();
+      });
+
+      document.getElementById('btnSyncCalcA').addEventListener('click', () => {
+        document.getElementById('caM').value = state.mass;
+        document.getElementById('caK').value = state.stiffnessK;
+        document.getElementById('caB').value = state.dampingB;
+        document.getElementById('caL').value = state.roadLM.toFixed(1);
+        document.getElementById('caY0').value = state.roadY0Cm.toFixed(1);
+        updateCalcA();
+      });
+
+      ['caM', 'caK', 'caB', 'caL', 'caY0'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      document.getElementById('btnApplyCalcAToSim').addEventListener('click', () => {
+        state.mass = Math.max(200, Math.min(800, Math.round(parseFloat(document.getElementById('caM').value) || 400)));
+        state.stiffnessK = Math.max(15000, Math.min(80000, Math.round(parseFloat(document.getElementById('caK').value) || 36000)));
+        state.dampingB = Math.max(100, Math.min(6000, Math.round(parseFloat(document.getElementById('caB').value) || 900)));
+        state.roadLM = Math.max(2.0, Math.min(8.0, Number((parseFloat(document.getElementById('caL').value) || 4.5).toFixed(1))));
+        state.roadY0Cm = Math.max(1.0, Math.min(6.0, Number((parseFloat(document.getElementById('caY0').value) || 3.0).toFixed(1))));
+
+        const specs = computeSystemSpecs();
+        state.vKmh = Math.min(100, Number(specs.vCritKmh.toFixed(1)));
+        setTestMode('forced');
+        syncAllInputsFromState();
+        refreshDisplays();
+        dom.suspensionCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      ['cbM', 'cbF0', 'cbZeta', 'cbL'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+
+      document.getElementById('btnApplyCalcBToSim').addEventListener('click', () => {
+        const m = Math.max(200, Math.min(800, Math.round(parseFloat(document.getElementById('cbM').value) || 400)));
+        const f0 = Math.max(0.3, Math.min(5.0, parseFloat(document.getElementById('cbF0').value) || 1.2));
+        const zeta = Math.max(0.05, Math.min(1.2, parseFloat(document.getElementById('cbZeta').value) || 0.35));
+        const L = Math.max(2.0, Math.min(8.0, parseFloat(document.getElementById('cbL').value) || 4.5));
+
+        const kCalc = 4 * Math.PI * Math.PI * f0 * f0 * m;
+        const bCalc = 2 * zeta * Math.sqrt(kCalc * m);
+
+        state.mass = m;
+        state.stiffnessK = Math.max(15000, Math.min(80000, Math.round(kCalc)));
+        state.dampingB = Math.max(100, Math.min(6000, Math.round(bCalc)));
+        state.roadLM = Number(L.toFixed(1));
+
+        syncAllInputsFromState();
+        refreshDisplays();
+        dom.suspensionCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcA() {
+      const m = Math.max(10, parseFloat(document.getElementById('caM').value) || 400);
+      const k = Math.max(100, parseFloat(document.getElementById('caK').value) || 36000);
+      const b = Math.max(1, parseFloat(document.getElementById('caB').value) || 900);
+      const L = Math.max(0.5, parseFloat(document.getElementById('caL').value) || 4.5);
+      const y0 = Math.max(0.1, parseFloat(document.getElementById('caY0').value) || 3.0);
+
+      const s = computeSystemSpecs(m, k, b, 0, L, y0);
+      const out = document.getElementById('calcAOutput');
+
+      out.innerHTML = `
+        <div>• Vlastní frekvence a perioda: $f_0 = \\dfrac{1}{2\\pi}\\sqrt{\\dfrac{${k}}{${m}}} = \\mathbf{${fmt(s.f0, 2)}\\text{ Hz}}$, &nbsp; $T_0 = \\mathbf{${fmt(s.t0, 3)}\\text{ s}}$</div>
+        <div>• Útlum: $\\delta = \\dfrac{b}{2m} = \\mathbf{${fmt(s.delta, 2)}\\text{ s}^{-1}}$, &nbsp; $b_{\\text{krit}} = 2\\sqrt{km} = \\mathbf{${Math.round(s.bCrit)}\\text{ N}\\cdot\\text{s/m}}$, &nbsp; $\\zeta = \\mathbf{${fmt(s.zeta, 3)}}$</div>
+        <div>• Kritická rychlost rezonance: $v_{\\text{krit}} = f_0 \\cdot L = \\mathbf{${fmt(s.vCritMs, 2)}\\text{ m/s}} = \\mathbf{${fmt(s.vCritKmh, 1)}\\text{ km/h}}$ (amplituda $y_{m,\\max} = \\mathbf{${fmt(s.maxResYmCm, 1)}\\text{ cm}}$)</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateCalcB() {
+      const m = Math.max(10, parseFloat(document.getElementById('cbM').value) || 400);
+      const f0 = Math.max(0.1, parseFloat(document.getElementById('cbF0').value) || 1.2);
+      const zeta = Math.max(0.01, parseFloat(document.getElementById('cbZeta').value) || 0.35);
+      const L = Math.max(0.5, parseFloat(document.getElementById('cbL').value) || 4.5);
+
+      const kCalc = 4 * Math.PI * Math.PI * f0 * f0 * m;
+      const bCrit = 2 * Math.sqrt(kCalc * m);
+      const bCalc = zeta * bCrit;
+      const vCritKmh = f0 * L * 3.6;
+
+      const out = document.getElementById('calcBOutput');
+      out.innerHTML = `
+        <div>• Potřebná tuhost pružiny: $k = 4\\pi^2 f_0^2 m = 4\\pi^2 \\cdot ${fmt(f0, 2)}^2 \\cdot ${m} = \\mathbf{${Math.round(kCalc).toLocaleString('cs-CZ')}\\text{ N/m}}$</div>
+        <div>• Potřebný součinitel tlumení: $b = 2\\zeta\\sqrt{km} = 2 \\cdot ${fmt(zeta, 2)} \\cdot ${Math.round(bCrit / 2)} = \\mathbf{${Math.round(bCalc).toLocaleString('cs-CZ')}\\text{ N}\\cdot\\text{s/m}}$</div>
+        <div>• Výsledná kritická rychlost pro rozteč $L = ${fmt(L, 1)}\\text{ m}$: $v_{\\text{krit}} = \\mathbf{${fmt(vCritKmh, 1)}\\text{ km/h}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const f0User = parseFloat(document.getElementById('ansF0').value.replace(',', '.'));
+        const vUser = parseFloat(document.getElementById('ansVkrit').value.replace(',', '.'));
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(f0User) || isNaN(vUser)) {
+          fb.className = 'p-2.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-950 border border-amber-300';
+          fb.textContent = 'Zadej prosím obě hodnoty (vlastní frekvenci f₀ v Hz i kritickou rychlost v km/h).';
+          return;
+        }
+
+        const fOk = Math.abs(f0User - 1.51) <= 0.03;
+        const vOk = Math.abs(vUser - 24.5) <= 0.4;
+
+        if (fOk && vOk) {
+          fb.className = 'p-2.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ SPRÁVNĚ! Vlastní frekvence zavěšení je f₀ = 1,51 Hz a kritická rychlost rezonance na vlnách s roztečí 4,5 m činí v_krit = 6,79 m/s = 24,5 km/h. Parametry byly nastaveny v simulátoru!';
+          applyMission(1);
+        } else {
+          fb.className = 'p-2.5 rounded-lg text-xs font-semibold bg-rose-100 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni nahoře na „Nápovědný postup“): f₀ = (1 / 2π) · √(36 000 / 400) = 1,51 Hz a v_krit = 1,51 · 4,5 · 3,6 = 24,5 km/h.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

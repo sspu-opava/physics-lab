@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Rozpínání vesmíru a rudý posuv – Hubbleův zákon</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- KaTeX pro sazbu matematických vzorců (s bezpečným fallbackem) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro desktop i dotykové obrazovky */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #4338ca;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A LIŠTA 3 BADATELSKÝCH MISÍ -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-100 via-sky-50 to-rose-100 border border-indigo-200 flex items-center justify-center shrink-0 text-indigo-700 shadow-2xs">
+            <!-- SVG ikona rozpínající se galaktické mřížky a spektrálního posuvu -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="2.5" class="text-indigo-600" fill="currentColor" />
+              <path stroke-linecap="round" d="M4 12h4M16 12h4M12 4v4M12 16v4" class="text-sky-600" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l2 2M18 18l-2-2M18 6l-2 2M6 18l2-2" class="text-rose-500" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+                Astrofyzika a kosmologie • Experiment #4 (Kapitola 9.4)
+              </span>
+              <span class="text-xs text-slate-500 font-mono">v = H₀·d • z = (λ − λ₀)/λ₀ • 1 + z = a(t₀)/a(t_em) • t_H = 1/H₀</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Rozpínání vesmíru a rudý posuv – Hubbleův zákon a měření vzdáleností galaxií
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Kosmologické protahování vlnové délky světla v rozpínajícím se prostoru, spektroskopie galaxií a stáří vesmíru
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač dvou režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Režim kosmologické laboratoře">
+          <button id="btnModeExpansion" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs">
+            🌌 Rozpínající se vesmír a kosmologický rudý posuv
+          </button>
+          <button id="btnModeSpectroscopy" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            🌈 Spektroskopie galaxií a měření Hubbleovy konstanty
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-rose-100 text-rose-900 border border-rose-200 text-xs font-extrabold shrink-0">
+            KOSMOLOGICKÁ OBSERVATOŘ
+          </span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Kosmolog měří posuv absorpčních spektrálních čar vzdálených galaxií směrem k červenému konci spektra. Podle <strong>Hubbleova zákona</strong> ($v = H_0 \cdot d$) se vzdálené galaxie vzdalují rychlostí úměrnou jejich vzdálenosti – nikoli proto, že bychom byli středem vesmíru, ale proto, že se samotný <strong>prostor rovnoměrně rozpíná</strong> (roste měřítkový faktor $a(t)$) a natahuje tak i vlnovou délku letících fotonů.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>1 Mpc = <strong class="text-indigo-700">3,262 Mly</strong></div>
+          <div>Hubbleův čas t<sub>H</sub>: <strong id="headerHubbleTime" class="text-rose-700">13,97 mld. let</strong></div>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-indigo-950">Mise 1 (Úkol): Galaxie ve vzdálenosti 100 Mpc</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold">v = 7 000 km/s</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Při H₀ = 70 km·s⁻¹·Mpc⁻¹ a d = 100 Mpc (326 Mly) se galaxie vzdaluje rychlostí <strong>7 000 km/s</strong>. Čára Hα (656,3 nm) se posune na <strong>671,6 nm</strong> (z ≈ 0,0233)!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-rose-900">Mise 2: Hluboký vesmír a vysoký rudý posuv</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 font-bold">d = 750 Mpc • z &gt; 0,1</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Vzdálená kupa galaxií (750 Mpc ≈ 2,45 mld. ly). Sleduj výrazné protažení vlnové délky fotonu při průchodu rozpínajícím se prostorem (Δλ &gt; 110 nm)!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-900">Mise 3: Určení stáří vesmíru (Hubbleův čas)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 font-bold">t_H ≈ 1 / H₀</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Porovnej odhad stáří vesmíru t_H = 1/H₀ při různých hodnotách Hubbleovy konstanty (67,4 vs. 70 vs. 73,0 km·s⁻¹·Mpc⁻¹ – tzv. Hubble tension).
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ DVOUSLOUPCOVÁ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL + TEORIE -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              <span>Parametry kosmického pozorování</span>
+            </h2>
+            <span id="zStatusPill" class="text-xs font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900">
+              z = 0,0233
+            </span>
+          </div>
+
+          <!-- 1. Vzdálenost sledované galaxie d (10 až 1000 Mpc, výchozí 100 Mpc) -->
+          <div class="bg-indigo-50/75 border border-indigo-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderDistMpc" class="font-bold text-indigo-950">Vzdálenost galaxie d</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputDistMpc" type="number" min="10" max="1000" step="5" value="100"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-indigo-300 bg-white rounded-lg text-indigo-950" />
+                <span class="text-xs text-slate-600 font-bold w-8">Mpc</span>
+              </div>
+            </div>
+            <input id="sliderDistMpc" type="range" min="10" max="1000" step="5" value="100" class="w-full" />
+
+            <!-- 4 předvolby reálných kup galaxií -->
+            <div class="grid grid-cols-4 gap-1 pt-0.5 text-[10px] font-mono">
+              <button type="button" data-d="16.5" class="dist-btn py-1 px-0.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 font-bold text-slate-700 text-center">Panna<br/>16,5 Mpc</button>
+              <button type="button" data-d="100" class="dist-btn py-1 px-0.5 rounded-lg border-2 border-indigo-600 bg-white font-extrabold text-indigo-950 text-center">Úkol<br/>100 Mpc</button>
+              <button type="button" data-d="310" class="dist-btn py-1 px-0.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 font-bold text-slate-700 text-center">Sev. koruna<br/>310 Mpc</button>
+              <button type="button" data-d="750" class="dist-btn py-1 px-0.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 font-bold text-slate-700 text-center">Hluboký<br/>750 Mpc</button>
+            </div>
+
+            <div class="flex justify-between text-[11px] font-mono text-indigo-900 pt-0.5">
+              <span>Vzdálenost ve světelných letech:</span>
+              <strong><span id="lblDistMly">326,2</span> Mly</strong>
+            </div>
+          </div>
+
+          <!-- 2. Hubbleova konstanta H0 (50 až 90 km·s^-1·Mpc^-1, výchozí 70) -->
+          <div class="bg-sky-50/75 border border-sky-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderH0" class="font-bold text-sky-950">Hubbleova konstanta H₀</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputH0" type="number" min="50" max="90" step="0.5" value="70.0"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-sky-300 bg-white rounded-lg text-sky-950" />
+                <span class="text-[10px] text-slate-600 font-bold">km/s/Mpc</span>
+              </div>
+            </div>
+            <input id="sliderH0" type="range" min="50" max="90" step="0.5" value="70.0" class="w-full" />
+
+            <!-- 3 astronomické hodnoty H0 -->
+            <div class="grid grid-cols-3 gap-1 pt-0.5 text-[10px] font-mono">
+              <button type="button" data-h0="67.4" class="h0-btn py-1 px-1 rounded-lg border border-sky-200 bg-white hover:bg-sky-100 font-bold text-slate-700 text-center">Planck CMB<br/>67,4</button>
+              <button type="button" data-h0="70.0" class="h0-btn py-1 px-1 rounded-lg border-2 border-sky-600 bg-white font-extrabold text-sky-950 text-center">Standard<br/>70,0</button>
+              <button type="button" data-h0="73.0" class="h0-btn py-1 px-1 rounded-lg border border-sky-200 bg-white hover:bg-sky-100 font-bold text-slate-700 text-center">SH0ES / JWST<br/>73,0</button>
+            </div>
+
+            <div class="flex justify-between text-[11px] font-mono text-sky-900 pt-0.5">
+              <span>Hubbleův čas t<sub>H</sub> = 1 / H₀:</span>
+              <strong><span id="lblHubbleTimeGyr">13,97</span> mld. let</strong>
+            </div>
+          </div>
+
+          <!-- 3. Výběr referenční spektrální čáry -->
+          <div class="space-y-1.5">
+            <label for="selectRefLine" class="block text-xs font-bold text-slate-700">Referenční spektrální čára (klidová &lambda;₀):</label>
+            <select id="selectRefLine"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl text-slate-800">
+              <option value="656.3" selected>Vodík Hα (656,3 nm – červená čára)</option>
+              <option value="486.1">Vodík Hβ (486,1 nm – modrozelená čára)</option>
+              <option value="393.4">Ionizovaný vápník Ca II K (393,4 nm – fialová)</option>
+              <option value="517.5">Hořčík Mg b (517,5 nm – zelená čára)</option>
+            </select>
+          </div>
+
+          <!-- 4. Přepínač animace rozpínání: Start / Pauza, Reset a Rychlost simulace -->
+          <div class="space-y-2 pt-1 border-t border-slate-100">
+            <div class="flex items-center justify-between text-xs">
+              <label for="sliderSimSpeed" class="font-semibold text-slate-700">Rychlost rozpínání a letu fotonu</label>
+              <span class="font-mono font-bold text-slate-800"><span id="lblSimSpeed">1,0</span>×</span>
+            </div>
+            <input id="sliderSimSpeed" type="range" min="0.2" max="3.0" step="0.2" value="1.0" class="w-full" />
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="btnStartPause" type="button"
+                class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition-all">
+                <span id="btnStartPauseText">⏸ Pauza</span>
+              </button>
+              <button id="btnResetUniverse" type="button"
+                class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition-all">
+                ↺ Reset rozpínání
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK KOSMOLOGIE (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span>Hubbleův zákon a rudý posuv (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Hubbleův zákon:</strong> $v = H_0 \cdot d$ ($H_0 \approx 70\text{ km}\cdot\text{s}^{-1}\cdot\text{Mpc}^{-1}$)</div>
+            <div>• <strong>Kosmologický rudý posuv:</strong> $z = \dfrac{\lambda - \lambda_0}{\lambda_0} = \dfrac{\Delta\lambda}{\lambda_0}, \quad 1 + z = \dfrac{a(t_0)}{a(t_{\text{em}})}$</div>
+            <div>• <strong>Klasické vs. relativistické přiblížení:</strong> $v \approx c \cdot z$ ($z \ll 1$), &nbsp; $1 + z = \sqrt{\dfrac{1 + v/c}{1 - v/c}}$</div>
+            <div>• <strong>Hubbleův čas (odhad stáří vesmíru):</strong> $t_H = \dfrac{1}{H_0}$ ($1\text{ Mpc} = 3{,}086 \cdot 10^{19}\text{ km}$)</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): PLÁTNO ROZPÍNÁNÍ / SPEKTROSKOPIE, TELEMETRIE, GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRIE -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span id="canvasModeBadge" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-950 font-bold">
+                Rozpínající se souřadnicová mřížka prostoru a(t), vektory vzdalování v = H₀·d a protahování fotonu
+              </span>
+            </div>
+
+            <span id="scaleFactorBadge" class="text-xs font-mono font-bold text-sky-900 bg-sky-50 px-2.5 py-0.5 rounded-lg border border-sky-200">
+              Měřítkový faktor a(t) = 1,00 | Foton: λ₀ → λ
+            </span>
+          </div>
+
+          <!-- HTML5 Canvas (60 FPS, HiDPI) -->
+          <div class="canvas-wrap bg-[#060913]">
+            <canvas id="cosmosCanvas" class="block w-full h-[435px] sm:h-[485px] lg:h-[510px]"></canvas>
+          </div>
+
+          <!-- ŽIVÝ TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center bg-indigo-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-800 font-sans font-bold">Vzdálenost d</div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-950 mt-0.5"><span id="telDistMpc">100</span> <span class="text-xs font-normal">Mpc</span></div>
+              <div class="text-[10px] text-indigo-700"><span id="telDistMly">326</span> Mly</div>
+            </div>
+            <div class="p-2.5 text-center bg-sky-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-sky-800 font-sans font-bold">Rychlost v (H₀·d)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-950 mt-0.5"><span id="telVelKms">7 000</span> <span class="text-xs font-normal">km/s</span></div>
+              <div class="text-[10px] text-sky-700"><span id="telVelBeta">0,0233</span> c</div>
+            </div>
+            <div class="p-2.5 text-center bg-rose-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-rose-800 font-sans font-bold">Rudý posuv z</div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-950 mt-0.5"><span id="telRedshiftZ">0,0236</span></div>
+              <div class="text-[10px] text-rose-700">1+z = <span id="telOnePlusZ">1,024</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Klidová &lambda;₀</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5"><span id="telLambda0">656,3</span> <span class="text-xs font-normal">nm</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Pozorovaná &lambda;</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telLambdaObs">671,8</span> <span class="text-xs font-normal">nm</span></div>
+              <div class="text-[10px] text-rose-700">&Delta;&lambda; = +<span id="telDeltaLambda">15,5</span> nm</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Hubbleův čas t<sub>H</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5"><span id="telHubbleGyr">13,97</span> <span class="text-[10px] font-normal">Gyr</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Hubbleův diagram – lineární závislost rychlosti vzdalování v(d) na vzdálenosti galaxií
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Směrnice přímky v = H₀·d udává Hubbleovu konstantu H₀; body vyznačují reálné kupy galaxií (Panna, Vlasy Bereniky, Severní koruna, Herkules)
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="hubbleDiagram" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition-all">
+                Hubbleův diagram v(d)
+              </button>
+              <button type="button" data-chart="redshiftRel" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Rudý posuv z vs. rychlost v
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="cosmosChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. KOSMOLOGICKÁ KALKULAČKA (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- KOSMOLOGICKÁ KALKULAČKA (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kosmologická kalkulačka</h2>
+                  <p class="text-[11px] text-slate-400">Rudý posuv z = (λ − λ₀)/λ₀, Hubbleův zákon v = H₀·d a Hubbleův čas t_H = 1/H₀</p>
+                </div>
+              </div>
+
+              <button id="btnSyncCalc" type="button"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-indigo-200">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                <div>
+                  <label class="block text-[11px] font-semibold text-indigo-900 mb-1">Vzdálenost d [Mpc]</label>
+                  <input id="ccDistMpc" type="number" step="5" min="1" value="100"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-sky-900 mb-1">H₀ [km/s/Mpc]</label>
+                  <input id="ccH0" type="number" step="0.5" min="30" max="120" value="70"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Klidová &lambda;₀ [nm]</label>
+                  <input id="ccLambda0" type="number" step="0.1" min="100" value="656.3"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-rose-900 mb-1">Posunutá &lambda; [nm]</label>
+                  <input id="ccLambdaObs" type="number" step="0.1" min="100" value="671.6"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-rose-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div id="calcCosmosOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+
+              <button id="btnApplyCalcToSim" type="button"
+                class="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                Přenést hodnoty do simulace →
+              </button>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 border border-rose-300 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Galaxie ve vzdálenosti 100 Mpc</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-indigo-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Vypočítejte <strong>rychlost vzdalování $v$</strong> galaxie ve vzdálenosti $d = 100\text{ Mpc}$ při $H_0 = 70\text{ km}\cdot\text{s}^{-1}\cdot\text{Mpc}^{-1}$ a určete <strong>rudý posuv $z$</strong> ($z \approx v/c$, $c \approx 300\,000\text{ km/s}$) i <strong>posunutou vlnovou délku $\lambda$</strong> čáry $\text{H}_\alpha$ ($\lambda_0 = 656{,}3\text{ nm}$).
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-indigo-50/85 border border-indigo-200 rounded-xl p-2.5 text-xs text-indigo-950 space-y-1">
+              <div>• Rychlost vzdalování: $v = H_0 \cdot d = 70 \cdot 100 = \mathbf{7\,000\text{ km/s}}$</div>
+              <div>• Rudý posuv: $z \approx \dfrac{v}{c} = \dfrac{7\,000}{300\,000} \approx \mathbf{0{,}0233}$ (relativisticky $0{,}0236$)</div>
+              <div>• Posunutá vlnová délka: $\lambda = \lambda_0 (1 + z) = 656{,}3 \cdot 1{,}0233 \approx \mathbf{671{,}6\text{ nm}}$ ($\Delta\lambda \approx +15{,}3\text{ nm}$)</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansVel" class="block font-bold text-sky-900 mb-1">Rychlost v [km/s]</label>
+                <input id="ansVel" type="number" step="50" placeholder="7000"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansZ" class="block font-bold text-rose-900 mb-1">Rudý posuv z</label>
+                <input id="ansZ" type="number" step="0.001" placeholder="0,0233"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-rose-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansLambda" class="block font-bold text-amber-900 mb-1">Čára &lambda; [nm]</label>
+                <input id="ansLambda" type="number" step="0.1" placeholder="671,6"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="col-span-3 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-all">
+                Zkontrolovat výsledek a nastavit v simulaci
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Rozpínání vesmíru a rudý posuv – Hubbleův zákon a měření vzdáleností galaxií
+  </footer>
+
+  <!-- JAVASCRIPT KOSMOLOGICKÝ ENGINE (ROZPÍNÁNÍ PROSTORU, SPEKTROSKOPIE GALAXIÍ, LUPA, GRAFY A KALKULAČKA) -->
+  <script>
+    const C_KMS = 299792.458;          // Rychlost světla [km/s]
+    const MPC_TO_KM = 3.08567758e19;   // 1 megaparsek v kilometrech
+    const MPC_TO_MLY = 3.26156;        // 1 megaparsek v milionech světelných let
+    const GYR_SEC = 1e9 * 365.25 * 86400;
+
+    // Reálné kupy galaxií pro Hubbleův diagram
+    const GALAXY_CLUSTERS = [
+      { name: 'Kupa v Panně', dMpc: 16.5, vKms: 1150 },
+      { name: 'Kupa ve Vlasech Bereniky', dMpc: 99, vKms: 6920 },
+      { name: 'Kupa v Herkulovi', dMpc: 155, vKms: 10850 },
+      { name: 'Kupa v Severní koruně', dMpc: 310, vKms: 21650 },
+      { name: 'Kupa v Pastýři', dMpc: 560, vKms: 39200 },
+    ];
+
+    // Klidové spektrální čáry ve spektroskopickém režimu (380..750 nm)
+    const LAB_SPECTRAL_LINES = [
+      { name: 'Ca II K', wl0: 393.4, isEmission: false },
+      { name: 'Ca II H', wl0: 396.8, isEmission: false },
+      { name: 'Hδ', wl0: 410.2, isEmission: true },
+      { name: 'Hγ', wl0: 434.0, isEmission: true },
+      { name: 'Hβ', wl0: 486.1, isEmission: true },
+      { name: 'Mg b', wl0: 517.5, isEmission: false },
+      { name: 'Hα', wl0: 656.3, isEmission: true },
+    ];
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function wavelengthToRgbCss(nm) {
+      if (nm < 380) return '#a855f7';
+      if (nm > 750) return '#991b1b';
+      let r = 0, g = 0, b = 0;
+      if (nm < 440) { r = -(nm - 440) / 60; b = 1; }
+      else if (nm < 490) { g = (nm - 440) / 50; b = 1; }
+      else if (nm < 510) { g = 1; b = -(nm - 510) / 20; }
+      else if (nm < 580) { r = (nm - 510) / 70; g = 1; }
+      else if (nm < 645) { r = 1; g = -(nm - 645) / 65; }
+      else { r = 1; }
+      return `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
+    }
+
+    /**
+     * Centrální stav simulace rozpínání vesmíru a rudého posuvu
+     */
+    const state = {
+      labMode: 'expansion',  // 'expansion' | 'spectroscopy'
+      distMpc: 100,          // vzdálenost sledované galaxie d [Mpc] (10..1000)
+      h0: 70.0,              // Hubbleova konstanta H0 [km·s^-1·Mpc^-1] (50..90)
+      refLineWl0: 656.3,     // klidová vlnová délka referenční čáry [nm]
+
+      // Animace
+      isRunning: true,
+      simSpeed: 1.0,
+      expansionCycle: 0.0,   // 0..1 cyklus rozpínání a(t) a letu fotonu
+      magnifierWlNm: 656.3,  // interaktivní lupa na spektrálním pásu
+
+      // Grafy
+      chartTab: 'hubbleDiagram', // 'hubbleDiagram' | 'redshiftRel'
+    };
+
+    const dom = {
+      cosmosCanvas: document.getElementById('cosmosCanvas'),
+      cosmosChart: document.getElementById('cosmosChart'),
+
+      btnModeExpansion: document.getElementById('btnModeExpansion'),
+      btnModeSpectroscopy: document.getElementById('btnModeSpectroscopy'),
+
+      headerHubbleTime: document.getElementById('headerHubbleTime'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      zStatusPill: document.getElementById('zStatusPill'),
+      sliderDistMpc: document.getElementById('sliderDistMpc'),
+      inputDistMpc: document.getElementById('inputDistMpc'),
+      lblDistMly: document.getElementById('lblDistMly'),
+
+      sliderH0: document.getElementById('sliderH0'),
+      inputH0: document.getElementById('inputH0'),
+      lblHubbleTimeGyr: document.getElementById('lblHubbleTimeGyr'),
+
+      selectRefLine: document.getElementById('selectRefLine'),
+      sliderSimSpeed: document.getElementById('sliderSimSpeed'),
+      lblSimSpeed: document.getElementById('lblSimSpeed'),
+      btnStartPause: document.getElementById('btnStartPause'),
+      btnStartPauseText: document.getElementById('btnStartPauseText'),
+      btnResetUniverse: document.getElementById('btnResetUniverse'),
+
+      canvasModeBadge: document.getElementById('canvasModeBadge'),
+      scaleFactorBadge: document.getElementById('scaleFactorBadge'),
+
+      telDistMpc: document.getElementById('telDistMpc'),
+      telDistMly: document.getElementById('telDistMly'),
+      telVelKms: document.getElementById('telVelKms'),
+      telVelBeta: document.getElementById('telVelBeta'),
+      telRedshiftZ: document.getElementById('telRedshiftZ'),
+      telOnePlusZ: document.getElementById('telOnePlusZ'),
+      telLambda0: document.getElementById('telLambda0'),
+      telLambdaObs: document.getElementById('telLambdaObs'),
+      telDeltaLambda: document.getElementById('telDeltaLambda'),
+      telHubbleGyr: document.getElementById('telHubbleGyr'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný kosmologický výpočet podle Hubbleova zákona a relativistického rudého posuvu
+     */
+    function computeCosmologyMetrics(
+      distMpc = state.distMpc,
+      h0 = state.h0,
+      lambda0 = state.refLineWl0
+    ) {
+      const distMly = distMpc * MPC_TO_MLY;
+      const vKms = Math.min(C_KMS * 0.95, h0 * distMpc);
+      const beta = vKms / C_KMS;
+
+      // Relativistický Dopplerův / kosmologický rudý posuv 1 + z = sqrt((1 + beta) / (1 - beta))
+      const onePlusZ = Math.sqrt((1 + beta) / Math.max(1e-6, 1 - beta));
+      const zRel = onePlusZ - 1;
+      const zClass = beta;
+
+      const lambdaObs = lambda0 * (1 + zRel);
+      const deltaLambda = lambdaObs - lambda0;
+
+      // Hubbleův čas t_H = 1 / H0 v miliardách let
+      const h0PerSec = h0 / MPC_TO_KM;
+      const hubbleTimeGyr = 1 / (h0PerSec * GYR_SEC);
+
+      return {
+        distMpc,
+        distMly,
+        h0,
+        vKms,
+        beta,
+        zRel,
+        zClass,
+        onePlusZ,
+        lambda0,
+        lambdaObs,
+        deltaLambda,
+        hubbleTimeGyr,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      setupSpectrumMagnifier();
+      initChart();
+      applyMission(1);
+      updateCosmosCalc();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      dom.btnModeExpansion.addEventListener('click', () => setLabMode('expansion'));
+      dom.btnModeSpectroscopy.addEventListener('click', () => setLabMode('spectroscopy'));
+
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Vzdálenost galaxie d (10..1000 Mpc)
+      bindSliderPair(dom.sliderDistMpc, dom.inputDistMpc, 10, 1000, 0, (v) => {
+        state.distMpc = v;
+        highlightDistPreset(v);
+        refreshAll();
+      });
+
+      document.querySelectorAll('.dist-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.distMpc = parseFloat(btn.dataset.d);
+          dom.sliderDistMpc.value = Math.round(state.distMpc);
+          dom.inputDistMpc.value = state.distMpc;
+          highlightDistPreset(state.distMpc);
+          refreshAll();
+        });
+      });
+
+      // Hubbleova konstanta H0 (50..90 km/s/Mpc)
+      bindSliderPair(dom.sliderH0, dom.inputH0, 50, 90, 1, (v) => {
+        state.h0 = v;
+        highlightH0Preset(v);
+        refreshAll();
+      });
+
+      document.querySelectorAll('.h0-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.h0 = parseFloat(btn.dataset.h0);
+          dom.sliderH0.value = state.h0.toFixed(1);
+          dom.inputH0.value = state.h0.toFixed(1);
+          highlightH0Preset(state.h0);
+          refreshAll();
+        });
+      });
+
+      // Referenční spektrální čára
+      dom.selectRefLine.addEventListener('change', () => {
+        state.refLineWl0 = parseFloat(dom.selectRefLine.value);
+        state.magnifierWlNm = state.refLineWl0;
+        refreshAll();
+      });
+
+      // Rychlost simulace a Start / Pauza, Reset
+      dom.sliderSimSpeed.addEventListener('input', () => {
+        state.simSpeed = parseFloat(dom.sliderSimSpeed.value);
+        dom.lblSimSpeed.textContent = fmt(state.simSpeed, 1);
+      });
+
+      dom.btnStartPause.addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        dom.btnStartPauseText.textContent = state.isRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+
+      dom.btnResetUniverse.addEventListener('click', () => {
+        state.expansionCycle = 0.0;
+        state.isRunning = true;
+        dom.btnStartPauseText.textContent = '⏸ Pauza';
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setLabMode(mode) {
+      state.labMode = mode;
+      if (mode === 'expansion') {
+        dom.btnModeExpansion.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs';
+        dom.btnModeSpectroscopy.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.canvasModeBadge.textContent = 'Rozpínající se souřadnicová mřížka prostoru a(t), vektory vzdalování v = H₀·d a protahování fotonu';
+      } else {
+        dom.btnModeSpectroscopy.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-rose-600 text-white shadow-2xs';
+        dom.btnModeExpansion.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.canvasModeBadge.textContent = 'Porovnání laboratorního spektra (klidové čáry) se spektrem vzdálené galaxie + měřicí lupa';
+      }
+      refreshAll();
+    }
+
+    function highlightDistPreset(dVal) {
+      document.querySelectorAll('.dist-btn').forEach((btn) => {
+        const d = parseFloat(btn.dataset.d);
+        btn.className =
+          Math.abs(d - dVal) < 2
+            ? 'dist-btn py-1 px-0.5 rounded-lg border-2 border-indigo-600 bg-white font-extrabold text-indigo-950 text-center'
+            : 'dist-btn py-1 px-0.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 font-bold text-slate-700 text-center';
+      });
+    }
+
+    function highlightH0Preset(hVal) {
+      document.querySelectorAll('.h0-btn').forEach((btn) => {
+        const h = parseFloat(btn.dataset.h0);
+        btn.className =
+          Math.abs(h - hVal) < 0.2
+            ? 'h0-btn py-1 px-1 rounded-lg border-2 border-sky-600 bg-white font-extrabold text-sky-950 text-center'
+            : 'h0-btn py-1 px-1 rounded-lg border border-sky-200 bg-white hover:bg-sky-100 font-bold text-slate-700 text-center';
+      });
+    }
+
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      state.expansionCycle = 0.0;
+      state.isRunning = true;
+      dom.btnStartPauseText.textContent = '⏸ Pauza';
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs';
+        state.distMpc = 100;
+        state.h0 = 70.0;
+        state.refLineWl0 = 656.3;
+        setLabMode('expansion');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-rose-600 bg-rose-50/70 transition-all shadow-2xs';
+        state.distMpc = 750;
+        state.h0 = 70.0;
+        state.refLineWl0 = 486.1;
+        setLabMode('spectroscopy');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all shadow-2xs';
+        state.distMpc = 310;
+        state.h0 = 67.4;
+        state.refLineWl0 = 656.3;
+        setLabMode('expansion');
+      }
+
+      dom.sliderDistMpc.value = Math.round(state.distMpc);
+      dom.inputDistMpc.value = state.distMpc;
+      highlightDistPreset(state.distMpc);
+      dom.sliderH0.value = state.h0.toFixed(1);
+      dom.inputH0.value = state.h0.toFixed(1);
+      highlightH0Preset(state.h0);
+      dom.selectRefLine.value = state.refLineWl0.toFixed(1);
+      state.magnifierWlNm = state.refLineWl0;
+
+      refreshAll();
+    }
+
+    /**
+     * Interaktivní měřicí lupa na spektrálním pásu v Režimu 2 (myší i prstem)
+     */
+    function setupSpectrumMagnifier() {
+      const canvas = dom.cosmosCanvas;
+      const updateMagnifierFromClientX = (clientX) => {
+        if (state.labMode !== 'spectroscopy') return;
+        const rect = canvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const specLeft = 44;
+        const specW = rect.width - 88;
+        const u = Math.max(0, Math.min(1, (px - specLeft) / Math.max(1, specW)));
+        state.magnifierWlNm = Number((380 + u * 370).toFixed(1));
+      };
+
+      canvas.addEventListener('mousemove', (e) => updateMagnifierFromClientX(e.clientX));
+      canvas.addEventListener('mousedown', (e) => updateMagnifierFromClientX(e.clientX));
+      canvas.addEventListener(
+        'touchmove',
+        (e) => {
+          if (state.labMode === 'spectroscopy' && e.touches.length > 0) {
+            updateMagnifierFromClientX(e.touches[0].clientX);
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    function refreshAll() {
+      const m = computeCosmologyMetrics();
+
+      dom.headerHubbleTime.textContent = `${fmt(m.hubbleTimeGyr, 2)} mld. let`;
+      dom.zStatusPill.textContent = `z = ${fmt(m.zRel, 4)}`;
+      dom.lblDistMly.textContent = fmt(m.distMly, 1);
+      dom.lblHubbleTimeGyr.textContent = fmt(m.hubbleTimeGyr, 2);
+
+      // Telemetrie pod plátnem
+      dom.telDistMpc.textContent = fmt(m.distMpc, 0);
+      dom.telDistMly.textContent = Math.round(m.distMly).toLocaleString('cs-CZ');
+      dom.telVelKms.textContent = Math.round(m.vKms).toLocaleString('cs-CZ');
+      dom.telVelBeta.textContent = fmt(m.beta, 4);
+      dom.telRedshiftZ.textContent = fmt(m.zRel, 4);
+      dom.telOnePlusZ.textContent = fmt(m.onePlusZ, 3);
+      dom.telLambda0.textContent = fmt(m.lambda0, 1);
+      dom.telLambdaObs.textContent = fmt(m.lambdaObs, 1);
+      dom.telDeltaLambda.textContent = fmt(m.deltaLambda, 1);
+      dom.telHubbleGyr.textContent = fmt(m.hubbleTimeGyr, 2);
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka rozpínajícího se prostoru a letícího fotonu
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isRunning) {
+        state.expansionCycle = (state.expansionCycle + dt * 0.22 * state.simSpeed) % 1.0;
+      }
+
+      const m = computeCosmologyMetrics();
+      const currentScaleFactor = 1 + state.expansionCycle * m.zRel;
+      dom.scaleFactorBadge.textContent = `Měřítkový faktor a(t) = ${fmt(currentScaleFactor, 3)} | Foton: ${fmt(m.lambda0, 1)} → ${fmt(m.lambdaObs, 1)} nm`;
+
+      renderCosmosCanvas(m);
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ HLAVNÍHO PLÁTNA (REŽIM 1: ROZPÍNAJÍCÍ SE MŘÍŽKA PROSTORU | REŽIM 2: SPEKTROSKOPIE GALAXIÍ)
+     */
+    function renderCosmosCanvas(m) {
+      const canvas = dom.cosmosCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      ctx.fillStyle = '#060913';
+      ctx.fillRect(0, 0, width, height);
+
+      if (state.labMode === 'expansion') {
+        renderExpandingUniverseGrid(ctx, width, height, m);
+      } else {
+        renderGalaxySpectroscopyScene(ctx, width, height, m);
+      }
+    }
+
+    /**
+     * Režim 1: Rozpínající se souřadnicová mřížka a(t), Mléčná dráha, okolní galaxie a letící foton protahovaný prostorem
+     */
+    function renderExpandingUniverseGrid(ctx, width, height, m) {
+      const obsX = Math.max(88, width * 0.14);
+      const obsY = height * 0.52;
+
+      // Vizuální roztažení souřadnicové mřížky s měřítkovým faktorem a(t)
+      const visualStretch = 1 + state.expansionCycle * Math.min(0.42, 0.10 + m.zRel * 0.85);
+      const baseCellPx = 46 * visualStretch;
+
+      ctx.save();
+      // 1. Rozpínající se souřadnicová mřížka vesmíru
+      ctx.strokeStyle = 'rgba(99, 102, 241, 0.22)';
+      ctx.lineWidth = 1.2;
+
+      for (let gx = obsX; gx < width; gx += baseCellPx) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gx = obsX - baseCellPx; gx > 0; gx -= baseCellPx) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = obsY; gy < height; gy += baseCellPx) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+      for (let gy = obsY - baseCellPx; gy > 0; gy -= baseCellPx) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      // 2. Naše Galaxie (Mléčná dráha – pozorovatel) vlevo
+      drawSpiralGalaxy(ctx, obsX, obsY, 16, '#38bdf8', 'Mléčná dráha (Pozorovatel)');
+
+      // 3. Další okolní galaxie v různých vzdálenostech s vektory rychlosti vzdalování v = H0 * d
+      const bgGalaxies = [
+        { dFrac: 0.28, yOff: -95, label: 'Blízká kupa' },
+        { dFrac: 0.56, yOff: 98, label: 'Střední kupa' },
+        { dFrac: 0.88, yOff: -108, label: 'Vzdálená kupa' },
+      ];
+
+      bgGalaxies.forEach((bg) => {
+        const gx = obsX + bg.dFrac * (width - obsX - 80) * visualStretch * 0.82;
+        const gy = obsY + bg.yOff * (0.85 + visualStretch * 0.15);
+        if (gx < width - 25) {
+          drawSpiralGalaxy(ctx, gx, gy, 11, '#a5b4fc', '');
+          const arrowLen = 18 + bg.dFrac * 48;
+          drawArrow(ctx, gx + 12, gy, gx + 12 + arrowLen, gy, '#fb7185', 2.2);
+        }
+      });
+
+      // 4. Cílová sledovaná galaxie ve vzdálenosti d [Mpc]
+      const targetNorm = Math.min(1, Math.max(0.14, state.distMpc / 1000));
+      const targetX = Math.min(width - 96, obsX + targetNorm * (width - obsX - 115) * (0.88 + visualStretch * 0.12));
+      const targetY = obsY;
+
+      drawSpiralGalaxy(ctx, targetX, targetY, 15, '#f59e0b', `Galaxie (d = ${state.distMpc} Mpc)`);
+      const targetArrowLen = Math.min(72, 18 + (m.vKms / 70000) * 56);
+      drawArrow(ctx, targetX + 18, targetY, targetX + 18 + targetArrowLen, targetY, '#f43f5e', 2.8);
+      drawTag(ctx, targetX + 18 + targetArrowLen * 0.5, targetY - 16, `v = ${Math.round(m.vKms).toLocaleString('cs-CZ')} km/s`, '#881337', '#fecdd3');
+
+      // 5. Letící foton ze sledované galaxie směrem k pozorovateli – vlnová délka se během letu prodlužuje!
+      const prog = state.expansionCycle;
+      const photonCenterX = targetX - 24 - prog * (targetX - obsX - 48);
+      const currentWl = m.lambda0 * (1 + prog * m.zRel);
+      const photonCol = wavelengthToRgbCss(currentWl);
+
+      // Vlnový balíček fotonu se zvětšující se periodou (vlnovou délkou)
+      const packetHalfW = 46;
+      const baseWavePeriodPx = 11;
+      const stretchedPeriodPx = baseWavePeriodPx * (1 + prog * Math.min(1.6, m.zRel * 2.5));
+
+      ctx.strokeStyle = photonCol;
+      ctx.shadowColor = photonCol;
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (let dx = -packetHalfW; dx <= packetHalfW; dx += 2) {
+        const env = Math.cos((dx / packetHalfW) * (Math.PI * 0.5));
+        const wy = obsY + Math.sin((dx / stretchedPeriodPx) * Math.PI * 2) * 14 * env;
+        if (dx === -packetHalfW) ctx.moveTo(photonCenterX + dx, wy);
+        else ctx.lineTo(photonCenterX + dx, wy);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      drawTag(
+        ctx,
+        photonCenterX,
+        obsY - 28,
+        `Foton: λ(t) = ${fmt(currentWl, 1)} nm (z = ${fmt(prog * m.zRel, 3)})`,
+        '#0f172a',
+        photonCol
+      );
+
+      ctx.restore();
+    }
+
+    function drawSpiralGalaxy(ctx, cx, cy, r, color, label) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r, r * 0.48, -0.35, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (label) {
+        drawTag(ctx, cx, cy + r + 14, label, '#0f172a', color);
+      }
+      ctx.restore();
+    }
+
+    /**
+     * Režim 2: Porovnání laboratorního spektra (klidové čáry) a spektra vzdálené galaxie (rudý posuv) + lupa
+     */
+    function renderGalaxySpectroscopyScene(ctx, width, height, m) {
+      const specLeft = 44;
+      const specW = width - 88;
+      const bandH = 68;
+
+      const labTop = 64;
+      const galTop = labTop + bandH + 64;
+
+      ctx.save();
+      // 1. Horní pásek: Laboratorní (klidové) spektrum (z = 0)
+      drawTag(ctx, width * 0.5, labTop - 16, 'LABORATORNÍ SPEKTROSKOP (KLIDOVÉ ČÁRY z = 0)', '#1e293b', '#7dd3fc');
+      drawContinuousSpectrumStrip(ctx, specLeft, labTop, specW, bandH);
+
+      LAB_SPECTRAL_LINES.forEach((ln) => {
+        const lx = specLeft + ((ln.wl0 - 380) / 370) * specW;
+        const isRef = Math.abs(ln.wl0 - state.refLineWl0) < 0.5;
+        ctx.strokeStyle = ln.isEmission ? '#ffffff' : '#020617';
+        ctx.lineWidth = isRef ? 3.5 : 2.2;
+        ctx.beginPath();
+        ctx.moveTo(lx, labTop + 2);
+        ctx.lineTo(lx, labTop + bandH - 2);
+        ctx.stroke();
+
+        ctx.fillStyle = isRef ? '#fde047' : '#cbd5e1';
+        ctx.font = '700 9px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(ln.name, lx, labTop + bandH + 13);
+      });
+
+      // 2. Dolní pásek: Naměřené spektrum vzdálené galaxie (všechny čáry posunuty o faktor 1 + z směrem k červené!)
+      drawTag(
+        ctx,
+        width * 0.5,
+        galTop - 16,
+        `SPEKTRUM VZDÁLENÉ GALAXIE (d = ${state.distMpc} Mpc • Rudý posuv z = ${fmt(m.zRel, 4)})`,
+        '#881337',
+        '#fecdd3'
+      );
+      drawContinuousSpectrumStrip(ctx, specLeft, galTop, specW, bandH);
+
+      LAB_SPECTRAL_LINES.forEach((ln) => {
+        const wlShifted = ln.wl0 * (1 + m.zRel);
+        if (wlShifted >= 380 && wlShifted <= 750) {
+          const lx0 = specLeft + ((ln.wl0 - 380) / 370) * specW;
+          const lxObs = specLeft + ((wlShifted - 380) / 370) * specW;
+          const isRef = Math.abs(ln.wl0 - state.refLineWl0) < 0.5;
+
+          ctx.strokeStyle = ln.isEmission ? '#ffffff' : '#020617';
+          ctx.lineWidth = isRef ? 3.5 : 2.2;
+          ctx.beginPath();
+          ctx.moveTo(lxObs, galTop + 2);
+          ctx.lineTo(lxObs, galTop + bandH - 2);
+          ctx.stroke();
+
+          // Šipka rudého posuvu Delta lambda u referenční čáry
+          if (isRef) {
+            drawArrow(ctx, lx0, galTop - 6, lxObs, galTop - 6, '#fde047', 2.2);
+            drawTag(
+              ctx,
+              lxObs,
+              galTop + bandH + 15,
+              `λ = ${fmt(wlShifted, 1)} nm (+${fmt(wlShifted - ln.wl0, 1)} nm)`,
+              '#0f172a',
+              '#fde047'
+            );
+          }
+        }
+      });
+
+      // 3. Interaktivní svislý měřicí kurzor / lupa na spektru
+      const magX = specLeft + ((state.magnifierWlNm - 380) / 370) * specW;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(magX, labTop - 6);
+      ctx.lineTo(magX, galTop + bandH + 26);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      drawTag(
+        ctx,
+        width * 0.5,
+        height - 20,
+        `Měřicí kurzor (najeď myší / prstem na spektrum): λ_kurzor = ${fmt(state.magnifierWlNm, 1)} nm`,
+        '#0f172a',
+        '#38bdf8'
+      );
+
+      ctx.restore();
+    }
+
+    function drawContinuousSpectrumStrip(ctx, left, top, w, h) {
+      for (let i = 0; i < w; i += 2) {
+        const wl = 380 + (i / w) * 370;
+        ctx.fillStyle = wavelengthToRgbCss(wl);
+        ctx.fillRect(left + i, top, 2.5, h);
+      }
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(left, top, w, h);
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 3) return;
+      const headLen = Math.min(8, len * 0.45);
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.cosmosChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const m = computeCosmologyMetrics();
+
+      if (state.chartTab === 'hubbleDiagram') {
+        dom.chartMainTitle.textContent =
+          'Záložka 1: Hubbleův diagram – lineární závislost rychlosti vzdalování v(d) na vzdálenosti galaxií';
+        dom.chartMainSubtitle.textContent =
+          `Směrnice přímky v = H₀·d udává Hubbleovu konstantu H₀ = ${fmt(state.h0, 1)} km·s⁻¹·Mpc⁻¹; body vyznačují reálné kupy galaxií`;
+
+        const hubbleLine = [
+          { x: 0, y: 0 },
+          { x: 1000, y: Math.round(state.h0 * 1000) },
+        ];
+
+        const realClusterPts = GALAXY_CLUSTERS.map((cl) => ({
+          x: cl.dMpc,
+          y: cl.vKms,
+        }));
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 1000,
+            title: { display: true, text: 'Vzdálenost galaxie d [Mpc]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 100, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            title: { display: true, text: 'Rychlost vzdalování v [km/s]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální galaxie (d = ${state.distMpc} Mpc, v = ${Math.round(m.vKms).toLocaleString('cs-CZ')} km/s)`,
+            data: [{ x: state.distMpc, y: Math.round(m.vKms) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 8,
+            showLine: false,
+          },
+          {
+            label: `Hubbleův zákon v = ${fmt(state.h0, 1)}·d [km/s]`,
+            data: hubbleLine,
+            borderColor: '#4f46e5',
+            borderWidth: 2.8,
+            pointRadius: 0,
+          },
+          {
+            label: 'Pozorované kupy galaxií (Panna, Berenika, Herkules, Sev. koruna, Pastýř)',
+            data: realClusterPts,
+            borderColor: '#10b981',
+            backgroundColor: '#10b981',
+            pointRadius: 5,
+            showLine: false,
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Vztah rudého posuvu z a rychlosti vzdalování v/c (klasické vs. relativistické)
+        dom.chartMainTitle.textContent =
+          'Záložka 2: Vztah rudého posuvu z a poměrné rychlosti v/c (klasické vs. relativistické)';
+        dom.chartMainSubtitle.textContent =
+          'Při malých rychlostech (z < 0,05) splývá klasický vztah v = c·z s přesným relativistickým vzorcem';
+
+        const relCurve = [];
+        const classCurve = [];
+        for (let z = 0; z <= 0.50; z += 0.02) {
+          const onePlusZ = 1 + z;
+          const bRel = (onePlusZ * onePlusZ - 1) / (onePlusZ * onePlusZ + 1);
+          relCurve.push({ x: Number(z.toFixed(2)), y: Number(bRel.toFixed(3)) });
+          classCurve.push({ x: Number(z.toFixed(2)), y: Number(Math.min(0.6, z).toFixed(3)) });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 0.5,
+            title: { display: true, text: 'Kosmologický rudý posuv z [-]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 0.05, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 0.55,
+            title: { display: true, text: 'Poměrná rychlost vzdalování v / c [-]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální galaxie (z = ${fmt(m.zRel, 3)}, v = ${fmt(m.beta, 3)} c)`,
+            data: [{ x: Number(Math.min(0.5, m.zRel).toFixed(3)), y: Number(Math.min(0.55, m.beta).toFixed(3)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: 'Přesný relativistický vztah v/c = ((1+z)² − 1) / ((1+z)² + 1)',
+            data: relCurve,
+            borderColor: '#e11d48',
+            borderWidth: 2.8,
+            pointRadius: 0,
+          },
+          {
+            label: 'Klasické přiblížení v/c = z (platné pro z ≪ 1)',
+            data: classCurve,
+            borderColor: '#94a3b8',
+            borderWidth: 2.2,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. KOSMOLOGICKÁ KALKULAČKA (KaTeX) A BADATELSKÝ ÚKOL ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      document.getElementById('btnSyncCalc').addEventListener('click', () => {
+        const m = computeCosmologyMetrics();
+        document.getElementById('ccDistMpc').value = state.distMpc;
+        document.getElementById('ccH0').value = state.h0.toFixed(1);
+        document.getElementById('ccLambda0').value = state.refLineWl0.toFixed(1);
+        document.getElementById('ccLambdaObs').value = m.lambdaObs.toFixed(1);
+        updateCosmosCalc();
+      });
+
+      ['ccDistMpc', 'ccH0', 'ccLambda0', 'ccLambdaObs'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCosmosCalc);
+      });
+
+      document.getElementById('btnApplyCalcToSim').addEventListener('click', () => {
+        state.distMpc = Math.max(10, Math.min(1000, Math.round(parseFloat(document.getElementById('ccDistMpc').value) || 100)));
+        state.h0 = Math.max(50, Math.min(90, Number((parseFloat(document.getElementById('ccH0').value) || 70).toFixed(1))));
+
+        dom.sliderDistMpc.value = state.distMpc;
+        dom.inputDistMpc.value = state.distMpc;
+        highlightDistPreset(state.distMpc);
+        dom.sliderH0.value = state.h0.toFixed(1);
+        dom.inputH0.value = state.h0.toFixed(1);
+        highlightH0Preset(state.h0);
+
+        refreshAll();
+        dom.cosmosCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCosmosCalc() {
+      const dMpc = Math.max(0.1, parseFloat(document.getElementById('ccDistMpc').value) || 100);
+      const h0 = Math.max(10, parseFloat(document.getElementById('ccH0').value) || 70);
+      const lam0 = Math.max(50, parseFloat(document.getElementById('ccLambda0').value) || 656.3);
+      const lamObs = Math.max(lam0, parseFloat(document.getElementById('ccLambdaObs').value) || 671.6);
+
+      const vKms = h0 * dMpc;
+      const zSpec = (lamObs - lam0) / lam0;
+      const h0PerSec = h0 / MPC_TO_KM;
+      const hubbleGyr = 1 / (h0PerSec * GYR_SEC);
+
+      const out = document.getElementById('calcCosmosOutput');
+      out.innerHTML = `
+        <div>• Hubbleův zákon: $v = H_0 \\cdot d = ${fmt(h0, 1)} \\cdot ${fmt(dMpc, 0)} = \\mathbf{${Math.round(vKms).toLocaleString('cs-CZ')}\\text{ km/s}}$, &nbsp; $t_H = \\dfrac{1}{H_0} = \\mathbf{${fmt(hubbleGyr, 2)}\\text{ mld. let}}$</div>
+        <div>• Spektrální rudý posuv: $z = \\dfrac{\\lambda - \\lambda_0}{\\lambda_0} = \\dfrac{${fmt(lamObs, 1)} - ${fmt(lam0, 1)}}{${fmt(lam0, 1)}} = \\mathbf{${fmt(zSpec, 4)}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const vUser = parseFloat(document.getElementById('ansVel').value.replace(/\s+/g, '').replace(',', '.'));
+        const zUser = parseFloat(document.getElementById('ansZ').value.replace(',', '.'));
+        const lamUser = parseFloat(document.getElementById('ansLambda').value.replace(',', '.'));
+
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if ([vUser, zUser, lamUser].some((v) => isNaN(v))) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím všechny tři hodnoty (rychlost v v km/s, rudý posuv z i posunutou vlnovou délku λ v nm).';
+          return;
+        }
+
+        const okV = Math.abs(vUser - 7000) <= 100;
+        const okZ = Math.abs(zUser - 0.0234) <= 0.0015;
+        const okLam = Math.abs(lamUser - 671.7) <= 0.6;
+
+        if (okV && okZ && okLam) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Galaxie ve vzdálenosti 100 Mpc se vzdaluje rychlostí v = 7 000 km/s, její rudý posuv je z ≈ 0,0233 (0,0236 relativisticky) a čára Hα se posune na λ ≈ 671,6 nm!';
+          applyMission(1);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): v = 70 · 100 = 7 000 km/s, z ≈ 7 000 / 300 000 ≈ 0,0233 a λ = 656,3 · (1 + z) ≈ 671,6 nm.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

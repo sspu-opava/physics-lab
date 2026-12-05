@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="cs" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Návrh požární proudnice a vodovodního potrubí – Rovnice kontinuity a Bernoulliho rovnice</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- KaTeX pro matematickou sazbu vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro plynulé ovládání myší i na dotykových obrazovkách */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 7px;
+      border-radius: 9999px;
+      background: #334155;
+      border: 1px solid #475569;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 9999px;
+      background: #06b6d4;
+      border: 2px solid #ecfeff;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.55);
+      margin-top: -7px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #38bdf8;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 7px;
+      border-radius: 9999px;
+      background: #334155;
+      border: 1px solid #475569;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 19px;
+      height: 19px;
+      border-radius: 9999px;
+      background: #06b6d4;
+      border: 2px solid #ecfeff;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.55);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[#0b1120] text-slate-100 antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- 1. HLAVIČKA A MOTIVAČNÍ PŘÍBĚH + BADATELSKÉ MISE -->
+  <header class="bg-gradient-to-r from-[#0b1120] via-[#111827] to-[#082f49] border-b border-slate-800 shadow-xl">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center shrink-0 text-cyan-300 shadow-inner">
+            <!-- SVG ikona požární proudnice a Venturiho trubice -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2 8h6l5 2h6v4h-6l-5 2H2V8z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 12c2 0 3-1 3-3" class="text-sky-400" stroke="currentColor" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 16v4M11 14v6M16 14v6" class="text-amber-400" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                Mechanika tekutin • Experiment #4
+              </span>
+              <span class="text-xs text-slate-400 font-mono">S₁v₁ = S₂v₂ • p₁ + ½ρv₁² = p₂ + ½ρv₂² (g = 9,81 m/s²)</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white mt-0.5">
+              Návrh požární proudnice a vodovodního potrubí
+            </h1>
+            <p class="text-xs sm:text-sm text-cyan-200/85">
+              Rovnice kontinuity a Bernoulliho rovnice v praxi hasičů a vodárenských inženýrů
+            </p>
+          </div>
+        </div>
+
+        <!-- Stavový odznak kavitace / podtlaku -->
+        <div id="cavitationStatusPill"
+          class="px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs font-mono font-bold flex items-center gap-2 self-start lg:self-auto">
+          <span id="cavitationDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="cavitationText">TLAK V HRDLE BEZPEČNÝ (p₂ &gt; 2,34 kPa)</span>
+        </div>
+      </div>
+
+      <!-- Motivační příběhový box -->
+      <div class="bg-[#111827]/90 border border-slate-700/80 rounded-2xl p-3.5 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/30 text-xs font-extrabold shrink-0">
+            PŘÍBĚH Z PRAXE
+          </span>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Hasičský sbor testuje novou proudnici na konci požární hadice, aby proud vody dosáhl až do <strong>4. patra hořící budovy (výška 14 m)</strong>. Vodárenská společnost zároveň v potrubí (<strong>Venturiho trubici</strong>) řeší pokles statického tlaku v zúženém hrdle a nebezpečí <strong>kavitace</strong>, kdy tlak kapaliny klesne pod tlak nasycených par (<span class="font-mono text-rose-300">2,34 kPa</span> při 20 °C).
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-[#0b1120] px-3 py-2 rounded-xl border border-slate-700 shrink-0 text-slate-300">
+          <div>p<sub>a</sub> = <strong class="text-sky-300">101,325 kPa</strong></div>
+          <div>Cíl hasičů: <strong class="text-amber-300">4. patro (14 m)</strong></div>
+        </div>
+      </div>
+
+      <!-- 3 klikací přednastavené mise -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-0.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left px-3.5 py-2.5 rounded-xl border transition-all bg-cyan-500/15 border-cyan-400 text-white shadow">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-cyan-300">Mise 1: Hašení požáru ve 4. patře</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200">Proudnice</span>
+          </div>
+          <div class="text-[11px] font-mono text-slate-300 mt-1">
+            d₁=75 mm, d₂=26 mm, Q<sub>V</sub>=12 l/s, p₁=380 kPa, α=70°
+          </div>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left px-3.5 py-2.5 rounded-xl border transition-all bg-[#111827] hover:bg-[#1e293b] border-slate-700 text-slate-200">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-300">Mise 2: Hydrodynamické paradoxon</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Venturi</span>
+          </div>
+          <div class="text-[11px] font-mono text-slate-400 mt-1">
+            d₁=100 mm, d₂=42 mm, Q<sub>V</sub>=16 l/s, p₁=220 kPa
+          </div>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left px-3.5 py-2.5 rounded-xl border transition-all bg-[#111827] hover:bg-[#1e293b] border-slate-700 text-slate-200">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-rose-300">Mise 3: Nebezpečí kavitace v hrdle</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Venturi</span>
+          </div>
+          <div class="text-[11px] font-mono text-slate-400 mt-1">
+            d₁=80 mm, d₂=22 mm, Q<sub>V</sub>=11 l/s, p₁=150 kPa (p₂ &le; 2,34 kPa)
+          </div>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- 2. HLAVNÍ INTERAKTIVNÍ SCÉNA (CANVAS + TELEMETRIE) & OVLÁDACÍ PANEL -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ / HLAVNÍ ČÁST (8 sloupců): PŘEPÍNAČ REŽIMŮ SCÉNY, CANVAS, TELEMETRIE A ŽIVÉ GRAFY -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl shadow-lg overflow-hidden">
+          <!-- Horní lišta s přepínačem Režim A (Venturi) / Režim B (Proudnice) a ovládáním -->
+          <div class="px-4 py-3 bg-[#0f172a] border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="bg-[#0b1120] p-1 rounded-xl border border-slate-700 flex flex-wrap items-center gap-1" role="group" aria-label="Přepínač režimu scény">
+              <button id="btnSceneVenturi" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-cyan-500 text-slate-950 shadow-sm">
+                Režim A: Venturiho trubice (Potrubí)
+              </button>
+              <button id="btnSceneNozzle" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+                Režim B: Požární proudnice (4. patro)
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 cursor-pointer select-none px-2 py-1 rounded-lg bg-[#0b1120] border border-slate-800">
+                <input id="chkShowVectors" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-500" />
+                <span>Vektory v₁, v₂</span>
+              </label>
+
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 cursor-pointer select-none px-2 py-1 rounded-lg bg-[#0b1120] border border-slate-800">
+                <input id="chkShowDims" type="checkbox" checked class="w-4 h-4 rounded accent-amber-500" />
+                <span>Kóty a popisky</span>
+              </label>
+
+              <button id="btnPlayPause" type="button"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono font-bold text-white transition-colors">
+                ⏸ Pauza
+              </button>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas (60 FPS animace) -->
+          <div class="canvas-container bg-[#0b1120]">
+            <canvas id="simCanvas" class="block w-full h-[410px] sm:h-[465px] lg:h-[495px]"></canvas>
+
+            <!-- Plovoucí varování při kavitaci (p2 <= 2,34 kPa) -->
+            <div id="cavitationAlertBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-lg rounded-2xl shadow-2xl border-2 border-rose-500 bg-rose-950/95 text-rose-100 px-4 py-2.5 backdrop-blur-md z-10">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0 font-extrabold text-base animate-pulse">⚠</span>
+                <div class="text-xs">
+                  <div class="font-extrabold uppercase tracking-wide text-rose-200">NEBEZPEČÍ KAVITACE V HRDLE POTRUBÍ!</div>
+                  <div id="cavitationAlertDesc" class="text-rose-100 mt-0.5">
+                    Statický tlak klesl pod tlak nasycených par (2,34 kPa) – kapalina za studena vře a tvoří parní bubliny!
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TELEMETRICKÝ PANEL ŽIVÝCH HODNOT POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-800 bg-[#0f172a] border-t border-slate-800 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Průřezy S₁ / S₂</div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-100 mt-0.5">
+                <span id="telS1">44,18</span> / <span id="telS2" class="text-amber-300">5,31</span> <span class="text-[11px] font-normal text-slate-400">cm²</span>
+              </div>
+              <div class="text-[10px] text-cyan-400">poměr <span id="telAreaRatio">8,32</span>×</div>
+            </div>
+
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Rychlosti v₁ / v₂</div>
+              <div class="text-xs sm:text-sm font-extrabold text-cyan-300 mt-0.5">
+                <span id="telV1">2,72</span> / <span id="telV2" class="text-amber-300">22,60</span> <span class="text-[11px] font-normal text-slate-400">m/s</span>
+              </div>
+              <div class="text-[10px] text-slate-400">Q<sub>V</sub> = <span id="telQ">12,0</span> l/s</div>
+            </div>
+
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Abs. tlaky p₁ / p₂</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-300 mt-0.5">
+                <span id="telP1">380,0</span> / <span id="telP2" class="text-emerald-400">128,3</span> <span class="text-[11px] font-normal text-slate-400">kPa</span>
+              </div>
+              <div class="text-[10px] text-rose-400">spád Δp = <span id="telDeltaP">251,7</span> kPa</div>
+            </div>
+
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Dynamické tlaky</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-200 mt-0.5">
+                <span id="telDyn1">3,7</span> / <span id="telDyn2" class="text-purple-300">255,4</span> <span class="text-[11px] font-normal text-slate-400">kPa</span>
+              </div>
+              <div class="text-[10px] text-slate-400">½ρv₁² / ½ρv₂²</div>
+            </div>
+
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-amber-500/5">
+              <div class="text-[10px] uppercase tracking-wider text-amber-300 font-sans font-bold">Výška dostřiku h<sub>max</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">
+                <span id="telHmax">23,00</span> <span class="text-[11px] font-normal text-amber-200/80">m</span>
+              </div>
+              <div class="text-[10px]" id="telWindowHitBadge">4. patro (14 m): ZÁSAH ✓</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl shadow-lg p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-white">
+                Záložka 1: Průběh rychlosti v(x) a statického tlaku p(x) podél osy potrubí x
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-400">
+                Zrcadlová závislost: v zúženém hrdle (x = 0,5 m) rychlost v(x) prudce roste a statický tlak p(x) klesá
+              </p>
+            </div>
+
+            <div class="bg-[#0b1120] p-1 rounded-xl border border-slate-700 flex flex-wrap items-center gap-1 shrink-0">
+              <button type="button" data-chart="profile" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition-all">
+                Průběh v(x) a p(x) podél osy
+              </button>
+              <button type="button" data-chart="energy" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                Energetická bilance Bernoulliho rovnice
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 sm:h-64 relative">
+            <canvas id="bernoulliChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRAVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL S POSUVNÍKY A ČÍSELNÝMI VSTUPY -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl shadow-lg p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+              <span>Parametry potrubí a proudnice</span>
+            </h2>
+            <span class="text-xs font-mono text-slate-400">d₂ &le; d₁</span>
+          </div>
+
+          <!-- 1. Vstupní průměr potrubí/hadice d1 (30–150 mm) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderD1" class="font-semibold text-slate-200">Vstupní průměr hadice d₁</label>
+              <div class="flex items-center gap-1">
+                <input id="inputD1" type="number" min="30" max="150" step="1" value="75"
+                  class="w-20 px-2 py-1 text-right font-mono text-xs sm:text-sm font-bold bg-[#0b1120] border border-slate-700 rounded-lg text-cyan-300 focus:border-cyan-400 focus:outline-none" />
+                <span class="text-xs font-mono text-slate-400 w-7">mm</span>
+              </div>
+            </div>
+            <input id="sliderD1" type="range" min="30" max="150" step="1" value="75" class="w-full" />
+          </div>
+
+          <!-- 2. Průměr zúžení / trysky d2 (10–120 mm, ošetřeno d2 <= d1) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderD2" class="font-semibold text-slate-200">Průměr zúžení / trysky d₂</label>
+              <div class="flex items-center gap-1">
+                <input id="inputD2" type="number" min="10" max="120" step="1" value="26"
+                  class="w-20 px-2 py-1 text-right font-mono text-xs sm:text-sm font-bold bg-[#0b1120] border border-slate-700 rounded-lg text-amber-300 focus:border-amber-400 focus:outline-none" />
+                <span class="text-xs font-mono text-slate-400 w-7">mm</span>
+              </div>
+            </div>
+            <input id="sliderD2" type="range" min="10" max="120" step="1" value="26" class="w-full" />
+          </div>
+
+          <!-- 3. Objemový průtok QV (1–35 l/s) -->
+          <div class="space-y-1.5 bg-[#1e293b]/55 border border-slate-700/70 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderQ" class="font-bold text-white">Objemový průtok Q<sub>V</sub></label>
+              <div class="flex items-center gap-1">
+                <input id="inputQ" type="number" min="1" max="35" step="0.5" value="12.0"
+                  class="w-20 px-2 py-1 text-right font-mono text-xs sm:text-sm font-bold bg-[#0b1120] border border-slate-700 rounded-lg text-emerald-300 focus:border-emerald-400 focus:outline-none" />
+                <span class="text-xs font-mono text-slate-400 w-7">l/s</span>
+              </div>
+            </div>
+            <input id="sliderQ" type="range" min="1" max="35" step="0.5" value="12.0" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-400">
+              <span>Q<sub>V</sub> = <strong id="lblQm3s" class="text-slate-200">0,0120</strong> m³/s</span>
+              <span><strong id="lblQlmin" class="text-slate-200">720</strong> l/min</span>
+            </div>
+          </div>
+
+          <!-- 4. Vstupní absolutní tlak p1 (110–600 kPa) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderP1" class="font-semibold text-slate-200">Vstupní absolutní tlak p₁</label>
+              <div class="flex items-center gap-1">
+                <input id="inputP1" type="number" min="110" max="600" step="5" value="380"
+                  class="w-20 px-2 py-1 text-right font-mono text-xs sm:text-sm font-bold bg-[#0b1120] border border-slate-700 rounded-lg text-sky-300 focus:border-sky-400 focus:outline-none" />
+                <span class="text-xs font-mono text-slate-400 w-7">kPa</span>
+              </div>
+            </div>
+            <input id="sliderP1" type="range" min="110" max="600" step="5" value="380" class="w-full" />
+            <div class="text-right text-[11px] font-mono text-slate-400">
+              Vstupní přetlak (p₁ &minus; p<sub>a</sub>): <strong id="lblP1Gauge" class="text-sky-300">278,7 kPa</strong>
+            </div>
+          </div>
+
+          <!-- 5. Hustota kapaliny rho (výběr: Voda 1000, Mořská voda 1025, Lehký olej 850, Rtuť 13600) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="selectLiquid" class="font-semibold text-slate-200">Kapalina a hustota ρ</label>
+              <span class="font-mono text-xs font-bold text-cyan-300"><span id="lblRho">1 000</span> kg/m³</span>
+            </div>
+            <select id="selectLiquid"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-[#0b1120] border border-slate-700 rounded-xl text-slate-100 focus:border-cyan-400 focus:outline-none">
+              <option value="1000" selected>Voda (ρ = 1 000 kg/m³)</option>
+              <option value="1025">Mořská voda (ρ = 1 025 kg/m³)</option>
+              <option value="850">Lehký olej (ρ = 850 kg/m³)</option>
+              <option value="13600">Rtuť (ρ = 13 600 kg/m³)</option>
+            </select>
+          </div>
+
+          <!-- 6. Úhel proudnice alfa (15°–88°, aktivní pro režim proudnice) -->
+          <div id="angleControlBox" class="space-y-1.5 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 transition-opacity">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderAngle" class="font-bold text-amber-200">
+                Úhel proudnice α
+                <span id="angleVenturiNote" class="hidden text-[11px] font-normal text-slate-400 ml-1">(jen v Režimu B)</span>
+              </label>
+              <div class="flex items-center gap-1">
+                <input id="inputAngle" type="number" min="15" max="88" step="1" value="70"
+                  class="w-20 px-2 py-1 text-right font-mono text-xs sm:text-sm font-bold bg-[#0b1120] border border-amber-500/40 rounded-lg text-amber-300 focus:outline-none" />
+                <span class="text-xs font-mono text-amber-200 w-7">°</span>
+              </div>
+            </div>
+            <input id="sliderAngle" type="range" min="15" max="88" step="1" value="70" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Karta rychlého vyhodnocení zásahu 4. patra nebo manometru -->
+        <div id="liveEvaluationCard" class="rounded-2xl border p-4 bg-emerald-500/10 border-emerald-500/30 text-emerald-200 text-xs sm:text-sm">
+          <div class="font-extrabold uppercase tracking-wider text-[11px] opacity-80">Vyhodnocení zásahu / měření</div>
+          <div id="liveEvaluationText" class="font-bold mt-1 leading-snug">
+            Výtoková rychlost v₂ = 22,60 m/s stačí na dosažení 4. patra (14 m)! Maximální výška dostřiku je 23,0 m.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 4. DVOUREŽIMOVÁ FYZIKÁLNÍ KALKULAČKA S KATEX VZORCI A PŘENOSEM DO SIMULACE -->
+    <section class="bg-[#111827] border border-slate-800 rounded-2xl shadow-lg overflow-hidden">
+      <div class="bg-gradient-to-r from-[#0f172a] to-[#082f49] px-4 sm:px-6 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300 font-mono font-bold">
+            ∑
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">
+              Fyzikální kalkulačka rovnice kontinuity a Bernoulliho rovnice
+            </h2>
+            <p class="text-xs text-slate-400">
+              Vypočítej rychlost, tlak a výšku dostřiku nebo navrhni průměr trysky d₂ a minimální tlak čerpadla p₁,min
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-[#0b1120] p-1 rounded-xl border border-slate-700 flex flex-wrap items-center gap-1">
+          <button id="tabCalc1" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition-all">
+            Režim 1: Přímý výpočet proudění
+          </button>
+          <button id="tabCalc2" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+            Režim 2: Inverzní návrh trysky d₂ a tlaku p₁,min
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6">
+        <!-- REŽIM 1: PŘÍMÝ VÝPOČET -->
+        <div id="panelCalc1" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Vstupní parametry (Režim 1)</h3>
+              <button id="btnSyncCalc1" type="button"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-300">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-[#0b1120]/80 p-3.5 rounded-xl border border-slate-800">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Průměr d₁ [mm]</label>
+                <input id="c1D1" type="number" min="10" max="500" step="1" value="75"
+                  class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-[#111827] border border-slate-700 rounded-lg text-cyan-300" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Zúžení d₂ [mm]</label>
+                <input id="c1D2" type="number" min="5" max="400" step="1" value="26"
+                  class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-[#111827] border border-slate-700 rounded-lg text-amber-300" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Průtok Q<sub>V</sub> [l/s]</label>
+                <input id="c1Q" type="number" min="0.5" max="200" step="0.5" value="12.0"
+                  class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-[#111827] border border-slate-700 rounded-lg text-emerald-300" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Abs. tlak p₁ [kPa]</label>
+                <input id="c1P1" type="number" min="50" max="2000" step="5" value="380"
+                  class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-[#111827] border border-slate-700 rounded-lg text-sky-300" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Hustota ρ [kg/m³]</label>
+                <input id="c1Rho" type="number" min="500" max="15000" step="5" value="1000"
+                  class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-[#111827] border border-slate-700 rounded-lg text-white" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalc1ToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 transition-all">
+              Přenést parametry do simulace →
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-[#0b1120]/70 rounded-xl border border-slate-800 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-white">Dosazené vzorce a výsledky výpočtu (KaTeX)</h3>
+            <div id="calc1Output" class="space-y-2.5 text-xs sm:text-sm text-slate-200">
+              <!-- Vyplní JS + KaTeX -->
+            </div>
+          </div>
+        </div>
+
+        <!-- REŽIM 2: INVERZNÍ NÁVRH TRYSKY d2 A TLAKU p1_min -->
+        <div id="panelCalc2" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Inverzní návrh trysky (Režim 2)</h3>
+              <div class="flex items-center gap-1 bg-[#0b1120] p-0.5 rounded-lg border border-slate-700 text-[11px]">
+                <button id="btnInvByV2" type="button" class="px-2 py-1 rounded font-bold bg-emerald-500 text-slate-950">Zadat v₂</button>
+                <button id="btnInvByH" type="button" class="px-2 py-1 rounded font-semibold text-slate-300">Zadat h<sub>cíl</sub></button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-[#0b1120]/80 p-3.5 rounded-xl border border-slate-800">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Průměr hadice d₁ [mm]</label>
+                <input id="c2D1" type="number" min="30" max="150" step="1" value="75"
+                  class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-[#111827] border border-slate-700 rounded-lg text-cyan-300" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Průtok Q<sub>V</sub> [l/s]</label>
+                <input id="c2Q" type="number" min="1" max="35" step="0.5" value="12.0"
+                  class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-[#111827] border border-slate-700 rounded-lg text-emerald-300" />
+              </div>
+              <div id="c2V2Wrap">
+                <label class="block text-[11px] font-semibold text-amber-300 mb-1">Požadovaná rychlost v₂ [m/s]</label>
+                <input id="c2V2" type="number" min="2" max="60" step="0.5" value="22.0"
+                  class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-[#111827] border border-amber-500/40 rounded-lg text-amber-300" />
+              </div>
+              <div id="c2HWrap" class="hidden">
+                <label class="block text-[11px] font-semibold text-amber-300 mb-1">Cílová výška h<sub>cíl</sub> [m] (α=70°)</label>
+                <input id="c2H" type="number" min="1" max="35" step="0.5" value="14.0"
+                  class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-[#111827] border border-amber-500/40 rounded-lg text-amber-300" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Hustota ρ [kg/m³]</label>
+                <input id="c2Rho" type="number" min="700" max="13600" step="5" value="1000"
+                  class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-[#111827] border border-slate-700 rounded-lg text-white" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalc2ToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all">
+              Aplikovat návrh do simulátoru →
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-[#0b1120]/70 rounded-xl border border-slate-800 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-white">Výpočet potřebného průměru trysky d₂ a tlaku čerpadla p₁,min</h3>
+            <div id="calc2Output" class="space-y-2.5 text-xs sm:text-sm text-slate-200">
+              <!-- Vyplní JS + KaTeX -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. STRUČNÝ TEORETICKÝ PŘEHLED A BADATELSKÉ ÚKOLY PRO ŽÁKY -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Teoretický přehled vzorců v KaTeX -->
+      <div class="lg:col-span-7 bg-[#111827] border border-slate-800 rounded-2xl shadow-lg p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-extrabold text-white flex items-center gap-2 border-b border-slate-800 pb-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+          <span>Teoretický přehled – Rovnice kontinuity a Bernoulliho rovnice</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-200">
+          <div class="bg-[#0b1120] p-3.5 rounded-xl border border-slate-800 space-y-1.5">
+            <div class="font-bold text-cyan-300">1. Rovnice kontinuity (zachování objemu)</div>
+            <p class="text-slate-400">Objemový průtok $Q_V$ nestlačitelné kapaliny je v každém průřezu trubice stejný:</p>
+            <div class="pt-1 space-y-1">
+              <div>$$Q_V = S_1 \cdot v_1 = S_2 \cdot v_2$$</div>
+              <div>$$S = \pi \left(\frac{d}{2}\right)^2 = \frac{\pi d^2}{4} \implies \frac{v_2}{v_1} = \left(\frac{d_1}{d_2}\right)^2$$</div>
+            </div>
+          </div>
+
+          <div class="bg-[#0b1120] p-3.5 rounded-xl border border-slate-800 space-y-1.5">
+            <div class="font-bold text-amber-300">2. Bernoulliho rovnice (zachování energie)</div>
+            <p class="text-slate-400">Součet statického a dynamického tlaku ve vodorovném proudění zůstává konstantní:</p>
+            <div class="pt-1 space-y-1">
+              <div>$$p_1 + \frac{1}{2}\rho v_1^2 = p_2 + \frac{1}{2}\rho v_2^2 = \text{konst.}$$</div>
+              <div>$$\Delta p = p_1 - p_2 = \frac{1}{2}\rho \left(v_2^2 - v_1^2\right)$$</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 kontrolní badatelské úkoly pro žáky -->
+      <div class="lg:col-span-5 bg-[#111827] border border-slate-800 rounded-2xl shadow-lg p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-extrabold text-white flex items-center gap-2 border-b border-slate-800 pb-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span>Badatelské úkoly pro žáky</span>
+        </h2>
+
+        <ol class="space-y-2.5 text-xs text-slate-300 list-decimal list-inside">
+          <li class="bg-[#0b1120] p-3 rounded-xl border border-slate-800">
+            <strong class="text-cyan-300">Návrh hasičské trysky:</strong> V inverzní kalkulačce urči, na jaký průměr $d_2$ musí být zúžena hadice ($d_1 = 75\text{ mm}$) při průtoku $Q_V = 12\text{ l/s}$, aby výtoková rychlost dosáhla $v_2 = 22\text{ m/s}$, a ověř v simulaci zásah okna ve 4. patře.
+          </li>
+          <li class="bg-[#0b1120] p-3 rounded-xl border border-slate-800">
+            <strong class="text-amber-300">Hydrodynamické paradoxon:</strong> Přepni na <em>Misi 2 (Venturiho trubice)</em> a odečti z manometrických trubic i grafu, o kolik kPa klesl tlak $p_2$ v hrdle oproti vstupu $p_1$, přestože se potrubí zúžilo.
+          </li>
+          <li class="bg-[#0b1120] p-3 rounded-xl border border-slate-800">
+            <strong class="text-rose-300">Hranice kavitace:</strong> V <em>Misi 3</em> zkus postupně zvyšovat vstupní tlak $p_1$ tak dlouho, dokud tlak $p_2$ v hrdle nevystoupá nad kritickou mez par $2{,}34\text{ kPa}$ a kavitační bubliny nezmizí.
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-[#0f172a] border-t border-slate-800 py-3 px-4 text-center text-xs text-slate-400 mt-auto">
+    Virtuální laboratoř fyziky • Návrh požární proudnice a vodovodního potrubí – Rovnice kontinuity a Bernoulliho rovnice
+  </footer>
+
+  <!-- JAVASCRIPT FYZIKÁLNÍ MODEL, 60 FPS CANVAS ANIMACE, GRAFY A KALKULAČKA -->
+  <script>
+    const G = 9.81;                  // Tíhové zrychlení [m/s^2]
+    const PA_KPA = 101.325;          // Normální atmosférický tlak [kPa]
+    const VAPOR_PRESSURE_KPA = 2.34; // Tlak nasycených par vody při 20 °C [kPa]
+    const TARGET_WINDOW_H = 14.0;    // Výška hořícího okna ve 4. patře [m]
+    const TARGET_BUILDING_X = 24.0;  // Vzdálenost budovy od proudnice [m]
+
+    // České formátování čísel s desetinnou čárkou
+    function fmt(val, digits = 2) {
+      if (!isFinite(val)) return '—';
+      return Number(val).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Centrální stav laboratorní simulace
+     */
+    const state = {
+      sceneMode: 'nozzle', // 'venturi' (Režim A) | 'nozzle' (Režim B)
+      d1Mm: 75,            // vstupní průměr potrubí/hadice [mm] (30..150)
+      d2Mm: 26,            // průměr zúžení / trysky [mm] (10..120, vždy <= d1)
+      qLs: 12.0,           // objemový průtok QV [l/s] (1..35)
+      p1AbsKpa: 380,       // vstupní absolutní tlak p1 [kPa] (110..600)
+      rho: 1000,           // hustota kapaliny [kg/m^3]
+      angleDeg: 70,        // úhel proudnice alfa [°] (15..88)
+
+      // Přepínače vizualizace
+      showVectors: true,
+      showDims: true,
+      isPlaying: true,
+
+      // Částice proudění, kavitační bubliny a kapky proudu
+      flowParticles: [],
+      cavitationBubbles: [],
+      waterDrops: [],
+
+      // Záložky grafů ('profile' | 'energy')
+      chartTab: 'profile',
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      simCanvas: document.getElementById('simCanvas'),
+      bernoulliChart: document.getElementById('bernoulliChart'),
+
+      cavitationStatusPill: document.getElementById('cavitationStatusPill'),
+      cavitationDot: document.getElementById('cavitationDot'),
+      cavitationText: document.getElementById('cavitationText'),
+      cavitationAlertBanner: document.getElementById('cavitationAlertBanner'),
+      cavitationAlertDesc: document.getElementById('cavitationAlertDesc'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      btnSceneVenturi: document.getElementById('btnSceneVenturi'),
+      btnSceneNozzle: document.getElementById('btnSceneNozzle'),
+      chkShowVectors: document.getElementById('chkShowVectors'),
+      chkShowDims: document.getElementById('chkShowDims'),
+      btnPlayPause: document.getElementById('btnPlayPause'),
+
+      sliderD1: document.getElementById('sliderD1'),
+      inputD1: document.getElementById('inputD1'),
+      sliderD2: document.getElementById('sliderD2'),
+      inputD2: document.getElementById('inputD2'),
+      sliderQ: document.getElementById('sliderQ'),
+      inputQ: document.getElementById('inputQ'),
+      lblQm3s: document.getElementById('lblQm3s'),
+      lblQlmin: document.getElementById('lblQlmin'),
+      sliderP1: document.getElementById('sliderP1'),
+      inputP1: document.getElementById('inputP1'),
+      lblP1Gauge: document.getElementById('lblP1Gauge'),
+      selectLiquid: document.getElementById('selectLiquid'),
+      lblRho: document.getElementById('lblRho'),
+      sliderAngle: document.getElementById('sliderAngle'),
+      inputAngle: document.getElementById('inputAngle'),
+      angleControlBox: document.getElementById('angleControlBox'),
+      angleVenturiNote: document.getElementById('angleVenturiNote'),
+
+      liveEvaluationCard: document.getElementById('liveEvaluationCard'),
+      liveEvaluationText: document.getElementById('liveEvaluationText'),
+
+      telS1: document.getElementById('telS1'),
+      telS2: document.getElementById('telS2'),
+      telAreaRatio: document.getElementById('telAreaRatio'),
+      telV1: document.getElementById('telV1'),
+      telV2: document.getElementById('telV2'),
+      telQ: document.getElementById('telQ'),
+      telP1: document.getElementById('telP1'),
+      telP2: document.getElementById('telP2'),
+      telDeltaP: document.getElementById('telDeltaP'),
+      telDyn1: document.getElementById('telDyn1'),
+      telDyn2: document.getElementById('telDyn2'),
+      telHmax: document.getElementById('telHmax'),
+      telWindowHitBadge: document.getElementById('telWindowHitBadge'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Výpočet všech fyzikálních veličin z rovnice kontinuity, Bernoulliho rovnice a balistiky proudu
+     */
+    function computePhysics(
+      d1Mm = state.d1Mm,
+      d2Mm = state.d2Mm,
+      qLs = state.qLs,
+      p1AbsKpa = state.p1AbsKpa,
+      rho = state.rho,
+      angleDeg = state.angleDeg
+    ) {
+      const safeD2Mm = Math.min(d1Mm, d2Mm);
+      const d1M = d1Mm / 1000;
+      const d2M = safeD2Mm / 1000;
+      const qM3s = qLs / 1000;
+
+      const s1M2 = (Math.PI * d1M * d1M) / 4;
+      const s2M2 = (Math.PI * d2M * d2M) / 4;
+      const s1Cm2 = s1M2 * 10000;
+      const s2Cm2 = s2M2 * 10000;
+      const areaRatio = s1M2 / s2M2;
+
+      const v1 = qM3s / s1M2;
+      const v2 = qM3s / s2M2;
+
+      const dyn1Kpa = (0.5 * rho * v1 * v1) / 1000;
+      const dyn2Kpa = (0.5 * rho * v2 * v2) / 1000;
+
+      const deltaPKpa = dyn2Kpa - dyn1Kpa;
+      const p2AbsKpa = p1AbsKpa - deltaPKpa;
+
+      // Přetlaky pro manometrické trubice (p - pa) [kPa] a výšky vodního sloupce (p - pa)/(rho * g) [m]
+      const p1GaugeKpa = p1AbsKpa - PA_KPA;
+      const p2GaugeKpa = p2AbsKpa - PA_KPA;
+      const col1M = (p1GaugeKpa * 1000) / (rho * G);
+      const col2M = (p2GaugeKpa * 1000) / (rho * G);
+
+      // Riziko kavitace při p2 <= 2,34 kPa
+      const isCavitation = p2AbsKpa <= VAPOR_PRESSURE_KPA;
+
+      // Balistika proudu z proudnice pod úhlem alfa (ze země h0 = 1,0 m nad terénem)
+      const h0Nozzle = 1.0;
+      const rad = (angleDeg * Math.PI) / 180;
+      const v2x = v2 * Math.cos(rad);
+      const v2y = v2 * Math.sin(rad);
+
+      // Maximální výška dostřiku h_max = h0 + (v2 * sin(alfa))^2 / (2 * g)
+      const hMaxM = h0Nozzle + (v2y * v2y) / (2 * G);
+
+      // Výška proudu ve vzdálenosti budovy (x = 24 m) a vodorovný dostřel na zem
+      const tAtBuilding = v2x > 0.1 ? TARGET_BUILDING_X / v2x : 999;
+      const yAtBuilding = h0Nozzle + v2y * tAtBuilding - 0.5 * G * tAtBuilding * tAtBuilding;
+      const tLand = (v2y + Math.sqrt(v2y * v2y + 2 * G * h0Nozzle)) / G;
+      const rangeM = v2x * tLand;
+
+      // Zásah hořícího okna ve 4. patře (výška 12,5 m až 15,5 m) nebo dostatek výšky >= 14 m
+      const hitsFourthFloor = hMaxM >= TARGET_WINDOW_H && (yAtBuilding >= 11.5 && yAtBuilding <= 16.5 || rangeM >= 18);
+
+      return {
+        d1Mm,
+        d2Mm: safeD2Mm,
+        qM3s,
+        s1M2,
+        s2M2,
+        s1Cm2,
+        s2Cm2,
+        areaRatio,
+        v1,
+        v2,
+        dyn1Kpa,
+        dyn2Kpa,
+        deltaPKpa,
+        p1AbsKpa,
+        p2AbsKpa,
+        p1GaugeKpa,
+        p2GaugeKpa,
+        col1M,
+        col2M,
+        isCavitation,
+        h0Nozzle,
+        v2x,
+        v2y,
+        hMaxM,
+        yAtBuilding,
+        rangeM,
+        hitsFourthFloor,
+      };
+    }
+
+    /**
+     * Spojitý profil průměru Venturiho trubice podél bezrozměrné souřadnice u ∈ [0, 1]
+     */
+    function getVenturiRadiusRatio(u, d1Mm, d2Mm) {
+      const minR = Math.max(0.14, Math.min(1.0, d2Mm / d1Mm));
+      if (u <= 0.24) return 1.0;
+      if (u < 0.50) {
+        const s = 0.5 * (1 - Math.cos((Math.PI * (u - 0.24)) / 0.26));
+        return 1.0 - (1.0 - minR) * s;
+      }
+      if (u <= 0.76) {
+        const s = 0.5 * (1 - Math.cos((Math.PI * (u - 0.50)) / 0.26));
+        return minR + (1.0 - minR) * s;
+      }
+      return 1.0;
+    }
+
+    function renderMathIn(container) {
+      if (window.renderMathInElement && container) {
+        renderMathInElement(container, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initParticlesAndBubbles();
+      bindControls();
+      initChart();
+      applyMission('m1');
+      updateCalc1();
+      updateCalc2();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function initParticlesAndBubbles() {
+      state.flowParticles = [];
+      for (let i = 0; i < 48; i++) {
+        state.flowParticles.push({
+          u: i / 48,
+          lane: ((i % 7) - 3) / 3.5,
+          r: 2.2 + (i % 3) * 0.55,
+        });
+      }
+
+      state.cavitationBubbles = [];
+      for (let i = 0; i < 36; i++) {
+        state.cavitationBubbles.push({
+          u: 0.44 + Math.random() * 0.22,
+          lane: (Math.random() - 0.5) * 1.4,
+          r: 1.5 + Math.random() * 3.2,
+          life: Math.random(),
+        });
+      }
+
+      state.waterDrops = [];
+      for (let i = 0; i < 40; i++) {
+        state.waterDrops.push({
+          phase: i / 40,
+          spread: (Math.random() - 0.5) * 0.08,
+        });
+      }
+    }
+
+    function bindSliderPair(slider, input, min, max, step, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = step < 1 ? val.toFixed(1) : val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = step < 1 ? val.toFixed(1) : val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // 3 přednastavené mise
+      dom.btnMission1.addEventListener('click', () => applyMission('m1'));
+      dom.btnMission2.addEventListener('click', () => applyMission('m2'));
+      dom.btnMission3.addEventListener('click', () => applyMission('m3'));
+
+      // Přepínač Režim A (Venturiho trubice) / Režim B (Požární proudnice)
+      dom.btnSceneVenturi.addEventListener('click', () => setSceneMode('venturi'));
+      dom.btnSceneNozzle.addEventListener('click', () => setSceneMode('nozzle'));
+
+      // Přepínače vrstev a pauza
+      dom.chkShowVectors.addEventListener('change', () => {
+        state.showVectors = dom.chkShowVectors.checked;
+        renderCanvas();
+      });
+      dom.chkShowDims.addEventListener('change', () => {
+        state.showDims = dom.chkShowDims.checked;
+        renderCanvas();
+      });
+      dom.btnPlayPause.addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        dom.btnPlayPause.textContent = state.isPlaying ? '⏸ Pauza' : '▶ Spustit';
+      });
+
+      // Posuvníky parametrů (s ošetřením d2 <= d1)
+      bindSliderPair(dom.sliderD1, dom.inputD1, 30, 150, 1, (v) => {
+        state.d1Mm = v;
+        if (state.d2Mm > state.d1Mm) {
+          state.d2Mm = state.d1Mm;
+          dom.sliderD2.value = state.d2Mm;
+          dom.inputD2.value = state.d2Mm;
+        }
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderD2, dom.inputD2, 10, 120, 1, (v) => {
+        const clamped = Math.min(state.d1Mm, v);
+        state.d2Mm = clamped;
+        dom.sliderD2.value = clamped;
+        dom.inputD2.value = clamped;
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderQ, dom.inputQ, 1, 35, 0.5, (v) => {
+        state.qLs = Number(v.toFixed(1));
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderP1, dom.inputP1, 110, 600, 5, (v) => {
+        state.p1AbsKpa = v;
+        refreshAll();
+      });
+
+      dom.selectLiquid.addEventListener('change', () => {
+        state.rho = parseFloat(dom.selectLiquid.value);
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderAngle, dom.inputAngle, 15, 88, 1, (v) => {
+        state.angleDeg = v;
+        refreshAll();
+      });
+
+      // Záložky grafu
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        renderCanvas();
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setSceneMode(mode) {
+      state.sceneMode = mode;
+      if (mode === 'venturi') {
+        dom.btnSceneVenturi.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-cyan-500 text-slate-950 shadow-sm';
+        dom.btnSceneNozzle.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        dom.angleControlBox.classList.add('opacity-50');
+        dom.sliderAngle.disabled = true;
+        dom.inputAngle.disabled = true;
+        dom.angleVenturiNote.classList.remove('hidden');
+      } else {
+        dom.btnSceneNozzle.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-sm';
+        dom.btnSceneVenturi.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        dom.angleControlBox.classList.remove('opacity-50');
+        dom.sliderAngle.disabled = false;
+        dom.inputAngle.disabled = false;
+        dom.angleVenturiNote.classList.add('hidden');
+      }
+      refreshAll();
+    }
+
+    /**
+     * Aplikace jedné ze 3 přednastavených misí
+     */
+    function applyMission(id) {
+      document.querySelectorAll('.mission-btn').forEach((b) => {
+        b.className = 'mission-btn text-left px-3.5 py-2.5 rounded-xl border transition-all bg-[#111827] hover:bg-[#1e293b] border-slate-700 text-slate-200';
+      });
+
+      if (id === 'm1') {
+        dom.btnMission1.className = 'mission-btn text-left px-3.5 py-2.5 rounded-xl border transition-all bg-cyan-500/15 border-cyan-400 text-white shadow';
+        state.d1Mm = 75;
+        state.d2Mm = 26;
+        state.qLs = 12.0;
+        state.p1AbsKpa = 380;
+        state.rho = 1000;
+        state.angleDeg = 70;
+        setSceneMode('nozzle');
+      } else if (id === 'm2') {
+        dom.btnMission2.className = 'mission-btn text-left px-3.5 py-2.5 rounded-xl border transition-all bg-amber-500/15 border-amber-400 text-white shadow';
+        state.d1Mm = 100;
+        state.d2Mm = 42;
+        state.qLs = 16.0;
+        state.p1AbsKpa = 220;
+        state.rho = 1000;
+        setSceneMode('venturi');
+      } else if (id === 'm3') {
+        dom.btnMission3.className = 'mission-btn text-left px-3.5 py-2.5 rounded-xl border transition-all bg-rose-500/15 border-rose-400 text-white shadow';
+        state.d1Mm = 80;
+        state.d2Mm = 22;
+        state.qLs = 11.0;
+        state.p1AbsKpa = 150;
+        state.rho = 1000;
+        setSceneMode('venturi');
+      }
+
+      syncInputsFromState();
+      refreshAll();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderD1.value = state.d1Mm;
+      dom.inputD1.value = state.d1Mm;
+      dom.sliderD2.value = state.d2Mm;
+      dom.inputD2.value = state.d2Mm;
+      dom.sliderQ.value = state.qLs.toFixed(1);
+      dom.inputQ.value = state.qLs.toFixed(1);
+      dom.sliderP1.value = state.p1AbsKpa;
+      dom.inputP1.value = state.p1AbsKpa;
+      dom.selectLiquid.value = String(state.rho);
+      dom.sliderAngle.value = state.angleDeg;
+      dom.inputAngle.value = state.angleDeg;
+    }
+
+    /**
+     * Aktualizace všech textů, telemetrických panelů, varování a grafů
+     */
+    function refreshAll() {
+      const phys = computePhysics();
+
+      dom.lblQm3s.textContent = fmt(phys.qM3s, 4);
+      dom.lblQlmin.textContent = fmt(state.qLs * 60, 0);
+      dom.lblP1Gauge.textContent = `${fmt(phys.p1GaugeKpa, 1)} kPa`;
+      dom.lblRho.textContent = state.rho.toLocaleString('cs-CZ');
+
+      // Telemetrie pod plátnem
+      dom.telS1.textContent = fmt(phys.s1Cm2, 2);
+      dom.telS2.textContent = fmt(phys.s2Cm2, 2);
+      dom.telAreaRatio.textContent = fmt(phys.areaRatio, 2);
+
+      dom.telV1.textContent = fmt(phys.v1, 2);
+      dom.telV2.textContent = fmt(phys.v2, 2);
+      dom.telQ.textContent = fmt(state.qLs, 1);
+
+      dom.telP1.textContent = fmt(phys.p1AbsKpa, 1);
+      dom.telP2.textContent = fmt(phys.p2AbsKpa, 1);
+      dom.telDeltaP.textContent = fmt(phys.deltaPKpa, 1);
+
+      dom.telDyn1.textContent = fmt(phys.dyn1Kpa, 1);
+      dom.telDyn2.textContent = fmt(phys.dyn2Kpa, 1);
+
+      dom.telHmax.textContent = fmt(phys.hMaxM, 2);
+
+      // Kavitační varování (p2 <= 2,34 kPa)
+      if (phys.isCavitation) {
+        dom.cavitationStatusPill.className = 'px-3.5 py-2 rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-300 text-xs font-mono font-bold flex items-center gap-2 self-start lg:self-auto';
+        dom.cavitationDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+        dom.cavitationText.textContent = `KAVITACE! p₂ = ${fmt(phys.p2AbsKpa, 2)} kPa ≤ 2,34 kPa`;
+
+        dom.cavitationAlertBanner.classList.remove('hidden');
+        dom.cavitationAlertDesc.textContent = `Statický tlak v hrdle klesl na p₂ = ${fmt(phys.p2AbsKpa, 2)} kPa (≤ 2,34 kPa). V zúžení vznikají kavitační parní bubliny!`;
+      } else {
+        dom.cavitationStatusPill.className = 'px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs font-mono font-bold flex items-center gap-2 self-start lg:self-auto';
+        dom.cavitationDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        dom.cavitationText.textContent = `TLAK V HRDLE BEZPEČNÝ (p₂ = ${fmt(phys.p2AbsKpa, 1)} kPa)`;
+
+        dom.cavitationAlertBanner.classList.add('hidden');
+      }
+
+      // Vyhodnocovací karta v pravém sloupci
+      if (state.sceneMode === 'nozzle') {
+        const hitOk = phys.hitsFourthFloor;
+        dom.telWindowHitBadge.textContent = hitOk ? '4. patro (14 m): ZÁSAH ✓' : '4. patro (14 m): NÍZKO ✕';
+        dom.telWindowHitBadge.className = hitOk ? 'text-[10px] font-bold text-emerald-400' : 'text-[10px] font-bold text-rose-400';
+
+        if (hitOk) {
+          dom.liveEvaluationCard.className = 'rounded-2xl border p-4 bg-emerald-500/10 border-emerald-500/30 text-emerald-200 text-xs sm:text-sm';
+          dom.liveEvaluationText.textContent = `ZÁSAH 4. PATRA! Výtoková rychlost v₂ = ${fmt(phys.v2, 2)} m/s vynese proud vody do výšky h_max = ${fmt(phys.hMaxM, 2)} m (okno ve 14 m bezpečně uhašeno).`;
+        } else {
+          dom.liveEvaluationCard.className = 'rounded-2xl border p-4 bg-amber-500/10 border-amber-500/30 text-amber-200 text-xs sm:text-sm';
+          dom.liveEvaluationText.textContent = `PROUD NEDOSÁHL 4. PATRA: Výtoková rychlost v₂ = ${fmt(phys.v2, 2)} m/s (h_max = ${fmt(phys.hMaxM, 2)} m). Zmenši průměr trysky d₂, zvyš průtok Q_V nebo uprav úhel α.`;
+        }
+      } else {
+        dom.telWindowHitBadge.textContent = `Spád Δp: ${fmt(phys.deltaPKpa, 1)} kPa`;
+        dom.telWindowHitBadge.className = 'text-[10px] font-bold text-sky-400';
+
+        dom.liveEvaluationCard.className = phys.isCavitation
+          ? 'rounded-2xl border p-4 bg-rose-500/15 border-rose-500/40 text-rose-200 text-xs sm:text-sm'
+          : 'rounded-2xl border p-4 bg-sky-500/10 border-sky-500/30 text-sky-200 text-xs sm:text-sm';
+        dom.liveEvaluationText.textContent = phys.isCavitation
+          ? `KRITICKÝ POKLES TLAKU: V hrdle rychlost vzrostla na v₂ = ${fmt(phys.v2, 2)} m/s a tlak klesl na ${fmt(phys.p2AbsKpa, 2)} kPa (kavitace!).`
+          : `HYDRODYNAMICKÉ PARADOXON: Rychlost v hrdle vzrostla ${fmt(phys.areaRatio, 2)}× na ${fmt(phys.v2, 2)} m/s, což způsobilo pokles statického tlaku o Δp = ${fmt(phys.deltaPKpa, 1)} kPa.`;
+      }
+
+      renderCanvas();
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka pro proudící částice, kavitační bubliny a vodní kapky
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isPlaying) {
+        const phys = computePhysics();
+        const baseStep = 0.065 * (state.qLs / 12.0);
+
+        // Pohyb částic uvnitř potrubí
+        state.flowParticles.forEach((pt) => {
+          const rRatio = state.sceneMode === 'venturi'
+            ? getVenturiRadiusRatio(pt.u, state.d1Mm, state.d2Mm)
+            : getNozzleRadiusRatio(pt.u, state.d1Mm, state.d2Mm);
+          const localSpeedMult = 1 / Math.max(0.14, rRatio * rRatio);
+          pt.u += baseStep * localSpeedMult * dt;
+          if (pt.u > 1.0) pt.u -= 1.0;
+        });
+
+        // Kavitační bubliny v hrdle při p2 <= 2,34 kPa
+        if (phys.isCavitation) {
+          state.cavitationBubbles.forEach((b) => {
+            b.u += 0.28 * dt;
+            b.life += 1.4 * dt;
+            if (b.u > 0.72 || b.life > 1.0) {
+              b.u = 0.45 + Math.random() * 0.12;
+              b.lane = (Math.random() - 0.5) * 1.4;
+              b.life = 0;
+            }
+          });
+        }
+
+        // Kapky vodního proudu v Režimu B
+        state.waterDrops.forEach((d) => {
+          d.phase += 0.85 * dt;
+          if (d.phase > 1.0) d.phase -= 1.0;
+        });
+      }
+
+      renderCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    function getNozzleRadiusRatio(u, d1Mm, d2Mm) {
+      const minR = Math.max(0.14, Math.min(1.0, d2Mm / d1Mm));
+      if (u <= 0.55) return 1.0;
+      const t = (u - 0.55) / 0.45;
+      return 1.0 - (1.0 - minR) * t;
+    }
+
+    /**
+     * Vykreslení hlavní scény na HTML5 Canvas (Režim A: Venturi | Režim B: Proudnice + 4patrová budova)
+     */
+    function renderCanvas() {
+      const canvas = dom.simCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      // Tmavé laboratorní pozadí s jemným rastrem
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < width; gx += 36) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += 36) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      if (state.sceneMode === 'venturi') {
+        renderVenturiScene(ctx, width, height);
+      } else {
+        renderNozzleFireScene(ctx, width, height);
+      }
+    }
+
+    /**
+     * REŽIM A: Venturiho trubice se 3 manometrickými trubicemi, proudnicemi a kavitací
+     */
+    function renderVenturiScene(ctx, width, height) {
+      const phys = computePhysics();
+
+      const pipeLeftX = 48;
+      const pipeRightX = width - 48;
+      const pipeLenPx = pipeRightX - pipeLeftX;
+      const pipeCenterY = height * 0.64;
+      const maxHalfPx = Math.min(68, Math.max(36, (state.d1Mm / 150) * 66));
+
+      const xAt = (u) => pipeLeftX + u * pipeLenPx;
+      const halfHAt = (u) => maxHalfPx * getVenturiRadiusRatio(u, state.d1Mm, state.d2Mm);
+
+      // 1. Barevná výplň kapaliny (modrá = vyšší tlak, červeno-oranžová = nízký tlak v hrdle)
+      const grad = ctx.createLinearGradient(pipeLeftX, 0, pipeRightX, 0);
+      if (phys.isCavitation) {
+        grad.addColorStop(0.0, 'rgba(6, 182, 212, 0.36)');
+        grad.addColorStop(0.5, 'rgba(244, 63, 94, 0.50)');
+        grad.addColorStop(1.0, 'rgba(6, 182, 212, 0.36)');
+      } else {
+        grad.addColorStop(0.0, 'rgba(6, 182, 212, 0.35)');
+        grad.addColorStop(0.5, 'rgba(245, 158, 11, 0.35)');
+        grad.addColorStop(1.0, 'rgba(6, 182, 212, 0.35)');
+      }
+
+      const steps = 90;
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const px = xAt(u);
+        const py = pipeCenterY - halfHAt(u);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      for (let i = steps; i >= 0; i--) {
+        const u = i / steps;
+        ctx.lineTo(xAt(u), pipeCenterY + halfHAt(u));
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Proudnicové linie
+      ctx.save();
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.38)';
+      ctx.lineWidth = 1.3;
+      [-0.58, 0, 0.58].forEach((lane) => {
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const px = xAt(u);
+          const py = pipeCenterY + lane * halfHAt(u);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // 3. Animované částice kapaliny
+      state.flowParticles.forEach((pt) => {
+        const px = xAt(pt.u);
+        const py = pipeCenterY + pt.lane * (halfHAt(pt.u) - 4);
+        const inThroat = pt.u > 0.38 && pt.u < 0.62;
+        ctx.fillStyle = inThroat ? '#fbbf24' : '#67e8f9';
+        ctx.beginPath();
+        ctx.arc(px, py, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 4. Kavitační parní bubliny při p2 <= 2,34 kPa
+      if (phys.isCavitation) {
+        ctx.save();
+        state.cavitationBubbles.forEach((b) => {
+          const bx = xAt(b.u);
+          const by = pipeCenterY + b.lane * (halfHAt(b.u) - 3);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${1 - b.life * 0.7})`;
+          ctx.fillStyle = `rgba(254, 205, 211, ${0.45 * (1 - b.life)})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(bx, by, b.r * (0.7 + b.life * 0.6), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // 5. Stěny Venturiho trubice
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        if (i === 0) ctx.moveTo(xAt(u), pipeCenterY - halfHAt(u));
+        else ctx.lineTo(xAt(u), pipeCenterY - halfHAt(u));
+      }
+      ctx.stroke();
+
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        if (i === 0) ctx.moveTo(xAt(u), pipeCenterY + halfHAt(u));
+        else ctx.lineTo(xAt(u), pipeCenterY + halfHAt(u));
+      }
+      ctx.stroke();
+
+      // 6. Tři svislé průhledné manometrické trubice s dynamickou hladinou (p - pa)/(rho*g)
+      const stations = [
+        { u: 0.14, pAbs: phys.p1AbsKpa, colM: phys.col1M, title: 'Vstup (1)', color: '#38bdf8' },
+        { u: 0.50, pAbs: phys.p2AbsKpa, colM: phys.col2M, title: 'Hrdlo (2)', color: phys.isCavitation ? '#fb7185' : '#fbbf24' },
+        { u: 0.86, pAbs: phys.p1AbsKpa, colM: phys.col1M, title: 'Výstup (1)', color: '#34d399' },
+      ];
+
+      const maxColPx = Math.max(95, pipeCenterY - maxHalfPx - 56);
+      // Měřítko: 52 m vodního sloupce (~510 kPa přetlaku) odpovídá celé výšce trubice
+      const pxPerMeterCol = maxColPx / 52.0;
+
+      stations.forEach((st) => {
+        const sx = xAt(st.u);
+        const tubeBotY = pipeCenterY - halfHAt(st.u) - 2;
+        const tubeTopY = tubeBotY - maxColPx - 14;
+        const tubeW = 18;
+
+        ctx.save();
+        // Průhledná svislá trubice
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(sx - tubeW / 2, tubeTopY, tubeW, tubeBotY - tubeTopY, [6, 6, 0, 0]);
+        ctx.fill();
+        ctx.stroke();
+
+        // Hladina atmosférického tlaku (0 m přetlaku)
+        const zeroLevelY = tubeBotY - 18;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+        ctx.setLineDash([3, 2]);
+        ctx.beginPath();
+        ctx.moveTo(sx - tubeW / 2 - 4, zeroLevelY);
+        ctx.lineTo(sx + tubeW / 2 + 4, zeroLevelY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Dynamická výška sloupce (p - pa)/(rho*g)
+        const rawTopY = zeroLevelY - st.colM * pxPerMeterCol;
+        const clampedTopY = Math.max(tubeTopY + 3, Math.min(tubeBotY - 3, rawTopY));
+
+        ctx.fillStyle = st.color;
+        ctx.fillRect(sx - tubeW / 2 + 3, clampedTopY, tubeW - 6, tubeBotY - 2 - clampedTopY);
+
+        // Popisek tlaku nad manometrickou trubicí
+        drawTag(
+          ctx,
+          sx,
+          tubeTopY - 12,
+          `${st.title}: p = ${fmt(st.pAbs, 1)} kPa`,
+          '#0f172a',
+          st.color,
+          '#334155'
+        );
+        ctx.restore();
+      });
+
+      // 7. Vektory rychlosti v1 a v2 + kóty průměrů d1 a d2
+      if (state.showVectors) {
+        const v1Px = Math.min(72, Math.max(18, phys.v1 * 3.0));
+        const v2Px = Math.min(96, Math.max(22, phys.v2 * 3.0));
+
+        const x1 = xAt(0.14);
+        drawArrow(ctx, x1 - v1Px * 0.4, pipeCenterY, x1 + v1Px * 0.6, pipeCenterY, '#22d3ee', 3.0);
+        drawTag(ctx, x1, pipeCenterY + halfHAt(0.14) + 16, `v₁ = ${fmt(phys.v1, 2)} m/s`, '#0f172a', '#67e8f9', '#0e7490');
+
+        const x2 = xAt(0.50);
+        drawArrow(ctx, x2 - v2Px * 0.35, pipeCenterY, x2 + v2Px * 0.65, pipeCenterY, '#fbbf24', 3.4);
+        drawTag(ctx, x2, pipeCenterY + halfHAt(0.50) + 16, `v₂ = ${fmt(phys.v2, 2)} m/s`, '#0f172a', '#fde047', '#a16207');
+      }
+
+      if (state.showDims) {
+        drawTag(ctx, xAt(0.14), pipeCenterY + halfHAt(0.14) + 37, `d₁ = ${state.d1Mm} mm`, '#1e293b', '#cbd5e1', '#475569');
+        drawTag(ctx, xAt(0.50), pipeCenterY + halfHAt(0.50) + 37, `d₂ = ${state.d2Mm} mm`, '#1e293b', '#fde047', '#854d0e');
+      }
+    }
+
+    /**
+     * REŽIM B: Požární proudnice pod úhlem alfa + 4patrová budova (0 až 14 m) s hořícím oknem
+     */
+    function renderNozzleFireScene(ctx, width, height) {
+      const phys = computePhysics();
+
+      const groundY = height - 34;
+      const topSkyY = 26;
+      const sceneH = groundY - topSkyY;
+
+      // Měřítko scény: výška 28 m (aby se vešlo 4. patro ve 14 m i vrchol paraboly h_max) a délka 34 m
+      const maxWorldY = Math.max(24, Math.ceil((phys.hMaxM + 4) / 4) * 4);
+      const maxWorldX = 34.0;
+
+      const marginL = 56;
+      const marginR = 26;
+      const plotW = width - marginL - marginR;
+
+      const toPxX = (xm) => marginL + (xm / maxWorldX) * plotW;
+      const toPxY = (ym) => groundY - (ym / maxWorldY) * sceneH;
+
+      // 1. Země a výšková stupnice vlevo (0 m až maxWorldY)
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, groundY, width, height - groundY);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(width, groundY);
+      ctx.stroke();
+
+      // Vodorovná hladina 4. patra (14 m)
+      const y14Px = toPxY(TARGET_WINDOW_H);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(marginL, y14Px);
+      ctx.lineTo(toPxX(TARGET_BUILDING_X), y14Px);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '600 10px ui-monospace, monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'right';
+      for (let h = 0; h <= maxWorldY; h += 4) {
+        const py = toPxY(h);
+        ctx.fillText(`${h}m`, marginL - 8, py + 3.5);
+      }
+
+      // 2. 4patrová hořící budova vpravo (x = 24 m)
+      const bldgLeftPx = toPxX(TARGET_BUILDING_X);
+      const bldgW = Math.max(64, width - bldgLeftPx - 14);
+      const roofY = toPxY(17.5);
+
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.fillRect(bldgLeftPx, roofY, bldgW, groundY - roofY);
+      ctx.strokeRect(bldgLeftPx, roofY, bldgW, groundY - roofY);
+
+      // Jednotlivá patra (1. NP až 4. NP po 3,5 m; 4. patro ve 14 m hoří!)
+      const floors = [
+        { h: 3.5, label: '1. patro', fire: false },
+        { h: 7.0, label: '2. patro', fire: false },
+        { h: 10.5, label: '3. patro', fire: false },
+        { h: 14.0, label: '4. patro (14 m)', fire: true },
+      ];
+
+      floors.forEach((fl) => {
+        const wy = toPxY(fl.h);
+        // Okno
+        ctx.fillStyle = fl.fire ? '#ef4444' : '#0f172a';
+        ctx.strokeStyle = fl.fire ? '#fde047' : '#94a3b8';
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(bldgLeftPx + 12, wy - 12, 24, 24);
+        ctx.strokeRect(bldgLeftPx + 12, wy - 12, 24, 24);
+
+        if (fl.fire) {
+          // Animované plameny v okně 4. patra
+          const flicker = Math.sin(performance.now() * 0.015) * 3;
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(bldgLeftPx + 24, wy - 2 + flicker * 0.3, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(bldgLeftPx + 24, wy + 2, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = fl.fire ? '#fde047' : '#cbd5e1';
+        ctx.font = fl.fire ? '800 10px system-ui, sans-serif' : '600 9.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(fl.label, bldgLeftPx + 42, wy + 3);
+      });
+
+      // 3. Hasičská hadice d1 a proudnice d2 pod úhlem alfa vlevo (x = 0 m, y = 1 m)
+      const nozzleBaseX = toPxX(0);
+      const nozzleBaseY = toPxY(phys.h0Nozzle);
+      const rad = (state.angleDeg * Math.PI) / 180;
+
+      ctx.save();
+      // Hadice po zemi
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = Math.max(5, (state.d1Mm / 150) * 12);
+      ctx.beginPath();
+      ctx.moveTo(10, groundY - 4);
+      ctx.quadraticCurveTo(nozzleBaseX - 16, groundY - 4, nozzleBaseX, nozzleBaseY);
+      ctx.stroke();
+
+      // Proudnice natočená pod úhlem alfa
+      ctx.translate(nozzleBaseX, nozzleBaseY);
+      ctx.rotate(-rad);
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -7);
+      ctx.lineTo(36, -Math.max(2.5, (state.d2Mm / 120) * 6));
+      ctx.lineTo(36, Math.max(2.5, (state.d2Mm / 120) * 6));
+      ctx.lineTo(0, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      const tipX = nozzleBaseX + 36 * Math.cos(rad);
+      const tipY = nozzleBaseY - 36 * Math.sin(rad);
+
+      // 4. Teoretická parabolická trajektorie vodního proudu + animované kapky
+      const tEnd = Math.min(phys.tLand, phys.v2x > 0.1 ? (TARGET_BUILDING_X + 0.5) / phys.v2x : 5);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      const pSteps = 50;
+      for (let i = 0; i <= pSteps; i++) {
+        const t = (tEnd * i) / pSteps;
+        const xm = phys.v2x * t;
+        const ym = phys.h0Nozzle + phys.v2y * t - 0.5 * G * t * t;
+        const px = tipX + (xm / maxWorldX) * plotW;
+        const py = toPxY(Math.max(0, ym));
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Animované vodní kapky podél paraboly
+      ctx.fillStyle = '#bae6fd';
+      state.waterDrops.forEach((drop) => {
+        const t = drop.phase * tEnd;
+        const xm = phys.v2x * t;
+        const ym = phys.h0Nozzle + phys.v2y * t - 0.5 * G * t * t;
+        const px = tipX + (xm / maxWorldX) * plotW;
+        const py = toPxY(Math.max(0, ym)) + drop.spread * 24;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // 5. Ukazatel maximální výšky dostřiku h_max a vektor rychlosti v2
+      const peakT = phys.v2y / G;
+      const peakX = tipX + ((phys.v2x * peakT) / maxWorldX) * plotW;
+      const peakY = toPxY(phys.hMaxM);
+
+      if (state.showDims && peakX < bldgLeftPx + 20) {
+        ctx.save();
+        ctx.strokeStyle = '#34d399';
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(peakX, peakY);
+        ctx.lineTo(peakX, groundY);
+        ctx.stroke();
+        ctx.restore();
+
+        drawTag(ctx, peakX, Math.max(18, peakY - 12), `h_max = ${fmt(phys.hMaxM, 2)} m`, '#065f46', '#ecfdf5', '#10b981');
+      }
+
+      if (state.showVectors) {
+        const vLen = Math.min(72, Math.max(24, phys.v2 * 2.4));
+        const vxEnd = tipX + vLen * Math.cos(rad);
+        const vyEnd = tipY - vLen * Math.sin(rad);
+        drawArrow(ctx, tipX, tipY, vxEnd, vyEnd, '#fbbf24', 3.0);
+        drawTag(ctx, vxEnd + 36, vyEnd - 8, `v₂ = ${fmt(phys.v2, 1)} m/s`, '#0f172a', '#fde047', '#b45309');
+      }
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 4) return;
+      const headLen = Math.min(10, len * 0.4);
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bgColor, textColor, borderColor) {
+      ctx.save();
+      ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const w = ctx.measureText(text).width + 12;
+      const h = 17;
+
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.bernoulliChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: '#cbd5e1', font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { grid: { color: 'rgba(148, 163, 184, 0.12)' }, ticks: { color: '#94a3b8', font: { size: 10.5 } } },
+            y: { grid: { color: 'rgba(148, 163, 184, 0.12)' }, ticks: { color: '#94a3b8', font: { size: 10.5 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const phys = computePhysics();
+
+      if (state.chartTab === 'profile') {
+        dom.chartMainTitle.textContent = 'Záložka 1: Průběh rychlosti v(x) a statického tlaku p(x) podél osy potrubí x';
+        dom.chartMainSubtitle.textContent =
+          'Zrcadlová závislost: v zúženém hrdle (x = 0,50 m) rychlost v(x) prudce roste a statický tlak p(x) klesá';
+
+        const vPts = [];
+        const pPts = [];
+        const steps = 48;
+
+        for (let i = 0; i <= steps; i++) {
+          const x = i / steps;
+          const rRatio = getVenturiRadiusRatio(x, state.d1Mm, state.d2Mm);
+          const vLocal = phys.v1 / Math.max(0.01, rRatio * rRatio);
+          const dynLocalKpa = (0.5 * state.rho * vLocal * vLocal) / 1000;
+          const pLocalKpa = phys.p1AbsKpa - (dynLocalKpa - phys.dyn1Kpa);
+
+          vPts.push({ x: Number(x.toFixed(3)), y: Number(vLocal.toFixed(2)) });
+          pPts.push({ x: Number(x.toFixed(3)), y: Number(pLocalKpa.toFixed(1)) });
+        }
+
+        chartInstance.config.type = 'line';
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 1.0,
+            title: { display: true, text: 'Poloha podél osy potrubí x [m]', color: '#cbd5e1', font: { size: 11, weight: 'bold' } },
+            grid: { color: 'rgba(148, 163, 184, 0.12)' },
+            ticks: { color: '#94a3b8', font: { size: 10.5 } },
+          },
+          y: {
+            type: 'linear',
+            position: 'left',
+            beginAtZero: true,
+            title: { display: true, text: 'Rychlost v(x) [m/s]', color: '#22d3ee', font: { size: 11, weight: 'bold' } },
+            grid: { color: 'rgba(148, 163, 184, 0.12)' },
+            ticks: { color: '#67e8f9', font: { size: 10.5 } },
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            title: { display: true, text: 'Statický tlak p(x) [kPa]', color: '#fbbf24', font: { size: 11, weight: 'bold' } },
+            grid: { drawOnChartArea: false },
+            ticks: { color: '#fde047', font: { size: 10.5 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Rychlost proudění v(x) [m/s]',
+            data: vPts,
+            borderColor: '#22d3ee',
+            borderWidth: 2.6,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Statický tlak p(x) [kPa]',
+            data: pPts,
+            borderColor: '#fbbf24',
+            borderWidth: 2.6,
+            pointRadius: 0,
+            yAxisID: 'y1',
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Energetická bilance Bernoulliho rovnice (skládaný sloupcový graf)
+        dom.chartMainTitle.textContent = 'Záložka 2: Energetická bilance Bernoulliho rovnice (Úsek 1 vs. Úsek 2)';
+        dom.chartMainSubtitle.textContent =
+          'Celkový součet statického tlaku p a dynamického tlaku ½ρv² v úseku 1 a v zúženém hrdle 2 zůstává konstantní';
+
+        chartInstance.config.type = 'bar';
+        chartInstance.data.labels = ['Vstupní potrubí (Úsek 1)', 'Zúžené hrdlo / tryska (Úsek 2)'];
+        chartInstance.options.scales = {
+          x: {
+            stacked: true,
+            ticks: { color: '#e2e8f0', font: { size: 11.5, weight: '700' } },
+            grid: { display: false },
+          },
+          y: {
+            stacked: true,
+            beginAtZero: true,
+            title: { display: true, text: 'Měrná energie / tlak [kPa = kJ/m³]', color: '#cbd5e1', font: { size: 11, weight: 'bold' } },
+            ticks: { color: '#94a3b8', font: { size: 10.5 } },
+            grid: { color: 'rgba(148, 163, 184, 0.12)' },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Statický tlak p [kPa]',
+            data: [Number(Math.max(0, phys.p1AbsKpa).toFixed(1)), Number(Math.max(0, phys.p2AbsKpa).toFixed(1))],
+            backgroundColor: '#0284c7',
+            borderRadius: 6,
+          },
+          {
+            label: 'Dynamický tlak ½ρv² [kPa]',
+            data: [Number(phys.dyn1Kpa.toFixed(1)), Number(phys.dyn2Kpa.toFixed(1))],
+            backgroundColor: '#f59e0b',
+            borderRadius: 6,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. DVOUREŽIMOVÁ FYZIKÁLNÍ KALKULAČKA S KATEX VZORCI A PŘENOSEM DO SIMULACE
+     */
+    let inverseInputMode = 'v2'; // 'v2' | 'h'
+
+    function setupCalculatorListeners() {
+      const tab1 = document.getElementById('tabCalc1');
+      const tab2 = document.getElementById('tabCalc2');
+      const panel1 = document.getElementById('panelCalc1');
+      const panel2 = document.getElementById('panelCalc2');
+
+      tab1.addEventListener('click', () => {
+        tab1.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition-all';
+        tab2.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panel1.classList.remove('hidden');
+        panel2.classList.add('hidden');
+        updateCalc1();
+      });
+
+      tab2.addEventListener('click', () => {
+        tab2.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all';
+        tab1.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panel2.classList.remove('hidden');
+        panel1.classList.add('hidden');
+        updateCalc2();
+      });
+
+      // Režim 1: Načtení ze simulace a přenos do simulace
+      document.getElementById('btnSyncCalc1').addEventListener('click', () => {
+        document.getElementById('c1D1').value = state.d1Mm;
+        document.getElementById('c1D2').value = state.d2Mm;
+        document.getElementById('c1Q').value = state.qLs.toFixed(1);
+        document.getElementById('c1P1').value = state.p1AbsKpa;
+        document.getElementById('c1Rho').value = state.rho;
+        updateCalc1();
+      });
+
+      ['c1D1', 'c1D2', 'c1Q', 'c1P1', 'c1Rho'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalc1);
+      });
+
+      document.getElementById('btnApplyCalc1ToSim').addEventListener('click', () => {
+        const d1 = Math.max(30, Math.min(150, Math.round(parseFloat(document.getElementById('c1D1').value) || 75)));
+        const d2 = Math.max(10, Math.min(d1, Math.round(parseFloat(document.getElementById('c1D2').value) || 26)));
+        const q = Math.max(1, Math.min(35, Number((parseFloat(document.getElementById('c1Q').value) || 12).toFixed(1))));
+        const p1 = Math.max(110, Math.min(600, Math.round(parseFloat(document.getElementById('c1P1').value) || 380)));
+        const rho = parseFloat(document.getElementById('c1Rho').value) || 1000;
+
+        state.d1Mm = d1;
+        state.d2Mm = d2;
+        state.qLs = q;
+        state.p1AbsKpa = p1;
+        if ([1000, 1025, 850, 13600].includes(rho)) {
+          state.rho = rho;
+        }
+
+        syncInputsFromState();
+        refreshAll();
+        dom.simCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Přepínač zadání v Režimu 2 (Zadat v2 vs. Zadat h_cil)
+      const btnInvV2 = document.getElementById('btnInvByV2');
+      const btnInvH = document.getElementById('btnInvByH');
+      btnInvV2.addEventListener('click', () => {
+        inverseInputMode = 'v2';
+        btnInvV2.className = 'px-2 py-1 rounded font-bold bg-emerald-500 text-slate-950';
+        btnInvH.className = 'px-2 py-1 rounded font-semibold text-slate-300';
+        document.getElementById('c2V2Wrap').classList.remove('hidden');
+        document.getElementById('c2HWrap').classList.add('hidden');
+        updateCalc2();
+      });
+      btnInvH.addEventListener('click', () => {
+        inverseInputMode = 'h';
+        btnInvH.className = 'px-2 py-1 rounded font-bold bg-amber-500 text-slate-950';
+        btnInvV2.className = 'px-2 py-1 rounded font-semibold text-slate-300';
+        document.getElementById('c2HWrap').classList.remove('hidden');
+        document.getElementById('c2V2Wrap').classList.add('hidden');
+        updateCalc2();
+      });
+
+      ['c2D1', 'c2Q', 'c2V2', 'c2H', 'c2Rho'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalc2);
+      });
+
+      document.getElementById('btnApplyCalc2ToSim').addEventListener('click', () => {
+        const res2 = computeInverseDesign();
+        const clampedD1 = Math.max(30, Math.min(150, Math.round(res2.d1Mm)));
+        const clampedD2 = Math.max(10, Math.min(clampedD1, Math.round(res2.d2CalcMm)));
+        const clampedQ = Math.max(1, Math.min(35, Number(res2.qLs.toFixed(1))));
+        const clampedP1 = Math.max(110, Math.min(600, Math.ceil(res2.p1MinKpa)));
+
+        state.d1Mm = clampedD1;
+        state.d2Mm = clampedD2;
+        state.qLs = clampedQ;
+        state.p1AbsKpa = clampedP1;
+
+        syncInputsFromState();
+        refreshAll();
+        dom.simCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalc1() {
+      const d1 = Math.max(5, parseFloat(document.getElementById('c1D1').value) || 75);
+      const d2 = Math.max(2, Math.min(d1, parseFloat(document.getElementById('c1D2').value) || 26));
+      const q = Math.max(0.1, parseFloat(document.getElementById('c1Q').value) || 12);
+      const p1 = Math.max(10, parseFloat(document.getElementById('c1P1').value) || 380);
+      const rho = Math.max(100, parseFloat(document.getElementById('c1Rho').value) || 1000);
+
+      const res = computePhysics(d1, d2, q, p1, rho, state.angleDeg);
+      const out = document.getElementById('calc1Output');
+
+      out.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-[#111827] p-3 rounded-xl border border-slate-800">
+            <div class="text-[11px] text-slate-400">Průřezy $S_1 = \\frac{\\pi d_1^2}{4}$, $S_2 = \\frac{\\pi d_2^2}{4}$</div>
+            <div class="font-mono font-bold text-cyan-300 text-sm mt-1">$S_1 = ${fmt(res.s1Cm2, 2)}\\text{ cm}^2$, $S_2 = ${fmt(res.s2Cm2, 2)}\\text{ cm}^2$</div>
+          </div>
+          <div class="bg-[#111827] p-3 rounded-xl border border-slate-800">
+            <div class="text-[11px] text-slate-400">Rychlosti $v_1 = \\frac{Q_V}{S_1}$, $v_2 = \\frac{Q_V}{S_2}$</div>
+            <div class="font-mono font-bold text-amber-300 text-sm mt-1">$v_1 = ${fmt(res.v1, 2)}\\text{ m/s}$, $v_2 = ${fmt(res.v2, 2)}\\text{ m/s}$</div>
+          </div>
+          <div class="bg-[#111827] p-3 rounded-xl border border-slate-800">
+            <div class="text-[11px] text-slate-400">Tlak v hrdle $p_2 = p_1 - \\frac{1}{2}\\rho(v_2^2 - v_1^2)$</div>
+            <div class="font-mono font-bold ${res.isCavitation ? 'text-rose-400' : 'text-emerald-400'} text-sm mt-1">
+              $p_2 = \\mathbf{${fmt(res.p2AbsKpa, 1)}\\text{ kPa}}$ ($\\Delta p = ${fmt(res.deltaPKpa, 1)}\\text{ kPa}$)
+            </div>
+          </div>
+          <div class="bg-[#111827] p-3 rounded-xl border border-slate-800">
+            <div class="text-[11px] text-slate-400">Výška dostřiku $h_{\\max} = h_0 + \\frac{(v_2\\sin\\alpha)^2}{2g}$</div>
+            <div class="font-mono font-bold text-sky-300 text-sm mt-1">$h_{\\max} = \\mathbf{${fmt(res.hMaxM, 2)}\\text{ m}}$ (při $\\alpha = ${state.angleDeg}^\\circ$)</div>
+          </div>
+        </div>
+      `;
+      renderMathIn(out);
+    }
+
+    function computeInverseDesign() {
+      const d1Mm = Math.max(10, parseFloat(document.getElementById('c2D1').value) || 75);
+      const qLs = Math.max(0.5, parseFloat(document.getElementById('c2Q').value) || 12);
+      const rho = Math.max(100, parseFloat(document.getElementById('c2Rho').value) || 1000);
+
+      const d1M = d1Mm / 1000;
+      const s1M2 = (Math.PI * d1M * d1M) / 4;
+      const qM3s = qLs / 1000;
+      const v1 = qM3s / s1M2;
+
+      let v2Target;
+      if (inverseInputMode === 'v2') {
+        v2Target = Math.max(v1 + 0.1, parseFloat(document.getElementById('c2V2').value) || 22.0);
+      } else {
+        const hGoal = Math.max(1.5, parseFloat(document.getElementById('c2H').value) || 14.0);
+        const rad70 = (70 * Math.PI) / 180;
+        // hGoal = 1.0 + (v2 * sin(70°))^2 / (2*g) => v2 = sqrt(2*g*(hGoal - 1.0)) / sin(70°)
+        v2Target = Math.sqrt(2 * G * (hGoal - 1.0)) / Math.sin(rad70);
+      }
+
+      const d2CalcMm = d1Mm * Math.sqrt(v1 / v2Target);
+      // Minimální absolutní vstupní tlak p1_min pro výtok do volné atmosféry (p2 = pa = 101,325 kPa)
+      const p1MinKpa = PA_KPA + (0.5 * rho * (v2Target * v2Target - v1 * v1)) / 1000;
+
+      return { d1Mm, qLs, rho, v1, v2Target, d2CalcMm, p1MinKpa };
+    }
+
+    function updateCalc2() {
+      const res = computeInverseDesign();
+      const out = document.getElementById('calc2Output');
+
+      out.innerHTML = `
+        <div class="bg-[#111827] p-3 rounded-xl border border-slate-800 space-y-1">
+          <div><strong>1. Rychlost v hadici:</strong> $v_1 = \\dfrac{Q_V}{S_1} = \\mathbf{${fmt(res.v1, 2)}\\text{ m/s}}$ (cílová rychlost trysky $v_2 = \\mathbf{${fmt(res.v2Target, 2)}\\text{ m/s}}$)</div>
+          <div><strong>2. Potřebný průměr trysky:</strong> $d_2 = d_1 \\cdot \\sqrt{\\dfrac{v_1}{v_2}} = ${fmt(res.d1Mm, 0)} \\cdot \\sqrt{\\dfrac{${fmt(res.v1, 2)}}{${fmt(res.v2Target, 2)}}} = \\mathbf{${fmt(res.d2CalcMm, 2)}\\text{ mm}}$</div>
+        </div>
+
+        <div class="bg-emerald-500/10 p-3 rounded-xl border border-emerald-500/30 text-emerald-200">
+          <div class="text-xs font-bold">3. Minimální vstupní tlak čerpadla pro výtok do atmosféry ($p_2 = p_a = 101{,}325\\text{ kPa}$):</div>
+          <div class="font-mono text-base font-extrabold text-white mt-0.5">
+            $p_{1,\\min} = p_a + \\frac{1}{2}\\rho(v_2^2 - v_1^2) = \\mathbf{${fmt(res.p1MinKpa, 1)}\\text{ kPa}}$
+          </div>
+        </div>
+      `;
+      renderMathIn(out);
+    }
+  </script>
+</body>
+</html>

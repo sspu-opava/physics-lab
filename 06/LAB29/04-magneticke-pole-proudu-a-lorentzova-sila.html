@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Magnetické pole proudu a Lorentzova síla – Elektromagnetický jeřáb na šrotišti a elektromotor</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- KaTeX pro matematickou sazbu vzorců (s bezpečným fallbackem) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro desktop i dotykové obrazovky */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1d4ed8;
+    }
+    input[type="range"]:disabled::-webkit-slider-thumb {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA, PŘEPÍNAČ 3 MISÍ A MOTIVAČNÍ PŘÍBĚH -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0 text-sky-600 shadow-2xs">
+            <!-- SVG ikona cívky a magnetických indukčních čar -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M4 12h16" class="text-rose-500" stroke="currentColor" />
+              <path stroke-linecap="round" d="M7 8c0-2 2-2 2 0v8c0 2 2 2 2 0V8c0-2 2-2 2 0v8c0 2 2 2 2 0V8" class="text-sky-600" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                Elektřina a magnetismus • Experiment #4
+              </span>
+              <span class="text-xs text-slate-500 font-mono">μ₀ = 4π·10⁻⁷ T·m/A • B = μ₀μᵣNI/l • Fₘ = BIl·sin(α)</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Magnetické pole proudu a Lorentzova síla: Elektromagnetický jeřáb na šrotišti a elektromotor
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Válcová cívka a zvedání šrotu, stejnosměrný elektromotor s komutátorem a magnetické pole přímého vodiče
+            </p>
+          </div>
+        </div>
+
+        <!-- Přepínač 3 misí / režimů v hlavičce -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Přepínač misí laboratoře">
+          <button id="btnTopMission1" type="button"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow-2xs">
+            Mise 1: Elektromagnetický jeřáb a cívka
+          </button>
+          <button id="btnTopMission2" type="button"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            Mise 2: Stejnosměrný elektromotor a Lorentzova síla
+          </button>
+          <button id="btnTopMission3" type="button"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            Mise 3: Přímý vodič a pravidlo pravé ruky
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběh a rychlé přednastavené scénáře -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-xs font-extrabold shrink-0">
+            PŘÍBĚH ZE ŠROTIŠTĚ
+          </span>
+          <p id="storyBannerText" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Operátor na hutním šrotišti ovládá obří <strong>elektromagnetický jeřáb</strong>, kterým zvedá tunové svazky ocelového šrotu. Změnou proudu v cívce, počtu závitů a vložením jádra z měkké oceli řídí magnetickou indukci <strong>B</strong> a přídržnou sílu magnetu. Ve druhé misi zkoumáme <strong>stejnosměrný elektromotor</strong> – otáčení proudové smyčky v magnetickém poli působením Ampérovy/Lorentzovy síly – a ve třetí pole kolem <strong>přímého vodiče</strong>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btnPresetTask" type="button"
+            class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-extrabold text-xs transition-all">
+            🎯 Načíst úkol (l=40 cm, N=800, I=2,5 A)
+          </button>
+          <button id="btnPresetIron250" type="button"
+            class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-950 font-extrabold text-xs transition-all">
+            🧲 Zkouška jádra μᵣ = 250
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL SIMULACE A TEORETICKÝ TAHÁK -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              <span>Ovládání magnetické soustavy</span>
+            </h2>
+            <span id="activePermeabilityPill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900">
+              μᵣ = 1 (vzduch)
+            </span>
+          </div>
+
+          <!-- 1. Elektrický proud I (0 až 20 A) -->
+          <div class="bg-sky-50/75 border border-sky-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderI" class="font-bold text-sky-950">Elektrický proud I</label>
+              <div class="flex items-center gap-1">
+                <input id="inputI" type="number" min="0" max="20" step="0.1" value="2.5"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-sky-300 bg-white rounded-lg text-sky-900" />
+                <span class="text-xs text-slate-600 w-5">A</span>
+              </div>
+            </div>
+            <input id="sliderI" type="range" min="0" max="20" step="0.1" value="2.5" class="w-full" />
+          </div>
+
+          <!-- 2. Počet závitů N (100 až 2000) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderN" class="font-semibold text-slate-700">Počet závitů cívky N</label>
+              <div class="flex items-center gap-1">
+                <input id="inputN" type="number" min="100" max="2000" step="50" value="800"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-8">záv.</span>
+              </div>
+            </div>
+            <input id="sliderN" type="range" min="100" max="2000" step="50" value="800" class="w-full" />
+          </div>
+
+          <!-- 3. Délka cívky l v cm (10 až 100 cm, výchozí 40 cm) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderLCm" class="font-semibold text-slate-700">Délka cívky l</label>
+              <div class="flex items-center gap-1">
+                <input id="inputLCm" type="number" min="10" max="100" step="1" value="40"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">cm</span>
+              </div>
+            </div>
+            <input id="sliderLCm" type="range" min="10" max="100" step="1" value="40" class="w-full" />
+            <div class="text-right text-[11px] font-mono text-slate-500">
+              V metrech: <strong class="text-slate-700"><span id="lblLM">0,40</span> m</strong>
+            </div>
+          </div>
+
+          <!-- 4. Jádro cívky: Vzduch (mu_r = 1) vs. Měkká ocel (posuvník mu_r 50..1000, výchozí 250) -->
+          <div class="bg-slate-50 border border-[#e2e8f0] rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-800">
+              <span>Jádro cívky:</span>
+              <div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200">
+                <button id="btnCoreAir" type="button" class="px-2.5 py-1 rounded-md font-bold bg-sky-600 text-white text-[11px]">
+                  Vzduch (μᵣ = 1)
+                </button>
+                <button id="btnCoreIron" type="button" class="px-2.5 py-1 rounded-md font-semibold text-slate-700 hover:bg-slate-100 text-[11px]">
+                  Měkká ocel
+                </button>
+              </div>
+            </div>
+
+            <div id="ironMuBox" class="opacity-50 space-y-1 transition-opacity">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderMuR" class="font-semibold text-rose-900">Relativní permeabilita μ<sub>r</sub></label>
+                <div class="flex items-center gap-1">
+                  <input id="inputMuR" type="number" min="50" max="1000" step="10" value="250" disabled
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-rose-300 bg-white rounded-lg text-rose-900" />
+                </div>
+              </div>
+              <input id="sliderMuR" type="range" min="50" max="1000" step="10" value="250" disabled class="w-full" />
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 5. Ovládání pro režim motoru a síly (B v mT, směr proudu, úhel alfa) -->
+          <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-extrabold text-rose-950">
+              <span>Motor &amp; Ampérova/Lorentzova síla</span>
+              <button id="btnReverseCurrent" type="button"
+                class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shadow-2xs transition-all">
+                ⇄ Přepólovat proud
+              </button>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderBMt" class="font-semibold text-slate-700">Magnetická indukce B (motor)</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputBMt" type="number" min="10" max="2000" step="10" value="250"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-slate-300 bg-white rounded-lg" />
+                  <span class="text-xs text-slate-500 w-7">mT</span>
+                </div>
+              </div>
+              <input id="sliderBMt" type="range" min="10" max="2000" step="10" value="250" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderAlphaDeg" class="font-semibold text-slate-700">Úhel &alpha; mezi vodičem a B</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputAlphaDeg" type="number" min="0" max="180" step="1" value="90"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-slate-300 bg-white rounded-lg" />
+                  <span class="text-xs text-slate-500 w-5">°</span>
+                </div>
+              </div>
+              <input id="sliderAlphaDeg" type="range" min="0" max="180" step="1" value="90" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Tlačítka Start / Pauza a Reset -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button id="btnStartPause" type="button"
+              class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition-all">
+              <span id="btnStartPauseText">⏸ Pauza</span>
+            </button>
+            <button id="btnReset" type="button"
+              class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition-all">
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span>Teoretické vzorce (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Indukce uvnitř válcové cívky:</strong> $B = \mu_0 \mu_r \dfrac{N I}{l}\;[\text{T}]$</div>
+            <div>• <strong>Ampérova síla na přímý vodič:</strong> $F_m = B \cdot I \cdot l_{\text{vod}} \cdot \sin\alpha\;[\text{N}]$</div>
+            <div>• <strong>Lorentzova síla na pohybující se náboj:</strong> $F_L = Q \cdot v \cdot B \cdot \sin\alpha\;[\text{N}]$</div>
+            <div>• <strong>Pole kolem přímého vodiče:</strong> $B = \dfrac{\mu_0 I}{2\pi r}\;[\text{T}]$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): PLÁTNO, TELEMETRIE, ŽIVÉ GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRICKÁ LIŠTA -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span id="canvasModeBadge" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 font-bold">
+                Mise 1: Elektromagnetický jeřáb na šrotišti a válcová cívka
+              </span>
+            </div>
+
+            <div class="flex items-center gap-3 text-xs font-mono">
+              <span class="text-rose-700 font-bold">Pól N (sever)</span>
+              <span class="text-slate-400">→</span>
+              <span class="text-blue-700 font-bold">Pól S (jih)</span>
+            </div>
+          </div>
+
+          <div class="canvas-container bg-slate-950">
+            <canvas id="magCanvas" class="block w-full h-[420px] sm:h-[470px] lg:h-[495px]"></canvas>
+          </div>
+
+          <!-- ŽIVÝ TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center bg-sky-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-sky-800 font-sans font-bold">Indukce cívky B</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-950 mt-0.5"><span id="telBMt">5,00</span> <span class="text-xs font-normal text-sky-700">mT</span></div>
+              <div class="text-[10px] text-sky-700">(<span id="telBT">0,0050</span> T)</div>
+            </div>
+
+            <div class="p-2.5 text-center bg-rose-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-rose-800 font-sans font-bold">Přídržná síla / Šrot</div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-950 mt-0.5"><span id="telLiftTons">0,25</span> <span class="text-xs font-normal text-rose-700">t</span></div>
+              <div class="text-[10px] text-rose-700">F<sub>drž</sub> ≈ <span id="telLiftKn">2,5</span> kN</div>
+            </div>
+
+            <div class="p-2.5 text-center bg-emerald-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Síla F<sub>m</sub> (α = <span id="telAlphaLbl">90</span>°)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5"><span id="telFm">12,50</span> <span class="text-xs font-normal text-emerald-700">N</span></div>
+              <div class="text-[10px] text-emerald-700">pro l<sub>vod</sub> = 0,20 m</div>
+            </div>
+
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Lorentzova síla F<sub>L</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-900 mt-0.5"><span id="telFlPn">50,0</span> <span class="text-xs font-normal text-indigo-700">pN</span></div>
+              <div class="text-[10px] text-slate-400">q = 1 nC, v = 10³ m/s</div>
+            </div>
+
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-amber-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Otáčky motoru</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telRpm">360</span> <span class="text-xs font-normal text-amber-700">ot/min</span></div>
+              <div class="text-[10px] text-amber-700">směr: <span id="telSpinDir">proti směru ↺</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Závislost magnetické indukce B(I) pro aktuální cívku a jádro
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Přímá úměrnost B(I) = μ₀·μᵣ·(N/l)·I se zvýrazněným pracovním bodem a porovnáním se vzduchovým jádrem (μᵣ = 1)
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="bOfI" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-2xs transition-all">
+                Indukce B(I) [mT]
+              </button>
+              <button type="button" data-chart="fmOfAlpha" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Síla F<sub>m</sub>(&alpha;) (0°–180°)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="magChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. KALKULAČKA (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- KALKULAČKA INDUKCE CÍVKY A AMPÉROVY / LORENTZOVY SÍLY (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kalkulačka magnetické indukce a síly</h2>
+                  <p class="text-[11px] text-slate-400">Výpočet B nebo zpětně proudu I z cívky a síly Fₘ = B·I·l·sin(α)</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+                <button id="tabCalcCoil" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition-all">
+                  Cívka B / Proud I
+                </button>
+                <button id="tabCalcForce" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                  Síla Fₘ(α)
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <!-- KALKULAČKA CÍVKY B A ZPĚTNĚ PROUDU I -->
+              <div id="panelCalcCoil" class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px]">
+                    <button id="btnSolveB" type="button" class="px-2 py-1 rounded font-bold bg-sky-600 text-white">Hledám B [mT]</button>
+                    <button id="btnSolveI" type="button" class="px-2 py-1 rounded font-semibold text-slate-600">Hledám I [A]</button>
+                  </div>
+                  <button id="btnSyncCalcCoil" type="button"
+                    class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-semibold text-sky-800">
+                    ↓ Načíst ze simulace
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Délka l [cm]</label>
+                    <input id="ccLcm" type="number" step="1" min="1" value="40"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Závity N [-]</label>
+                    <input id="ccN" type="number" step="10" min="1" value="800"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div id="ccIWrap">
+                    <label class="block text-[11px] font-semibold text-sky-800 mb-1">Proud I [A]</label>
+                    <input id="ccI" type="number" step="0.1" min="0" value="2.5"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+                  </div>
+                  <div id="ccBWrap" class="hidden">
+                    <label class="block text-[11px] font-semibold text-sky-800 mb-1">Cílové B [mT]</label>
+                    <input id="ccBmt" type="number" step="0.5" min="0.1" value="5.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-rose-800 mb-1">Permeabilita μ<sub>r</sub></label>
+                    <input id="ccMuR" type="number" step="1" min="1" value="1"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-rose-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcCoilOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyCalcCoilToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést do simulace →
+                </button>
+              </div>
+
+              <!-- KALKULAČKA AMPÉROVY / LORENTZOVY SÍLY -->
+              <div id="panelCalcForce" class="hidden space-y-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Indukce B [mT]</label>
+                    <input id="cfBMt" type="number" step="10" min="0" value="250"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Proud I [A]</label>
+                    <input id="cfI" type="number" step="0.5" min="0" value="2.5"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Délka vodiče [cm]</label>
+                    <input id="cfLCm" type="number" step="1" min="1" value="20"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-emerald-800 mb-1">Úhel &alpha; [°]</label>
+                    <input id="cfAlpha" type="number" step="1" min="0" max="180" value="90"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-emerald-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcForceOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyCalcForceToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést do simulace →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Cívka bez jádra a s ocelovým jádrem</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-blue-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Určete, <strong>jaký proud $I$</strong> musí protékat válcovou cívkou dlouhou $40\text{ cm}$ ($0{,}40\text{ m}$) s $800\text{ závity}$ bez jádra ($\mu_r = 1$), aby uvnitř vzniklo magnetické pole o indukci $B = 5{,}0\text{ mT}$, a zjistěte, <strong>jaká bude indukce $B_{\text{ocel}}$ (v $\text{mT}$)</strong> po zasunutí jádra z měkké oceli s $\mu_r = 250$.
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-sky-50/85 border border-sky-200 rounded-xl p-2.5 text-xs text-sky-950 space-y-1">
+              <div>• Ze vztahu $B = \mu_0 \dfrac{N I}{l}$ vyjádříme proud: $I = \dfrac{B \cdot l}{\mu_0 \cdot N} = \dfrac{5{,}0\cdot 10^{-3} \cdot 0{,}40}{4\pi\cdot 10^{-7} \cdot 800} \approx \mathbf{1{,}99\text{ A}}$ (nebo $\mathbf{2{,}50\text{ A}}$ při $\mu_0 \approx 10^{-6}$? Pozor: $\dfrac{2\cdot 10^{-3}}{8\cdot 10^{-4}} = \mathbf{1{,}99\text{ A}}$!).</div>
+              <div>• Po vložení jádra s $\mu_r = 250$ vzroste indukce $250\times$: $B_{\text{ocel}} = 250 \cdot 5{,}0\text{ mT} = \mathbf{1\,250\text{ mT}} = 1{,}25\text{ T}$.</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansCurrentI" class="block font-bold text-slate-800 mb-1">Proud I [A]</label>
+                <input id="ansCurrentI" type="number" step="0.05" placeholder="např. 1,99"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansCoreBmT" class="block font-bold text-rose-900 mb-1">Indukce s jádrem [mT]</label>
+                <input id="ansCoreBmT" type="number" step="10" placeholder="např. 1250"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-rose-300 rounded-lg" />
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="col-span-2 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all">
+                Zkontrolovat výsledek a nastavit v simulaci
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Magnetické pole proudu a Lorentzova síla – Elektromagnetický jeřáb na šrotišti a elektromotor
+  </footer>
+
+  <!-- JAVASCRIPT FYZIKÁLNÍ ENGINE MAGNETICKÉHO POLE A LORENTZOVY SÍLY, 60FPS CANVAS, GRAFY A KALKULAČKA -->
+  <script>
+    const MU0 = 4 * Math.PI * 1e-7; // Magnetická permeabilita vakua [T·m/A]
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Centrální stav laboratorní simulace
+     */
+    const state = {
+      mission: 1,         // 1 (Jeřáb a cívka) | 2 (Stejnosměrný elektromotor) | 3 (Přímý vodič)
+      currentI: 2.5,      // proud I [A] (0..20)
+      turnsN: 800,        // počet závitů N (100..2000)
+      coilLengthCm: 40,   // délka cívky l [cm] (10..100)
+      hasIronCore: false, // false = vzduch (mu_r = 1), true = měkká ocel
+      muR: 250,           // relativní permeabilita jádra (50..1000)
+
+      // Parametry režimu motoru a síly
+      motorBMt: 250,      // magnetická indukce pro motor [mT] (10..2000)
+      alphaDeg: 90,       // úhel alfa mezi vodičem a magnetickým polem [°] (0..180)
+      currentReversed: false,
+
+      // Animace
+      isRunning: true,
+      animPhase: 0.0,
+      motorAngleRad: 0.45,
+
+      // Grafy a kalkulačka
+      chartTab: 'bOfI',     // 'bOfI' | 'fmOfAlpha'
+      calcCoilSolve: 'B', // 'B' | 'I'
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      magCanvas: document.getElementById('magCanvas'),
+      magChart: document.getElementById('magChart'),
+
+      btnTopMission1: document.getElementById('btnTopMission1'),
+      btnTopMission2: document.getElementById('btnTopMission2'),
+      btnTopMission3: document.getElementById('btnTopMission3'),
+
+      storyBannerText: document.getElementById('storyBannerText'),
+      btnPresetTask: document.getElementById('btnPresetTask'),
+      btnPresetIron250: document.getElementById('btnPresetIron250'),
+
+      activePermeabilityPill: document.getElementById('activePermeabilityPill'),
+      sliderI: document.getElementById('sliderI'),
+      inputI: document.getElementById('inputI'),
+      sliderN: document.getElementById('sliderN'),
+      inputN: document.getElementById('inputN'),
+      sliderLCm: document.getElementById('sliderLCm'),
+      inputLCm: document.getElementById('inputLCm'),
+      lblLM: document.getElementById('lblLM'),
+
+      btnCoreAir: document.getElementById('btnCoreAir'),
+      btnCoreIron: document.getElementById('btnCoreIron'),
+      ironMuBox: document.getElementById('ironMuBox'),
+      sliderMuR: document.getElementById('sliderMuR'),
+      inputMuR: document.getElementById('inputMuR'),
+
+      btnReverseCurrent: document.getElementById('btnReverseCurrent'),
+      sliderBMt: document.getElementById('sliderBMt'),
+      inputBMt: document.getElementById('inputBMt'),
+      sliderAlphaDeg: document.getElementById('sliderAlphaDeg'),
+      inputAlphaDeg: document.getElementById('inputAlphaDeg'),
+
+      btnStartPause: document.getElementById('btnStartPause'),
+      btnStartPauseText: document.getElementById('btnStartPauseText'),
+      btnReset: document.getElementById('btnReset'),
+
+      canvasModeBadge: document.getElementById('canvasModeBadge'),
+      telBMt: document.getElementById('telBMt'),
+      telBT: document.getElementById('telBT'),
+      telLiftTons: document.getElementById('telLiftTons'),
+      telLiftKn: document.getElementById('telLiftKn'),
+      telAlphaLbl: document.getElementById('telAlphaLbl'),
+      telFm: document.getElementById('telFm'),
+      telFlPn: document.getElementById('telFlPn'),
+      telRpm: document.getElementById('telRpm'),
+      telSpinDir: document.getElementById('telSpinDir'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný fyzikální výpočet magnetické indukce cívky, přídržné síly a Ampérovy/Lorentzovy síly
+     */
+    function computeMagneticSpecs() {
+      const effMuR = state.hasIronCore ? state.muR : 1.0;
+      const lM = Math.max(0.05, state.coilLengthCm / 100);
+      const signedI = state.currentReversed ? -state.currentI : state.currentI;
+
+      // Indukce uvnitř válcové cívky: B = mu0 * mu_r * N * I / l [T]
+      const bCoilT = (MU0 * effMuR * state.turnsN * Math.abs(signedI)) / lM;
+      const bCoilMt = bCoilT * 1000;
+
+      // Odhad přídržné síly elektromagnetického jeřábu (pro pólovou plochu A_p = 0,04 m^2): F_drz ~ B^2 * A_p / (2 * mu0)
+      const poleAreaM2 = 0.04;
+      const holdForceN = (bCoilT * bCoilT * poleAreaM2) / (2 * MU0);
+      const liftTons = Math.min(25.0, holdForceN / (1000 * 9.81));
+
+      // Ampérova síla na úsek vodiče l_vod = 0,20 m v poli motoru B: Fm = B * I * l * sin(alpha)
+      const bMotorT = state.motorBMt / 1000;
+      const lWireM = 0.20;
+      const sinAlpha = Math.sin((state.alphaDeg * Math.PI) / 180);
+      const fmN = bMotorT * Math.abs(signedI) * lWireM * sinAlpha;
+
+      // Lorentzova síla na zkušební náboj q = 1 nC letící rychlostí v = 1000 m/s: FL = q * v * B * sin(alpha)
+      const flN = 1e-9 * 1000 * bMotorT * sinAlpha;
+      const flPn = flN * 1e12;
+
+      // Odvozené otáčky motoru [ot/min] úměrné B, |I| a sin(alpha)
+      const rpm = Math.round((bMotorT / 0.25) * (Math.abs(state.currentI) / 2.5) * Math.max(0.15, sinAlpha) * 360);
+
+      return {
+        effMuR,
+        lM,
+        signedI,
+        bCoilT,
+        bCoilMt,
+        holdForceN,
+        liftTons,
+        fmN,
+        flPn,
+        rpm,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      setMissionMode(1);
+      updateCalcCoil();
+      updateCalcForce();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Přepínač 3 misí v horní liště
+      dom.btnTopMission1.addEventListener('click', () => setMissionMode(1));
+      dom.btnTopMission2.addEventListener('click', () => setMissionMode(2));
+      dom.btnTopMission3.addEventListener('click', () => setMissionMode(3));
+
+      // Rychlé předvolby z příběhu a úkolu
+      dom.btnPresetTask.addEventListener('click', () => {
+        state.currentI = 2.0;
+        state.turnsN = 800;
+        state.coilLengthCm = 40;
+        state.hasIronCore = false;
+        state.currentReversed = false;
+        syncInputsFromState();
+        syncCoreButtonsUI();
+        setMissionMode(1);
+      });
+
+      dom.btnPresetIron250.addEventListener('click', () => {
+        state.currentI = 2.0;
+        state.turnsN = 800;
+        state.coilLengthCm = 40;
+        state.hasIronCore = true;
+        state.muR = 250;
+        state.currentReversed = false;
+        syncInputsFromState();
+        syncCoreButtonsUI();
+        setMissionMode(1);
+      });
+
+      // Posuvníky I, N, l
+      bindSliderPair(dom.sliderI, dom.inputI, 0, 20, 1, (v) => {
+        state.currentI = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderN, dom.inputN, 100, 2000, 0, (v) => {
+        state.turnsN = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderLCm, dom.inputLCm, 10, 100, 0, (v) => {
+        state.coilLengthCm = v;
+        refreshAll();
+      });
+
+      // Jádro cívky: Vzduch vs. Měkká ocel
+      dom.btnCoreAir.addEventListener('click', () => {
+        state.hasIronCore = false;
+        syncCoreButtonsUI();
+        refreshAll();
+      });
+      dom.btnCoreIron.addEventListener('click', () => {
+        state.hasIronCore = true;
+        syncCoreButtonsUI();
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderMuR, dom.inputMuR, 50, 1000, 0, (v) => {
+        state.muR = v;
+        refreshAll();
+      });
+
+      // Motor a úhel alfa
+      dom.btnReverseCurrent.addEventListener('click', () => {
+        state.currentReversed = !state.currentReversed;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderBMt, dom.inputBMt, 10, 2000, 0, (v) => {
+        state.motorBMt = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderAlphaDeg, dom.inputAlphaDeg, 0, 180, 0, (v) => {
+        state.alphaDeg = v;
+        refreshAll();
+      });
+
+      // Start / Pauza a Reset
+      dom.btnStartPause.addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        dom.btnStartPauseText.textContent = state.isRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+      dom.btnReset.addEventListener('click', () => {
+        state.animPhase = 0;
+        state.motorAngleRad = 0.45;
+        state.isRunning = true;
+        dom.btnStartPauseText.textContent = '⏸ Pauza';
+        refreshAll();
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setMissionMode(mNum) {
+      state.mission = mNum;
+      const btns = [dom.btnTopMission1, dom.btnTopMission2, dom.btnTopMission3];
+      btns.forEach((b, idx) => {
+        b.className =
+          idx + 1 === mNum
+            ? 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow-2xs'
+            : 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+      });
+
+      if (mNum === 1) {
+        dom.canvasModeBadge.textContent = 'Mise 1: Elektromagnetický jeřáb na šrotišti a válcová cívka';
+      } else if (mNum === 2) {
+        dom.canvasModeBadge.textContent = 'Mise 2: Stejnosměrný elektromotor s komutátorem a Lorentzova síla';
+      } else {
+        dom.canvasModeBadge.textContent = 'Mise 3: Přímý vodič, soustředné indukční čáry a pravidlo pravé ruky';
+      }
+
+      refreshAll();
+    }
+
+    function syncCoreButtonsUI() {
+      if (!state.hasIronCore) {
+        dom.btnCoreAir.className = 'px-2.5 py-1 rounded-md font-bold bg-sky-600 text-white text-[11px]';
+        dom.btnCoreIron.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-700 hover:bg-slate-100 text-[11px]';
+        dom.ironMuBox.classList.add('opacity-50');
+        dom.sliderMuR.disabled = true;
+        dom.inputMuR.disabled = true;
+      } else {
+        dom.btnCoreIron.className = 'px-2.5 py-1 rounded-md font-bold bg-rose-600 text-white text-[11px]';
+        dom.btnCoreAir.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-700 hover:bg-slate-100 text-[11px]';
+        dom.ironMuBox.classList.remove('opacity-50');
+        dom.sliderMuR.disabled = false;
+        dom.inputMuR.disabled = false;
+      }
+    }
+
+    function syncInputsFromState() {
+      dom.sliderI.value = state.currentI.toFixed(1);
+      dom.inputI.value = state.currentI.toFixed(1);
+      dom.sliderN.value = state.turnsN;
+      dom.inputN.value = state.turnsN;
+      dom.sliderLCm.value = state.coilLengthCm;
+      dom.inputLCm.value = state.coilLengthCm;
+      dom.sliderMuR.value = state.muR;
+      dom.inputMuR.value = state.muR;
+      dom.sliderBMt.value = state.motorBMt;
+      dom.inputBMt.value = state.motorBMt;
+      dom.sliderAlphaDeg.value = state.alphaDeg;
+      dom.inputAlphaDeg.value = state.alphaDeg;
+    }
+
+    /**
+     * Aktualizace všech textových štítků, telemetrických panelů a grafů
+     */
+    function refreshAll() {
+      const sp = computeMagneticSpecs();
+
+      dom.activePermeabilityPill.className = state.hasIronCore
+        ? 'text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900'
+        : 'text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900';
+      dom.activePermeabilityPill.textContent = state.hasIronCore ? `μᵣ = ${state.muR} (ocel)` : 'μᵣ = 1 (vzduch)';
+
+      dom.lblLM.textContent = fmt(sp.lM, 2);
+
+      // Telemetrie pod plátnem
+      dom.telBMt.textContent = fmt(sp.bCoilMt, 2);
+      dom.telBT.textContent = fmt(sp.bCoilT, 4);
+      dom.telLiftTons.textContent = fmt(sp.liftTons, 2);
+      dom.telLiftKn.textContent = fmt(sp.holdForceN / 1000, 1);
+
+      dom.telAlphaLbl.textContent = state.alphaDeg;
+      dom.telFm.textContent = fmt(sp.fmN, 2);
+      dom.telFlPn.textContent = fmt(sp.flPn, 1);
+      dom.telRpm.textContent = sp.rpm.toLocaleString('cs-CZ');
+
+      const spinClockwise = state.currentReversed;
+      dom.telSpinDir.textContent = state.currentI === 0 ? 'stojí' : spinClockwise ? 'po směru ↻' : 'proti směru ↺';
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      const sp = computeMagneticSpecs();
+
+      if (state.isRunning) {
+        state.animPhase += dt * (1.2 + Math.abs(sp.signedI) * 0.4);
+        if (state.currentI > 0.05) {
+          const dir = state.currentReversed ? 1 : -1;
+          const angVel = dir * Math.min(8.0, (sp.rpm / 60) * 0.45);
+          state.motorAngleRad += angVel * dt;
+        }
+      }
+
+      renderMagneticCanvas(sp);
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ HLAVNÍHO PLÁTNA (MISE 1: JEŘÁB A CÍVKA | MISE 2: ELEKTROMOTOR | MISE 3: PŘÍMÝ VODIČ)
+     */
+    function renderMagneticCanvas(sp) {
+      const canvas = dom.magCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      // Tmavé laboratorní / hutní pozadí
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < width; gx += 32) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      if (state.mission === 1) {
+        renderCraneAndSolenoidScene(ctx, width, height, sp);
+      } else if (state.mission === 2) {
+        renderDcMotorScene(ctx, width, height, sp);
+      } else {
+        renderStraightWireScene(ctx, width, height, sp);
+      }
+    }
+
+    /**
+     * Mise 1: Elektromagnetický jeřáb na šrotišti, válcová cívka s jádrem, indukční čáry N-S a zvednutý šrot
+     */
+    function renderCraneAndSolenoidScene(ctx, width, height, sp) {
+      ctx.save();
+      const groundY = height - 34;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, groundY, width, height - groundY);
+
+      // Výložník jeřábu nahoře a závěsné lano
+      const craneX = width * 0.44;
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(0, 32);
+      ctx.lineTo(craneX + 90, 32);
+      ctx.stroke();
+
+      const liftRatio = Math.min(1, sp.liftTons / 3.0);
+      const magnetCenterY = groundY - 92 - liftRatio * 88;
+      const ropeTopY = 32;
+
+      // Lano jeřábu
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(craneX, ropeTopY);
+      ctx.lineTo(craneX, magnetCenterY - 38);
+      ctx.stroke();
+
+      // Délka válcové cívky v pixelech podle l (10..100 cm)
+      const coilW = 140 + ((state.coilLengthCm - 10) / 90) * 145;
+      const coilH = 66;
+      const coilLeft = craneX - coilW * 0.5;
+      const coilTop = magnetCenterY - coilH * 0.5;
+
+      // Magnetické indukční čáry kolem a uvnitř cívky (směr N -> S)
+      if (Math.abs(sp.signedI) > 0.01) {
+        const dirSign = sp.signedI > 0 ? 1 : -1;
+        const leftPole = dirSign > 0 ? 'S' : 'N';
+        const rightPole = dirSign > 0 ? 'N' : 'S';
+
+        ctx.strokeStyle = state.hasIronCore ? 'rgba(244, 63, 94, 0.55)' : 'rgba(56, 189, 248, 0.50)';
+        ctx.lineWidth = 1.6;
+
+        // Vnější uzavřené indukční čáry
+        [24, 48].forEach((expandY) => {
+          ctx.beginPath();
+          ctx.ellipse(craneX, magnetCenterY, coilW * 0.5 + 48, coilH * 0.5 + expandY, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Vnitřní rovnoběžné indukční čáry uvnitř cívky
+        ctx.beginPath();
+        ctx.moveTo(coilLeft - 24, magnetCenterY);
+        ctx.lineTo(coilLeft + coilW + 24, magnetCenterY);
+        ctx.stroke();
+
+        drawTag(ctx, coilLeft - 26, magnetCenterY, leftPole, '#0f172a', '#fde047');
+        drawTag(ctx, coilLeft + coilW + 26, magnetCenterY, rightPole, '#0f172a', '#fde047');
+      }
+
+      // Feromagnetické jádro uvnitř cívky (měkká ocel vs. vzduch)
+      if (state.hasIronCore) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(coilLeft - 14, coilTop + 12, coilW + 28, coilH - 24, 5);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Válcová cívka (závity vodiče)
+      const visibleTurns = Math.min(26, Math.max(8, Math.round(state.turnsN / 75)));
+      const stepX = coilW / visibleTurns;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.6;
+      for (let i = 0; i < visibleTurns; i++) {
+        const tx = coilLeft + (i + 0.5) * stepX;
+        ctx.beginPath();
+        ctx.ellipse(tx, magnetCenterY, stepX * 0.42, coilH * 0.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Zvednutý svazek ocelového šrotu pod elektromagnetem
+      const scrapW = Math.min(180, 60 + sp.liftTons * 45);
+      const scrapH = 26;
+      const scrapY = magnetCenterY + coilH * 0.5 + 8;
+
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(craneX - scrapW * 0.5, scrapY, scrapW, scrapH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      drawTag(
+        ctx,
+        craneX,
+        scrapY + scrapH + 14,
+        `B = ${fmt(sp.bCoilMt, 2)} mT | Šrot: ${fmt(sp.liftTons, 2)} t`,
+        '#0f172a',
+        '#38bdf8'
+      );
+      ctx.restore();
+    }
+
+    /**
+     * Mise 2: Stejnosměrný elektromotor – permanentní magnety N a S, proudová smyčka, komutátor a síly Fm
+     */
+    function renderDcMotorScene(ctx, width, height, sp) {
+      ctx.save();
+      const cx = width * 0.5;
+      const cy = height * 0.48;
+      const poleW = 54;
+      const poleH = 148;
+      const gapHalf = 112;
+
+      // 1. Severní (N) a jižní (S) pól permanentního magnetu
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(cx - gapHalf - poleW, cy - poleH * 0.5, poleW, poleH);
+      drawTag(ctx, cx - gapHalf - poleW * 0.5, cy, 'N', '#7f1d1d', '#ffffff');
+
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(cx + gapHalf, cy - poleH * 0.5, poleW, poleH);
+      drawTag(ctx, cx + gapHalf + poleW * 0.5, cy, 'S', '#1e3a8a', '#ffffff');
+
+      // Magnetické indukční čáry mezi póly N -> S
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.4;
+      [-36, 0, 36].forEach((dy) => {
+        ctx.beginPath();
+        ctx.moveTo(cx - gapHalf, cy + dy);
+        ctx.lineTo(cx + gapHalf, cy + dy);
+        ctx.stroke();
+      });
+
+      // 2. Proudová smyčka v řezu (levý a pravý vodič rotující kolem osy)
+      const loopHalfW = 62;
+      const cosA = Math.cos(state.motorAngleRad);
+      const leftCoilX = cx + loopHalfW * cosA;
+      const rightCoilX = cx - loopHalfW * cosA;
+      const coilSpanY = 46;
+
+      // Spojovací příčka smyčky
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(leftCoilX, cy - coilSpanY);
+      ctx.lineTo(rightCoilX, cy - coilSpanY);
+      ctx.moveTo(leftCoilX, cy + coilSpanY);
+      ctx.lineTo(rightCoilX, cy + coilSpanY);
+      ctx.stroke();
+
+      // Vektory Ampérovy síly Fm působící na boční vodiče smyčky
+      const fLen = Math.min(64, Math.max(14, sp.fmN * 3.2));
+      const dirLeft = state.currentReversed ? -1 : 1;
+      const dirRight = -dirLeft;
+
+      if (sp.fmN > 0.05) {
+        drawArrow(ctx, leftCoilX, cy - coilSpanY, leftCoilX, cy - coilSpanY + dirLeft * fLen, '#10b981', 3);
+        drawArrow(ctx, rightCoilX, cy + coilSpanY, rightCoilX, cy + coilSpanY + dirRight * fLen, '#10b981', 3);
+        drawTag(ctx, leftCoilX, cy - coilSpanY + dirLeft * fLen - 12, `Fm=${fmt(sp.fmN, 1)}N`, '#065f46', '#ecfdf5');
+      }
+
+      // 3. Komutátor a kartáče dole
+      const commY = height - 66;
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(cx - 28, commY - 10, 56, 20);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(cx - 34, commY - 6, 6, 12);
+      ctx.fillRect(cx + 28, commY - 6, 6, 12);
+      drawTag(ctx, cx, commY + 22, `KOMUTÁTOR • ${sp.rpm} ot/min`, '#0f172a', '#fde047');
+
+      ctx.restore();
+    }
+
+    /**
+     * Mise 3: Přímý vodič s proudem, soustředné kruhové indukční čáry a pravidlo pravé ruky
+     */
+    function renderStraightWireScene(ctx, width, height, sp) {
+      ctx.save();
+      const cx = width * 0.44;
+      const cy = height * 0.48;
+
+      // Soustředné kruhové indukční čáry kolem přímého vodiče kolmého k rovině
+      const rings = 4;
+      for (let rIdx = 1; rIdx <= rings; rIdx++) {
+        const radius = rIdx * 34;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.75 - rIdx * 0.12})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Šipka směru indukce na kružnici
+        if (Math.abs(sp.signedI) > 0.01) {
+          const ang = state.animPhase * (sp.signedI > 0 ? 1 : -1) + rIdx;
+          const ax = cx + Math.cos(ang) * radius;
+          const ay = cy + Math.sin(ang) * radius;
+          const tang = ang + (sp.signedI > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+          drawArrow(ctx, ax, ay, ax + Math.cos(tang) * 10, ay + Math.sin(tang) * 10, '#fde047', 2.2);
+        }
+      }
+
+      // Průřez přímého vodiče (tečka = proud k nám z roviny, křížek = proud od nás do roviny)
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (Math.abs(sp.signedI) > 0.01) {
+        if (!state.currentReversed) {
+          // Proud k nám (tečka uprostřed)
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+          ctx.fill();
+          drawTag(ctx, cx, cy + 32, 'Proud I z roviny (k nám ⊙)', '#0f172a', '#fde047');
+        } else {
+          // Proud do roviny (křížek)
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(cx - 7, cy - 7);
+          ctx.lineTo(cx + 7, cy + 7);
+          ctx.moveTo(cx + 7, cy - 7);
+          ctx.lineTo(cx - 7, cy + 7);
+          ctx.stroke();
+          drawTag(ctx, cx, cy + 32, 'Proud I do roviny (od nás ⊗)', '#0f172a', '#fde047');
+        }
+      }
+
+      // Pravý panel pravidla pravé ruky
+      drawTag(ctx, width - 135, 64, 'PRAVIDLO PRAVÉ RUKY', '#0f172a', '#38bdf8');
+      drawTag(ctx, width - 135, 92, 'Palec = směr proudu I', '#1e293b', '#fde047');
+      drawTag(ctx, width - 135, 118, 'Prsty = směr indukce B', '#1e293b', '#6ee7b7');
+      drawTag(ctx, width - 135, 152, `Lorentzova síla FL = ${fmt(sp.flPn, 1)} pN`, '#065f46', '#ffffff');
+
+      ctx.restore();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 3) return;
+      const headLen = Math.min(8, len * 0.45);
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.magChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const sp = computeMagneticSpecs();
+
+      if (state.chartTab === 'bOfI') {
+        dom.chartMainTitle.textContent = 'Záložka 1: Závislost magnetické indukce B(I) pro aktuální cívku a jádro';
+        dom.chartMainSubtitle.textContent =
+          'Přímá úměrnost B(I) = μ₀·μᵣ·(N/l)·I se zvýrazněným pracovním bodem a porovnáním se vzduchovým jádrem (μᵣ = 1)';
+
+        const lM = sp.lM;
+        const currCurve = [];
+        const airCurve = [];
+
+        for (let i = 0; i <= 20; i += 1) {
+          const bCurrMt = ((MU0 * sp.effMuR * state.turnsN * i) / lM) * 1000;
+          const bAirMt = ((MU0 * 1.0 * state.turnsN * i) / lM) * 1000;
+          currCurve.push({ x: i, y: Number(bCurrMt.toFixed(2)) });
+          airCurve.push({ x: i, y: Number(bAirMt.toFixed(2)) });
+        }
+
+        const datasets = [
+          {
+            label: `Aktuální bod (I = ${fmt(state.currentI, 1)} A, B = ${fmt(sp.bCoilMt, 2)} mT)`,
+            data: [{ x: state.currentI, y: Number(sp.bCoilMt.toFixed(2)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: state.hasIronCore ? `Ocelové jádro μᵣ = ${state.muR} [mT]` : 'Vzduchové jádro μᵣ = 1 [mT]',
+            data: currCurve,
+            borderColor: state.hasIronCore ? '#e11d48' : '#0284c7',
+            borderWidth: 2.8,
+            pointRadius: 0,
+          },
+        ];
+
+        if (state.hasIronCore) {
+          datasets.push({
+            label: 'Srovnání: Vzduchové jádro (μᵣ = 1) [mT]',
+            data: airCurve,
+            borderColor: '#94a3b8',
+            borderWidth: 2,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 20,
+            title: { display: true, text: 'Elektrický proud I [A]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 2, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            title: { display: true, text: 'Magnetická indukce B [mT]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+        chartInstance.data.datasets = datasets;
+        chartInstance.update();
+      } else {
+        // Záložka 2: Závislost síly Fm(alpha) na úhlu 0° až 180° s maximem pro 90°
+        dom.chartMainTitle.innerHTML = 'Záložka 2: Závislost magnetické síly F<sub>m</sub>(&alpha;) na úhlu &alpha; (0°–180°)';
+        dom.chartMainSubtitle.textContent =
+          'Křivka Fm(α) = B·I·l·sin(α) dosahuje maxima při kolmém úhlu α = 90° a nulové hodnoty při α = 0° a 180°';
+
+        const bMotorT = state.motorBMt / 1000;
+        const lWireM = 0.20;
+        const maxFm = bMotorT * Math.abs(sp.signedI) * lWireM;
+
+        const pts = [];
+        for (let deg = 0; deg <= 180; deg += 5) {
+          const val = maxFm * Math.sin((deg * Math.PI) / 180);
+          pts.push({ x: deg, y: Number(val.toFixed(3)) });
+        }
+
+        const currFm = maxFm * Math.sin((state.alphaDeg * Math.PI) / 180);
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 180,
+            title: { display: true, text: 'Úhel α mezi vodičem a magnetickým polem [°]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 30, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            title: { display: true, text: 'Magnetická síla Fm [N]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální úhel (α = ${state.alphaDeg}°, Fm = ${fmt(currFm, 2)} N)`,
+            data: [{ x: state.alphaDeg, y: Number(currFm.toFixed(3)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: `Maximum při α = 90° (${fmt(maxFm, 2)} N)`,
+            data: [{ x: 90, y: Number(maxFm.toFixed(3)) }],
+            borderColor: '#10b981',
+            backgroundColor: '#10b981',
+            pointRadius: 6,
+            showLine: false,
+          },
+          {
+            label: 'Průběh síly Fm(α) [N]',
+            data: pts,
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.12)',
+            borderWidth: 2.6,
+            pointRadius: 0,
+            fill: true,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. KALKULAČKA (KaTeX) A KONTROLA BADATELSKÉHO ÚKOLU ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      const tabCoil = document.getElementById('tabCalcCoil');
+      const tabForce = document.getElementById('tabCalcForce');
+      const panelCoil = document.getElementById('panelCalcCoil');
+      const panelForce = document.getElementById('panelCalcForce');
+
+      tabCoil.addEventListener('click', () => {
+        tabCoil.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition-all';
+        tabForce.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelCoil.classList.remove('hidden');
+        panelForce.classList.add('hidden');
+        updateCalcCoil();
+      });
+
+      tabForce.addEventListener('click', () => {
+        tabForce.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabCoil.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelForce.classList.remove('hidden');
+        panelCoil.classList.add('hidden');
+        updateCalcForce();
+      });
+
+      const btnB = document.getElementById('btnSolveB');
+      const btnI = document.getElementById('btnSolveI');
+      btnB.addEventListener('click', () => {
+        state.calcCoilSolve = 'B';
+        btnB.className = 'px-2 py-1 rounded font-bold bg-sky-600 text-white';
+        btnI.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('ccIWrap').classList.remove('hidden');
+        document.getElementById('ccBWrap').classList.add('hidden');
+        updateCalcCoil();
+      });
+      btnI.addEventListener('click', () => {
+        state.calcCoilSolve = 'I';
+        btnI.className = 'px-2 py-1 rounded font-bold bg-sky-600 text-white';
+        btnB.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('ccBWrap').classList.remove('hidden');
+        document.getElementById('ccIWrap').classList.add('hidden');
+        updateCalcCoil();
+      });
+
+      document.getElementById('btnSyncCalcCoil').addEventListener('click', () => {
+        const sp = computeMagneticSpecs();
+        document.getElementById('ccLcm').value = state.coilLengthCm;
+        document.getElementById('ccN').value = state.turnsN;
+        document.getElementById('ccI').value = state.currentI.toFixed(1);
+        document.getElementById('ccBmt').value = sp.bCoilMt.toFixed(1);
+        document.getElementById('ccMuR').value = sp.effMuR;
+        updateCalcCoil();
+      });
+
+      ['ccLcm', 'ccN', 'ccI', 'ccBmt', 'ccMuR'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcCoil);
+      });
+
+      document.getElementById('btnApplyCalcCoilToSim').addEventListener('click', () => {
+        const lCm = Math.max(10, Math.min(100, Math.round(parseFloat(document.getElementById('ccLcm').value) || 40)));
+        const n = Math.max(100, Math.min(2000, Math.round(parseFloat(document.getElementById('ccN').value) || 800)));
+        const muR = Math.max(1, Math.min(1000, Math.round(parseFloat(document.getElementById('ccMuR').value) || 1)));
+
+        state.coilLengthCm = lCm;
+        state.turnsN = n;
+        if (muR > 1) {
+          state.hasIronCore = true;
+          state.muR = Math.max(50, muR);
+        } else {
+          state.hasIronCore = false;
+        }
+
+        if (state.calcCoilSolve === 'B') {
+          state.currentI = Math.max(0, Math.min(20, Number((parseFloat(document.getElementById('ccI').value) || 2.0).toFixed(1))));
+        } else {
+          const bTargetT = (parseFloat(document.getElementById('ccBmt').value) || 5.0) / 1000;
+          const iCalc = (bTargetT * (lCm / 100)) / (MU0 * muR * n);
+          state.currentI = Math.max(0, Math.min(20, Number(iCalc.toFixed(2))));
+        }
+
+        syncInputsFromState();
+        syncCoreButtonsUI();
+        setMissionMode(1);
+        dom.magCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      ['cfBMt', 'cfI', 'cfLCm', 'cfAlpha'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcForce);
+      });
+
+      document.getElementById('btnApplyCalcForceToSim').addEventListener('click', () => {
+        state.motorBMt = Math.max(10, Math.min(2000, Math.round(parseFloat(document.getElementById('cfBMt').value) || 250)));
+        state.currentI = Math.max(0, Math.min(20, Number((parseFloat(document.getElementById('cfI').value) || 2.5).toFixed(1))));
+        state.alphaDeg = Math.max(0, Math.min(180, Math.round(parseFloat(document.getElementById('cfAlpha').value) || 90)));
+
+        syncInputsFromState();
+        setMissionMode(2);
+        dom.magCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcCoil() {
+      const lCm = Math.max(1, parseFloat(document.getElementById('ccLcm').value) || 40);
+      const n = Math.max(1, parseFloat(document.getElementById('ccN').value) || 800);
+      const muR = Math.max(1, parseFloat(document.getElementById('ccMuR').value) || 1);
+      const lM = lCm / 100;
+
+      const out = document.getElementById('calcCoilOutput');
+      if (state.calcCoilSolve === 'B') {
+        const iVal = Math.max(0, parseFloat(document.getElementById('ccI').value) || 2.0);
+        const bT = (MU0 * muR * n * iVal) / lM;
+        const bMt = bT * 1000;
+        out.innerHTML = `
+          <div>• Magnetická indukce cívky: $B = \\mu_0 \\mu_r \\dfrac{N I}{l} = \\mathbf{${fmt(bMt, 2)}\\text{ mT}}$ ($\\mathbf{${fmt(bT, 4)}\\text{ T}}$)</div>
+        `;
+      } else {
+        const bMt = Math.max(0.01, parseFloat(document.getElementById('ccBmt').value) || 5.0);
+        const bT = bMt / 1000;
+        const iCalc = (bT * lM) / (MU0 * muR * n);
+        out.innerHTML = `
+          <div>• Potřebný proud cívkou: $I = \\dfrac{B \\cdot l}{\\mu_0 \\mu_r N} = \\dfrac{${fmt(bT, 5)} \\cdot ${fmt(lM, 2)}}{4\\pi\\cdot 10^{-7} \\cdot ${muR} \\cdot ${n}} = \\mathbf{${fmt(iCalc, 3)}\\text{ A}}$</div>
+        `;
+      }
+      renderMathIn(out);
+    }
+
+    function updateCalcForce() {
+      const bMt = Math.max(0, parseFloat(document.getElementById('cfBMt').value) || 250);
+      const iVal = Math.max(0, parseFloat(document.getElementById('cfI').value) || 2.5);
+      const lCm = Math.max(0.1, parseFloat(document.getElementById('cfLCm').value) || 20);
+      const alpha = parseFloat(document.getElementById('cfAlpha').value) || 90;
+
+      const bT = bMt / 1000;
+      const lM = lCm / 100;
+      const fmN = bT * iVal * lM * Math.sin((alpha * Math.PI) / 180);
+
+      const out = document.getElementById('calcForceOutput');
+      out.innerHTML = `
+        <div>• Ampérova síla na vodič: $F_m = B \\cdot I \\cdot l \\cdot \\sin(${alpha}^\\circ) = ${fmt(bT, 3)} \\cdot ${fmt(iVal, 1)} \\cdot ${fmt(lM, 2)} \\cdot \\sin ${alpha}^\\circ = \\mathbf{${fmt(fmN, 3)}\\text{ N}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const iUser = parseFloat(document.getElementById('ansCurrentI').value.replace(',', '.'));
+        const bCoreUser = parseFloat(document.getElementById('ansCoreBmT').value.replace(',', '.'));
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(iUser) || isNaN(bCoreUser)) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím obě hodnoty (proud I v A i indukci s ocelovým jádrem v mT).';
+          return;
+        }
+
+        // Správně I = 1,99 A (tolerance +-0,08 A) a B_ocel = 1250 mT (tolerance +-25 mT)
+        const okI = Math.abs(iUser - 1.99) <= 0.08;
+        const okB = Math.abs(bCoreUser - 1250) <= 25;
+
+        if (okI && okB) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Bez jádra je potřeba proud přibližně I = 1,99 A a po vložení ocelového jádra s μᵣ = 250 vzroste indukce na B = 1 250 mT (1,25 T)!';
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): I = (5,0·10⁻³ · 0,40) / (4π·10⁻⁷ · 800) ≈ 1,99 A a s jádrem μᵣ = 250 je indukce 250× vyšší, tedy 1 250 mT.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

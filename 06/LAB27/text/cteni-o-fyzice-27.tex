@@ -1,0 +1,454 @@
+% !TeX program = xelatex
+% Samostatný zdroj bez externích obrazových souborů.
+% Překlad: xelatex cteni-o-fyzice-28.tex (dvakrát)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{TeXGyrePagella}{\setmainfont{TeXGyrePagella}}{\IfFontExistsTF{TeX Gyre Pagella}{\setmainfont{TeX Gyre Pagella}}{\setmainfont{Latin Modern Roman}}}
+\IfFontExistsTF{Lato}{\setsansfont{Lato}}{\setsansfont{Latin Modern Sans}}
+\usepackage[czech]{babel}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{multicol}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,lastpage}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{102B43}
+\definecolor{ink}{HTML}{243648}
+\definecolor{teal}{HTML}{007F91}
+\definecolor{cyan}{HTML}{84D4DC}
+\definecolor{amber}{HTML}{B66C09}
+\definecolor{light}{HTML}{EAF3F5}
+\definecolor{cream}{HTML}{FCF5E7}
+\definecolor{muted}{HTML}{596B7D}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Závada, kterou pojistka neprozradila},pdfsubject={Čtení o fyzice – Elektrický proud, Ohmův zákon a řazení rezistorů},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / ČTENÍ O FYZICE}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 27 / ELEKTŘINA A MAGNETISMUS}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ZÁVADA, KTEROU POJISTKA NEPROZRADILA}
+\fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt}
+\setlength{\columnsep}{7mm}
+\setlength{\columnseprule}{0pt}
+\setlength{\multicolsep}{3pt}
+\raggedbottom
+\emergencystretch=1.5em
+\newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont\MakeUppercase{#1}}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{27}{30}\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{14}{16}\selectfont #1\par}\nobreak\vspace{1pt}\nobreak}
+\newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
+\newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
+\newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
+\newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\enspace\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
+\begin{document}
+\color{ink}\fontsize{12}{15.5}\selectfont
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont FYZIKÁLNÍ LABORATOŘ / MAGAZÍN / 27\par}
+\vspace{4mm}
+{\sffamily\bfseries\color{white}\fontsize{35}{38}\selectfont Závada, kterou\newline pojistka neprozradila\par}
+\vspace{2mm}
+{\sffamily\color{cyan}\fontsize{16}{20}\selectfont O proudu, který se neztrácí, o neposlušném rezistoru a o neviditelné architektuře elektroniky.\par}
+\vspace{3mm}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line join=round,line cap=round]
+\draw[cyan,thick] (.6,.1)--(.6,.65) (.6,1.35)--(.6,2)--(2,2);
+\draw[cyan,line width=1.5pt] (.25,1.25)--(.95,1.25) (.4,.93)--(.8,.93);
+\draw[cyan,thick] (2,1.72) rectangle (3.4,2.28); \draw[cyan,thick] (3.4,2)--(4.7,2)--(4.7,1.43) (4.7,.67)--(4.7,.1)--(.6,.1);
+\draw[cyan,thick] (4.7,1.43)--(4.7,.67);
+\draw[cyan,thick] (4.7,1.7)--(6,1.7)--(6,1.43) (6,.67)--(6,.4)--(4.7,.4);
+\draw[amber!55!white,line width=1.3pt,rounded corners=2pt] (5.62,.67) rectangle (6.38,1.43);
+\fill[cyan] (4.7,1.7) circle(2pt) (4.7,.4) circle(2pt);
+\node[text=cyan,font=\sffamily\small] at (2.7,2){R1};
+\node[text=cyan,font=\sffamily\small] at (6,1.05){R3};
+\node[anchor=east,text=amber!55!white,font=\sffamily\scriptsize] at (4.55,1.03){zkrat};
+\draw[white,thick,-{Latex}] (6.8,1.05)--(7.7,1.05);
+\draw[cyan,thick,rounded corners=4pt] (8,.1) rectangle (11.4,2.35);
+\draw[cyan,thick] (8.35,1.35) rectangle (11.05,2.05);
+\node[text=amber!55!white,font=\sffamily\bfseries\Large] at (9.7,1.7){5,97 A};
+\draw[cyan,thick] (9.7,.72) circle(.38);\draw[cyan,thick] (9.7,.72)--(9.95,.93);
+\foreach \x/\t in {2.7/OBVOD,5.7/ODPOR,9.7/MĚŘENÍ}{\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (\x,-.35){\t};}
+\end{tikzpicture}
+\end{center}
+\end{tcolorbox}
+\rubric{Úvodní reportáž / fiktivní příběh navazující na LAB 27}
+{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy} Pojistka má alibi\par}
+Na pracovním stole leželo schéma palubního obvodu. Praktikant Dan četl protokol: po zkratu se měla přepálit pojistka. Jenže virtuální měřicí přístroj ukazoval necelých šest ampérů a pojistka byla označena patnáctkou. Servisní technička Tereza zakroužkovala na schématu rezistor, který zůstal zapojen v sérii i po poruše. Jeho výkon se přitom téměř zšestinásobil. Nebyla to záhada pokaženého měřidla. Záhada spočívala v tom, co od pojistky očekávali.
+
+Dan se vrátil k prvnímu záznamu. Dvě vyhřívaná sedadla byla připojena ke stejnému zdroji, ale každé vlastním okruhem. V dalším záznamu potřeboval snímač tři volty namísto dvanácti. V posledním se změnila teplota a s ní i odpor. Čtyři zdánlivě nesouvisející potíže vedly ke stejným otázkám: kudy prochází náboj, kde se mění jeho energie a jak poznáme, že model popisuje skutečnost?
+\begin{note}{V tomto čísle}
+Ohm a Kirchhoff \textbullet{} pomalé elektrony \textbullet{} telegraf přes oceán \textbullet{} Jouleovo teplo \textbullet{} pojistky a požáry \textbullet{} měření \textbullet{} snímače \textbullet{} polovodiče \textbullet{} Shannonova logika \textbullet{} supravodivost \textbullet{} umění a technické myšlení.
+\end{note}
+\newpage
+\feature{01 / Objev a objevitel}{Učitel, který hledal zákon}{Georg Simon Ohm neobjevil nový druh elektřiny. Naučil se srovnávat elektrické děje tak, aby z nich vystoupila jednoduchá a měřitelná pravidelnost.}
+\begin{multicols}{2}
+Na počátku devatenáctého století přestávala být elektřina především podívanou s jiskrami a začínala se stávat předmětem přesných měření. Voltův sloup umožnil udržovat proud delší dobu, a tak bylo možné studovat i jeho účinky v kovových drátech. Mezi lidmi, kteří se touto otázkou zabývali, byl učitel matematiky a fyziky Georg Simon Ohm, narozený roku 1789 v Erlangenu. Jeho otec byl zámečník; od něj získal základy matematiky a fyziky.\src{1}
+
+Ohm měl problém, který zná každý, kdo se pokouší měřit přírodu: skutečný zdroj proudu není dokonale stálý. Změna výsledku může být způsobena zkoumaným drátem, ale také baterií. Při svých výzkumech využil termoelektrický zdroj, jehož napětí bylo možné stabilizovat udržováním teplot spojů. Zkoumal, jak se mění proud s délkou vodiče a dalšími vlastnostmi obvodu.\src{1} Nešlo o prosté přiložení měřicích hrotů k modernímu rezistoru; bylo třeba nejprve vytvořit podmínky, za nichž mají čísla vůbec srovnatelný význam.
+\sub{Od pozorování k pravidlu}
+V roce 1827 vyšla Ohmova kniha \textit{Die galvanische Kette, mathematisch bearbeitet}. Předložila matematický popis galvanického obvodu. Jeho úsilí nebylo okamžitě všeobecně uznáno; v roce 1841 obdržel Copleyho medaili Royal Society.\src{1} Vědecký význam výsledku spočívá v tom, že lze předem určit, jak se bude v příslušném režimu měnit proud, jestliže se změní napětí nebo odpor.
+
+Dnes stačí říci, že pro ohmický rezistor za stálých podmínek znamená dvojnásobné napětí dvojnásobný proud. Odpor určuje sklon této závislosti. Není to univerzální pravidlo, podle něhož se musí chovat každá elektrická součástka. Rozsvícená žárovka, polovodičová dioda a elektrochemický článek mohou vykazovat nelineární chování.
+\begin{note}{Víte, že… / Jméno na displeji}
+Značka $\Omega$ je řecké velké omega. Ohm je jednotka odporu: jeden volt na jeden ampér. Jednotka připomíná člověka, jehož práce pomohla přeměnit elektrický obvod z obtížně předvídatelného jevu na měřitelný systém.\src{2}
+\end{note}
+\sub{Přesnost před rychlostí}
+Ohmův přístup připomíná dobrou práci programátora: chceme-li zjistit účinek jedné proměnné, neměli bychom současně bez kontroly měnit všechny ostatní. Jestliže se při měření zahřívá drát, změní se jeho odpor. Jestliže slábne zdroj, změní se napětí. Teprve když tyto vlivy rozlišíme, můžeme přesvědčivě tvrdit, co jsme vlastně zjistili. Vědecký zákon není opis jednoho údaje z displeje, ale zhuštěný výsledek systematického porovnávání.
+\begin{warn}{Omyl / Všechno se řídí jedním odporem}
+Podíl napětí a proudu lze v určitém pracovním bodě definovat i u nelineárního prvku. Nemusí však zůstávat stejný při změně napětí. Ohmický rezistor je užitečný model, nikoli povinná vlastnost všech materiálů a zařízení.\src{2}
+\end{warn}
+\end{multicols}
+\newpage
+\feature{02 / Fyzika neviditelného}{Elektrony, které nikam nespěchají}{Po stisku vypínače se světlo rozsvítí téměř okamžitě. Elektrony v kovovém vodiči však nemusí být rychlými cestovateli od elektrárny k žárovce.}
+\begin{multicols}{2}
+V měděném vodiči jsou pohyblivé elektrony přítomny už před zapnutím přístroje. Jejich mikroskopický pohyb je složitý a bez působení elektrického pole nevytváří trvalý výsledný proud. Pole způsobí nepatrný usměrněný posun, jemuž říkáme drift. Jeho rychlost může být v běžném vodiči řádově zlomky milimetru za sekundu. Přitom změna elektromagnetického pole se podél vedení šíří mnohem rychleji.\src{3}
+
+Je tedy zavádějící představovat si vypínač jako bránu, z níž po zapnutí vyrazí jediná skupina elektronů až k lampě. Náboje jsou již rozmístěny po celém obvodu a novému elektrickému poli se přizpůsobí v krátké době. U střídavého proudu se navíc směr driftu pravidelně obrací. Energie může být spotřebiči dodávána, aniž by jednotlivý elektron musel absolvovat dlouhou cestu z elektrárny.
+\sub{Co vlastně měří ampér?}
+Elektrický proud není rychlost jednoho elektronu. Vyjadřuje množství náboje, které projde průřezem za jednotku času. Jeden ampér odpovídá přibližně 6,24 miliardám miliard elementárních nábojů za sekundu. Od redefinice SI v roce 2019 je hodnota elementárního náboje stanovena přesně.\src{4} Číslo je obrovské, ale při množství pohyblivých nosičů v kovu není k takovému proudu zapotřebí velkého driftu.
+\begin{note}{Víte, že… / Obrácená šipka}
+Konvenční směr proudu byl zaveden dříve, než fyzika poznala elektron. V kovu směřuje drift elektronů proti šipce konvenčního proudu. V elektrolytu se na transportu podílejí ionty obou znamének. Šipka ve schématu proto není univerzální šipkou pohybu částic.
+\end{note}
+\sub{Kudy teče energie?}
+Richard Feynman ve svých přednáškách věnuje pozornost energii elektromagnetického pole. Její tok popisuje Poyntingův vektor, pojmenovaný po britském fyzikovi Johnu Henrym Poyntingovi. V jednoduchém stejnosměrném obvodu lze tok energie popisovat i polem v prostoru okolo vodičů a směrem dovnitř rezistoru, kde se energie mění na teplo.\src{5} To není popření Ohmova zákona; jde o hlubší popis stejného děje. Obvodové schéma sice neukazuje podrobnosti pole v prostoru, ale poskytuje správnou energetickou bilanci v oblasti své platnosti.
+
+Vodovodní analogie pomáhá rozlišit rozdíl tlaků a průtok. Neměli bychom ji ovšem brát příliš doslova. Elektrický vodič není prázdná trubka, kterou teprve zaplní elektrony, a elektrické pole nemusí zůstat uvnitř kovu. U dlouhých a rychlých vedení už je nutné sledovat i prostorové šíření signálů.
+\begin{warn}{Omyl / Spotřebič spotřebovává proud}
+V ustáleném sériovém obvodu protéká všemi prvky stejný proud. Spotřebič přeměňuje energii, nikoli náboj na světlo či teplo. Kdyby se náboj trvale ztrácel, porušila by se jeho bilance.
+\end{warn}
+\end{multicols}
+\newpage
+\feature{03 / Architektura obvodu}{Město s neviditelnými křižovatkami}{Když se v domě rozsvítí druhá lampa, první obvykle nezhasne. Odpověď je ukryta ve způsobu propojení, nikoli v samotném počtu žárovek.}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,thick,font=\sffamily\small]
+\foreach \x/\t in {0/SÉRIE,8/PARALELNÍ VĚTVE}{\node[anchor=west,text=teal,font=\sffamily\bfseries] at (\x,2.75){\t};}
+\draw[navy] (0,0)--(0,.8) (0,1.4)--(0,2)--(1.3,2) (2.4,2)--(3.2,2) (4.3,2)--(5.5,2)--(5.5,0)--(0,0);
+\draw[navy] (-.3,1.35)--(.3,1.35) (-.18,.86)--(.18,.86);
+\foreach \x in {1.3,3.2}{\draw[teal,fill=light] (\x,1.78) rectangle +(1.1,.44);}
+\node at (1.85,2){R1};\node at (3.75,2){R2};\draw[amber,-{Latex}] (.4,2.35)--(1.3,2.35);\node[text=amber] at (.8,2.55){I};
+\draw[navy] (8,0)--(8,.8) (8,1.4)--(8,2)--(10,2)--(13.5,2)--(13.5,1.5) (13.5,.5)--(13.5,0)--(8,0);
+\draw[navy] (7.7,1.35)--(8.3,1.35) (7.82,.86)--(8.18,.86) (10,2)--(10,1.5) (10,.5)--(10,0);
+\foreach \x/\t in {10/R1,13.5/R2}{\draw[teal,fill=light] (\x-.25,.5) rectangle +( .5,1);\node[anchor=west] at (\x+.4,1){\t};\fill[navy] (\x,2) circle(2pt) (\x,0) circle(2pt);\draw[amber,-{Latex}] (\x-.5,1.9)--(\x-.5,1.1);}
+\node[anchor=west,text=muted] at (0,-.45){Stejný proud oběma prvky};\node[anchor=west,text=muted] at (8,-.45){Stejné napětí na obou větvích};
+\end{tikzpicture}
+\end{center}
+\begin{multicols}{2}
+Dan v servisní laboratoři sečetl dva odpory. Jeho chyba nebyla početní, nýbrž topologická. Pokud proud musí projít každým rezistorem za sebou, odpory se sčítají. Pokud má dvě oddělené cesty mezi stejnými uzly, je výsledný odpor menší než kterýkoli z obou jednotlivých odporů. Přidání paralelní větve vytváří další možnost vedení náboje, a proto při stejném napětí může vzrůst celkový proud.
+
+V domácím osvětlení jsou jednotlivé spotřebiče připojeny k napájení prostřednictvím paralelních větví. Jejich spínače tak mohou pracovat nezávisle. Sériové uspořádání se naopak hodí například tam, kde chceme rozdělit napětí nebo omezit proud. V reálném rozvodu však při větším proudu vznikají úbytky na vedení a zdroj také nemusí být ideální.
+\sub{Kirchhoffovo účetnictví}
+Gustav Robert Kirchhoff formuloval roku 1845 pravidla pro rozvětvené elektrické obvody.\src{6} V uzlu se v ustáleném stavu nemůže libovolně hromadit náboj: součet přitékajících proudů odpovídá součtu odtékajících. Při oběhu uzavřenou smyčkou se v jednoduchém obvodu musejí vyrovnat vzestupy a úbytky napětí. První pravidlo souvisí se zachováním náboje, druhé s energetickou bilancí za podmínek obvodového modelu.
+\begin{note}{Objev a objevitel / Od obvodů ke hvězdám}
+Kirchhoff spolu s Robertem Bunsenem rozvíjel také spektrální analýzu. Z charakteristických čar ve spektru lze rozpoznávat prvky ve vzdálených hvězdách. Pozoruhodná dvojí kariéra ukazuje, že přesnost měření a hledání obecných vztahů spojují zdánlivě vzdálené obory.\src{6}
+\end{note}
+\sub{Schéma jako mapa}
+Na nepájivém poli může být součástka těsně vedle jiné, a přesto s ní nemusí být elektricky propojena. Naopak dva vzdálené kontakty mohou patřit k témuž uzlu. Schéma zachycuje právě tyto vztahy. Podobně v počítačové síti rozhoduje, která zařízení jsou logicky spojena, nikoli jen jejich vzdálenost na stole. V obvodu má však každý spoj také skutečnou délku, odpor a při rychlých změnách i další elektromagnetické vlastnosti.
+\end{multicols}
+\newpage
+\feature{04 / Historie komunikace}{Kabel, který spojil dva kontinenty}{První transatlantické telegrafní spojení bylo v roce 1858 úžasným úspěchem. Vydrželo však jen několik týdnů. Ukázalo se, že oceán nelze překonat pouhým prodloužením obyčejného drátu.}
+\begin{multicols}{2}
+Před telegrafem bylo možné poslat zprávu přes Atlantik jen tak rychle, jak se dokázala pohybovat loď. V srpnu 1858 se podařilo zprovoznit kabel mezi Irskem a Newfoundlandem. Slavnostní telegram královny Viktorie prezidentu Jamesi Buchananovi byl podle Science Museum přenášen šestnáct hodin. Na rozdíl od krátkého vedení v laboratoři měl podmořský kabel značný odpor a elektrickou kapacitu rozloženou po celé své délce.\src{7}
+
+Kabel a okolní vodivé prostředí se do určité míry chovaly jako dlouhý kondenzátor, oddělený izolací. Při změnách napětí se musela měnit rozložení náboje podél vedení. Krátké impulzy se na konci kabelu rozšiřovaly a splývaly. Nešlo už pouze o otázku, kolik proudu lze protlačit dlouhým drátem. Telegrafní zpráva byla sledem časových změn, které bylo nutno zachovat rozlišitelné.
+\sub{Dva přístupy k témuž problému}
+William Thomson, pozdější lord Kelvin, navrhoval citlivé měření slabých signálů pomocí zrcátkového galvanometru. Drobné natočení zrcátka se projevilo jako nápadný pohyb světelného bodu na stupnici. Přístroj byl schopný zachytit účinky proudu příliš slabého pro méně citlivé přijímače. Jeho řešení ukazuje, že lepší detektor někdy pomůže více než výkonnější vysílač.\src{7}
+
+Na druhé straně stál Edward Orange Wildman Whitehouse, který usiloval o zřetelnější signál pomocí vysokého napětí. Dobová vyšetřovací komise přičítala selhání kabelu především tomuto zatěžování. Pozdější historické výzkumy upozorňují také na nedostatky izolace a výroby. Příčinu nelze zjednodušit na jedinou chybu.\src{28} Trvalejší spojení se podařilo vybudovat v roce 1866.\src{7} Technická historie tu nabízí dobrý příklad, jak důležitá je shoda teoretického modelu, materiálů a provozních podmínek.
+\begin{warn}{Omyl / Silnější signál vyřeší všechno}
+Vyšší napětí může v některých soustavách zlepšit odstup užitečného signálu od šumu, ale také může překročit možnosti izolace. Změna jednoho parametru neodstraní fyzikální omezení celého vedení.
+\end{warn}
+\sub{Od Morseovy abecedy k internetu}
+Dnešní metalické datové vedení také nevystačí s představou odporu. Záleží na impedanci, kapacitě, indukčnosti, geometrii dvojic vodičů a odrazech na jejich zakončeních. Digitální přijímač musí rozlišit stav signálu v určitém čase. Při vyšší rychlosti přenosu je na to méně prostoru, podobně jako u telegrafu.
+
+Optická vlákna přesunula velkou část dálkové komunikace od elektrických proudů k modulovanému světlu. Ani optika však neznamená neomezený přenos bez ztrát: vlákna tlumí signál a různé složky světelného impulzu se mohou šířit odlišně. Moderní síť proto kombinuje fyziku materiálů, zpracování signálů a informační teorii.
+\begin{note}{Kam se podívat}
+Science Museum uchovává přístroje spojené s prvním transatlantickým kabelem, včetně Thomsonova galvanometru. Jeho záznam dobře ukazuje, jak se měření malého proudu stalo nástrojem mezinárodní komunikace.\src{7}
+\end{note}
+\end{multicols}
+\newpage
+\feature{05 / Energie a materiály}{Rezistor, který se mění v kamna}{V elektrickém obvodu není teplo nutně známkou závady. Je účelem konvice, vyhřívání sedadel i mnoha průmyslových procesů. Rozhoduje, kde vzniká a zda se může bezpečně odvádět.}
+\begin{multicols}{2}
+James Prescott Joule pocházel z rodiny manchesterských pivovarníků. Při výzkumu se zabýval nejen mechanickou prací, ale i elektrickými účinky. Roku 1840 zveřejnil práci o teple vznikajícím při průchodu elektrického proudu.\src{8} Jeho jméno dnes nese jednotka energie a spojení Jouleovo teplo připomíná, že elektrický a tepelný děj nejsou oddělenými světy.
+
+Pohyblivé elektrony v kovu reagují na elektrické pole a předávají energii materiálu. V běžném rezistoru tak dochází k růstu vnitřní energie a následnému předávání tepla okolí. Dvojnásobný proud při stejném odporu znamená čtyřnásobný ztrátový výkon. Je to jediná mocnina, která má v technice mimořádný význam: malá změna proudu může mít nepoměrně velké tepelné následky.
+\sub{Dvě podmínky, dvě odpovědi}
+Při stejném proudu se větší odpor zahřívá vyšším výkonem. Při stejném napětí je tomu u ohmických rezistorů naopak: větší odpor omezí proud a výkon klesne. Není to rozpor, nýbrž změna toho, co považujeme za neměnné. Danova chyba by byla, kdyby si zapamatoval pouze větu o větším odporu a větším teple bez dalšího upřesnění.
+\begin{note}{Víte, že… / Čtyřikrát více}
+Při stálém odporu vyvolá růst proudu z 2 A na 4 A čtyřnásobek tepelného výkonu. Při zdvojnásobení odporu za stálého napětí se výkon naopak zmenší na polovinu. Obě tvrzení vyplývají z téhož energetického vztahu.
+\end{note}
+\sub{Proč konvice neobsahuje měděnou spirálu}
+Měď má malý měrný odpor a výborně vede proud, takže je vhodná pro přívody. Odporové topné prvky využívají materiály s větším měrným odporem a schopností odolávat vysokým teplotám, například slitiny niklu a chromu. Materiál se volí podle pracovní teploty, chemické odolnosti a požadovaného výkonu; samotný odpor při pokojové teplotě nestačí.
+
+Výkon a teplota nejsou totéž. Dva stejné rezistory s týmž výkonem mohou mít různou teplotu, pokud je jeden připevněn k chladiči a druhý uzavřen v malé krabičce bez proudění vzduchu. Důležité je, jak snadno teplo odchází do okolí. Jmenovitý výkon součástky je proto vázán na podmínky uvedené v dokumentaci výrobce.
+\begin{warn}{Omyl / Odpor je jediný údaj}
+Rezistor označený 100~$\Omega$ může být drobnou součástkou pro signálový obvod nebo velkým výkonovým prvkem. Pro jejich zaměnitelnost je nutné znát také dovolený výkon, napětí, toleranci a teplotní podmínky. Stejná hodnota odporu neznamená stejnou odolnost.
+\end{warn}
+\end{multicols}
+\newpage
+\feature{06 / Návrat do dílny}{Patnáct ampérů a jedna horká součástka}{Pojistka ve virtuálním obvodu chrání před nadproudem. Rezistor má ovšem vlastní tepelnou mez. Tyto dva požadavky spolu souvisejí, ale nejsou zaměnitelné.}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+\node[anchor=west,font=\sffamily\bfseries,text=teal] at (0,3.48){MODEL LAB 27 / PŘÍPAD ZKRATU V JEDNÉ VĚTVI};
+\foreach \y/\v/\label/\c in {2.45/5.97/Proud při poruše/teal,1.15/15/Jmenovitý proud pojistky/muted}{\node[anchor=west] at (0,\y+.32){\label};\fill[\c] (0,\y-.1) rectangle ({\v/15*6.2},\y+.13);\node[anchor=west,text=\c,font=\sffamily\bfseries] at ({\v/15*6.2+.15},\y+.02){\pgfmathprintnumber[use comma]{\v} A};}
+\draw[muted!40] (7.65,.6)--(7.65,2.9);
+\foreach \y/\v/\label/\c in {2.45/142.6/Výkon R1 při poruše/amber,1.15/50/Modelový limit R1/muted}{\node[anchor=west] at (8,\y+.32){\label};\fill[\c] (8,\y-.1) rectangle ({8+\v/150*6.1},\y+.13);\node[anchor=west,text=\c,font=\sffamily\bfseries] at ({8+\v/150*6.1+.08},\y+.02){\pgfmathprintnumber[use comma]{\v} W};}
+\end{tikzpicture}
+\end{center}
+\captiontext{Dvě samostatná měřítka. Model LAB 27: zdroj 24 V, sériový rezistor 4 $\Omega$, dvě paralelní větve po 12 $\Omega$; jedna větev má při poruše odpor 0,02 $\Omega$.}
+\begin{multicols}{2}
+V původním modelu je rezistor před rozvětvením zapojen tak, že jej proud musí překonat i při zkratu v jedné z větví. Zdroj má 24 voltů a tento sériový prvek čtyři ohmy. I při ideálním nulovém odporu porušené větve proto může téct nanejvýš šest ampérů. Číslo je hluboko pod modelovou hranicí 15 A. Při zkratovém odporu 0,02 ohmu je výsledek ještě nepatrně menší.
+
+Na sériovém rezistoru se však v tomto stavu mění na teplo více než 140 wattů. Výchozí limit 50 W je překročen téměř třikrát. Před poruchou se v něm přeměňovalo zhruba 23 W. Pojistka zůstala celá, a přece se v obvodu objevil nový problém. Větší proud tak mohl poškodit prvek, jehož vlastní mez byla nižší než mez celé soustavy.
+\sub{Pojistka není věštkyně}
+Tavná pojistka má prvek navržený tak, aby se při vhodné kombinaci proudu a doby jeho působení přetavil a obvod rozpojil. Jistič pracuje jiným mechanismem, ale i jeho reakce závisí na charakteristice a velikosti poruchového proudu. Skutečné přístroje nereagují jako jednoduchá podmínka v programu, která při nepatrném překročení jedné hranice okamžitě přejde z hodnoty pravda na nepravda. Chrání jen v rozsahu svého určení a instalace.
+\begin{warn}{Praktická zásada / Nezvětšovat pojistku}
+Opakovaná aktivace ochrany je důvodem k odbornému zjištění příčiny, nikoli k výměně za pojistku s vyšší hodnotou. Pojistky, jističe a tepelná ochrana mají rozdílné úlohy. Model v laboratoři není návod k zásahu do skutečného vozidla nebo domovní instalace.
+\end{warn}
+\sub{Co jsme dokázali?}
+Tereza neprohlašuje skutečný automobil za bezpečný. Pouze vyvrátila konkrétní tvrzení v modelovém protokolu. Jestliže skutečná pojistka přesto selhala, bylo by nutné hledat jinou topologii poruchy, jiné parametry zdroje, časový průběh či další příčiny. Rozdíl mezi vyvrácením hypotézy a prokázáním bezpečnosti je podstatný.
+\end{multicols}
+\newpage
+\feature{07 / Katastrofa jako zdroj poznání}{Když nestačí elektrická ochrana}{Vesmírná loď a dopravní letadlo jsou příklady soustav, v nichž se elektrická porucha může spojit s vlastnostmi materiálů, prostředí a konstrukce.}
+\begin{multicols}{2}
+Dne 27. ledna 1967 zahynuli Virgil Grissom, Edward White a Roger Chaffee při pozemní zkoušce kosmické lodi Apollo 1. K neštěstí došlo před plánovaným startem. Vyšetřovací komise NASA identifikovala elektrický oblouk jako nejpravděpodobnější iniciátor požáru, ale nepodařilo se jednoznačně určit jediný zdroj zapálení. Kabina obsahovala čistý kyslík pod zvýšeným tlakem a značné množství hořlavých materiálů.\src{9}
+
+Čistý kyslík sám není palivem. Umožňuje ovšem intenzivní oxidaci látek, které mohou v obyčejném vzduchu hořet pomaleji nebo vyžadovat jiné podmínky zapálení. Při posuzování elektrické poruchy je proto nedostatečné sledovat pouze energii, která vznikla v místě závady. Je nutné přemýšlet, jaké další děje může tato energie spustit.
+
+Po tragédii se změnila konstrukce kosmické lodi: zlepšila se ochrana kabeláže, omezilo množství hořlavých materiálů a zavedl se rychleji otevíratelný poklop.\src{10} Šlo o více nezávislých opatření. Cílem nebylo pouze snížit pravděpodobnost prvotního selhání, nýbrž také zabránit tomu, aby jedna porucha vedla k nevratným následkům.
+\sub{Let Swissair 111}
+Další poučný případ přineslo vyšetřování nehody letadla MD-11 z 2. září 1998 u pobřeží Nového Skotska. Kanadský vyšetřovací úřad TSB dospěl k závěru, že elektrický oblouk na nalezeném kabelu pravděpodobně souvisel se vznikem požáru. Nebylo však možné prokázat, že právě tento známý oblouk byl prvním článkem řetězce událostí. Důležitým zjištěním byly také vlastnosti izolačních materiálů, které umožnily šíření ohně.\src{11}
+
+Obě vyšetřování upozorňují na rozdíl mezi přesvědčivým fyzikálním vysvětlením a skutečně doloženou příčinou. Jestliže existuje několik možných iniciátorů, není poctivé vybrat jeden pouze proto, že jeho příběh působí nejjednodušeji. Technická zpráva musí rozlišovat nález, pravděpodobné vysvětlení a neověřenou možnost.
+\begin{note}{Z praxe / Více vrstev ochrany}
+Dobrá konstrukce počítá s tím, že některý prvek může selhat. Elektrická ochrana, vhodné materiály, teplotní dohled a možnost včasné reakce se proto vzájemně doplňují. Úloha každé vrstvy je odlišná; žádná sama nemůže zaručit nulové riziko.
+\end{note}
+\begin{warn}{Praktický tip / Všímejte si změn}
+Zápach spáleniny, neobvykle horký konektor, praskání nebo viditelné stopy po přehřátí nelze považovat za normální provoz jen proto, že spotřebič ještě funguje. Přestaňte zařízení používat, bezpečně odpojte napájení, pokud je to možné bez rizika, a nechte závadu prověřit odborníkem.\src{12}
+\end{warn}
+\end{multicols}
+\newpage
+\feature{08 / Měření a technická detektivka}{Přístroj, který mění vlastní předmět zkoumání}{Měřicí přístroj není nezúčastněný pozorovatel. Připojením k obvodu se sám stává jeho součástí.}
+\begin{multicols}{2}
+Voltmetr v digitálním multimetru měří rozdíl potenciálů mezi dvěma body. Aby jej zjistil, nemusí jím protékat velký proud. Jeho vstupní odpor bývá vysoký, například 10 megaohmů u řady běžných digitálních přístrojů. Pokud však měříme obvod s odporem srovnatelným s odporem voltmetru, nelze jeho vliv zanedbat. Přidali jsme další paralelní větev a původní napětí jsme změnili.
+
+Ampérmetr má opačný požadavek: musí mít co nejmenší odpor, protože se při běžném přímém měření zapojuje do cesty měřeného proudu. I on vytváří určitý úbytek napětí. Odpor se v běžném multimetru zjišťuje pomocí malého vlastního měřicího signálu. Proto se odpor měří v obvodu bez napájení a s bezpečně vybitými prvky; jiné součástky mohou hodnotu zkreslit.\src{13}
+\sub{Když vodič předstírá rezistor}
+Při měření velmi malých odporů může být nezanedbatelný i odpor měřicích kabelů a kontaktů. Metoda čtyřvodičového měření odděluje dvojici vodičů, kterými prochází měřicí proud, od dvojice vodičů snímajících napětí. Snímací větví teče jen velmi malý proud, takže úbytky na jejích přívodech mají malý vliv. Tento postup bývá nazýván Kelvinovým měřením. V přesné metrologii odporu má mimořádný význam.\src{14}
+\begin{note}{Víte, že… / Proud bez rozpojení vodiče}
+Klešťové přístroje využívají magnetické pole proudu. Transformátorový princip se hodí pro střídavý proud; Hallovy snímače umožňují měřit také stejnosměrný proud. Měřicí princip rozhoduje, co přístroj skutečně zjistí.
+\end{note}
+\sub{Měřit pokles, nikoli jen existenci napětí}
+Povrch kontaktu nemusí být vodivý stejně jako čistý kov uvnitř. Oxidace, uvolnění spoje nebo mechanické poškození mohou přidat odpor, který při velmi malém proudu téměř není patrný. Pod zátěží se však projeví úbytek napětí a někdy výrazné zahřívání. Proto pouhé zjištění, že na konektoru bez zátěže existuje napětí, ještě nedokazuje schopnost napájet zařízení. Stejnou myšlenku rozvíjí LAB 28 o skutečném zdroji napětí.
+\begin{warn}{Omyl / Všechny režimy multimetru jsou bezpečně zaměnitelné}
+Proudový vstup mívá nízký odpor. Připojení takto nastaveného přístroje napříč zdrojem může způsobit zkrat. Pro začátečníky patří měření do školních nízkonapěťových obvodů pod dohledem; zásuvky, rozvodné skříně a trakční soustavy vyžadují odpovídající odbornou způsobilost a vybavení.
+\end{warn}
+\end{multicols}
+\newpage
+\feature{09 / Elektronika každodenního života}{Tři volty, které nebyly zadarmo}{Dva rezistory mohou vytvořit výstup s menším napětím. Dokonalý zdroj se z nich však nestane.}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\sffamily\small,thick]
+\foreach \x/\t in {0/BEZ ZÁTĚŽE,8/SE ZÁTĚŽÍ}{
+\node[anchor=west,font=\sffamily\bfseries,text=teal] at (\x,3.8){\t};
+\draw[navy] (\x,0)--(\x,1.3) (\x,2)--(\x,3.2)--(\x+2.5,3.2)--(\x+2.5,2.9) (\x+2.5,2.15)--(\x+2.5,1.1) (\x+2.5,.35)--(\x+2.5,0)--(\x,0);
+\draw[navy] (\x-.25,1.95)--(\x+.25,1.95) (\x-.15,1.35)--(\x+.15,1.35);
+\node[anchor=west] at (\x+.25,1.65){12 V};
+\draw[teal,fill=light] (\x+2.24,2.15) rectangle +( .52,.75);
+\draw[teal,fill=light] (\x+2.24,.35) rectangle +( .52,.75);
+\node[anchor=east] at (\x+2.1,2.52){30 $\Omega$};\node[anchor=east] at (\x+2.1,.72){10 $\Omega$};
+\fill[navy] (\x+2.5,1.65) circle(2pt) (\x+2.5,0) circle(2pt);
+\draw[navy] (\x+2.5,1.65)--(\x+4.4,1.65) (\x+2.5,0)--(\x+4.4,0);
+\fill[white,draw=teal] (\x+4.4,1.65) circle(2pt) (\x+4.4,0) circle(2pt);}
+\draw[amber,-{Latex}] (4.4,.15)--(4.4,1.5);\node[text=teal,anchor=west,font=\sffamily\bfseries] at (4.55,.9){3 V};
+\draw[navy] (12.4,1.65)--(13.5,1.65)--(13.5,1.25) (13.5,.4)--(13.5,0)--(12.4,0);
+\draw[amber,fill=cream] (13.23,.4) rectangle +( .54,.85);\node[anchor=west,text=amber] at (13.85,.85){10 $\Omega$};\node[text=amber,font=\sffamily\bfseries] at (12.4,2.1){1,71 V};
+\end{tikzpicture}
+\end{center}
+\captiontext{Původní dělič 30 a 10 $\Omega$ při napájení 12 V. Připojením modelové zátěže 10 $\Omega$ se spodní ekvivalentní odpor zmenší na 5 $\Omega$.}
+\begin{multicols}{2}
+Dan potřeboval ve třetím modelu napětí tři volty. Dva rezistory v poměru tři ku jedné rozdělí dvanáct voltů v odpovídajícím poměru. Jestliže je výstup nezatížený, připadne na menší odpor čtvrtina napětí. Stejný poměr lze vytvořit z různých hodnot odporů. Je-li dvojice celkově více odporová, protéká jí menší proud a její trvalá spotřeba klesne.
+
+Jenže co se stane, když se připojí skutečný snímač? Z jeho vstupu může téct proud. Vytvoří tak další cestu mezi výstupem děliče a referenčním bodem. V našem ilustračním příkladu připadne místo tří voltů na výstup jen přibližně 1,71 V. Při vysokém vstupním odporu snímače bude změna menší. Problém nelze vysvětlit nepřesným Ohmovým zákonem. Změnili jsme samotný obvod.
+\sub{Dělič versus napájecí zdroj}
+Dělič je výborný pro získávání části signálu nebo pro převod změny odporu na změnu napětí. Není však obecnou náhradou regulovaného napájení. Stabilizátor využívá aktivní součástky a často zpětnou vazbu. Spínaný měnič dokáže navíc převádět energii mezi různými úrovněmi napětí s menšími ztrátami než prosté odporové snižování.
+\begin{note}{Praktická souvislost / Mikrokontrolér}
+Analogový vstup mikrokontroléru obvykle přijímá jen určitý rozsah napětí. Nestačí ověřit správný poměr odporů. Konstruktér zvažuje také toleranci, zdrojový odpor, vstupní proud, rychlost měření a ochranu vstupu. Ani přesný dělič nezaručuje přesný výsledek, pokud není správně navržena jeho spolupráce s převodníkem.\src{15}
+\end{note}
+\end{multicols}
+\newpage
+\feature{10 / Snímače a automatizace}{Když odpor vypráví o počasí}{Změna odporu s teplotou může být nepříjemná při přenosu energie, ale velmi vítaná při měření. Stejná vlastnost materiálu se stane závadou nebo užitečnou funkcí podle toho, co od přístroje očekáváme.}
+\begin{multicols}{2}
+V běžných kovech elektrický odpor při růstu teploty zpravidla stoupá. Změny v uspořádání kmitající krystalové mřížky zvyšují rozptyl vodivostních elektronů. V omezeném rozsahu teplot lze tuto závislost přibližně popsat jediným teplotním součinitelem. Měděný rezistor z laboratorního příběhu tak při ohřevu z 20 na 80 stupňů Celsia zvětšil svůj odpor z 30 na přibližně 37 ohmů.\src{16}
+
+Pokud oba odpory děliče změníme stejným relativním způsobem, poměr zůstane nezměněn. Výstupní napětí se tedy v ideálním nezatíženém děliči nezmění, i když proud poklesne. Chceme-li měřit teplotu právě změnou poměru, potřebujeme například jeden odpor citlivý na teplotu a druhý dostatečně stálý.
+\sub{Platina a termistor}
+Platinové odporové teploměry využívají dobře reprodukovatelnou závislost odporu kovu na teplotě. Označení Pt100 znamená jmenovitý odpor 100 ohmů při nule stupňů Celsia. V průmyslu se využívají tam, kde záleží na stabilitě a opakovatelnosti měření. U termistorů se naopak často setkáme s výraznější a nelineární závislostí. NTC termistor má odpor, který s rostoucí teplotou klesá; u PTC v příslušném pracovním rozsahu roste.\src{15}
+
+V digitálním teploměru je třeba změnu odporu převést na elektrický signál, například napětí děliče. Analogově-digitální převodník vytvoří číselný údaj a program jej prostřednictvím kalibračního vztahu převede na teplotu. Zobrazovaná hodnota tedy není přímým čtením teploty. Vzniká v řetězci několika fyzikálních a matematických převodů.
+\sub{Měření, které zahřívá snímač}
+Proud potřebný k měření odporu současně vytváří teplo. Jestliže malý termistor příliš zatížíme, může se jeho teplota zvýšit a údaj se odchýlí od teploty okolí. Důležitá je i doba, po kterou snímač sleduje změnu. Masivní kovové pouzdro může zlepšit odolnost, ale prodloužit tepelnou odezvu.
+\begin{note}{Víte, že… / Snímač není jen teploměr}
+Tenzometr mění odpor při deformaci a umožňuje nepřímo měřit sílu nebo hmotnost. Fotorezistor reaguje na osvětlení. Potenciometr mění poměr odporových úseků podle polohy jezdce. Princip převodu neelektrické veličiny na elektrický signál spojuje řadu zdánlivě nesouvisejících přístrojů.
+\end{note}
+\begin{warn}{Omyl / Více číslic znamená vyšší přesnost}
+Displej s rozlišením na setiny stupně neříká, zda je čidlo správně kalibrováno. Přesnost ovlivňuje snímač, měřicí obvod, kalibrace i prostředí. Rozlišení, nejistota měření a rychlost odezvy jsou rozdílné parametry.
+\end{warn}
+\end{multicols}
+\newpage
+\feature{11 / Materiálová fyzika}{Žárovka, která vzdoruje vlastnímu grafu}{Při prvním pohledu na elektrickou žárovku by se mohlo zdát, že je to prostý rezistor ve skleněné baňce. Její vlákno však během provozu projde obrovskou změnou teploty.}
+\begin{multicols}{2}
+Studené wolframové vlákno má výrazně menší odpor než rozžhavené. Po zapnutí proto může žárovkou krátce procházet proud mnohem větší než při ustáleném svícení. Ohřev vlákna současně zvyšuje odpor a proud se ustálí. Chceme-li popsat celou závislost proudu na napětí, nestačí nakreslit jedinou přímku.\src{3}
+
+Vysoká teplota wolframu je nutná, aby vlákno vydávalo viditelné světlo. Velká část energie se ovšem vyzařuje v infračervené oblasti a další část se odvádí jako teplo. Žárovka je působivý příklad, že účinnost zařízení lze posuzovat jen vzhledem k požadované službě. Jestliže potřebujeme světlo, je teplo obvykle ztrátou; jestliže potřebujeme ohřívat vzduch, stejná přeměna energie je žádoucí.
+\sub{Dioda mění pravidla}
+Světelná dioda využívá polovodičový přechod. Světlo vzniká při rekombinaci nosičů náboje, nikoli především rozžhavením drátu. Závislost proudu na napětí je silně nelineární a dioda vede proud mnohem snadněji v propustném směru. Proto musí mít vhodně řízený proud. U běžné malé signální LED může tuto funkci plnit sériový rezistor, zatímco výkonné světelné zdroje potřebují vhodný elektronický napájecí obvod.
+\begin{note}{Víte, že… / Barva světla je vlastností materiálu}
+Energie fotonu souvisí s jeho frekvencí. U LED hraje důležitou roli energetická struktura použitého polovodiče. Bílá LED často využívá modrou diodu a luminofor, který část záření převádí na jiné vlnové délky. Nejde o drobnou bílou žárovku.
+\end{note}
+\sub{Někdy je změna odporu lékem}
+Existují i součástky určené k omezení nárazového proudu, například vhodné NTC prvky. Za studena mají vyšší odpor; po zahřátí proudem se jejich odpor zmenší. Jiné teplotně citlivé prvky využívají opačnou charakteristiku. Technický návrh však musí zohlednit časový průběh, opakované spínání a ochlazování. Nestačí znát hodnotu při pokojové teplotě.
+\sub{Odpor na grafu}
+Když si na vodorovnou osu vyneseme napětí a na svislou proud, ideální ohmický rezistor vytvoří přímku procházející počátkem. U žárovky při ustáleném samoohevu se sklon postupně zmenšuje. U diody se po dosažení určité oblasti napětí proud zvětšuje velmi rychle. Graf nezobrazuje tři varianty téhož konstantního odporu. Zobrazuje odlišné mechanismy vodivosti a podmínky, za nichž součástky pracují.
+\begin{warn}{Omyl / Rezistor dokáže nahradit libovolný spotřebič}
+Rezistor je vhodný náhradní model pouze v určitém režimu. Motor, baterie, LED ani fotovoltaický článek se obecně nechovají jako rezistor s neměnnou hodnotou. Jejich modely musí zachytit vlastnosti důležité pro danou otázku.
+\end{warn}
+\end{multicols}
+\newpage
+\feature{12 / Od elektrotechniky k informatice}{Dva spínače a zrod logiky}{V roce 1937 ukázal Claude Shannon, že spínací obvod může představovat logickou operaci. Bylo to spojení matematické abstrakce s fyzickým světem vodičů a kontaktů.}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\sffamily\small,thick]
+\node[anchor=west,text=teal,font=\sffamily\bfseries] at (0,2.8){A A SOUČASNĚ B / AND};
+\draw[navy] (0,1.8)--(1.05,1.8) (1.85,1.8)--(3.05,1.8) (3.85,1.8)--(5.5,1.8)--(5.5,.8);
+\foreach \x/\n in {1.05/A,3.05/B}{\draw[amber] (\x,1.8)--(\x+.64,2.15);\fill[navy] (\x,1.8) circle(2pt) (\x+.8,1.8) circle(2pt);\node at (\x+.4,2.43){\n};}
+\draw[navy] (5.5,.45) circle(.35);\draw[navy] (5.26,.21)--(5.74,.69) (5.26,.69)--(5.74,.21);\draw[navy] (5.5,.1)--(0,.1)--(0,.7) (0,1.15)--(0,1.8);\draw[navy] (-.25,1.13)--(.25,1.13) (-.15,.72)--(.15,.72);
+\node[anchor=west,text=teal,font=\sffamily\bfseries] at (8,2.8){A NEBO B / OR};
+\draw[navy] (8,1.8)--(9.25,1.8)--(9.25,2.3)--(10,2.3) (10.8,2.3)--(12,2.3)--(12,1.8)--(13.7,1.8)--(13.7,.8);
+\draw[navy] (9.25,1.8)--(9.25,1.2)--(10,1.2) (10.8,1.2)--(12,1.2)--(12,1.8);
+\foreach \y/\n in {2.3/A,1.2/B}{\draw[amber] (10,\y)--(10.64,\y+.32);\fill[navy] (10,\y) circle(2pt) (10.8,\y) circle(2pt);\node at (10.4,\y-.23){\n};}
+\fill[navy] (9.25,1.8) circle(2pt) (12,1.8) circle(2pt);
+\draw[navy] (13.7,.45) circle(.35);\draw[navy] (13.46,.21)--(13.94,.69) (13.46,.69)--(13.94,.21);\draw[navy] (13.7,.1)--(8,.1)--(8,.7) (8,1.15)--(8,1.8);\draw[navy] (7.75,1.13)--(8.25,1.13) (7.85,.72)--(8.15,.72);
+\end{tikzpicture}
+\end{center}
+\captiontext{Zjednodušená logika spínačů: v sérii musí být uzavřeny oba, v paralelních větvích stačí jeden.}
+\begin{multicols}{2}
+Matematik George Boole v devatenáctém století rozvinul algebraický popis logických vztahů. Claude Elwood Shannon během studia na MIT rozpoznal možnost využít tuto algebru k systematickému návrhu reléových a spínacích obvodů. Jeho práce \textit{A Symbolic Analysis of Relay and Switching Circuits} z roku 1937 propojila oba obory.\src{17}
+
+Na našem schématu mají spínače dva stavy, rozpojeno a sepnuto. Dvě sériově zapojené podmínky vytvoří světlo, jen pokud jsou obě splněny. Dvě paralelní cesty vytvoří světlo, pokud je splněna alespoň jedna. Je pozoruhodné, že tatáž topologie, která Danovi pomáhala pochopit vyhřívání sedadel, zde vyjadřuje pravidla logiky.
+\sub{Nula a jednička nejsou napětí sama o sobě}
+V digitální elektronice se logické stavy reprezentují rozsahy fyzických veličin, typicky napětí. Přijímač musí rozlišovat přípustnou nulu, přípustnou jedničku a případně oblast, v níž není zaručena správná interpretace. Přechod mezi stavy trvá určitou dobu. Rychlost a spolehlivost výpočtu závisejí také na elektrických vlastnostech spojů a tranzistorů.
+
+Shannonův objev neříká, že z dvojice rezistorů lze vyrobit libovolný počítač. Potřebujeme aktivní prvky, obnovování logických úrovní, paměť a vhodné napájení. Ukazuje však, že lze fyzické součástky organizovat podle abstraktních vztahů, které nejsou vázány na jediný materiál nebo typ spínače.
+\begin{note}{Doporučené čtení / Charles Petzold}
+Kniha \textit{Code: The Hidden Language of Computer Hardware and Software} buduje představu o počítači od jednoduchých elektrických a komunikačních prostředků. Pro studenta informatiky je vhodným mostem mezi Ohmovým zákonem a číslicovými obvody.\src{18}
+\end{note}
+\end{multicols}
+\newpage
+\feature{13 / Historie elektroniky}{Součástky se přestěhovaly na čip}{Od rozměrných aparatur s jednotlivými součástkami k mikroskopické struktuře: zmenšování změnilo cenu, rychlost i spolehlivost elektroniky, nikoli zákony, jimiž se řídí.}
+\begin{multicols}{2}
+Kdyby měl Dan sestavit počítač ze součástek, které leží na jeho pracovním stole, brzy by mu došel prostor. Každý rezistor potřebuje připojení, každý spoj zabírá místo a může selhat. V polovině dvacátého století se tento problém začal projevovat u velmi složitých elektronických zařízení. Jednotlivé tranzistory byly sice podstatně menší než elektronky, ale obvody tvořené mnoha samostatnými součástkami pořád potřebovaly velké množství spojů.
+
+V Bellových laboratořích se roku 1947 Johnu Bardeenovi a Walteru Brattainovi podařilo vytvořit funkční bodový tranzistor. William Shockley následně rozvíjel teorii a konstrukci přechodového tranzistoru. Všichni tři získali v roce 1956 Nobelovu cenu za fyziku.\src{19} Tranzistor umožnil elektricky řídit proud v jiném obvodu a tím realizovat zesilování či spínání. Nebyl jen dalším přesnějším rezistorem.
+\sub{Obvod na jednom kousku materiálu}
+Jack Kilby v Texas Instruments roku 1958 předvedl funkční obvod, jehož prvky vznikly z polovodičového materiálu germania. Robert Noyce ve Fairchildu rozvinul v roce 1959 koncepci monolitického integrovaného obvodu, jež využívala planární technologii a vhodný způsob vytváření spojů.\src{20}\src{21} Přínos obou řešení byl odlišný a vzájemně se doplňoval. Důležitou úlohu měly také výrobní postupy Jeana Hoerniho a práce dalších inženýrů.
+
+V integrovaném obvodu mohou rezistivní vlastnosti poskytovat velmi tenké vrstvy či vhodně upravené oblasti polovodiče. Malý rozměr není vždy výhodou: odpor závisí na délce, průřezu a materiálu. Velmi úzké spoje mohou mít nezanedbatelný odpor a jejich malé rozměry ovlivňují i proudovou hustotu. Konstruktéři musejí počítat také s kapacitami, nežádoucími vazbami a odvodem tepla.
+\begin{note}{Víte, že… / Proč počítač potřebuje chladič}
+V moderních číslicových obvodech se energie spotřebovává mimo jiné při opakovaném nabíjení a vybíjení kapacit a vlivem svodových proudů. Vyšší počet přepnutí za sekundu může zvyšovat příkon. Chlazení procesoru není známkou nedokonalého programu samotného, ale fyzickou podmínkou práce elektroniky.
+\end{note}
+\sub{Dvě měřítka světa}
+Při práci s programem zpravidla neuvažujeme o napětí jednotlivých tranzistorů. Pod abstrakcí instrukcí ovšem neustále probíhají elektrické děje. Jejich důsledky se připomenou při přehřátí, poklesu napětí nebo špatně navrženém napájení. Vývoj mikroelektroniky je příběhem stále důmyslnějších abstrakcí a současně stále přesnějšího respektování fyzikálních omezení.
+\end{multicols}
+\newpage
+\feature{14 / Hranice běžné zkušenosti}{Odpor, který náhle zmizel}{Ochladíme-li kov, obvykle se jeho odpor zmenší. V některých materiálech však za určitých podmínek dojde k mnohem překvapivější změně.}
+\begin{multicols}{2}
+V nizozemském Leidenu se Heike Kamerlingh Onnes zabýval výzkumem velmi nízkých teplot. Roku 1908 se jeho týmu podařilo zkapalnit helium. O tři roky později zaznamenal při chlazení rtuti mimořádný jev: elektrický odpor při teplotě okolo 4,2 kelvinu prudce poklesl pod hranici měřitelnosti. V Nobelově přednášce z roku 1913 popsal nový stav materiálu, který nazval supravodivostí.\src{22}\src{30}
+
+Nešlo o obyčejné postupné zlepšování vodivosti. Supravodivý stav má zvláštní vlastnosti, mezi něž patří nulový stejnosměrný elektrický odpor za vhodných podmínek a Meissnerův jev, tedy vytlačování magnetického pole z objemu materiálu v příslušném režimu. Podrobnější vysvětlení vyžaduje kvantovou fyziku; představa elektronu jako malé kuličky narážející do atomů už sama nestačí.
+\sub{Nulový odpor není nulová cena}
+Supravodiče se používají například ve výkonných magnetech pro magnetickou rezonanci a částicové urychlovače. Proud může v uzavřené supravodivé smyčce velmi dlouho přetrvávat. Materiál však musí zůstat ve vhodném rozsahu teplot, magnetického pole a proudové hustoty. Udržování nízkých teplot, výroba vodičů a ochrana soustavy vyžadují další technické prostředky a energii. Je tedy rozdíl mezi nulovým odporem vodiče a nulovými energetickými náklady celého zařízení.
+\begin{note}{Objev a objevitel / John Bardeen podruhé}
+Bardeen získal spolu s Leonem Cooperem a Johnem Robertem Schriefferem Nobelovu cenu za fyziku roku 1972 za teorii supravodivosti. Pro Bardeena to byla druhá Nobelova cena za fyziku po ceně za tranzistorový výzkum. Jeho práce spojuje dva mimořádné příklady toho, jak kvantová fyzika mění technické možnosti materiálů.\src{23}
+\end{note}
+\sub{Ohm jako kvantový etalon}
+V roce 1980 objevil Klaus von Klitzing celočíselný kvantový Hallův jev. Za vhodných podmínek v tenké elektronové soustavě vystupují přesné stupně Hallova odporu. Jejich hodnoty jsou spojeny s Planckovou konstantou a elementárním nábojem. Objev umožnil vytvořit mimořádně přesné etalony odporu a roku 1985 přinesl von Klitzingovi Nobelovu cenu.\src{24}\src{25}
+
+Pozoruhodné je, že dnešní metrologie nepotřebuje uchovávat ohm jako vlastnost jednoho zvláštního kusu drátu, který by se stárnutím mohl měnit. Může odpor reprodukovat pomocí fyzikálního jevu vázaného na základní konstanty. Georg Ohm hledal vztah mezi měřitelnými veličinami; jeho dnešní jednotka nás přivádí až k samotným základům kvantové fyziky.
+\end{multicols}
+\newpage
+\feature{15 / Elektřina, film a umění}{Stroj, který měl právo selhat}{Umění dokáže upozornit na vlastnosti techniky, které v provozním návodu obvykle nevidíme. Není však náhradou fyzikálního vysvětlení.}
+\begin{multicols}{2}
+Švýcarský umělec Jean Tinguely vytvořil roku 1960 pro zahradu newyorského Muzea moderního umění kinetickou konstrukci \textit{Homage to New York}. Byla složena z rozličných nalezených předmětů a mechanických prvků. Její zvláštností bylo, že neměla jako běžný stroj usilovat o spolehlivou a opakovatelnou činnost. Před publikem se dala do pohybu jako dílo určené k vlastnímu rozkladu. Fragmenty a kresby uchovává MoMA.\src{26}
+
+Z hlediska konstruktéra je to převrácení běžného úkolu. Motor, který se zastaví, spoj, který se přeruší, nebo mechanismus, který se zadrhne, představují v průmyslu poruchy. Tinguely z těchto stavů vytvářel součást uměleckého děje. Předmět, který bychom jindy hodnotili podle životnosti, nás tu vybízí sledovat samotný průběh jeho změn.
+\sub{Obvod ve službách kryptografie}
+Ve filmu \textit{The Imitation Game} (2014) sledujeme filmovou rekonstrukci práce Alana Turinga a jeho kolegů v Bletchley Parku. Film dramatizuje historické události a není spolehlivým technickým dokumentem. Pro naše téma je však podnětná jeho představa stroje, jenž systematicky prověřuje kombinace. Skutečné elektromechanické bomby, jejichž britský návrh je spojen s Alanem Turingem a Gordonem Welchmanem a navázal na práci polských kryptologů, pomáhaly vyhledávat možná nastavení šifrovacího stroje Enigma. Nešlo o univerzální počítač v dnešním smyslu.\src{29}
+
+V jiné rovině se s technikou setkáme u Karla Čapka. Jeho drama \textit{R.U.R.} z roku 1920 se nezabývá elektrickým schématem robota; Čapkovi roboti jsou uměle vyráběné živé bytosti, nikoli jen kovové automaty. Dílo klade otázku, co se stane, když člověk vytvoří systém určený k poslušnému výkonu práce, ale nepromyslí všechny důsledky svého návrhu. V případě elektrického obvodu lze tuto myšlenku číst jako vzdálenou metaforu: ani dobrý výpočet jednoho parametru nezaručuje dobré chování celého systému.
+\begin{note}{Kam se podívat / Stroj jako výtvarný objekt}
+Online katalog MoMA nabízí kresbu i fragment Tinguelyho \textit{Homage to New York}. Všímejte si, jak se v díle setkávají strojní součásti a předměty, které běžně nepovažujeme za umělecký materiál.\src{26}
+\end{note}
+\sub{Přesný popis versus poutavý příběh}
+Spisovatel může poruchu využít jako metaforu, vyšetřovatel ji musí popsat podle důkazů. Obě činnosti vyžadují představivost, ale každá zachází s pravděpodobností jinak. V populárně-naučném čtení mají své místo obě: literární paralela pomáhá položit otázku, fyzikální argument pomáhá zodpovědět ji.
+\end{multicols}
+\newpage
+\feature{16 / Epilog a všední praxe}{Na co se ptát, když přístroj ještě funguje}{Z servisní detektivky se stalo pátrání po tom, co se skrývá za čísly. Tereza a Dan se nakonec vracejí k jedné z nejdůležitějších vlastností dobrého technického myšlení: správně vymezit problém.}
+\begin{multicols}{2}
+Pojistka z původního příběhu byla v modelu nevinná. Problém neležel v jejím označení, nýbrž v očekávání, že musí odhalit každý nebezpečný stav. Tereza mohla uzavřít pouze to, co doložila: při známé konfiguraci nedosáhne proud hodnoty 15 A, zatímco sériový rezistor překročí svůj modelový výkonový limit. Při jiném zapojení by se výsledek změnil. Předpoklady nejsou drobným dodatkem; jsou součástí závěru.
+
+Při výběru domácího spotřebiče je podobně dobré rozlišovat příkon, dobu provozu, funkci a podmínky používání. Pokud na štítku najdeme vysoký příkon, nemusí to samo o sobě znamenat velkou denní spotřebu. Jestliže přístroj potřebuje velký proud, musí být pro něj určeny také přívody a spojovací prvky. Teplo vznikající v topném tělese je žádoucí, v uvolněném konektoru nikoli.
+\begin{note}{Praktické tipy / Malá každodenní kontrola}
+Nepřipojujte prodlužovací přívody jeden do druhého a nepřekračujte jmenovité zatížení. U kabelových bubnů respektujte pokyny výrobce pro navinutý a rozvinutý stav, neboť se liší odvádění tepla. Poškozené kabely a přístroje s příznaky přehřívání nepoužívejte. Neprovádějte pokusy na síťovém napětí.\src{12}
+\end{note}
+\sub{Proč fyzika potřebuje dobré otázky}
+Paul Horowitz a Winfield Hill ve své odborné knize \textit{The Art of Electronics} spojují teorii elektrických obvodů s praktickým návrhem. Jejich přístup je pro náš příběh příhodný: skutečnou součástku nelze popsat pouze jedním ideálním parametrem. Konstrukce se posuzuje také podle tolerancí, pracovního rozsahu, teploty, vlivu okolních prvků a způsobu měření.\src{27}
+
+Před každým výpočtem se proto vyplatí vyjasnit tři věci. Které uzly jsou skutečně spojeny? Které veličiny můžeme v daném režimu považovat za konstantní? A kterou vlastnost chceme určit --- proud, napětí, výkon, teplotu nebo spolehlivost? Záměna posledních dvou může mít mnohem vážnější následky než obyčejná chyba v násobení.
+\begin{note}{Na rozloučenou / Jedno schéma, mnoho pohledů}
+Ohm naučil fyziky popsat proud a odpor. Kirchhoff ukázal, jak bilancovat celé sítě. Joule propojil elektřinu s teplem. Shannon proměnil topologii spínačů v logiku a kvantová fyzika odhalila hranice běžné vodivosti. Všechny tyto příběhy se setkávají v přístroji, který máme právě na stole. Jeho funkce začíná být srozumitelná, když se naučíme vedle rovnic číst také souvislosti.
+\end{note}
+\end{multicols}
+\newpage
+\feature{Prameny / Další čtení}{Odkud víme, co víme}{Příběh Terezy a Dana a číselné údaje označené jako model LAB 27 vycházejí z dodané výukové stránky. Další příběhy, příklady a schémata jsou autorské rozšíření; historická a odborná tvrzení se opírají o níže uvedené prameny.}
+{\fontsize{10}{12.3}\selectfont
+\begin{multicols}{2}
+\entry{1}{MacTutor History of Mathematics. \textit{Georg Simon Ohm (1789--1854)}. Život, experimenty a přijetí jeho práce.}{https://mathshistory.st-andrews.ac.uk/Biographies/Ohm/}
+\entry{2}{OpenStax. \textit{University Physics}, sv. 2, oddíl 9.4: Ohm's Law.}{https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law}
+\entry{3}{OpenStax. \textit{University Physics}, sv. 2, oddíl 9.2: Model of Conduction in Metals.}{https://openstax.org/books/university-physics-volume-2/pages/9-2-model-of-conduction-in-metals}
+\entry{4}{BIPM. \textit{Ampere}. Definice ampéru v SI.}{https://www.bipm.org/en/si-base-units/ampere}
+\entry{5}{Feynman, Leighton, Sands. \textit{The Feynman Lectures on Physics}, II/27: Field Energy and Field Momentum.}{https://www.feynmanlectures.caltech.edu/II_27.html}
+\entry{6}{MacTutor History of Mathematics. \textit{Gustav Robert Kirchhoff (1824--1887)}.}{https://mathshistory.st-andrews.ac.uk/Biographies/Kirchhoff/}
+\entry{7}{Science Museum. \textit{Sending messages across the Atlantic}. První transatlantický kabel a Thomsonův galvanometr.}{https://blog.sciencemuseum.org.uk/sending-messages-across-the-atlantic-156-years-on-from-the-first-transatlantic-cable/}
+\entry{8}{Science Museum Group. \textit{James Prescott Joule}. Biografický záznam.}{https://collection.sciencemuseumgroup.org.uk/people/cp37475}
+\entry{9}{NASA. \textit{Apollo 204 Review Board: Findings, Determinations and Recommendations}.}{https://www.nasa.gov/wp-content/uploads/static/history/Apollo204/find.html}
+\entry{10}{NASA. \textit{55 Years Ago: The Apollo 1 Fire and its Aftermath}. Změny konstrukce po nehodě.}{https://www.nasa.gov/history/55-years-ago-the-apollo-1-fire-and-its-aftermath/}
+\entry{11}{Transportation Safety Board of Canada. \textit{Swissair 111 Investigation Report -- Executive Summary}.}{https://www.tsb.gc.ca/eng/medias-media/fiches-facts/A98H0003/sum_a98h0003.html}
+\entry{12}{Electrical Safety First. \textit{Overloading Sockets}. Bezpečnost domácích elektrických spotřebičů.}{https://www.electricalsafetyfirst.org.uk/safety-advice/home-and-people/house-maintenance/overloading-sockets/}
+\entry{13}{OpenStax. \textit{University Physics}, sv. 2, oddíl 10.4: Electrical Measuring Instruments.}{https://openstax.org/books/university-physics-volume-2/pages/10-4-electrical-measuring-instruments}
+\entry{14}{Tektronix / Keithley. \textit{Accurate Low-Resistance Measurements Start with Identifying Sources of Error}.}{https://www.tek.com/en/documents/whitepaper/accurate-low-resistance-measurements-start-identifying-sources-error}
+\entry{15}{Analog Devices. \textit{Thermistor-Based Temperature Sensing System -- Part 1}.}{https://www.analog.com/en/resources/analog-dialogue/articles/thermistor-temperature-sensing-system-part-1.html}
+\entry{16}{OpenStax. \textit{University Physics}, sv. 2, oddíl 9.3: Resistivity and Resistance.}{https://openstax.org/books/university-physics-volume-2/pages/9-3-resistivity-and-resistance}
+\entry{17}{Computer History Museum. \textit{Digital Logic}. Shannon a Booleova algebra.}{https://www.computerhistory.org/revolution/digital-logic/12/269}
+\entry{18}{Charles Petzold. \textit{Code: The Hidden Language of Computer Hardware and Software}. Web s interaktivními ilustracemi, 2. vyd.}{https://www.codehiddenlanguage.com/Chapter00/}
+\entry{19}{Computer History Museum. \textit{The Silicon Engine: Timeline}. Tranzistor z roku 1947 a následný vývoj.}{https://www.computerhistory.org/siliconengine/timeline/}
+\entry{20}{Computer History Museum. \textit{1958: All Semiconductor Solid Circuit is Demonstrated}.}{https://www.computerhistory.org/siliconengine/all-semiconductor-solid-circuit-is-demonstrated/}
+\entry{21}{Computer History Museum. \textit{1959: Practical Monolithic Integrated Circuit Concept Patented}.}{https://www.computerhistory.org/siliconengine/practical-monolithic-integrated-circuit-concept-patented/}
+\entry{22}{Heike Kamerlingh Onnes. Nobelova přednáška, 1913. Originální historický pramen k supravodivosti.}{https://www.nobelprize.org/uploads/2018/06/onnes-lecture.pdf}
+\entry{23}{Nobel Prize. \textit{All Nobel Prizes in Physics}. Udělené ceny 1956 a 1972.}{https://www.nobelprize.org/prizes/lists/all-nobel-prizes-in-physics/all/}
+\entry{24}{NIST. \textit{The New Standard for Resistance Standards?} Kvantový Hallův jev.}{https://www.nist.gov/news-events/news/2017/05/new-standard-resistance-standards}
+\entry{25}{Nobel Prize. \textit{Award ceremony speech}, 1985. Klaus von Klitzing.}{https://www.nobelprize.org/page/7/?np-year=1985}
+\entry{26}{Museum of Modern Art. \textit{Self-Destructing Art}. Jean Tinguely, Homage to New York (1960).}{https://www.moma.org/interactives/moma_through_time/1960/self-destructing-art/}
+\par\hypertarget{ref27}{}\textcolor{teal}{\sffamily\bfseries [27]}\enspace Paul Horowitz, Winfield Hill. \textit{The Art of Electronics}, 3. vydání. Cambridge University Press, 2015. Doporučená odborná literatura.
+\entry{28}{IEEE Spectrum. \textit{The First Transatlantic Telegraph Cable Was a Bold, Beautiful Failure}. Historická analýza příčin.}{https://spectrum.ieee.org/the-first-transatlantic-telegraph-cable-was-a-bold-beautiful-failure}
+\entry{29}{The National Museum of Computing. \textit{The Turing-Welchman Bombe}. Elektromechanický kryptologický stroj.}{https://www.tnmoc.org/bombe}
+\entry{30}{CERN. \textit{Superconductivity}. Objev, fyzika a použití supravodičů.}{https://home.cern/science/physics/superconductivity/}
+\end{multicols}
+\begin{note}{Doporučená literatura a kulturní kontext}
+Karel Čapek: \textit{R.U.R.} (1920); film \textit{The Imitation Game} (režie Morten Tyldum, 2014); Charles Petzold: \textit{Code}; Richard P. Feynman, Robert B. Leighton, Matthew Sands: \textit{The Feynman Lectures on Physics}, sv. II, kap. 22 a 27. Literární a filmové paralely jsou autorským výkladem, nikoli pramenem technických údajů.
+\end{note}
+}
+\end{document}

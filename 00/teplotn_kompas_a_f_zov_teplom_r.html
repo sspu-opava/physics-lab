@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teplotní kompas a fázový teploměr — Termodynamika a tepelné jevy</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX pro přesnou sazbu fyzikálních vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Space Grotesk, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background: radial-gradient(circle at 16% 10%, #0e182d 0%, #050913 58%, #02040a 100%);
+      color: #f1f5f9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 7px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #2dd4bf 32%, #fbbf24 68%, #f97316 86%, #ef4444 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #091122;
+      border: 3px solid #fbbf24;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+      margin-top: -6.5px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+      border-color: #38bdf8;
+    }
+
+    .thermo-stage {
+      touch-action: none;
+      user-select: none;
+    }
+
+    /* Jemné skrytí šipek u číselných vstupů pro čistý laboratorní vzhled */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.45;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080d1a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-400/30 selection:text-amber-200">
+
+  <!-- HORNÍ LABORATORNÍ HLAVIČKA -->
+  <header class="sticky top-0 z-30 bg-[#070d1c]/90 backdrop-blur-md border-b border-slate-800/90 px-4 sm:px-6 py-3">
+    <div class="max-w-[1560px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl border border-amber-400/50 bg-gradient-to-br from-sky-500/20 via-teal-500/15 to-orange-500/20 flex items-center justify-center shadow-[0_0_20px_rgba(251,191,36,0.18)] shrink-0">
+          <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+            <circle cx="11.5" cy="17.5" r="2" fill="currentColor" class="text-orange-400" />
+            <path d="M17 5h3M17 9h2M17 13h3" stroke-linecap="round" class="text-sky-400" stroke="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-teal-500/15 text-teal-300 border border-teal-400/30">
+              Termodynamika &amp; Kinetická teorie • Laboratorní utilita
+            </span>
+            <span class="text-xs text-slate-400 font-mono">0 K (−273,15 °C) → 1,5·10⁸ K (Plazma)</span>
+          </div>
+          <h1 class="font-display text-base sm:text-xl font-extrabold tracking-tight text-white mt-0.5">
+            Teplotní kompas &amp; <span class="text-amber-300">Fázový teploměr</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Okamžitý souhrn aktuální teploty v hlavičce -->
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+        <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-amber-400/40 text-slate-200">
+          <strong id="hdrKelvin" class="text-amber-300 text-sm">293,15 K</strong>
+        </div>
+        <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-sky-400/35 text-slate-200">
+          <strong id="hdrCelsius" class="text-sky-300 text-sm">20,00 °C</strong>
+        </div>
+        <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-teal-400/35 text-slate-300 hidden md:block">
+          k<sub>B</sub>T: <strong id="hdrEv" class="text-teal-300">25,26 meV</strong>
+        </div>
+        <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-orange-400/35 text-slate-300 hidden lg:block">
+          λ<sub>max</sub>: <strong id="hdrWien" class="text-orange-300">9,89 µm</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1560px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ PANEL (5 sloupců): VERTIKÁLNÍ LABORATORNÍ TEPLOMĚR A TEPLOTNÍ KOMPAS -->
+      <section class="xl:col-span-5 bg-[#0b1325] border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+              <span>Vertikální laboratorní teploměr</span>
+            </h2>
+            <p class="text-[11px] text-slate-400">Táhněte sloupcem nebo klikněte na fyzikální milník</p>
+          </div>
+
+          <!-- Přepínač logaritmické a lineární stupnice -->
+          <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center text-xs font-mono">
+            <button id="btnScaleLog" type="button"
+              class="px-2.5 py-1 rounded-lg font-bold bg-amber-400/20 text-amber-200 border border-amber-400/70 transition-all">
+              Log (10⁻³–10⁸ K)
+            </button>
+            <button id="btnScaleLin" type="button"
+              class="px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition-all">
+              Lin (0–6500 K)
+            </button>
+          </div>
+        </div>
+
+        <!-- Interaktivní plátno vertikálního teploměru se stupnicí a milníky -->
+        <div id="thermoStage" class="thermo-stage relative w-full h-[530px] sm:h-[575px] rounded-2xl bg-[#04070f] border border-slate-800 overflow-hidden">
+          <canvas id="thermoCanvas" class="w-full h-full block cursor-ns-resize"></canvas>
+        </div>
+
+        <!-- Jemný posuvník + krokovací tlačítka -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-300">Jemné doladění teploty</span>
+            <div class="flex items-center gap-1 font-mono text-[11px]">
+              <button type="button" data-step="-100" class="step-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300">−100 K</button>
+              <button type="button" data-step="-1" class="step-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300">−1 K</button>
+              <button type="button" data-step="1" class="step-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300">+1 K</button>
+              <button type="button" data-step="100" class="step-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300">+100 K</button>
+            </div>
+          </div>
+
+          <input id="thermoSlider" type="range" min="-3" max="8.25" step="0.01" value="2.467" class="w-full" />
+
+          <!-- Rychlý výběr hlavních milníků -->
+          <div class="grid grid-cols-4 gap-1 pt-0.5 font-mono text-[10px]">
+            <button type="button" data-temp-k="0" class="preset-k-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 font-bold text-center">
+              0 K<br/><span class="font-sans font-normal text-slate-400">Abs. nula</span>
+            </button>
+            <button type="button" data-temp-k="77.36" class="preset-k-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-bold text-center">
+              77,4 K<br/><span class="font-sans font-normal text-slate-400">Kap. N₂</span>
+            </button>
+            <button type="button" data-temp-k="273.16" class="preset-k-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-teal-300 font-bold text-center">
+              273,16 K<br/><span class="font-sans font-normal text-slate-400">Trojný b.</span>
+            </button>
+            <button type="button" data-temp-k="310.15" class="preset-k-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 font-bold text-center">
+              37 °C<br/><span class="font-sans font-normal text-slate-400">Tělo</span>
+            </button>
+            <button type="button" data-temp-k="373.15" class="preset-k-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200 font-bold text-center">
+              100 °C<br/><span class="font-sans font-normal text-slate-400">Var H₂O</span>
+            </button>
+            <button type="button" data-temp-k="2800" class="preset-k-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 font-bold text-center">
+              2 800 K<br/><span class="font-sans font-normal text-slate-400">Žárovka</span>
+            </button>
+            <button type="button" data-temp-k="5778" class="preset-k-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-orange-300 font-bold text-center">
+              5 778 K<br/><span class="font-sans font-normal text-slate-400">Slunce</span>
+            </button>
+            <button type="button" data-temp-k="1.57e7" class="preset-k-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-rose-300 font-bold text-center">
+              1,57·10⁷ K<br/><span class="font-sans font-normal text-slate-400">Nitro ☉</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Fyzikální komentář pro aktuální teplotní pásmo -->
+        <div class="bg-gradient-to-r from-sky-500/10 via-slate-950 to-amber-500/10 border border-slate-700/80 rounded-2xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="milestoneTitle" class="text-sm font-extrabold text-amber-300">Pokojová laboratorní teplota (20 °C)</span>
+            <span id="matterRegimeBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-400/30">
+              Pevná / Kapalná / Plyn
+            </span>
+          </div>
+          <p id="milestoneDesc" class="text-xs text-slate-300 leading-relaxed">
+            Standardní laboratorní teplota. Molekuly vzduchu kmitají a narážejí střední kvadratickou rychlostí přes 510 m/s.
+          </p>
+        </div>
+      </section>
+
+      <!-- PRAVÝ PANEL (7 sloupců): PŘEVODNÍK STUPNIC, FÁZOVÉ STAVY & PLANCKOVO ZÁŘENÍ, TEPELNÁ ROZTAŽNOST -->
+      <div class="xl:col-span-7 space-y-5">
+
+        <!-- 1. SOUBĚŽNÝ DIGITÁLNÍ ODEČET A OBOUSMĚRNÝ PŘEVODNÍK STUPNIC -->
+        <section class="bg-[#0b1325] border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="font-display text-base font-extrabold text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                <span>Souběžný odečet a převodník teplotních stupnic</span>
+              </h2>
+              <p class="text-xs text-slate-400">Zadejte hodnotu do libovolného políčka — všechny stupnice i teploměr se okamžitě přepočítají</p>
+            </div>
+            <div class="text-xs font-mono text-slate-300 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">
+              v<sub>k</sub>(N₂): <strong id="rmsSpeedN2" class="text-teal-300">511 m/s</strong>
+            </div>
+          </div>
+
+          <!-- 5 obousměrných vstupních karet (K, °C, °F, °R, k_B T v eV) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <div class="bg-slate-900/90 border border-amber-400/40 rounded-xl p-2.5 space-y-1">
+              <label for="inpKelvin" class="block text-[11px] font-bold text-amber-300">Kelvin (SI)</label>
+              <div class="flex items-center gap-1">
+                <input id="inpKelvin" type="text" value="293.15"
+                  class="w-full px-2 py-1.5 font-mono text-sm font-extrabold bg-slate-950 border border-slate-700 rounded-lg text-white focus:border-amber-400 focus:outline-none" />
+                <span class="font-mono text-xs text-amber-300 font-bold">K</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-sky-400/40 rounded-xl p-2.5 space-y-1">
+              <label for="inpCelsius" class="block text-[11px] font-bold text-sky-300">Stupeň Celsia</label>
+              <div class="flex items-center gap-1">
+                <input id="inpCelsius" type="text" value="20.00"
+                  class="w-full px-2 py-1.5 font-mono text-sm font-extrabold bg-slate-950 border border-slate-700 rounded-lg text-white focus:border-sky-400 focus:outline-none" />
+                <span class="font-mono text-xs text-sky-300 font-bold">°C</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-2.5 space-y-1">
+              <label for="inpFahrenheit" class="block text-[11px] font-bold text-slate-300">Fahrenheit</label>
+              <div class="flex items-center gap-1">
+                <input id="inpFahrenheit" type="text" value="68.00"
+                  class="w-full px-2 py-1.5 font-mono text-sm font-extrabold bg-slate-950 border border-slate-700 rounded-lg text-white focus:border-sky-400 focus:outline-none" />
+                <span class="font-mono text-xs text-slate-400 font-bold">°F</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-2.5 space-y-1">
+              <label for="inpRankine" class="block text-[11px] font-bold text-slate-300">Rankine</label>
+              <div class="flex items-center gap-1">
+                <input id="inpRankine" type="text" value="527.67"
+                  class="w-full px-2 py-1.5 font-mono text-sm font-extrabold bg-slate-950 border border-slate-700 rounded-lg text-white focus:border-sky-400 focus:outline-none" />
+                <span class="font-mono text-xs text-slate-400 font-bold">°R</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-teal-400/40 rounded-xl p-2.5 space-y-1">
+              <label for="inpEv" class="block text-[11px] font-bold text-teal-300">Energie k<sub>B</sub>T</label>
+              <div class="flex items-center gap-1">
+                <input id="inpEv" type="text" value="0.02526"
+                  class="w-full px-2 py-1.5 font-mono text-sm font-extrabold bg-slate-950 border border-slate-700 rounded-lg text-white focus:border-teal-400 focus:outline-none" />
+                <span class="font-mono text-xs text-teal-300 font-bold">eV</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Převodní vztahy KaTeX + energie k_B T v joulech -->
+          <div id="katexConversionRow" class="bg-slate-950/85 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+            <div>
+              $T[\text{K}] = t[^\circ\text{C}] + 273{,}15 \quad\bullet\quad t[^\circ\text{F}] = \tfrac{9}{5}t[^\circ\text{C}] + 32 \quad\bullet\quad E_T = k_B T$
+            </div>
+            <div class="font-mono text-[11px] text-teal-300">
+              k<sub>B</sub>T = <strong id="thermalEnergyJoule">4,047 × 10⁻²¹ J</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. FÁZOVÝ STAV LÁTEK & TEPELNÉ VYZAŘOVÁNÍ (PLANCKŮV A WIENŮV ZÁKON) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+          <!-- Levá část (5 sloupců): Skupenství vybraných látek při teplotě T -->
+          <section class="lg:col-span-5 bg-[#0b1325] border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <h2 class="font-display text-sm font-extrabold text-white">🧪 Skupenství látek (101,3 kPa)</h2>
+              <span class="text-[10px] font-mono text-slate-400">Fázový stav</span>
+            </div>
+
+            <div id="substancePhasesList" class="space-y-2 text-xs"></div>
+          </section>
+
+          <!-- Pravá část (7 sloupců): Záření absolutně černého tělesa a barva žhavení -->
+          <section class="lg:col-span-7 bg-[#0b1325] border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+              <h2 class="font-display text-sm font-extrabold text-white">🔥 Tepelné záření &amp; Wienův zákon</h2>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-slate-400">Barva záření:</span>
+                <span id="blackbodyColorSwatch" class="w-6 h-4 rounded border border-slate-600 inline-block shadow-inner" style="background-color: #1e293b;"></span>
+              </div>
+            </div>
+
+            <!-- Plátno Planckovy spektrální křivky -->
+            <div class="w-full h-[145px] rounded-xl bg-[#04070f] border border-slate-800 overflow-hidden">
+              <canvas id="planckCanvas" class="w-full h-full block"></canvas>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+                <div class="text-[10px] font-sans text-slate-400">Maximum vyzařování (λ<sub>max</sub> = b/T)</div>
+                <div id="wienLambdaReadout" class="font-extrabold text-amber-300 mt-0.5">9,89 µm (IR)</div>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+                <div class="text-[10px] font-sans text-slate-400">Intenzita vyzařování (M<sub>e</sub> = σT⁴)</div>
+                <div id="stefanFluxReadout" class="font-extrabold text-orange-300 mt-0.5">418,7 W/m²</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 3. INTERAKTIVNÍ KALKULÁTOR A MIKROMETR TEPELNÉ ROZTAŽNOSTI -->
+        <section class="bg-[#0b1325] border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="font-display text-base font-extrabold text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>
+                <span>Tepelná roztažnost pevných látek a kapalin</span>
+              </h2>
+              <p class="text-xs text-slate-400">Výpočet prodloužení $\Delta l = l_0 \alpha \Delta t$ a objemové roztažnosti $\Delta V = V_0 \beta \Delta t$</p>
+            </div>
+            <button id="btnSyncExpansionTemp" type="button"
+              class="px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-xs font-bold text-amber-200 transition-all">
+              ↓ Převzít T z teploměru
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <div class="sm:col-span-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-1">
+              <label for="selectExpMaterial" class="block text-[11px] font-bold text-teal-300">Materiál / látka</label>
+              <select id="selectExpMaterial" class="w-full px-2 py-1.5 text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-white">
+                <option value="quartz">Křemenné sklo (α = 0,55 · 10⁻⁶ K⁻¹)</option>
+                <option value="invar">Invar — slitina Fe-Ni (α = 1,2 · 10⁻⁶ K⁻¹)</option>
+                <option value="steel" selected>Konstrukční ocel (α = 12,0 · 10⁻⁶ K⁻¹)</option>
+                <option value="copper">Měď Cu (α = 17,0 · 10⁻⁶ K⁻¹)</option>
+                <option value="aluminum">Hliník Al (α = 23,0 · 10⁻⁶ K⁻¹)</option>
+                <option value="ice">Led H₂O(s) (α = 51,0 · 10⁻⁶ K⁻¹)</option>
+                <option value="water_vol">Voda — objemová (β = 2,07 · 10⁻⁴ K⁻¹)</option>
+                <option value="mercury_vol">Rtuť — objemová (β = 1,82 · 10⁻⁴ K⁻¹)</option>
+              </select>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-1">
+              <label for="inpExpL0" id="lblExpL0" class="block text-[11px] font-bold text-slate-300">Výchozí délka l₀ [m]</label>
+              <input id="inpExpL0" type="number" step="0.5" min="0.01" value="25"
+                class="w-full px-2 py-1.5 font-mono text-xs font-extrabold bg-slate-950 border border-slate-700 rounded-lg text-white" />
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-1">
+              <label class="block text-[11px] font-bold text-amber-300">Teploty t₀ → t [°C]</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inpExpT0" type="number" step="5" value="0"
+                  class="w-1/2 px-1.5 py-1.5 text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-sky-300 text-center" />
+                <span class="text-slate-500">→</span>
+                <input id="inpExpT1" type="number" step="5" value="40"
+                  class="w-1/2 px-1.5 py-1.5 text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-amber-300 text-center" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Vizuální mikrometrická lišta dilatační spáry (Canvas) -->
+          <div class="w-full h-[78px] rounded-xl bg-[#04070f] border border-slate-800 overflow-hidden">
+            <canvas id="expansionCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Výsledky tepelné roztažnosti -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[10px] font-sans text-slate-400">Teplotní rozdíl &Delta;t</div>
+              <div id="expDeltaT" class="font-extrabold text-white mt-0.5">+40,0 K</div>
+            </div>
+            <div class="bg-slate-900/90 border border-teal-400/35 rounded-xl p-2.5">
+              <div id="lblExpDeltaResult" class="text-[10px] font-sans text-teal-300 font-bold">Prodloužení &Delta;l</div>
+              <div id="expDeltaVal" class="font-extrabold text-teal-200 mt-0.5">+12,00 mm</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+              <div id="lblExpFinalResult" class="text-[10px] font-sans text-slate-400">Výsledná délka l</div>
+              <div id="expFinalVal" class="font-extrabold text-amber-200 mt-0.5">25,0120 m</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[10px] font-sans text-slate-400">Relativní změna</div>
+              <div id="expRelPct" class="font-extrabold text-sky-300 mt-0.5">+0,0480 %</div>
+            </div>
+          </div>
+
+          <div id="expMeltWarning" class="hidden rounded-xl bg-rose-500/15 border border-rose-400/40 px-3 py-2 text-xs text-rose-200 font-semibold">
+            ⚠️ Upozornění: Zvolená cílová teplota překračuje teplotu fázové přeměny (tání nebo varu) vybrané látky!
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-[#070d1c] border-t border-slate-800/80 py-3 px-4 text-center text-xs text-slate-400 mt-auto">
+    Teplotní kompas a fázový teploměr • Interaktivní fyzikální laboratorní utilita
+  </footer>
+
+  <!-- JAVASCRIPT ENGINE (TEPLOTNÍ KONVERZE, LOG/LIN TEPLOMĚR, FÁZOVÉ STAVY, PLANCKOVO ZÁŘENÍ A ROZTAŽNOST) -->
+  <script>
+    (function () {
+      "use strict";
+
+      const K_BOLTZMANN = 1.380649e-23;     // Boltzmannova konstanta [J/K]
+      const E_CHARGE = 1.602176634e-19;     // Elementární náboj [C]
+      const WIEN_B = 2.897771955e-3;        // Wienova konstanta [m·K]
+      const STEFAN_SIGMA = 5.670374419e-8;  // Stefanova-Boltzmannova konstanta [W·m^-2·K^-4]
+      const M_N2_KG = 4.65173e-26;          // Hmotnost molekuly dusíku N2 [kg]
+
+      // Fyzikální milníky zobrazené na teploměru
+      const MILESTONES = [
+        { k: 0.001, label: "1 mK — Laserové chlazení atomů", regime: "Bose-Einsteinův kondenzát", desc: "Blízko absolutní nuly ztrácejí atomy tepelný pohyb a splývají v jediný kvantový vlnový stav." },
+        { k: 2.725, label: "2,725 K — Reliktní záření vesmíru", regime: "Kosmické mikrovlnné pozadí", desc: "Teplota chladného vesmírného prostoru vyplněného reliktním zářením z doby 380 000 let po Velkém třesku." },
+        { k: 4.22, label: "4,22 K — Var kapalného helia", regime: "Kryogenika & Supravodivost", desc: "Helium kapalní při −268,93 °C. Používá se k chlazení supravodivých magnetů v LHC i nemocničních MRI." },
+        { k: 77.36, label: "77,36 K — Var kapalného dusíku", regime: "Kryogenní kapalina (−195,8 °C)", desc: "Běžné laboratorní chladivo; v kapalnému dusíku fungují vysokoteplotní supravodiče." },
+        { k: 194.65, label: "194,65 K — Sublimace suchého ledu", regime: "Pevný CO₂ (−78,5 °C)", desc: "Oxid uhličitý za normálního tlaku netaje, ale přechází přímo z pevného skupenství v plyn." },
+        { k: 273.16, label: "273,16 K — Trojný bod vody", regime: "Rovnováha 3 skupenství (0,01 °C)", desc: "Jedinečná teplota a tlak (611,657 Pa), při nichž koexistuje led, kapalná voda i vodní pára." },
+        { k: 293.15, label: "293,15 K — Pokojová teplota (20 °C)", regime: "Standardní laboratorní podmínky", desc: "Běžná teplota v laboratoři; molekuly vzduchu se pohybují střední rychlostí kolem 511 m/s." },
+        { k: 310.15, label: "310,15 K — Lidské tělo (37,0 °C)", regime: "Termoregulace organismu", desc: "Optimální teplota pro enzymatické reakce v lidském těle." },
+        { k: 373.15, label: "373,15 K — Bod varu vody (100 °C)", regime: "Skupenská přeměna (101,325 kPa)", desc: "Tlak nasycených par vody dosahuje atmosférického tlaku a voda vře v celém objemu." },
+        { k: 600.6, label: "600,6 K — Tání olova (327,5 °C)", regime: "Tekutý kov", desc: "Krystalová mřížka olova se rozpadá; pájky a olovo přecházejí do kapalného skupenství." },
+        { k: 1811, label: "1 811 K — Tání železa (1 538 °C)", regime: "Hutnictví a ocelářství", desc: "Teplota tání čistého železa; rozžhavený kov svítí jasně žlutobílým světlem." },
+        { k: 2800, label: "2 800 K — Vlákno žárovky", regime: "Tepelné záření (wolfram)", desc: "Wolframové vlákno klasické žárovky vydává teplé bílé světlo, většina energie však stále odchází v IR." },
+        { k: 5778, label: "5 778 K — Povrch Slunce (fotosféra)", regime: "Částečně ionizovaný plyn", desc: "Efektivní povrchová teplota Slunce; maximum vyzařování leží v viditelné oblasti (501 nm)." },
+        { k: 12100, label: "12 100 K — Modrý veleobr Rigel", regime: "Horká hvězdná atmosféra", desc: "Povrch horké hvězdy spektrální třídy B8 svítící intenzivně v modré a ultrafialové oblasti." },
+        { k: 1.5e6, label: "1,5 · 10⁶ K — Sluneční koróna", regime: "Plně ionizované plazma", desc: "Vnější atmosféra Slunce zahřátá magnetickými poli na více než milion kelvinů; vyzařuje měkké RTG záření." },
+        { k: 1.57e7, label: "1,57 · 10⁷ K — Nitro Slunce", regime: "Termojaderná fúze (p–p cyklus)", desc: "V jádře Slunce probíhá slučování jader vodíku na helium za obrovského tlaku a teploty." },
+        { k: 1.5e8, label: "1,5 · 10⁸ K — Termojaderný reaktor ITER", regime: "Pozemská fúze D–T", desc: "Desetkrát vyšší teplota než v jádře Slunce potřebná k překonání odpudivých sil jader deuteria a tritia." }
+      ];
+
+      // Látky pro panel skupenství při normálním tlaku (101,325 kPa)
+      const SUBSTANCES = [
+        { name: "Dusík (N₂)", meltK: 63.15, boilK: 77.36, plasmaK: 9000 },
+        { name: "Voda (H₂O)", meltK: 273.15, boilK: 373.15, plasmaK: 4500 },
+        { name: "Rtuť (Hg)", meltK: 234.32, boilK: 629.88, plasmaK: 8000 },
+        { name: "Železo (Fe)", meltK: 1811.0, boilK: 3134.0, plasmaK: 10000 },
+        { name: "Wolfram (W)", meltK: 3695.0, boilK: 5828.0, plasmaK: 12000 }
+      ];
+
+      // Materiály pro tepelnou roztažnost
+      const EXPANSION_MATERIALS = {
+        quartz: { name: "Křemenné sklo", coeff: 0.55e-6, isVolume: false, maxLimitC: 1650 },
+        invar: { name: "Invar (Fe-Ni)", coeff: 1.2e-6, isVolume: false, maxLimitC: 1425 },
+        steel: { name: "Konstrukční ocel", coeff: 12.0e-6, isVolume: false, maxLimitC: 1450 },
+        copper: { name: "Měď (Cu)", coeff: 17.0e-6, isVolume: false, maxLimitC: 1085 },
+        aluminum: { name: "Hliník (Al)", coeff: 23.0e-6, isVolume: false, maxLimitC: 660 },
+        ice: { name: "Led H₂O(s)", coeff: 51.0e-6, isVolume: false, maxLimitC: 0 },
+        water_vol: { name: "Voda (objemová)", coeff: 2.07e-4, isVolume: true, maxLimitC: 100 },
+        mercury_vol: { name: "Rtuť (objemová)", coeff: 1.82e-4, isVolume: true, maxLimitC: 356.7 }
+      };
+
+      // Stav aplikace
+      const state = {
+        tempK: 293.15,        // Aktuální teplota v kelvinech [0 .. 2e8]
+        scaleMode: "log",     // "log" (10^-3 .. 10^8.25 K) nebo "lin" (0 .. 6500 K)
+        draggingThermo: false,
+        pulsePhase: 0
+      };
+
+      function fmtNum(val, digits = 2) {
+        if (!isFinite(val)) return "—";
+        if (val === 0) return "0";
+        const absV = Math.abs(val);
+        if (absV >= 0.001 && absV < 1e6) {
+          return val.toLocaleString("cs-CZ", {
+            minimumFractionDigits: digits,
+            maximumFractionDigits: digits
+          });
+        }
+        const exp = Math.floor(Math.log10(absV));
+        const mant = val / Math.pow(10, exp);
+        return `${mant.toFixed(2).replace(".", ",")} × 10^${exp}`;
+      }
+
+      // Přibližná RGB barva záření absolutně černého tělesa pro teplotu T [K]
+      function blackbodyToRgb(tempK) {
+        if (tempK < 750) return { r: 22, g: 32, b: 52, css: "#162034", label: "Neviditelné (IR)" };
+        const t = Math.max(800, Math.min(40000, tempK)) / 100;
+        let r, g, b;
+        if (t <= 66) {
+          r = 255;
+          g = 99.4708025861 * Math.log(t) - 161.1195681661;
+          b = t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+        } else {
+          r = 329.698727446 * Math.pow(t - 60, -0.1332047592);
+          g = 288.1221695283 * Math.pow(t - 60, -0.0755148492);
+          b = 255;
+        }
+        r = Math.max(0, Math.min(255, Math.round(r)));
+        g = Math.max(0, Math.min(255, Math.round(g)));
+        b = Math.max(0, Math.min(255, Math.round(b)));
+
+        let label = "Tmavě červená";
+        if (tempK >= 10000) label = "Modrobílá";
+        else if (tempK >= 6500) label = "Studená bílá";
+        else if (tempK >= 5000) label = "Denní bílá (Slunce)";
+        else if (tempK >= 3200) label = "Teplá žlutobílá";
+        else if (tempK >= 1800) label = "Oranžovožlutá";
+        else if (tempK >= 1100) label = "Jasně červená";
+
+        return { r, g, b, css: `rgb(${r}, ${g}, ${b})`, label };
+      }
+
+      /* =======================================================================
+         1. VERTIKÁLNÍ LABORATORNÍ TEPLOMĚR (CANVAS + INTERAKCE)
+         ======================================================================= */
+      const thermoCanvas = document.getElementById("thermoCanvas");
+      const tctx = thermoCanvas.getContext("2d");
+      const thermoStage = document.getElementById("thermoStage");
+
+      let tubeGeom = { topY: 36, botY: 470, tubeX: 88, tubeW: 26, bulbR: 24 };
+      let renderedMilestoneHits = [];
+
+      function resizeAllCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const r1 = thermoStage.getBoundingClientRect();
+        thermoCanvas.width = Math.max(1, Math.round(r1.width * dpr));
+        thermoCanvas.height = Math.max(1, Math.round(r1.height * dpr));
+        tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const pCanvas = document.getElementById("planckCanvas");
+        const r2 = pCanvas.parentElement.getBoundingClientRect();
+        pCanvas.width = Math.max(1, Math.round(r2.width * dpr));
+        pCanvas.height = Math.max(1, Math.round(r2.height * dpr));
+        pCanvas.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const eCanvas = document.getElementById("expansionCanvas");
+        const r3 = eCanvas.parentElement.getBoundingClientRect();
+        eCanvas.width = Math.max(1, Math.round(r3.width * dpr));
+        eCanvas.height = Math.max(1, Math.round(r3.height * dpr));
+        eCanvas.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", () => {
+        resizeAllCanvases();
+        renderAllCanvases();
+      });
+
+      function tempToFraction(k) {
+        if (state.scaleMode === "log") {
+          const clamped = Math.max(1e-3, Math.min(1.8e8, k));
+          const minExp = -3;
+          const maxExp = 8.255;
+          return (Math.log10(clamped) - minExp) / (maxExp - minExp);
+        } else {
+          const clamped = Math.max(0, Math.min(6500, k));
+          return clamped / 6500;
+        }
+      }
+
+      function fractionToTemp(frac) {
+        const f = Math.max(0, Math.min(1, frac));
+        if (state.scaleMode === "log") {
+          const minExp = -3;
+          const maxExp = 8.255;
+          const val = Math.pow(10, minExp + f * (maxExp - minExp));
+          return val <= 0.0011 ? 0 : val;
+        } else {
+          return f * 6500;
+        }
+      }
+
+      function renderThermometerCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = thermoCanvas.width / dpr;
+        const h = thermoCanvas.height / dpr;
+
+        tctx.clearRect(0, 0, w, h);
+
+        const topY = 34;
+        const botY = h - 62;
+        const tubeX = 76;
+        const tubeW = 24;
+        const bulbR = 23;
+        tubeGeom = { topY, botY, tubeX, tubeW, bulbR };
+
+        // Jemná laboratorní mřížka na pozadí
+        tctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+        tctx.lineWidth = 1;
+        for (let gy = topY; gy <= botY; gy += 28) {
+          tctx.beginPath();
+          tctx.moveTo(14, gy);
+          tctx.lineTo(w - 14, gy);
+          tctx.stroke();
+        }
+
+        // Barevný gradient rtuťového / plazmového sloupce podle teploty
+        const frac = tempToFraction(state.tempK);
+        const fillTopY = botY - frac * (botY - topY);
+
+        let colMain = "#38bdf8";
+        let colGlow = "rgba(56, 189, 248, 0.45)";
+        if (state.tempK >= 1e5) {
+          colMain = "#f43f5e";
+          colGlow = "rgba(244, 63, 94, 0.55)";
+        } else if (state.tempK >= 1500) {
+          colMain = "#f97316";
+          colGlow = "rgba(249, 115, 22, 0.5)";
+        } else if (state.tempK >= 373) {
+          colMain = "#fbbf24";
+          colGlow = "rgba(251, 191, 36, 0.45)";
+        } else if (state.tempK >= 273) {
+          colMain = "#2dd4bf";
+          colGlow = "rgba(45, 212, 191, 0.45)";
+        }
+
+        // Skleněná kapilára teploměru
+        tctx.save();
+        tctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        tctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        tctx.lineWidth = 2;
+        tctx.beginPath();
+        tctx.roundRect(tubeX - tubeW / 2, topY - 8, tubeW, botY - topY + 14, 12);
+        tctx.fill();
+        tctx.stroke();
+
+        // Aktivní sloupec uvnitř kapiláry
+        if (frac > 0.002) {
+          tctx.fillStyle = colMain;
+          tctx.shadowColor = colGlow;
+          tctx.shadowBlur = 14;
+          tctx.beginPath();
+          tctx.roundRect(tubeX - tubeW * 0.32, fillTopY, tubeW * 0.64, botY - fillTopY + 8, 6);
+          tctx.fill();
+          tctx.shadowBlur = 0;
+        }
+
+        // Spodní baňka teploměru
+        tctx.beginPath();
+        tctx.arc(tubeX, botY + 18, bulbR, 0, Math.PI * 2);
+        tctx.fillStyle = colMain;
+        tctx.shadowColor = colGlow;
+        tctx.shadowBlur = 16;
+        tctx.fill();
+        tctx.shadowBlur = 0;
+        tctx.strokeStyle = "#e2e8f0";
+        tctx.lineWidth = 1.8;
+        tctx.stroke();
+
+        // Rysky stupnice vlevo od kapiláry
+        tctx.font = "600 9.5px JetBrains Mono, monospace";
+        tctx.textAlign = "right";
+        tctx.textBaseline = "middle";
+
+        if (state.scaleMode === "log") {
+          for (let exp = -3; exp <= 8; exp += 1) {
+            const fTick = (exp - (-3)) / (8.255 - (-3));
+            const yTick = botY - fTick * (botY - topY);
+            tctx.strokeStyle = "rgba(148, 163, 184, 0.5)";
+            tctx.lineWidth = 1.2;
+            tctx.beginPath();
+            tctx.moveTo(tubeX - tubeW / 2 - 8, yTick);
+            tctx.lineTo(tubeX - tubeW / 2 - 2, yTick);
+            tctx.stroke();
+
+            tctx.fillStyle = "#94a3b8";
+            tctx.fillText(`10^${exp} K`, tubeX - tubeW / 2 - 11, yTick);
+          }
+        } else {
+          for (let kVal = 0; kVal <= 6500; kVal += 500) {
+            const fTick = kVal / 6500;
+            const yTick = botY - fTick * (botY - topY);
+            const isMajor = kVal % 1000 === 0;
+            tctx.strokeStyle = isMajor ? "rgba(226, 232, 240, 0.6)" : "rgba(148, 163, 184, 0.35)";
+            tctx.lineWidth = isMajor ? 1.4 : 1;
+            tctx.beginPath();
+            tctx.moveTo(tubeX - tubeW / 2 - (isMajor ? 9 : 5), yTick);
+            tctx.lineTo(tubeX - tubeW / 2 - 2, yTick);
+            tctx.stroke();
+
+            if (isMajor) {
+              tctx.fillStyle = "#cbd5e1";
+              tctx.fillText(`${kVal} K`, tubeX - tubeW / 2 - 12, yTick);
+            }
+          }
+        }
+
+        // Vykreslení klikatelných milníků vpravo od kapiláry (s ochranou proti překryvu textů)
+        renderedMilestoneHits = [];
+        const rightStartX = tubeX + tubeW / 2 + 12;
+        let lastUsedY = Infinity;
+
+        const visibleMilestones = MILESTONES.filter((m) =>
+          state.scaleMode === "log" ? true : m.k <= 6500
+        );
+
+        visibleMilestones.forEach((m) => {
+          const mf = tempToFraction(m.k);
+          const my = botY - mf * (botY - topY);
+          const isSelected = Math.abs(Math.log10(Math.max(1e-4, m.k)) - Math.log10(Math.max(1e-4, state.tempK))) < 0.08;
+
+          // Vodorovná ryska milníku
+          tctx.strokeStyle = isSelected ? "#fde047" : "rgba(56, 189, 248, 0.45)";
+          tctx.lineWidth = isSelected ? 2 : 1;
+          tctx.beginPath();
+          tctx.moveTo(tubeX + tubeW / 2 + 2, my);
+          tctx.lineTo(rightStartX + 10, my);
+          tctx.stroke();
+
+          if (Math.abs(lastUsedY - my) >= 18 || isSelected) {
+            lastUsedY = my;
+            tctx.font = isSelected ? "700 10.5px Inter, sans-serif" : "500 10px Inter, sans-serif";
+            tctx.fillStyle = isSelected ? "#fde047" : "#cbd5e1";
+            tctx.textAlign = "left";
+            tctx.fillText(m.label, rightStartX + 14, my);
+
+            renderedMilestoneHits.push({
+              milestone: m,
+              x1: rightStartX,
+              x2: w - 10,
+              y: my
+            });
+          }
+        });
+
+        // Vodorovný měřicí jezdec aktuální hladiny
+        tctx.strokeStyle = "#ffffff";
+        tctx.lineWidth = 2;
+        tctx.beginPath();
+        tctx.moveTo(tubeX - tubeW / 2 - 6, fillTopY);
+        tctx.lineTo(tubeX + tubeW / 2 + 12, fillTopY);
+        tctx.stroke();
+
+        tctx.restore();
+      }
+
+      // Ovládání teploměru myší a dotykem
+      function updateTempFromPointerY(clientY) {
+        const rect = thermoCanvas.getBoundingClientRect();
+        const py = clientY - rect.top;
+        const frac = (tubeGeom.botY - py) / Math.max(1, tubeGeom.botY - tubeGeom.topY);
+        setTemperatureKelvin(fractionToTemp(frac));
+      }
+
+      thermoCanvas.addEventListener("mousedown", (e) => {
+        const rect = thermoCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+
+        // Kontrola kliknutí na popisek milníku vpravo
+        for (const hit of renderedMilestoneHits) {
+          if (px >= hit.x1 && px <= hit.x2 && Math.abs(py - hit.y) <= 9) {
+            setTemperatureKelvin(hit.milestone.k);
+            return;
+          }
+        }
+        state.draggingThermo = true;
+        updateTempFromPointerY(e.clientY);
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (state.draggingThermo) updateTempFromPointerY(e.clientY);
+      });
+
+      window.addEventListener("mouseup", () => {
+        state.draggingThermo = false;
+      });
+
+      thermoCanvas.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) {
+          state.draggingThermo = true;
+          updateTempFromPointerY(e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      thermoCanvas.addEventListener("touchmove", (e) => {
+        if (state.draggingThermo && e.touches.length === 1) {
+          updateTempFromPointerY(e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      thermoCanvas.addEventListener("touchend", () => {
+        state.draggingThermo = false;
+      });
+
+      /* =======================================================================
+         2. PLANCKOVA KŘIVKA VYZAŘOVÁNÍ & MIKROMETR TEPELNÉ ROZTAŽNOSTI
+         ======================================================================= */
+      function renderPlanckSpectrumCanvas() {
+        const pCanvas = document.getElementById("planckCanvas");
+        const ctx = pCanvas.getContext("2d");
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = pCanvas.width / dpr;
+        const h = pCanvas.height / dpr;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 34;
+        const padR = 14;
+        const padT = 16;
+        const padB = 22;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        // Logaritmická osa vlnových délek od 10 nm (UV/RTG) do 100 000 nm = 100 µm (daleké IR)
+        const minLogNm = 1; // 10 nm
+        const maxLogNm = 5; // 100 000 nm
+        const nmToX = (nm) => padL + ((Math.log10(nm) - minLogNm) / (maxLogNm - minLogNm)) * plotW;
+
+        // Barevný pruh viditelného světla (380–750 nm)
+        const visX1 = nmToX(380);
+        const visX2 = nmToX(750);
+        const visGrad = ctx.createLinearGradient(visX1, 0, visX2, 0);
+        visGrad.addColorStop(0, "rgba(139, 92, 246, 0.35)");
+        visGrad.addColorStop(0.3, "rgba(59, 130, 246, 0.35)");
+        visGrad.addColorStop(0.55, "rgba(16, 185, 129, 0.35)");
+        visGrad.addColorStop(0.8, "rgba(250, 204, 21, 0.35)");
+        visGrad.addColorStop(1, "rgba(239, 68, 68, 0.35)");
+        ctx.fillStyle = visGrad;
+        ctx.fillRect(visX1, padT, Math.max(4, visX2 - visX1), plotH);
+
+        // Osy a popisky vlnových délek
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT + plotH);
+        ctx.lineTo(padL + plotW, padT + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 9px JetBrains Mono, monospace";
+        ctx.textAlign = "center";
+        [
+          { nm: 10, lbl: "10 nm" },
+          { nm: 100, lbl: "100 nm" },
+          { nm: 1000, lbl: "1 µm" },
+          { nm: 10000, lbl: "10 µm" },
+          { nm: 100000, lbl: "100 µm" }
+        ].forEach((tk) => {
+          const tx = nmToX(tk.nm);
+          ctx.fillText(tk.lbl, tx, h - 6);
+        });
+
+        // Výpočet normované Planckovy křivky pro aktuální teplotu T
+        const T = Math.max(10, state.tempK);
+        const lamMaxNm = (WIEN_B / T) * 1e9;
+        const c2NmK = 1.438776877e7;
+
+        const planckRel = (nm) => {
+          const x = c2NmK / (nm * T);
+          if (x > 250) return 0;
+          return 1 / (Math.pow(nm, 5) * (Math.exp(x) - 1));
+        };
+
+        const peakVal = planckRel(lamMaxNm) || 1;
+        const bbColor = blackbodyToRgb(T);
+
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= 140; i++) {
+          const logNm = minLogNm + (i / 140) * (maxLogNm - minLogNm);
+          const nm = Math.pow(10, logNm);
+          const normY = Math.min(1, planckRel(nm) / peakVal);
+          const px = padL + (i / 140) * plotW;
+          const py = padT + plotH - normY * (plotH - 6);
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = T >= 800 ? bbColor.css : "#38bdf8";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Svislá čára maxima Wienova zákona
+        if (lamMaxNm >= 10 && lamMaxNm <= 100000) {
+          const mx = nmToX(lamMaxNm);
+          ctx.strokeStyle = "#fde047";
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(mx, padT);
+          ctx.lineTo(mx, padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      function renderExpansionCanvas(mat, l0, deltaT, deltaVal, isMelted) {
+        const eCanvas = document.getElementById("expansionCanvas");
+        const ctx = eCanvas.getContext("2d");
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = eCanvas.width / dpr;
+        const h = eCanvas.height / dpr;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const padX = 24;
+        const baseW = w * 0.62;
+        const barH = 26;
+        const barY = h * 0.5 - barH / 2 + 4;
+
+        // Vizuální zvětšení změny délky (aby i milimetrové prodloužení bylo krásně viditelné)
+        const relChange = deltaVal / Math.max(1e-9, l0);
+        const visualDeltaPx = Math.max(-36, Math.min(72, relChange * baseW * 120));
+
+        // Pevná opěra vlevo
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(padX - 6, barY - 8, 6, barH + 16);
+
+        // Původní délka tyče / objemu l0
+        const barGrad = ctx.createLinearGradient(padX, 0, padX + baseW, 0);
+        barGrad.addColorStop(0, "#0284c7");
+        barGrad.addColorStop(1, "#38bdf8");
+        ctx.fillStyle = isMelted ? "rgba(244, 63, 94, 0.45)" : barGrad;
+        ctx.beginPath();
+        ctx.roundRect(padX, barY, baseW, barH, [0, 4, 4, 0]);
+        ctx.fill();
+
+        // Přírůstek prodloužení Delta l (nebo zkrácení při ochlazení)
+        if (visualDeltaPx >= 0) {
+          ctx.fillStyle = "#2dd4bf";
+          ctx.fillRect(padX + baseW, barY, visualDeltaPx, barH);
+          ctx.strokeStyle = "#fde047";
+          ctx.setLineDash([3, 2]);
+          ctx.beginPath();
+          ctx.moveTo(padX + baseW, barY - 6);
+          ctx.lineTo(padX + baseW, barY + barH + 6);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+          ctx.strokeStyle = "#38bdf8";
+          ctx.setLineDash([3, 2]);
+          ctx.strokeRect(padX + baseW + visualDeltaPx, barY, -visualDeltaPx, barH);
+          ctx.setLineDash([]);
+        }
+
+        // Popisky na liště
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 10.5px JetBrains Mono, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(`Výchozí: ${fmtNum(l0, 2)} ${mat.isVolume ? "l" : "m"}`, padX + 10, barY + barH / 2 + 3.5);
+
+        ctx.fillStyle = deltaVal >= 0 ? "#5eead4" : "#7dd3fc";
+        ctx.textAlign = "right";
+        const unitDelta = mat.isVolume ? "ml" : "mm";
+        const scaledDelta = deltaVal * 1000;
+        ctx.fillText(
+          `${deltaVal >= 0 ? "+" : ""}${fmtNum(scaledDelta, 2)} ${unitDelta} (zvětšeno 120×)`,
+          w - 16,
+          16
+        );
+      }
+
+      function renderAllCanvases() {
+        renderThermometerCanvas();
+        renderPlanckSpectrumCanvas();
+        updateExpansionCalculator();
+      }
+
+      /* =======================================================================
+         3. HLAVNÍ AKTUALIZAČNÍ SMYČKA A OBOUSMĚRNÉ PŘEPOČTY
+         ======================================================================= */
+      function setTemperatureKelvin(newK, sourceField = null) {
+        const k = Math.max(0, Math.min(2e8, Number(newK) || 0));
+        state.tempK = k;
+
+        const c = k - 273.15;
+        const f = c * 1.8 + 32;
+        const r = k * 1.8;
+        const energyJ = K_BOLTZMANN * k;
+        const energyEv = energyJ / E_CHARGE;
+
+        // Hlavička
+        document.getElementById("hdrKelvin").textContent = `${fmtNum(k, k < 10 ? 3 : 2)} K`;
+        document.getElementById("hdrCelsius").textContent = `${fmtNum(c, 2)} °C`;
+
+        let evHeaderStr = `${fmtNum(energyEv * 1000, 2)} meV`;
+        if (energyEv >= 1000) evHeaderStr = `${fmtNum(energyEv / 1000, 2)} keV`;
+        else if (energyEv >= 0.5) evHeaderStr = `${fmtNum(energyEv, 3)} eV`;
+        document.getElementById("hdrEv").textContent = evHeaderStr;
+
+        // Vstupní políčka (nepřepisujeme pole, do kterého uživatel právě píše)
+        if (sourceField !== "K") document.getElementById("inpKelvin").value = k < 1e5 ? k.toFixed(2) : k.toExponential(3);
+        if (sourceField !== "C") document.getElementById("inpCelsius").value = c < 1e5 ? c.toFixed(2) : c.toExponential(3);
+        if (sourceField !== "F") document.getElementById("inpFahrenheit").value = f < 1e5 ? f.toFixed(2) : f.toExponential(3);
+        if (sourceField !== "R") document.getElementById("inpRankine").value = r < 1e5 ? r.toFixed(2) : r.toExponential(3);
+        if (sourceField !== "EV") document.getElementById("inpEv").value = energyEv >= 0.01 && energyEv < 1000 ? energyEv.toFixed(5) : energyEv.toExponential(3);
+
+        document.getElementById("thermalEnergyJoule").textContent = `${fmtNum(energyJ, 3)} J`;
+
+        // Střední kvadratická rychlost molekul dusíku v_k = sqrt(3 k_B T / m)
+        const vRms = Math.sqrt((3 * K_BOLTZMANN * k) / M_N2_KG);
+        document.getElementById("rmsSpeedN2").textContent = `${fmtNum(vRms, vRms < 10 ? 2 : 0)} m/s`;
+
+        // Posuvník teploměru
+        const slider = document.getElementById("thermoSlider");
+        if (state.scaleMode === "log") {
+          slider.min = "-3";
+          slider.max = "8.255";
+          slider.step = "0.01";
+          slider.value = k <= 0.001 ? -3 : Math.log10(k);
+        } else {
+          slider.min = "0";
+          slider.max = "6500";
+          slider.step = "1";
+          slider.value = Math.min(6500, k);
+        }
+
+        // Nejbližší fyzikální milník a komentář
+        let bestM = MILESTONES[0];
+        let minLogDist = Infinity;
+        for (const m of MILESTONES) {
+          const d = Math.abs(Math.log10(Math.max(1e-4, m.k)) - Math.log10(Math.max(1e-4, k)));
+          if (d < minLogDist) {
+            minLogDist = d;
+            bestM = m;
+          }
+        }
+        document.getElementById("milestoneTitle").textContent = bestM.label;
+        document.getElementById("matterRegimeBadge").textContent = bestM.regime;
+        document.getElementById("milestoneDesc").textContent = bestM.desc;
+
+        // Fázové stavy látek při teplotě T
+        const phaseEl = document.getElementById("substancePhasesList");
+        phaseEl.innerHTML = SUBSTANCES.map((sub) => {
+          let phaseName = "Pevná látka";
+          let badgeClass = "bg-sky-500/20 text-sky-300 border-sky-400/30";
+          let icon = "🧊";
+          if (k >= sub.plasmaK) {
+            phaseName = "Plazma";
+            badgeClass = "bg-rose-500/20 text-rose-300 border-rose-400/30";
+            icon = "⚡";
+          } else if (k >= sub.boilK) {
+            phaseName = "Plyn";
+            badgeClass = "bg-amber-500/20 text-amber-300 border-amber-400/30";
+            icon = "💨";
+          } else if (k >= sub.meltK) {
+            phaseName = "Kapalina";
+            badgeClass = "bg-teal-500/20 text-teal-300 border-teal-400/30";
+            icon = "💧";
+          }
+          return `
+            <div class="flex items-center justify-between bg-slate-900/85 border border-slate-800 rounded-xl px-2.5 py-2">
+              <div>
+                <div class="font-bold text-slate-100">${icon} ${sub.name}</div>
+                <div class="text-[10px] font-mono text-slate-400">tání ${Math.round(sub.meltK)} K • var ${Math.round(sub.boilK)} K</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-md border font-mono text-[11px] font-bold ${badgeClass}">
+                ${phaseName}
+              </span>
+            </div>
+          `;
+        }).join("");
+
+        // Wienův posunovací zákon a Stefanův-Boltzmannův zákon
+        const bb = blackbodyToRgb(k);
+        document.getElementById("blackbodyColorSwatch").style.backgroundColor = bb.css;
+
+        if (k > 0) {
+          const lamM = WIEN_B / k;
+          let band = "IR";
+          if (lamM < 1e-8) band = "RTG";
+          else if (lamM < 3.8e-7) band = "UV";
+          else if (lamM <= 7.5e-7) band = "Viditelné";
+          else if (lamM > 1e-3) band = "Mikrovlny/Rádio";
+
+          let lamStr = `${fmtNum(lamM * 1e9, 1)} nm`;
+          if (lamM >= 1e-3) lamStr = `${fmtNum(lamM * 1000, 2)} mm`;
+          else if (lamM >= 1e-6) lamStr = `${fmtNum(lamM * 1e6, 2)} µm`;
+
+          document.getElementById("wienLambdaReadout").textContent = `${lamStr} (${band})`;
+          document.getElementById("hdrWien").textContent = lamStr;
+        } else {
+          document.getElementById("wienLambdaReadout").textContent = "∞ (bez vyzařování)";
+          document.getElementById("hdrWien").textContent = "∞";
+        }
+
+        const fluxWm2 = STEFAN_SIGMA * Math.pow(k, 4);
+        document.getElementById("stefanFluxReadout").textContent = `${fmtNum(fluxWm2, 2)} W/m²`;
+
+        renderAllCanvases();
+      }
+
+      function updateExpansionCalculator() {
+        const matKey = document.getElementById("selectExpMaterial").value;
+        const mat = EXPANSION_MATERIALS[matKey] || EXPANSION_MATERIALS.steel;
+        const l0 = Math.max(0.001, parseFloat(document.getElementById("inpExpL0").value) || 25);
+        const t0 = parseFloat(document.getElementById("inpExpT0").value) || 0;
+        const t1 = parseFloat(document.getElementById("inpExpT1").value) || 40;
+
+        document.getElementById("lblExpL0").textContent = mat.isVolume ? "Výchozí objem V₀ [l]" : "Výchozí délka l₀ [m]";
+        document.getElementById("lblExpDeltaResult").textContent = mat.isVolume ? "Změna objemu ΔV" : "Prodloužení Δl";
+        document.getElementById("lblExpFinalResult").textContent = mat.isVolume ? "Výsledný objem V" : "Výsledná délka l";
+
+        const deltaT = t1 - t0;
+        const deltaVal = l0 * mat.coeff * deltaT;
+        const finalVal = l0 + deltaVal;
+        const relPct = (deltaVal / l0) * 100;
+
+        document.getElementById("expDeltaT").textContent = `${deltaT >= 0 ? "+" : ""}${fmtNum(deltaT, 1)} K`;
+
+        const smallUnit = mat.isVolume ? "ml" : "mm";
+        const baseUnit = mat.isVolume ? "l" : "m";
+        document.getElementById("expDeltaVal").textContent =
+          `${deltaVal >= 0 ? "+" : ""}${fmtNum(deltaVal * 1000, 2)} ${smallUnit}`;
+        document.getElementById("expFinalVal").textContent = `${fmtNum(finalVal, 4)} ${baseUnit}`;
+        document.getElementById("expRelPct").textContent = `${relPct >= 0 ? "+" : ""}${fmtNum(relPct, 4)} %`;
+
+        const isMelted = t1 > mat.maxLimitC || t0 > mat.maxLimitC;
+        document.getElementById("expMeltWarning").classList.toggle("hidden", !isMelted);
+
+        renderExpansionCanvas(mat, l0, deltaT, deltaVal, isMelted);
+      }
+
+      /* =======================================================================
+         4. PROPOJENÍ VŠECH VSTUPŮ A TLAČÍTEK
+         ======================================================================= */
+      document.getElementById("btnScaleLog").addEventListener("click", () => {
+        state.scaleMode = "log";
+        document.getElementById("btnScaleLog").className = "px-2.5 py-1 rounded-lg font-bold bg-amber-400/20 text-amber-200 border border-amber-400/70 transition-all";
+        document.getElementById("btnScaleLin").className = "px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition-all";
+        setTemperatureKelvin(state.tempK);
+      });
+
+      document.getElementById("btnScaleLin").addEventListener("click", () => {
+        state.scaleMode = "lin";
+        document.getElementById("btnScaleLin").className = "px-2.5 py-1 rounded-lg font-bold bg-sky-500/20 text-sky-200 border border-sky-400/70 transition-all";
+        document.getElementById("btnScaleLog").className = "px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition-all";
+        setTemperatureKelvin(Math.min(6500, state.tempK));
+      });
+
+      document.getElementById("thermoSlider").addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        const k = state.scaleMode === "log" ? (v <= -2.99 ? 0 : Math.pow(10, v)) : v;
+        setTemperatureKelvin(k);
+      });
+
+      document.querySelectorAll(".step-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const step = parseFloat(btn.dataset.step);
+          setTemperatureKelvin(Math.max(0, state.tempK + step));
+        });
+      });
+
+      document.querySelectorAll(".preset-k-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const kVal = parseFloat(btn.dataset.tempK);
+          if (kVal > 6500 && state.scaleMode === "lin") {
+            state.scaleMode = "log";
+            document.getElementById("btnScaleLog").className = "px-2.5 py-1 rounded-lg font-bold bg-amber-400/20 text-amber-200 border border-amber-400/70 transition-all";
+            document.getElementById("btnScaleLin").className = "px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition-all";
+          }
+          setTemperatureKelvin(kVal);
+        });
+      });
+
+      // Obousměrné vstupy stupnic
+      const parseRaw = (str) => parseFloat(String(str).trim().replace(",", "."));
+
+      document.getElementById("inpKelvin").addEventListener("input", (e) => {
+        const v = parseRaw(e.target.value);
+        if (isFinite(v) && v >= 0) setTemperatureKelvin(v, "K");
+      });
+
+      document.getElementById("inpCelsius").addEventListener("input", (e) => {
+        const v = parseRaw(e.target.value);
+        if (isFinite(v) && v >= -273.15) setTemperatureKelvin(v + 273.15, "C");
+      });
+
+      document.getElementById("inpFahrenheit").addEventListener("input", (e) => {
+        const v = parseRaw(e.target.value);
+        if (isFinite(v) && v >= -459.67) setTemperatureKelvin(((v - 32) * 5) / 9 + 273.15, "F");
+      });
+
+      document.getElementById("inpRankine").addEventListener("input", (e) => {
+        const v = parseRaw(e.target.value);
+        if (isFinite(v) && v >= 0) setTemperatureKelvin(v / 1.8, "R");
+      });
+
+      document.getElementById("inpEv").addEventListener("input", (e) => {
+        const v = parseRaw(e.target.value);
+        if (isFinite(v) && v >= 0) setTemperatureKelvin((v * E_CHARGE) / K_BOLTZMANN, "EV");
+      });
+
+      // Tepelná roztažnost vstupy
+      ["selectExpMaterial", "inpExpL0", "inpExpT0", "inpExpT1"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateExpansionCalculator);
+      });
+
+      document.getElementById("btnSyncExpansionTemp").addEventListener("click", () => {
+        const c = state.tempK - 273.15;
+        document.getElementById("inpExpT1").value = c.toFixed(1);
+        updateExpansionCalculator();
+      });
+
+      window.onload = function () {
+        resizeAllCanvases();
+        if (window.renderMathInElement) {
+          renderMathInElement(document.getElementById("katexConversionRow"), {
+            delimiters: [{ left: "$", right: "$", display: false }],
+            throwOnError: false
+          });
+        }
+        setTemperatureKelvin(293.15);
+      };
+    })();
+  </script>
+</body>
+</html>```

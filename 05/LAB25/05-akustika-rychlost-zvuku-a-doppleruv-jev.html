@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Akustika, rychlost zvuku a Dopplerův jev – Průjezd sanitky a sonar</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- KaTeX pro matematickou sazbu vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro plynulé ovládání myší i na dotykové obrazovce */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A 3 BADATELSKÉ MISE -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0 text-sky-600 shadow-2xs">
+            <!-- SVG ikona sirény a akustických vlnoploch -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" class="text-rose-600" stroke="currentColor" />
+              <path stroke-linecap="round" d="M15.54 8.46a5 5 0 010 7.07" class="text-sky-600" stroke="currentColor" />
+              <path stroke-linecap="round" d="M19.07 4.93a10 10 0 010 14.14" class="text-teal-600" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                Mechanické kmitání a vlnění • Experiment #5
+              </span>
+              <span class="text-xs text-slate-500 font-mono">c = 331,8 + 0,6·t • f = f₀·(c ± vₚ)/(c ∓ v_z) • h = c·Δt / 2</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Akustika, rychlost zvuku a Dopplerův jev – Průjezd sanitky a sonar
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Interaktivní středoškolská laboratoř akustiky, vlnoploch, Machova kužele a echo-lokace sonarem
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač režimu simulace -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Režim laboratoře">
+          <button id="btnModeAmbulance" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs">
+            🚑 Průjezd sanitky a Dopplerův jev
+          </button>
+          <button id="btnModeSonar" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            📡 Námořní sonar a rychlost zvuku v prostředích
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 text-xs font-extrabold shrink-0">
+            PŘÍBĚH Z PRAXE
+          </span>
+          <p id="storyBannerText" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Když kolem chodce projíždí sanitka se zapnutou sirénou, výška tónu při přibližování výrazně stoupne a v okamžiku míjení prudce klesne (<strong>Dopplerův jev</strong>). Při ještě vyšších rychlostech (<strong>Ma &gt; 1</strong>) předbíhá zdroj vlastní vlny a vytváří <strong>Machův kužel</strong>. Tentýž princip vlnění využívá i námořní <strong>sonar</strong>, který určuje hloubku mořského dna z doby návratu odraženého zvukového impulzu.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>Rychlost zvuku c: <strong id="headerSoundSpeed" class="text-sky-700">343,8 m/s</strong></div>
+          <div>Machovo číslo Ma: <strong id="headerMach" class="text-teal-700">0,09</strong></div>
+        </div>
+      </div>
+
+      <!-- 3 klikací badatelské mise -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-900">Mise 1: Průjezd sanitky 108 km/h při 20 °C</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">Doppler</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            v<sub>z</sub> = 108 km/h (30 m/s), f₀ = 800 Hz, t = 20 °C (c ≈ 344 m/s). Porovnej vnímanou frekvenci při příjezdu a po projetí kolem chodce!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-rose-700">Mise 2: Nadzvukový let a Machův kužel Ma &gt; 1</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Ma = 1,5</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Zdroj překročí rychlost zvuku (v<sub>z</sub> ≈ 516 m/s = 1 857 km/h, Ma = 1,50). Sleduj vznik rázové vlny a Machova kužele sin(&alpha;) = c / v<sub>z</sub>.
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-teal-800">Mise 3: Měření hloubky mořského dna sonarem</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">Sonar</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Přepne na námořní sonar v mořské vodě (c = 1 500 m/s) a změří hloubku h = (c · &Delta;t) / 2 podle doby návratu odraženého echa.
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- 2 & 3. HLAVNÍ INTERAKTIVNÍ PLÁTNO + TELEMETRIE + OVLÁDACÍ PANEL -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ ČÁST (8 sloupců): CANVAS (SANITKA / SONAR), ZVUKOVÉ TLAČÍTKO, TELEMETRIE A ŽIVÉ GRAFY -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <!-- Horní lišta plátna -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span id="canvasModeBadge" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 font-bold">
+                Režim: Průjezd sanitky a vlnoplochy (Dopplerův jev)
+              </span>
+              <span id="canvasLegendText" class="hidden sm:inline text-slate-500">
+                Před zdrojem: zhuštěné vlny (vyšší f) • Za zdrojem: zředěné vlny (nižší f)
+              </span>
+            </div>
+
+            <div id="livePerceivedPill" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-sky-50 text-sky-800 border border-sky-200">
+              Vnímáno: <strong id="topPerceivedFreq">876,3 Hz</strong>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas (60 FPS, ostré HiDPI vykreslování) -->
+          <div class="canvas-container bg-sky-50">
+            <canvas id="acousticsCanvas" class="block w-full h-[420px] sm:h-[470px] lg:h-[500px]"></canvas>
+          </div>
+
+          <!-- Ovládací lišta přehrávání, resetu a zvukové ukázky (Web Audio API) -->
+          <div class="p-3 sm:px-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnStartPause" type="button"
+                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm shadow transition-all">
+                <span id="btnStartPauseText">⏸ Pauza</span>
+              </button>
+
+              <button id="btnResetRun" type="button"
+                class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs sm:text-sm transition-all">
+                ↺ Reset průjezdu
+              </button>
+
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-200 cursor-pointer select-none">
+                <input id="chkLoop" type="checkbox" checked class="w-4 h-4 rounded accent-sky-500" />
+                <span>Smyčka</span>
+              </label>
+            </div>
+
+            <!-- Zvuková ukázka přes Web Audio API -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnPlayPerceivedTone" type="button"
+                class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm shadow transition-all flex items-center gap-1.5">
+                <span>🔊 Přehrát zvuk sirény / posun tónu</span>
+              </button>
+
+              <button id="btnPlayPassbyDemo" type="button"
+                class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm shadow transition-all flex items-center gap-1.5">
+                <span>🚑 Ukázka průjezdu (f<sub>přibl</sub> → f<sub>vzdal</sub>)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div id="telemetryAmbulance" class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Rychlost zvuku c</div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5"><span id="telC">343,8</span> <span class="text-xs font-normal text-slate-500">m/s</span></div>
+              <div class="text-[10px] text-slate-400">při <span id="telTempSmall">20,0</span> °C</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-teal-700 font-sans font-bold">Machovo číslo Ma</div>
+              <div class="text-xs sm:text-sm font-extrabold text-teal-800 mt-0.5"><span id="telMach">0,09</span></div>
+              <div class="text-[10px] text-slate-400" id="telMachSub">podzvukové (Ma &lt; 1)</div>
+            </div>
+            <div class="p-2.5 text-center bg-sky-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Při přibližování f<sub>přibl</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-900 mt-0.5"><span id="telFApp">876,5</span> <span class="text-xs font-normal text-sky-700">Hz</span></div>
+              <div class="text-[10px] text-sky-700">vyšší výška tónu ↑</div>
+            </div>
+            <div class="p-2.5 text-center bg-rose-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Při vzdalování f<sub>vzdal</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-800 mt-0.5"><span id="telFRec">735,9</span> <span class="text-xs font-normal text-rose-700">Hz</span></div>
+              <div class="text-[10px] text-rose-700">nižší výška tónu ↓</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Vnímaná frekvence f</div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-900 mt-0.5"><span id="telFNow">876,5</span> <span class="text-xs font-normal text-indigo-700">Hz</span></div>
+              <div class="text-[10px] text-slate-400" id="telDirLabel">sanitka se blíží</div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Machův úhel &alpha;</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telMachAngle">—</span></div>
+              <div class="text-[10px] text-amber-700">sin(&alpha;) = c / v<sub>z</sub></div>
+            </div>
+          </div>
+
+          <!-- TELEMETRIE PRO REŽIM SONAR -->
+          <div id="telemetrySonar" class="hidden grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Rychlost zvuku c</div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5"><span id="sonarC">1 500</span> <span class="text-xs font-normal text-slate-500">m/s</span></div>
+              <div class="text-[10px] text-slate-400" id="sonarMedName">mořská voda</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Doba echa &Delta;t</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-900 mt-0.5"><span id="sonarDt">0,200</span> <span class="text-xs font-normal text-sky-700">s</span></div>
+              <div class="text-[10px] text-slate-400">tam i zpět (2h / c)</div>
+            </div>
+            <div class="p-2.5 text-center bg-teal-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-teal-800 font-sans font-bold">Změřená hloubka h</div>
+              <div class="text-xs sm:text-sm font-extrabold text-teal-950 mt-0.5"><span id="sonarH">150,0</span> <span class="text-xs font-normal text-teal-700">m</span></div>
+              <div class="text-[10px] text-teal-700">(c · &Delta;t) / 2</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Vlnová délka &lambda;</div>
+              <div class="text-xs sm:text-sm font-bold text-indigo-900 mt-0.5"><span id="sonarLambda">1,88</span> <span class="text-xs font-normal text-slate-500">m</span></div>
+              <div class="text-[10px] text-slate-400">při f₀ = 800 Hz</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-amber-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Chyba při záměně c</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="sonarErrM">+2,0</span> <span class="text-xs font-normal text-amber-700">m</span></div>
+              <div class="text-[10px] text-amber-700">sladká vs. mořská</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Průběh vnímané frekvence f(t) při průjezdu kolem pozorovatele
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Vysoký tón při příjezdu, strmý skok při míjení (t = 0 s) a nižší tón při vzdalování oproti vlastní frekvenci f₀
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="passby" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all">
+                Průběh f(t) při průjezdu
+              </button>
+              <button type="button" data-chart="vsSpeed" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Závislost f(v_z) a prostředí
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-64 relative">
+            <canvas id="acousticsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PRAVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PRVKY SIMULACE -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+              <span>Ovládání akustické simulace</span>
+            </h2>
+            <span class="text-xs font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+              c = <span id="panelSoundSpeed">343,8</span> m/s
+            </span>
+          </div>
+
+          <!-- OVLÁDÁNÍ PRO REŽIM SANITKA A DOPPLERŮV JEV -->
+          <div id="controlsAmbulance" class="space-y-4">
+            <!-- 1. Rychlost zdroje zvuku v_z (v km/h i m/s) + rychlé předvolby -->
+            <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderVzKmh" class="font-bold text-sky-950">Rychlost zdroje v<sub>z</sub></label>
+                <div class="flex items-center gap-1">
+                  <input id="inputVzKmh" type="number" min="0" max="1800" step="1" value="108"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-sky-300 bg-white rounded-lg text-sky-900" />
+                  <span class="text-xs text-slate-600 w-9">km/h</span>
+                </div>
+              </div>
+              <input id="sliderVzKmh" type="range" min="0" max="1800" step="1" value="108" class="w-full" />
+              <div class="flex justify-between text-[11px] font-mono text-sky-900">
+                <span>Přepočet: <strong><span id="lblVzMs">30,0</span> m/s</strong></span>
+                <span>Ma = <strong><span id="lblMachSmall">0,09</span></strong></span>
+              </div>
+
+              <!-- 5 rychlých voleb rychlosti zdroje -->
+              <div class="grid grid-cols-5 gap-1 pt-1 text-[10px] font-mono">
+                <button type="button" data-vz-kmh="0" class="vz-preset-btn py-1 px-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700 text-center">Klid 0</button>
+                <button type="button" data-vz-kmh="50" class="vz-preset-btn py-1 px-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700 text-center">Město 50</button>
+                <button type="button" data-vz-kmh="108" class="vz-preset-btn py-1 px-1 rounded-lg border-2 border-sky-600 bg-sky-100 font-extrabold text-sky-950 text-center">Sanitka 108</button>
+                <button type="button" data-vz-kmh="mach1" class="vz-preset-btn py-1 px-1 rounded-lg border border-amber-400 bg-amber-50 hover:bg-amber-100 font-bold text-amber-950 text-center">Bariéra Ma 1</button>
+                <button type="button" data-vz-kmh="mach15" class="vz-preset-btn py-1 px-1 rounded-lg border border-rose-400 bg-rose-50 hover:bg-rose-100 font-bold text-rose-950 text-center">Nadzvuk 1,5</button>
+              </div>
+            </div>
+
+            <!-- 2. Rychlost pozorovatele v_p (v m/s) + směr pohybu -->
+            <div class="space-y-1.5 bg-slate-50 border border-[#e2e8f0] rounded-xl p-3">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderVpMs" class="font-semibold text-slate-800">Rychlost pozorovatele v<sub>p</sub></label>
+                <div class="flex items-center gap-1">
+                  <input id="inputVpMs" type="number" min="0" max="60" step="1" value="0"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 bg-white rounded-lg" />
+                  <span class="text-xs text-slate-500 w-9">m/s</span>
+                </div>
+              </div>
+              <input id="sliderVpMs" type="range" min="0" max="60" step="1" value="0" class="w-full" />
+
+              <select id="selectObserverDir"
+                class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg text-slate-700">
+                <option value="stationary" selected>Stojící chodec (vₚ = 0 m/s)</option>
+                <option value="toward">Chodec jde vstříc sanitce (směrem ke zdroji)</option>
+                <option value="away">Chodec utíká od sanitky (směrem od zdroje)</option>
+              </select>
+            </div>
+
+            <!-- 3. Vlastní frekvence sirény f0 (200–1500 Hz) -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderF0" class="font-semibold text-slate-700">Vlastní frekvence sirény f₀</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputF0" type="number" min="200" max="1500" step="10" value="800"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                  <span class="text-xs text-slate-500 w-7">Hz</span>
+                </div>
+              </div>
+              <input id="sliderF0" type="range" min="200" max="1500" step="10" value="800" class="w-full" />
+            </div>
+
+            <!-- 4. Teplota vzduchu t (-30 °C až +40 °C) -> c = 331,8 + 0,6*t -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderTempAir" class="font-semibold text-slate-700">Teplota vzduchu t</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputTempAir" type="number" min="-30" max="40" step="1" value="20"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                  <span class="text-xs text-slate-500 w-7">°C</span>
+                </div>
+              </div>
+              <input id="sliderTempAir" type="range" min="-30" max="40" step="1" value="20" class="w-full" />
+            </div>
+          </div>
+
+          <!-- OVLÁDÁNÍ PRO REŽIM NÁMOŘNÍ SONAR A PROSTŘEDÍ -->
+          <div id="controlsSonar" class="hidden space-y-4">
+            <div class="space-y-1.5">
+              <label for="selectMedium" class="block text-xs sm:text-sm font-semibold text-slate-700">Akustické prostředí</label>
+              <select id="selectMedium"
+                class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl text-slate-800">
+                <option value="seawater" selected>Mořská voda (c = 1 500 m/s)</option>
+                <option value="freshwater">Sladká voda (c = 1 480 m/s)</option>
+                <option value="air">Vzduch při teplotě t (c = 331,8 + 0,6·t)</option>
+                <option value="steel">Ocelová konstrukce (c = 5 900 m/s)</option>
+              </select>
+            </div>
+
+            <div class="space-y-1 bg-teal-50/75 border border-teal-200 rounded-xl p-3">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderDepthH" class="font-bold text-teal-950">Hloubka dna / vzdálenost h</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputDepthH" type="number" min="20" max="500" step="5" value="150"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-teal-300 bg-white rounded-lg text-teal-900" />
+                  <span class="text-xs text-slate-600 w-6">m</span>
+                </div>
+              </div>
+              <input id="sliderDepthH" type="range" min="20" max="500" step="5" value="150" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderTempSonar" class="font-semibold text-slate-700">Teplota prostředí t (pro vzduch)</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputTempSonar" type="number" min="-30" max="40" step="1" value="20"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                  <span class="text-xs text-slate-500 w-7">°C</span>
+                </div>
+              </div>
+              <input id="sliderTempSonar" type="range" min="-30" max="40" step="1" value="20" class="w-full" />
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 5. INTERAKTIVNÍ KALKULAČKA (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- DVOUREŽIMOVÁ KALKULAČKA (7 sloupců) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+        <div class="bg-slate-900 text-white px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-mono font-bold text-sm">
+              ∑
+            </span>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold">Kalkulačka Dopplerova jevu a sonaru</h2>
+              <p class="text-[11px] text-slate-400">Vzorec f = f₀ · (c ± vₚ) / (c ∓ v_z) a výpočet hloubky sonarem h = (c · &Delta;t) / 2</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+            <button id="tabCalcDoppler" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+              Dopplerův jev
+            </button>
+            <button id="tabCalcSonar" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+              Sonar a rychlost zvuku
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-3.5">
+          <!-- KALKULAČKA DOPPLEROVA JEVU -->
+          <div id="panelCalcDoppler" class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Znaménka: v čitateli „+“ k sobě / „−“ od sebe; ve jmenovateli „−“ zdroj k sobě / „+“ zdroj od sebe</span>
+              <button id="btnSyncCalcDoppler" type="button"
+                class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-semibold text-sky-800 shrink-0">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Frekvence f₀ [Hz]</label>
+                <input id="cdF0" type="number" step="1" min="10" value="800"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teplota t [°C]</label>
+                <input id="cdTemp" type="number" step="1" min="-50" max="80" value="20"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-sky-800 mb-1">Rychlost zdroje v<sub>z</sub> [m/s]</label>
+                <input id="cdVz" type="number" step="0.5" min="0" value="30"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Rychlost chodce v<sub>p</sub> [m/s]</label>
+                <input id="cdVp" type="number" step="0.5" min="0" value="0"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <div id="calcDopplerOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1.5 text-xs text-slate-700">
+              <!-- Vyplní JS + KaTeX -->
+            </div>
+
+            <button id="btnApplyDopplerToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+              Přenést hodnoty do simulace →
+            </button>
+          </div>
+
+          <!-- KALKULAČKA RYCHLOSTI ZVUKU A SONARU -->
+          <div id="panelCalcSonar" class="hidden space-y-3">
+            <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Prostředí</label>
+                <select id="csMedium" class="w-full px-2 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                  <option value="seawater" selected>Mořská voda (1 500 m/s)</option>
+                  <option value="freshwater">Sladká voda (1 480 m/s)</option>
+                  <option value="air">Vzduch t [°C]</option>
+                  <option value="steel">Ocel (5 900 m/s)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-teal-800 mb-1">Hloubka h [m]</label>
+                <input id="csH" type="number" step="5" min="1" value="150"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-teal-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teplota t [°C]</label>
+                <input id="csTemp" type="number" step="1" min="-40" max="60" value="20"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <div id="calcSonarOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1.5 text-xs text-slate-700">
+              <!-- Vyplní JS + KaTeX -->
+            </div>
+
+            <button id="btnApplySonarToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+              Přenést do režimu Sonar v simulaci →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERAKTIVNÍ BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Průjezd sanitky kolem chodce</h2>
+          </div>
+          <button id="btnToggleTaskSolution" type="button"
+            class="text-xs font-bold text-sky-700 hover:underline">
+            Zobrazit postup
+          </button>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Sanitka jedoucí rychlostí $108\text{ km/h}$ ($30\text{ m/s}$) houká sirénou o frekvenci $f_0 = 800\text{ Hz}$ při teplotě vzduchu $20\,^\circ\text{C}$ ($c = 344\text{ m/s}$). Vypočítejte frekvenci tónu, kterou uslyší stojící chodec <strong>při příjezdu sanitky</strong>, a frekvenci <strong>po jejím projetí</strong>.
+        </p>
+
+        <div id="taskSolutionBox" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-950 space-y-1">
+          <div>• Příjezd ke stojícímu chodci ($v_p = 0$, zdroj se blíží): $f_{\text{přibl}} = f_0 \cdot \dfrac{c}{c - v_z} = 800 \cdot \dfrac{344}{344 - 30} = 876{,}4\text{ Hz}$</div>
+          <div>• Vzdalování od stojícího chodce ($v_p = 0$, zdroj se vzdaluje): $f_{\text{vzdal}} = f_0 \cdot \dfrac{c}{c + v_z} = 800 \cdot \dfrac{344}{344 + 30} = 735{,}8\text{ Hz}$</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0] text-xs">
+          <div>
+            <label for="ansFApproach" class="block font-bold text-sky-900 mb-1">Při příjezdu f<sub>přibl</sub> [Hz]</label>
+            <input id="ansFApproach" type="number" step="0.1" placeholder="např. 876,4"
+              class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-sky-300 rounded-lg" />
+          </div>
+          <div>
+            <label for="ansFRecede" class="block font-bold text-rose-900 mb-1">Po projetí f<sub>vzdal</sub> [Hz]</label>
+            <input id="ansFRecede" type="number" step="0.1" placeholder="např. 735,8"
+              class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-rose-300 rounded-lg" />
+          </div>
+
+          <button id="btnCheckTask" type="button"
+            class="col-span-2 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs sm:text-sm transition-all">
+            Zkontrolovat výsledek a spustit v simulaci
+          </button>
+        </div>
+
+        <div id="taskFeedback" class="hidden p-3 rounded-xl text-xs font-semibold leading-snug"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Akustika, rychlost zvuku a Dopplerův jev – Průjezd sanitky a sonar
+  </footer>
+
+  <!-- JAVASCRIPT FYZIKÁLNÍ MODEL DOPPLEROVA JEVU A SONARU, 60FPS CANVAS, WEB AUDIO API, GRAFY A KALKULAČKA -->
+  <script>
+    const MEDIUMS = {
+      seawater: { name: 'Mořská voda', c: 1500.0 },
+      freshwater: { name: 'Sladká voda', c: 1480.0 },
+      air: { name: 'Vzduch', c: null },
+      steel: { name: 'Ocel', c: 5900.0 },
+    };
+
+    function fmt(num, digits = 1) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Rychlost zvuku ve vzduchu podle teploty t [°C]: c = 331,8 + 0,6 * t [m/s]
+     */
+    function getAirSpeed(tempC) {
+      return 331.8 + 0.6 * tempC;
+    }
+
+    function getMediumSpeed(medKey, tempC) {
+      if (medKey === 'air') return getAirSpeed(tempC);
+      return MEDIUMS[medKey].c;
+    }
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      labMode: 'ambulance', // 'ambulance' | 'sonar'
+      vzKmh: 108,         // rychlost zdroje v km/h (0..1800)
+      vpSpeedMs: 0,       // velikost rychlosti pozorovatele [m/s] (0..60)
+      vpDir: 'stationary',// 'stationary' | 'toward' | 'away'
+      f0: 800,            // vlastní frekvence sirény [Hz] (200..1500)
+      tempAirC: 20,       // teplota vzduchu / prostředí [°C] (-30..40)
+
+      // Stav průjezdu sanitky po vozovce (xAmbulanceFrac ∈ [0..1], pozorovatel je uprostřed na 0,5)
+      isRunning: true,
+      loopEnabled: true,
+      ambulanceFrac: 0.12,
+      simTimeSec: -3.0,
+      wavefronts: [],
+      waveSpawnTimer: 0,
+
+      // Stav režimu Sonar
+      sonarMedium: 'seawater',
+      sonarDepthM: 150,
+      sonarPulseActive: false,
+      sonarPulseProgress: 0, // 0 = vysláno z lodi, 0.5 = odraz na dně, 1.0 = návrat k lodi
+      sonarMeasuredTimeS: 0,
+      sonarMeasuredDepthM: 0,
+
+      // Grafy
+      chartTab: 'passby', // 'passby' | 'vsSpeed'
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      acousticsCanvas: document.getElementById('acousticsCanvas'),
+      acousticsChart: document.getElementById('acousticsChart'),
+
+      btnModeAmbulance: document.getElementById('btnModeAmbulance'),
+      btnModeSonar: document.getElementById('btnModeSonar'),
+
+      storyBannerText: document.getElementById('storyBannerText'),
+      headerSoundSpeed: document.getElementById('headerSoundSpeed'),
+      headerMach: document.getElementById('headerMach'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      canvasModeBadge: document.getElementById('canvasModeBadge'),
+      canvasLegendText: document.getElementById('canvasLegendText'),
+      livePerceivedPill: document.getElementById('livePerceivedPill'),
+      topPerceivedFreq: document.getElementById('topPerceivedFreq'),
+
+      btnStartPause: document.getElementById('btnStartPause'),
+      btnStartPauseText: document.getElementById('btnStartPauseText'),
+      btnResetRun: document.getElementById('btnResetRun'),
+      chkLoop: document.getElementById('chkLoop'),
+
+      btnPlayPerceivedTone: document.getElementById('btnPlayPerceivedTone'),
+      btnPlayPassbyDemo: document.getElementById('btnPlayPassbyDemo'),
+
+      telemetryAmbulance: document.getElementById('telemetryAmbulance'),
+      telC: document.getElementById('telC'),
+      telTempSmall: document.getElementById('telTempSmall'),
+      telMach: document.getElementById('telMach'),
+      telMachSub: document.getElementById('telMachSub'),
+      telFApp: document.getElementById('telFApp'),
+      telFRec: document.getElementById('telFRec'),
+      telFNow: document.getElementById('telFNow'),
+      telDirLabel: document.getElementById('telDirLabel'),
+      telMachAngle: document.getElementById('telMachAngle'),
+
+      telemetrySonar: document.getElementById('telemetrySonar'),
+      sonarC: document.getElementById('sonarC'),
+      sonarMedName: document.getElementById('sonarMedName'),
+      sonarDt: document.getElementById('sonarDt'),
+      sonarH: document.getElementById('sonarH'),
+      sonarLambda: document.getElementById('sonarLambda'),
+      sonarErrM: document.getElementById('sonarErrM'),
+
+      controlsAmbulance: document.getElementById('controlsAmbulance'),
+      controlsSonar: document.getElementById('controlsSonar'),
+      panelSoundSpeed: document.getElementById('panelSoundSpeed'),
+
+      sliderVzKmh: document.getElementById('sliderVzKmh'),
+      inputVzKmh: document.getElementById('inputVzKmh'),
+      lblVzMs: document.getElementById('lblVzMs'),
+      lblMachSmall: document.getElementById('lblMachSmall'),
+
+      sliderVpMs: document.getElementById('sliderVpMs'),
+      inputVpMs: document.getElementById('inputVpMs'),
+      selectObserverDir: document.getElementById('selectObserverDir'),
+
+      sliderF0: document.getElementById('sliderF0'),
+      inputF0: document.getElementById('inputF0'),
+
+      sliderTempAir: document.getElementById('sliderTempAir'),
+      inputTempAir: document.getElementById('inputTempAir'),
+
+      selectMedium: document.getElementById('selectMedium'),
+      sliderDepthH: document.getElementById('sliderDepthH'),
+      inputDepthH: document.getElementById('inputDepthH'),
+      sliderTempSonar: document.getElementById('sliderTempSonar'),
+      inputTempSonar: document.getElementById('inputTempSonar'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+    let audioCtx = null;
+
+    /**
+     * Výpočet Dopplerových frekvencí pro přibližování a vzdalování zdroje (pro vozovku o délce 120 m)
+     */
+    function computeDopplerMetrics(
+      vzKmh = state.vzKmh,
+      vpSpeedMs = state.vpSpeedMs,
+      vpDir = state.vpDir,
+      f0 = state.f0,
+      tempC = state.tempAirC,
+      ambulanceFrac = state.ambulanceFrac
+    ) {
+      const c = getAirSpeed(tempC);
+      const vz = vzKmh / 3.6;
+      const mach = vz / c;
+
+      // Vp > 0 znamená pohyb pozorovatele směrem ke zdroji, Vp < 0 směrem od zdroje
+      let vpSigned = 0;
+      if (vpDir === 'toward') vpSigned = vpSpeedMs;
+      else if (vpDir === 'away') vpSigned = -vpSpeedMs;
+
+      // Sanitka jede zleva doprava (0 -> 1), pozorovatel stojí na 0,50
+      const isApproaching = ambulanceFrac < 0.50;
+
+      // Frekvence při přibližování (zdroj se blíží k pozorovateli)
+      const denomApp = Math.max(1.0, c - vz);
+      const fApproach = f0 * ((c + vpSigned) / denomApp);
+
+      // Frekvence při vzdalování (zdroj se vzdaluje od pozorovatele)
+      const fRecede = f0 * ((c - vpSigned) / (c + vz));
+
+      const fCurrent = isApproaching ? fApproach : fRecede;
+      const machAngleDeg = mach >= 1.0 ? (Math.asin(Math.min(1, 1 / mach)) * 180) / Math.PI : null;
+
+      return {
+        c,
+        vz,
+        mach,
+        vpSigned,
+        isApproaching,
+        fApproach,
+        fRecede,
+        fCurrent,
+        machAngleDeg,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace aplikace po načtení
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateCalcDoppler();
+      updateCalcSonar();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Hlavní přepínač režimu (Sanitka vs. Sonar)
+      dom.btnModeAmbulance.addEventListener('click', () => setLabMode('ambulance'));
+      dom.btnModeSonar.addEventListener('click', () => setLabMode('sonar'));
+
+      // 3 badatelské mise
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Ovládání běhu
+      dom.btnStartPause.addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        dom.btnStartPauseText.textContent = state.isRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+
+      dom.btnResetRun.addEventListener('click', () => {
+        if (state.labMode === 'ambulance') {
+          state.ambulanceFrac = 0.06;
+          state.wavefronts = [];
+          state.isRunning = true;
+          dom.btnStartPauseText.textContent = '⏸ Pauza';
+        } else {
+          triggerSonarPulse();
+        }
+        refreshAll();
+      });
+
+      dom.chkLoop.addEventListener('change', () => {
+        state.loopEnabled = dom.chkLoop.checked;
+      });
+
+      // Zvukové ukázky přes Web Audio API
+      dom.btnPlayPerceivedTone.addEventListener('click', playCurrentPerceivedSound);
+      dom.btnPlayPassbyDemo.addEventListener('click', playPassbyDopplerSweep);
+
+      // Rychlost zdroje v_z (km/h)
+      bindSliderPair(dom.sliderVzKmh, dom.inputVzKmh, 0, 1800, 0, (v) => {
+        state.vzKmh = v;
+        highlightVzPreset(v);
+        refreshAll();
+      });
+
+      // Rychlé předvolby rychlosti zdroje
+      document.querySelectorAll('.vz-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.vzKmh;
+          const c = getAirSpeed(state.tempAirC);
+          let valKmh = 0;
+          if (preset === 'mach1') {
+            valKmh = Math.round(c * 3.6);
+          } else if (preset === 'mach15') {
+            valKmh = Math.round(c * 1.5 * 3.6);
+          } else {
+            valKmh = parseFloat(preset);
+          }
+          state.vzKmh = Math.max(0, Math.min(1800, valKmh));
+          dom.sliderVzKmh.value = state.vzKmh;
+          dom.inputVzKmh.value = state.vzKmh;
+          highlightVzPreset(preset);
+          refreshAll();
+        });
+      });
+
+      // Rychlost a směr pozorovatele v_p
+      bindSliderPair(dom.sliderVpMs, dom.inputVpMs, 0, 60, 0, (v) => {
+        state.vpSpeedMs = v;
+        if (v > 0 && state.vpDir === 'stationary') {
+          state.vpDir = 'toward';
+          dom.selectObserverDir.value = 'toward';
+        } else if (v === 0) {
+          state.vpDir = 'stationary';
+          dom.selectObserverDir.value = 'stationary';
+        }
+        refreshAll();
+      });
+
+      dom.selectObserverDir.addEventListener('change', () => {
+        state.vpDir = dom.selectObserverDir.value;
+        if (state.vpDir === 'stationary') {
+          state.vpSpeedMs = 0;
+          dom.sliderVpMs.value = 0;
+          dom.inputVpMs.value = 0;
+        } else if (state.vpSpeedMs === 0) {
+          state.vpSpeedMs = 5;
+          dom.sliderVpMs.value = 5;
+          dom.inputVpMs.value = 5;
+        }
+        refreshAll();
+      });
+
+      // Vlastní frekvence sirény f0
+      bindSliderPair(dom.sliderF0, dom.inputF0, 200, 1500, 0, (v) => {
+        state.f0 = v;
+        refreshAll();
+      });
+
+      // Teplota vzduchu t
+      bindSliderPair(dom.sliderTempAir, dom.inputTempAir, -30, 40, 0, (v) => {
+        state.tempAirC = v;
+        dom.sliderTempSonar.value = v;
+        dom.inputTempSonar.value = v;
+        refreshAll();
+      });
+
+      // Ovládání režimu Sonar
+      dom.selectMedium.addEventListener('change', () => {
+        state.sonarMedium = dom.selectMedium.value;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderDepthH, dom.inputDepthH, 20, 500, 0, (v) => {
+        state.sonarDepthM = v;
+        triggerSonarPulse();
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderTempSonar, dom.inputTempSonar, -30, 40, 0, (v) => {
+        state.tempAirC = v;
+        dom.sliderTempAir.value = v;
+        dom.inputTempAir.value = v;
+        refreshAll();
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function highlightVzPreset(presetVal) {
+      document.querySelectorAll('.vz-preset-btn').forEach((btn) => {
+        const isMatch = String(btn.dataset.vzKmh) === String(presetVal);
+        if (isMatch) {
+          btn.className = 'vz-preset-btn py-1 px-1 rounded-lg border-2 border-sky-600 bg-sky-100 font-extrabold text-sky-950 text-center';
+        } else {
+          btn.className = 'vz-preset-btn py-1 px-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700 text-center';
+        }
+      });
+    }
+
+    function setLabMode(mode) {
+      state.labMode = mode;
+      if (mode === 'ambulance') {
+        dom.btnModeAmbulance.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs';
+        dom.btnModeSonar.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsAmbulance.classList.remove('hidden');
+        dom.controlsSonar.classList.add('hidden');
+        dom.telemetryAmbulance.classList.remove('hidden');
+        dom.telemetrySonar.classList.add('hidden');
+        dom.canvasModeBadge.textContent = 'Režim: Průjezd sanitky a vlnoplochy (Dopplerův jev)';
+        dom.canvasLegendText.classList.remove('hidden');
+      } else {
+        dom.btnModeSonar.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-teal-600 text-white shadow-2xs';
+        dom.btnModeAmbulance.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsSonar.classList.remove('hidden');
+        dom.controlsAmbulance.classList.add('hidden');
+        dom.telemetrySonar.classList.remove('hidden');
+        dom.telemetryAmbulance.classList.add('hidden');
+        dom.canvasModeBadge.textContent = 'Režim: Námořní sonar a echo-lokace dna';
+        dom.canvasLegendText.classList.add('hidden');
+        triggerSonarPulse();
+      }
+      refreshAll();
+    }
+
+    /**
+     * Aplikace 3 klikacích badatelských misí
+     */
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all shadow-2xs';
+        state.vzKmh = 108;
+        state.vpSpeedMs = 0;
+        state.vpDir = 'stationary';
+        state.f0 = 800;
+        state.tempAirC = 20;
+        state.ambulanceFrac = 0.14;
+        state.wavefronts = [];
+        setLabMode('ambulance');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-rose-600 bg-rose-50/70 transition-all shadow-2xs';
+        const c = getAirSpeed(state.tempAirC);
+        state.vzKmh = Math.round(c * 1.5 * 3.6); // Ma = 1,5
+        state.vpSpeedMs = 0;
+        state.vpDir = 'stationary';
+        state.f0 = 800;
+        state.ambulanceFrac = 0.22;
+        state.wavefronts = [];
+        setLabMode('ambulance');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-teal-600 bg-teal-50/70 transition-all shadow-2xs';
+        state.sonarMedium = 'seawater';
+        state.sonarDepthM = 150;
+        setLabMode('sonar');
+        triggerSonarPulse();
+      }
+
+      syncInputsFromState();
+      refreshAll();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderVzKmh.value = state.vzKmh;
+      dom.inputVzKmh.value = state.vzKmh;
+      dom.sliderVpMs.value = state.vpSpeedMs;
+      dom.inputVpMs.value = state.vpSpeedMs;
+      dom.selectObserverDir.value = state.vpDir;
+      dom.sliderF0.value = state.f0;
+      dom.inputF0.value = state.f0;
+      dom.sliderTempAir.value = state.tempAirC;
+      dom.inputTempAir.value = state.tempAirC;
+
+      dom.selectMedium.value = state.sonarMedium;
+      dom.sliderDepthH.value = state.sonarDepthM;
+      dom.inputDepthH.value = state.sonarDepthM;
+      dom.sliderTempSonar.value = state.tempAirC;
+      dom.inputTempSonar.value = state.tempAirC;
+    }
+
+    function triggerSonarPulse() {
+      const c = getMediumSpeed(state.sonarMedium, state.tempAirC);
+      state.sonarPulseActive = true;
+      state.sonarPulseProgress = 0.0;
+      state.sonarMeasuredTimeS = (2 * state.sonarDepthM) / c;
+      state.sonarMeasuredDepthM = state.sonarDepthM;
+      state.isRunning = true;
+      dom.btnStartPauseText.textContent = '⏸ Pauza';
+    }
+
+    /**
+     * WEB AUDIO API – ZVUKOVÁ UKÁZKA AKTUÁLNÍ VNÍMANÉ FREKVENCE NEBO PRŮJEZDU KOLEM CHODCE
+     */
+    function ensureAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playCurrentPerceivedSound() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      const m = computeDopplerMetrics();
+      const freq = Math.max(80, Math.min(2800, m.fCurrent));
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now);
+
+      // Jemný dolnopropustní filtr, aby siréna zněla příjemně i na reproduktoru
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(freq * 2.5, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 1.15);
+    }
+
+    function playPassbyDopplerSweep() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      const m = computeDopplerMetrics();
+      const fStart = Math.max(80, Math.min(2800, m.fApproach));
+      const fEnd = Math.max(80, Math.min(2800, m.fRecede));
+      const now = ctx.currentTime;
+
+      // Přibližování (0,0 s až 0,9 s)
+      const osc1 = ctx.createOscillator();
+      const g1 = ctx.createGain();
+      osc1.type = 'triangle';
+      osc1.frequency.setValueAtTime(fStart, now);
+      g1.gain.setValueAtTime(0.16, now);
+      g1.gain.exponentialRampToValueAtTime(0.01, now + 0.92);
+      osc1.connect(g1);
+      g1.connect(ctx.destination);
+      osc1.start(now);
+      osc1.stop(now + 0.95);
+
+      // Vzdalování po míjení (0,95 s až 1,95 s)
+      const osc2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(fEnd, now + 0.95);
+      g2.gain.setValueAtTime(0.16, now + 0.95);
+      g2.gain.exponentialRampToValueAtTime(0.01, now + 1.95);
+      osc2.connect(g2);
+      g2.connect(ctx.destination);
+      osc2.start(now + 0.95);
+      osc2.stop(now + 2.0);
+    }
+
+    /**
+     * Aktualizace všech textů, telemetrických panelů a grafů
+     */
+    function refreshAll() {
+      const m = computeDopplerMetrics();
+
+      dom.headerSoundSpeed.textContent = `${fmt(m.c, 1)} m/s`;
+      dom.headerMach.textContent = fmt(m.mach, 2);
+      dom.panelSoundSpeed.textContent = fmt(m.c, 1);
+
+      dom.lblVzMs.textContent = fmt(m.vz, 1);
+      dom.lblMachSmall.textContent = fmt(m.mach, 2);
+
+      // Telemetrie Režim Sanitka
+      dom.telC.textContent = fmt(m.c, 1);
+      dom.telTempSmall.textContent = fmt(state.tempAirC, 1);
+      dom.telMach.textContent = fmt(m.mach, 2);
+
+      if (m.mach < 1.0) {
+        dom.telMachSub.textContent = 'podzvukové (Ma < 1)';
+        dom.telMachAngle.textContent = '—';
+      } else if (Math.abs(m.mach - 1.0) < 0.03) {
+        dom.telMachSub.textContent = 'zvuková bariéra (Ma ≈ 1)';
+        dom.telMachAngle.textContent = '90,0°';
+      } else {
+        dom.telMachSub.textContent = 'nadzvukové (Ma > 1)';
+        dom.telMachAngle.textContent = `${fmt(m.machAngleDeg, 1)}°`;
+      }
+
+      dom.telFApp.textContent = fmt(m.fApproach, 1);
+      dom.telFRec.textContent = fmt(m.fRecede, 1);
+      dom.telFNow.textContent = fmt(m.fCurrent, 1);
+      dom.topPerceivedFreq.textContent = `${fmt(m.fCurrent, 1)} Hz`;
+      dom.telDirLabel.textContent = m.isApproaching ? 'sanitka se blíží ↑' : 'sanitka se vzdaluje ↓';
+
+      // Telemetrie Režim Sonar
+      const cMed = getMediumSpeed(state.sonarMedium, state.tempAirC);
+      const dtSonar = (2 * state.sonarDepthM) / cMed;
+      const lambdaSonar = cMed / state.f0;
+      const hFresh = (1480 * dtSonar) / 2;
+      const errM = hFresh - state.sonarDepthM;
+
+      dom.sonarC.textContent = Math.round(cMed).toLocaleString('cs-CZ');
+      dom.sonarMedName.textContent = state.sonarMedium === 'air' ? `vzduch (${state.tempAirC} °C)` : MEDIUMS[state.sonarMedium].name.toLowerCase();
+      dom.sonarDt.textContent = fmt(dtSonar, 3);
+      dom.sonarH.textContent = fmt(state.sonarDepthM, 1);
+      dom.sonarLambda.textContent = fmt(lambdaSonar, 2);
+      dom.sonarErrM.textContent = `${errM >= 0 ? '+' : ''}${fmt(errM, 1)}`;
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isRunning) {
+        if (state.labMode === 'ambulance') {
+          stepAmbulanceAndWaves(dt);
+        } else {
+          stepSonarPulse(dt);
+        }
+      }
+
+      renderAcousticsCanvas(ts * 0.001);
+      requestAnimationFrame(animationLoop);
+    }
+
+    function stepAmbulanceAndWaves(dt) {
+      const m = computeDopplerMetrics();
+
+      // Vizuální rychlost posunu sanitky po obrazovce (úměrná Machovu číslu)
+      const visualSpeedFrac = 0.06 + Math.min(0.55, m.mach * 0.22);
+      state.ambulanceFrac += visualSpeedFrac * dt;
+
+      if (state.ambulanceFrac > 1.06) {
+        if (state.loopEnabled) {
+          state.ambulanceFrac = -0.05;
+          state.wavefronts = [];
+        } else {
+          state.ambulanceFrac = 1.06;
+          state.isRunning = false;
+          dom.btnStartPauseText.textContent = '▶ Spustit';
+        }
+      }
+
+      // Vyzařování soustředných vlnoploch ze sanitky
+      state.waveSpawnTimer += dt * 10;
+      if (state.waveSpawnTimer >= 1.0) {
+        state.waveSpawnTimer = 0;
+        state.wavefronts.push({
+          originFrac: state.ambulanceFrac,
+          radiusPx: 4,
+          alpha: 0.9,
+        });
+      }
+
+      // Rozpínání vlnoploch rychlostí c (škálováno do pixelů)
+      const expandPxPerSec = 65 + (m.c - 310) * 0.35;
+      for (let i = state.wavefronts.length - 1; i >= 0; i--) {
+        const wf = state.wavefronts[i];
+        wf.radiusPx += expandPxPerSec * dt;
+        wf.alpha = Math.max(0, 1 - wf.radiusPx / 290);
+        if (wf.alpha <= 0.02) {
+          state.wavefronts.splice(i, 1);
+        }
+      }
+
+      // Aktualizace živého zobrazení vnímané frekvence
+      dom.telFNow.textContent = fmt(m.fCurrent, 1);
+      dom.topPerceivedFreq.textContent = `${fmt(m.fCurrent, 1)} Hz`;
+      dom.telDirLabel.textContent = m.isApproaching ? 'sanitka se blíží ↑' : 'sanitka se vzdaluje ↓';
+    }
+
+    function stepSonarPulse(dt) {
+      if (!state.sonarPulseActive) return;
+      state.sonarPulseProgress += dt * 0.36;
+      if (state.sonarPulseProgress >= 1.0) {
+        if (state.loopEnabled) {
+          state.sonarPulseProgress = 0.0;
+        } else {
+          state.sonarPulseProgress = 1.0;
+          state.sonarPulseActive = false;
+        }
+      }
+    }
+
+    /**
+     * 2. VYKRESLENÍ HLAVNÍHO PLÁTNA (REŽIM SANITKA / DOPPLER A REŽIM SONAR)
+     */
+    function renderAcousticsCanvas(timeSec) {
+      const canvas = dom.acousticsCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      if (state.labMode === 'ambulance') {
+        renderAmbulanceDopplerScene(ctx, width, height, timeSec);
+      } else {
+        renderSonarScene(ctx, width, height, timeSec);
+      }
+    }
+
+    /**
+     * Režim 1: Vozovka se zeleným okrajem, pozorovatel, sanitka, vlnoplochy a Machův kužel
+     */
+    function renderAmbulanceDopplerScene(ctx, width, height, timeSec) {
+      const m = computeDopplerMetrics();
+
+      // 1. Obloha a zelený okraj vozovky
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, height * 0.65);
+      skyGrad.addColorStop(0, '#e0f2fe');
+      skyGrad.addColorStop(1, '#f8fafc');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      const roadTopY = height * 0.64;
+      const roadH = height * 0.22;
+      const greenMarginTopY = roadTopY + roadH;
+
+      // Zelený okraj vozovky pod silnicí i úzký pás trávy nad silnicí
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(0, greenMarginTopY, width, height - greenMarginTopY);
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(0, roadTopY - 12, width, 12);
+
+      // Asfaltová vozovka
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, roadTopY, width, roadH);
+
+      // Přerušovaná středová čára vozovky
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([22, 18]);
+      ctx.beginPath();
+      ctx.moveTo(0, roadTopY + roadH * 0.5);
+      ctx.lineTo(width, roadTopY + roadH * 0.5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Pozice sanitky a pozorovatele na plátně
+      const ambX = 50 + state.ambulanceFrac * (width - 100);
+      const ambY = roadTopY + roadH * 0.42;
+
+      const obsBaseX = width * 0.52;
+      const obsDrift =
+        state.vpDir === 'toward'
+          ? -Math.sin(timeSec * 2) * 18
+          : state.vpDir === 'away'
+          ? Math.sin(timeSec * 2) * 18
+          : 0;
+      const obsX = obsBaseX + obsDrift;
+      const obsY = greenMarginTopY + 26;
+
+      // 2. Soustředné vlnoplochy vyzařované sanitkou (při Ma > 1 se přidává Machův kužel)
+      ctx.save();
+      state.wavefronts.forEach((wf) => {
+        const wx = 50 + wf.originFrac * (width - 100);
+        const isFrontSide = obsX > wx;
+        ctx.strokeStyle = isFrontSide
+          ? `rgba(2, 132, 199, ${wf.alpha * 0.75})`
+          : `rgba(244, 63, 94, ${wf.alpha * 0.55})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(wx, ambY, wf.radiusPx, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Machův kužel při nadzvukové rychlosti Ma > 1: sin(alpha) = c / vz
+      if (m.mach > 1.0 && m.machAngleDeg !== null) {
+        const halfAngleRad = (m.machAngleDeg * Math.PI) / 180;
+        const coneLen = 210;
+        const backX = ambX - coneLen * Math.cos(halfAngleRad);
+        const topConeY = ambY - coneLen * Math.sin(halfAngleRad);
+        const botConeY = ambY + coneLen * Math.sin(halfAngleRad);
+
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(ambX, ambY);
+        ctx.lineTo(backX, topConeY);
+        ctx.moveTo(ambX, ambY);
+        ctx.lineTo(backX, botConeY);
+        ctx.stroke();
+
+        drawCanvasTag(ctx, ambX - 75, topConeY - 12, `Machův kužel Ma=${fmt(m.mach, 2)} (α=${fmt(m.machAngleDeg, 1)}°)`, '#991b1b', '#ffffff');
+      }
+      ctx.restore();
+
+      // 3. Pozorovatel (chodec) na zeleném okraji vozovky
+      drawObserverWalker(ctx, obsX, obsY, state.vpDir !== 'stationary', timeSec);
+
+      // 4. Animovaná sanitka se zapnutou sirénou a blikajícím majákem
+      drawAmbulanceVehicle(ctx, ambX, ambY, timeSec);
+
+      // 5. Živý informační rámeček v levém horním rohu plátna
+      drawAcousticsHudBox(ctx, 14, 14, m);
+    }
+
+    function drawAmbulanceVehicle(ctx, cx, cy, timeSec) {
+      ctx.save();
+      const w = 64;
+      const h = 28;
+      const left = cx - w * 0.5;
+      const top = cy - h * 0.5;
+
+      // Karoserie sanitky
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(left, top, w, h, [5, 8, 4, 4]);
+      ctx.fill();
+      ctx.stroke();
+
+      // Červený pruh a kříž
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(left + 2, top + h * 0.52, w - 4, 5);
+      ctx.fillRect(left + 14, top + 6, 3, 9);
+      ctx.fillRect(left + 11, top + 9, 9, 3);
+
+      // Čelní okno vpravo
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(left + w - 16, top + 4, 12, 10);
+
+      // Blikající modročervený maják na střeše
+      const flashOn = Math.sin(timeSec * 18) > 0;
+      ctx.fillStyle = flashOn ? '#2563eb' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(cx - 6, top - 4, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Kola sanitky
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(left + 14, cy + h * 0.5, 6.5, 0, Math.PI * 2);
+      ctx.arc(left + w - 14, cy + h * 0.5, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawObserverWalker(ctx, x, y, isMoving, timeSec) {
+      ctx.save();
+      const stride = isMoving ? Math.sin(timeSec * 8) * 6 : 0;
+
+      // Nohy
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 14);
+      ctx.lineTo(x - 4 + stride, y);
+      ctx.moveTo(x, y - 14);
+      ctx.lineTo(x + 4 - stride, y);
+      ctx.stroke();
+
+      // Trup a hlava
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(x - 5, y - 28, 10, 14);
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(x, y - 33, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawCanvasTag(ctx, x, y + 13, 'Pozorovatel', '#065f46', '#ecfdf5');
+      ctx.restore();
+    }
+
+    function drawAcousticsHudBox(ctx, x, y, m) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, 224, 92, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '700 10px JetBrains Mono, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(`c = ${fmt(m.c, 1)} m/s  |  Ma = ${fmt(m.mach, 2)}`, x + 10, y + 18);
+
+      ctx.fillStyle = '#0369a1';
+      ctx.fillText(`f_přibl = ${fmt(m.fApproach, 1)} Hz`, x + 10, y + 36);
+
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillText(`f_vzdal = ${fmt(m.fRecede, 1)} Hz`, x + 10, y + 54);
+
+      ctx.fillStyle = '#0f766e';
+      ctx.font = '800 10.5px JetBrains Mono, monospace';
+      ctx.fillText(`U pozorovatele: ${fmt(m.fCurrent, 1)} Hz`, x + 10, y + 76);
+      ctx.restore();
+    }
+
+    /**
+     * Režim 2: Námořní sonar – loď na hladině, vyslaný impuls, echo od dna a výpočet hloubky h = (c·Δt)/2
+     */
+    function renderSonarScene(ctx, width, height, timeSec) {
+      const cMed = getMediumSpeed(state.sonarMedium, state.tempAirC);
+      const dtRoundTrip = (2 * state.sonarDepthM) / cMed;
+
+      // 1. Obloha nahoře a vodní sloupec / prostředí dole
+      const surfaceY = height * 0.24;
+      const seabedBaseY = height - 42;
+
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(0, 0, width, surfaceY);
+
+      const waterGrad = ctx.createLinearGradient(0, surfaceY, 0, seabedBaseY);
+      if (state.sonarMedium === 'air') {
+        waterGrad.addColorStop(0, '#f1f5f9');
+        waterGrad.addColorStop(1, '#cbd5e1');
+      } else if (state.sonarMedium === 'steel') {
+        waterGrad.addColorStop(0, '#64748b');
+        waterGrad.addColorStop(1, '#334155');
+      } else {
+        waterGrad.addColorStop(0, '#0ea5e9');
+        waterGrad.addColorStop(1, '#0369a1');
+      }
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, surfaceY, width, seabedBaseY - surfaceY);
+
+      // Členité mořské dno
+      const shipX = width * 0.34;
+      const depthFrac = Math.min(1, Math.max(0.15, state.sonarDepthM / 500));
+      const targetFloorY = surfaceY + 55 + depthFrac * (seabedBaseY - surfaceY - 75);
+
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      ctx.lineTo(0, targetFloorY + 12);
+      ctx.quadraticCurveTo(shipX * 0.5, targetFloorY - 14, shipX, targetFloorY);
+      ctx.quadraticCurveTo(shipX + 140, targetFloorY + 24, width, targetFloorY - 8);
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Výzkumná loď na hladině
+      ctx.save();
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(shipX - 44, surfaceY - 12);
+      ctx.lineTo(shipX + 44, surfaceY - 12);
+      ctx.lineTo(shipX + 34, surfaceY + 4);
+      ctx.lineTo(shipX - 36, surfaceY + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(shipX - 18, surfaceY - 24, 24, 12);
+      drawCanvasTag(ctx, shipX, surfaceY - 34, 'SONAROVÁ LOĎ', '#0f172a', '#ffffff');
+      ctx.restore();
+
+      // 3. Animace vyslaného impulzu dolů (0..0,5) a odraženého echa zpět nahoru (0,5..1,0)
+      if (state.sonarPulseActive) {
+        ctx.save();
+        const prog = state.sonarPulseProgress;
+        if (prog <= 0.5) {
+          const downFrac = prog * 2;
+          const py = surfaceY + 6 + downFrac * (targetFloorY - surfaceY - 8);
+          const spread = 14 + downFrac * 58;
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(shipX, surfaceY + 6, Math.max(10, py - surfaceY), Math.PI * 0.35, Math.PI * 0.65);
+          ctx.stroke();
+          drawCanvasTag(ctx, shipX + spread * 0.6, py, 'Vyslaný impuls →', '#0f172a', '#fde047');
+        } else {
+          const upFrac = (prog - 0.5) * 2;
+          const py = targetFloorY - upFrac * (targetFloorY - surfaceY - 8);
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(shipX, targetFloorY, Math.max(10, targetFloorY - py), -Math.PI * 0.65, -Math.PI * 0.35);
+          ctx.stroke();
+          drawCanvasTag(ctx, shipX + 44, py, 'Odražené echo ←', '#064e3b', '#6ee7b7');
+        }
+        ctx.restore();
+      }
+
+      // Informační štítek hloubky a doby odezvy vpravo
+      drawCanvasTag(
+        ctx,
+        width - 135,
+        surfaceY + 34,
+        `h = ${fmt(state.sonarDepthM, 1)} m | Δt = ${fmt(dtRoundTrip, 3)} s`,
+        '#0f172a',
+        '#5eead4'
+      );
+    }
+
+    function drawCanvasTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 10px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 16;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 4. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.acousticsChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const m = computeDopplerMetrics();
+
+      if (state.chartTab === 'passby') {
+        dom.chartMainTitle.textContent = 'Záložka 1: Průběh vnímané frekvence f(t) při průjezdu kolem pozorovatele';
+        dom.chartMainSubtitle.innerHTML =
+          `Vysoký tón (${fmt(m.fApproach, 1)} Hz) při příjezdu, pokles v okamžiku míjení (t = 0 s) a nižší tón (${fmt(m.fRecede, 1)} Hz) při vzdalování (vlastní f₀ = ${state.f0} Hz)`;
+
+        // Plynulý průchod kolem pozorovatele v čase t ∈ [-4 s, +4 s]
+        const passbyPts = [];
+        const f0Pts = [];
+        for (let i = -40; i <= 40; i++) {
+          const t = i * 0.1;
+          const k = 1.6;
+          const blend = 1 / (1 + Math.exp(k * t)); // 1 pro t < 0 (přibližování), 0 pro t > 0 (vzdalování)
+          const fInst = blend * m.fApproach + (1 - blend) * m.fRecede;
+          passbyPts.push({ x: Number(t.toFixed(1)), y: Number(fInst.toFixed(1)) });
+          f0Pts.push({ x: Number(t.toFixed(1)), y: state.f0 });
+        }
+
+        const tCurr = m.isApproaching ? -1.5 : 1.5;
+        const activePt = [{ x: tCurr, y: Number(m.fCurrent.toFixed(1)) }];
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: -4,
+            max: 4,
+            title: { display: true, text: 'Čas od okamžiku míjení t [s]  (0 s = průjezd kolem chodce)', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 1, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            title: { display: true, text: 'Vnímaná frekvence f [Hz]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Aktuálně vnímaná frekvence u pozorovatele',
+            data: activePt,
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: 'Vnímaná frekvence při průjezdu f(t) [Hz]',
+            data: passbyPts,
+            borderColor: '#0284c7',
+            borderWidth: 2.8,
+            pointRadius: 0,
+          },
+          {
+            label: `Vlastní frekvence sirény f₀ = ${state.f0} Hz`,
+            data: f0Pts,
+            borderColor: '#94a3b8',
+            borderWidth: 1.8,
+            borderDash: [6, 4],
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Závislost přijímané frekvence f na rychlosti zdroje v_z (přibližování vs. vzdalování)
+        dom.chartMainTitle.innerHTML = 'Záložka 2: Závislost frekvence f na rychlosti zdroje v<sub>z</sub> (a srovnání prostředí)';
+        dom.chartMainSubtitle.innerHTML =
+          `Pro c = ${fmt(m.c, 1)} m/s a f₀ = ${state.f0} Hz — srovnání příjezdu (modře) a vzdalování (červeně)`;
+
+        const appCurve = [];
+        const recCurve = [];
+        const maxVz = Math.min(280, m.c * 0.85);
+
+        for (let vz = 0; vz <= maxVz; vz += 10) {
+          const fA = state.f0 * ((m.c + m.vpSigned) / (m.c - vz));
+          const fR = state.f0 * ((m.c - m.vpSigned) / (m.c + vz));
+          appCurve.push({ x: vz, y: Number(fA.toFixed(1)) });
+          recCurve.push({ x: vz, y: Number(fR.toFixed(1)) });
+        }
+
+        const currVzMs = Number(m.vz.toFixed(1));
+        const currMarker = [{ x: currVzMs, y: Number(m.fCurrent.toFixed(1)) }];
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: Math.round(maxVz),
+            title: { display: true, text: 'Rychlost zdroje v_z [m/s]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: false,
+            title: { display: true, text: 'Přijímaná frekvence f [Hz]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální v_z = ${fmt(m.vz, 1)} m/s (${state.vzKmh} km/h)`,
+            data: currMarker,
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: 'Přibližování zdroje f_přibl(v_z) [Hz]',
+            data: appCurve,
+            borderColor: '#0284c7',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+          {
+            label: 'Vzdalování zdroje f_vzdal(v_z) [Hz]',
+            data: recCurve,
+            borderColor: '#e11d48',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 5. KALKULAČKA (KaTeX) A KONTROLA BADATELSKÉHO ÚKOLU ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      const tabD = document.getElementById('tabCalcDoppler');
+      const tabS = document.getElementById('tabCalcSonar');
+      const panelD = document.getElementById('panelCalcDoppler');
+      const panelS = document.getElementById('panelCalcSonar');
+
+      tabD.addEventListener('click', () => {
+        tabD.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabS.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelD.classList.remove('hidden');
+        panelS.classList.add('hidden');
+        updateCalcDoppler();
+      });
+
+      tabS.addEventListener('click', () => {
+        tabS.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white transition-all';
+        tabD.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelS.classList.remove('hidden');
+        panelD.classList.add('hidden');
+        updateCalcSonar();
+      });
+
+      document.getElementById('btnSyncCalcDoppler').addEventListener('click', () => {
+        document.getElementById('cdF0').value = state.f0;
+        document.getElementById('cdTemp').value = state.tempAirC;
+        document.getElementById('cdVz').value = (state.vzKmh / 3.6).toFixed(1);
+        document.getElementById('cdVp').value = state.vpSpeedMs;
+        updateCalcDoppler();
+      });
+
+      ['cdF0', 'cdTemp', 'cdVz', 'cdVp'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcDoppler);
+      });
+
+      document.getElementById('btnApplyDopplerToSim').addEventListener('click', () => {
+        const f0 = Math.max(200, Math.min(1500, Math.round(parseFloat(document.getElementById('cdF0').value) || 800)));
+        const tempC = Math.max(-30, Math.min(40, Math.round(parseFloat(document.getElementById('cdTemp').value) || 20)));
+        const vzMs = Math.max(0, parseFloat(document.getElementById('cdVz').value) || 30);
+        const vpMs = Math.max(0, Math.min(60, Math.round(parseFloat(document.getElementById('cdVp').value) || 0)));
+
+        state.f0 = f0;
+        state.tempAirC = tempC;
+        state.vzKmh = Math.max(0, Math.min(1800, Math.round(vzMs * 3.6)));
+        state.vpSpeedMs = vpMs;
+        if (vpMs > 0 && state.vpDir === 'stationary') {
+          state.vpDir = 'toward';
+        } else if (vpMs === 0) {
+          state.vpDir = 'stationary';
+        }
+
+        setLabMode('ambulance');
+        syncInputsFromState();
+        refreshAll();
+        dom.acousticsCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      ['csMedium', 'csH', 'csTemp'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcSonar);
+      });
+
+      document.getElementById('btnApplySonarToSim').addEventListener('click', () => {
+        const med = document.getElementById('csMedium').value;
+        const hM = Math.max(20, Math.min(500, Math.round(parseFloat(document.getElementById('csH').value) || 150)));
+        const tempC = Math.max(-30, Math.min(40, Math.round(parseFloat(document.getElementById('csTemp').value) || 20)));
+
+        state.sonarMedium = med;
+        state.sonarDepthM = hM;
+        state.tempAirC = tempC;
+
+        setLabMode('sonar');
+        syncInputsFromState();
+        triggerSonarPulse();
+        refreshAll();
+        dom.acousticsCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcDoppler() {
+      const f0 = Math.max(10, parseFloat(document.getElementById('cdF0').value) || 800);
+      const tempC = parseFloat(document.getElementById('cdTemp').value) || 20;
+      const vz = Math.max(0, parseFloat(document.getElementById('cdVz').value) || 30);
+      const vp = Math.max(0, parseFloat(document.getElementById('cdVp').value) || 0);
+
+      const c = getAirSpeed(tempC);
+      const fApp = f0 * ((c + vp) / Math.max(1, c - vz));
+      const fRec = f0 * ((c - vp) / (c + vz));
+
+      const out = document.getElementById('calcDopplerOutput');
+      out.innerHTML = `
+        <div>• Rychlost zvuku: $c = 331{,}8 + 0{,}6 \\cdot ${fmt(tempC, 1)} = \\mathbf{${fmt(c, 1)}\\text{ m/s}}$</div>
+        <div>• Při přibližování: $f_{\\text{přibl}} = ${f0} \\cdot \\dfrac{${fmt(c, 1)} + ${fmt(vp, 1)}}{${fmt(c, 1)} - ${fmt(vz, 1)}} = \\mathbf{${fmt(fApp, 1)}\\text{ Hz}}$</div>
+        <div>• Při vzdalování: $f_{\\text{vzdal}} = ${f0} \\cdot \\dfrac{${fmt(c, 1)} - ${fmt(vp, 1)}}{${fmt(c, 1)} + ${fmt(vz, 1)}} = \\mathbf{${fmt(fRec, 1)}\\text{ Hz}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateCalcSonar() {
+      const med = document.getElementById('csMedium').value;
+      const h = Math.max(0.1, parseFloat(document.getElementById('csH').value) || 150);
+      const tempC = parseFloat(document.getElementById('csTemp').value) || 20;
+
+      const c = getMediumSpeed(med, tempC);
+      const dt = (2 * h) / c;
+
+      const out = document.getElementById('calcSonarOutput');
+      out.innerHTML = `
+        <div>• Rychlost zvuku v prostředí (${med === 'air' ? `vzduch ${tempC} °C` : MEDIUMS[med].name}): $\\mathbf{c = ${fmt(c, 1)}\\text{ m/s}}$</div>
+        <div>• Doba návratu echa: $\\Delta t = \\dfrac{2 h}{c} = \\dfrac{2 \\cdot ${fmt(h, 1)}}{${fmt(c, 1)}} = \\mathbf{${fmt(dt, 3)}\\text{ s}}$</div>
+        <div>• Kontrola hloubky: $h = \\dfrac{c \\cdot \\Delta t}{2} = \\mathbf{${fmt((c * dt) / 2, 1)}\\text{ m}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleTaskSolution').addEventListener('click', () => {
+        const box = document.getElementById('taskSolutionBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const appUser = parseFloat(document.getElementById('ansFApproach').value.replace(',', '.'));
+        const recUser = parseFloat(document.getElementById('ansFRecede').value.replace(',', '.'));
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(appUser) || isNaN(recUser)) {
+          fb.className = 'p-3 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Zadej prosím obě frekvence (při příjezdu i po projetí sanitky v Hz).';
+          return;
+        }
+
+        // Pro c = 344 m/s, vz = 30 m/s, f0 = 800 Hz: f_pribl = 876,43 Hz, f_vzdal = 735,83 Hz
+        const okApp = Math.abs(appUser - 876.4) <= 1.0;
+        const okRec = Math.abs(recUser - 735.8) <= 1.0;
+
+        if (okApp && okRec) {
+          fb.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Při příjezdu sanitky chodec vnímá frekvenci přibližně 876,4 Hz (876,5 Hz pro c = 343,8 m/s) a po projetí přibližně 735,8 Hz. Spouštím simulaci tohoto průjezdu!';
+          applyMission(1);
+          playPassbyDopplerSweep();
+        } else {
+          fb.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě ověřit (klikni na „Zobrazit postup“): f_přibl = 800 · 344 / (344 − 30) ≈ 876,4 Hz a f_vzdal = 800 · 344 / (344 + 30) ≈ 735,8 Hz.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

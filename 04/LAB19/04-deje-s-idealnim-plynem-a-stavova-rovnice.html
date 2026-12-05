@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Děje s ideálním plynem a stavová rovnice – Potápěčská tlaková lahev a pneumatický píst</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js pro živé stavové diagramy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX pro matematickou sazbu vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro desktop i interaktivní dotykové tabule */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HLAVIČKA, MOTIVAČNÍ PŘÍBĚH A 3 INTERAKTIVNÍ BADATELSKÉ MISE -->
+  <header class="bg-gradient-to-r from-slate-950 via-slate-900 to-sky-950 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0 text-sky-300 shadow-inner">
+            <!-- SVG ikona tlakové lahve a manometru -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="8" y="6" width="8" height="15" rx="3" class="text-sky-300" stroke="currentColor" />
+              <path stroke-linecap="round" d="M10 6V3h4v3M12 3h4" class="text-amber-400" stroke="currentColor" />
+              <circle cx="17.5" cy="4.5" r="2" class="text-rose-400" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                Termika a molekulová fyzika • Experiment #4
+              </span>
+              <span class="text-xs text-slate-400 font-mono">pV = nRT • T [K] = t [°C] + 273,15 • ΔU = Q + W</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white mt-0.5">
+              Děje s ideálním plynem a stavová rovnice: Potápěčská tlaková lahev a pneumatický píst
+            </h1>
+            <p class="text-xs sm:text-sm text-sky-200/85">
+              Izochorický, izotermický a izobarický děj v makroskopickém i mikroskopickém pohledu
+            </p>
+          </div>
+        </div>
+
+        <!-- Rychlý skok na teoretický tahák a kalkulačku -->
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="#theoryAndCalcSection"
+            class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs sm:text-sm transition-all">
+            📖 Vzorce a kalkulačka ↓
+          </a>
+        </div>
+      </div>
+
+      <!-- Motivační příběh z praxe -->
+      <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-extrabold shrink-0">
+            TECHNICKÁ KONTROLA
+          </span>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Technický tým kontroluje vysokotlaké potápěčské lahve a pneumatické válce v průmyslové lince. Pokud tlaková lahev zůstane ležet na přímém slunci, prudce v ní stoupne tlak (<strong>izochorický děj</strong>) a může dojít k protržení pojistné membrány. Při stlačování nebo zahřívání plynu ve válci s pohyblivým pístem pak technici sledují vztah mezi tlakem, objemem, teplotou a mechanickou prací plynu.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-700 shrink-0 text-slate-300">
+          <div>R = <strong class="text-sky-300">8,314 J/(mol·K)</strong></div>
+          <div>Plyn: <strong class="text-emerald-300">Vzduch / N₂ (f = 5)</strong></div>
+        </div>
+      </div>
+
+      <!-- 3 klikací badatelské mise jedním kliknutím -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-sky-400 bg-sky-500/15 transition-all shadow">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-300">Mise 1 (Hlavní úkol): Potápěčská lahev na slunci</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/25 text-sky-200">Izochorický</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            V = 12 l, p₁ = 20,0 MPa při t₁ = 15 °C &rarr; zahřátí na t₂ = 55 °C. Ověř nárůst tlaku na <strong>22,78 MPa</strong> vůči limitu membrány <strong>23,0 MPa</strong>!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/85 hover:bg-slate-800 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-300">Mise 2: Pneumatický lis v průmyslové lince</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-200">Izotermický</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            Stlačování při t = 25 °C z V₁ = 10 l a p₁ = 0,20 MPa na V₂ = 2,5 l. Sleduj čtyřnásobný nárůst tlaku (0,80 MPa) a práci vnějších sil.
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/85 hover:bg-slate-800 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-300">Mise 3: Tepelný pneumatický zvedák</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">Izobarický</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            p = 0,50 MPa, ohřev z t₁ = 20 °C a V₁ = 6 l na t₂ = 166,6 °C (zvětšení objemu na 9,0 l) a mechanická práce plynu W = p·&Delta;V = 1,50 kJ.
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- 2 & 3. INTERAKTIVNÍ SIMULACE NA CANVASU + TELEMETRIE + OVLÁDACÍ PANEL -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ ČÁST (8 sloupců): CANVAS (MAKRO NÁDOBA + MIKRO MOLEKULY), OVLÁDÁNÍ PRŮBĚHU, TELEMETRIE A GRAFY -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta plátna -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span id="canvasViewTag" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 font-bold">
+                Makroskopická nádoba (58 %) + Mikroskopický výřez plynu (42 %)
+              </span>
+            </div>
+
+            <!-- Stavový štítek pojistné membrány / bezpečnosti -->
+            <div id="safetyPillBadge"
+              class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 transition-all">
+              MEMBRÁNA V POŘÁDKU (p ≤ 23,0 MPa)
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas (60 FPS, HiDPI) -->
+          <div class="canvas-container bg-slate-950">
+            <canvas id="gasCanvas" class="block w-full h-[420px] sm:h-[475px] lg:h-[505px]"></canvas>
+
+            <!-- Plovoucí varování při prasknutí pojistné membrány (p > p_limit) -->
+            <div id="burstAlertBanner" class="hidden absolute bottom-3 left-3 max-w-md rounded-2xl shadow-2xl border-2 border-rose-500 bg-rose-950/95 text-rose-100 px-4 py-3 backdrop-blur-md z-10">
+              <div class="flex items-start gap-3">
+                <span class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-extrabold text-lg animate-pulse">💥</span>
+                <div class="text-xs">
+                  <div class="font-extrabold uppercase tracking-wide text-rose-200">POJISTNÁ MEMBRÁNA PRASKLA!</div>
+                  <div id="burstAlertDesc" class="text-rose-100 mt-0.5 leading-snug">
+                    Tlak překročil bezpečnostní limit! Plyn uniká pojistným ventilem ven do okolí.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ovládací lišta průběhu děje (Stav 1 -> Stav 2) -->
+          <div class="p-3 sm:px-4 bg-slate-900 text-white space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnAnimateProcess" type="button"
+                  class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-sky-500/20 transition-all flex items-center gap-1.5">
+                  <span id="btnAnimateText">▶ Spustit děj (Stav 1 → Stav 2)</span>
+                </button>
+
+                <button id="btnResetProcess" type="button"
+                  class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs sm:text-sm transition-all">
+                  ↺ Reset (Stav 1)
+                </button>
+              </div>
+
+              <div class="text-xs font-mono text-slate-300 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+                Průběh děje: <strong id="lblProgressPct" class="text-amber-300">0 %</strong>
+              </div>
+            </div>
+
+            <!-- Plynulý posuvník průběhu děje (Stav 1 -> Stav 2) -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5 space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-sky-300">Stav 1 (počáteční)</span>
+                <span class="text-slate-400 font-medium hidden sm:inline">Táhni posuvníkem pro plynulou změnu stavu plynu</span>
+                <span class="font-bold text-amber-300">Stav 2 (koncový)</span>
+              </div>
+              <input id="sliderProgress" type="range" min="0" max="100" step="0.5" value="0" class="w-full" />
+            </div>
+          </div>
+
+          <!-- ŽIVÝ TELEMETRICKÝ PANEL AKTUÁLNÍHO STAVU PLYNU -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center" id="telPressureBox">
+              <div class="text-[10px] uppercase tracking-wider font-sans font-bold opacity-80">Aktuální tlak p</div>
+              <div class="text-xs sm:text-sm font-extrabold mt-0.5"><span id="telP">20,00</span> <span class="text-xs font-normal">MPa</span></div>
+              <div class="text-[10px] opacity-75">cíl p₂ = <span id="telP2">22,78</span> MPa</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Aktuální objem V</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-900 mt-0.5"><span id="telV">12,00</span> <span class="text-xs font-normal text-slate-500">l</span></div>
+              <div class="text-[10px] text-slate-400">cíl V₂ = <span id="telV2">12,00</span> l</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Teplota t / T</div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-700 mt-0.5"><span id="telTc">15,0</span> <span class="text-xs font-normal text-slate-500">°C</span></div>
+              <div class="text-[10px] text-slate-500"><span id="telTk">288,15</span> K</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-700 font-sans font-bold">Práce plynu W'</div>
+              <div class="text-xs sm:text-sm font-bold text-emerald-800 mt-0.5"><span id="telW">0,00</span> <span class="text-xs font-normal text-slate-500">kJ</span></div>
+              <div class="text-[10px] text-slate-400">cíl <span id="telWGoal">0,00</span> kJ</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Vnitřní energie &Delta;U</div>
+              <div class="text-xs sm:text-sm font-bold text-indigo-800 mt-0.5"><span id="telDu">0,00</span> <span class="text-xs font-normal text-slate-500">kJ</span></div>
+              <div class="text-[10px] text-slate-400">cíl <span id="telDuGoal">+83,33</span> kJ</div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Dodané teplo Q</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-900 mt-0.5"><span id="telQ">0,00</span> <span class="text-xs font-normal text-amber-700">kJ</span></div>
+              <div class="text-[10px] text-amber-700/80">cíl <span id="telQGoal">+83,33</span> kJ</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Stavový diagram p(V) s referenčními izotermami T₁ a T₂
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Vybarvená plocha pod křivkou děje znázorňuje mechanickou práci plynu W' = &int; p dV
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center shrink-0">
+              <button type="button" data-chart="pv" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all">
+                Stavový diagram p(V)
+              </button>
+              <button type="button" data-chart="absZero" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Závislost na T [K] (Absolutní nula 0 K)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-64 relative">
+            <canvas id="gasChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PRAVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL SIMULACE -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+              <span>Nastavení děje a počátečního stavu</span>
+            </h2>
+            <span class="text-xs font-mono font-bold text-sky-800 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+              n = <span id="badgeMol">100,2</span> mol
+            </span>
+          </div>
+
+          <!-- 1. Volba termodynamického děje -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-bold text-slate-700">Typ termodynamického děje:</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-proc="isochoric" class="proc-btn py-2 px-1 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-900 text-xs font-bold text-center transition-all">
+                <div>Izochorický</div>
+                <div class="font-mono text-[10px] font-normal">V = konst.</div>
+              </button>
+              <button type="button" data-proc="isothermal" class="proc-btn py-2 px-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition-all">
+                <div>Izotermický</div>
+                <div class="font-mono text-[10px] font-normal">T = konst.</div>
+              </button>
+              <button type="button" data-proc="isobaric" class="proc-btn py-2 px-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition-all">
+                <div>Izobarický</div>
+                <div class="font-mono text-[10px] font-normal">p = konst.</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Volba nádoby: Potápěčská lahev / Pneumatický píst -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-bold text-slate-700">Typ tlakové nádoby:</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnVesselTank" type="button"
+                class="py-2 px-2.5 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-950 text-xs font-bold text-center transition-all">
+                🤿 Potápěčská lahev
+              </button>
+              <button id="btnVesselPiston" type="button"
+                class="py-2 px-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition-all">
+                ⚙️ Pneumatický píst
+              </button>
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 3. Počáteční tlak p1 [MPa] -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderP1" class="font-semibold text-slate-700">Počáteční tlak p₁</label>
+              <div class="flex items-center gap-1">
+                <input id="inputP1" type="number" min="0.1" max="25.0" step="0.1" value="20.0"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-8">MPa</span>
+              </div>
+            </div>
+            <input id="sliderP1" type="range" min="0.1" max="25.0" step="0.1" value="20.0" class="w-full" />
+          </div>
+
+          <!-- 4. Počáteční objem V1 [l] -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderV1" class="font-semibold text-slate-700">Počáteční objem V₁</label>
+              <div class="flex items-center gap-1">
+                <input id="inputV1" type="number" min="1.0" max="20.0" step="0.5" value="12.0"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-8">l</span>
+              </div>
+            </div>
+            <input id="sliderV1" type="range" min="1.0" max="20.0" step="0.5" value="12.0" class="w-full" />
+          </div>
+
+          <!-- 5. Počáteční teplota t1 [°C] (s automatickým zobrazením T1 v K) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderT1" class="font-semibold text-slate-700">Počáteční teplota t₁</label>
+              <div class="flex items-center gap-1">
+                <input id="inputT1" type="number" min="-30" max="150" step="1" value="15"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-8">°C</span>
+              </div>
+            </div>
+            <input id="sliderT1" type="range" min="-30" max="150" step="1" value="15" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+              <span>Termodynamická T₁:</span>
+              <strong class="text-slate-800"><span id="lblT1K">288,15</span> K</strong>
+            </div>
+          </div>
+
+          <!-- 6. Cílový parametr Stavu 2 (t2 pro izochorický/izobarický, nebo V2 pro izotermický) -->
+          <div id="targetT2Box" class="space-y-1 bg-amber-50/75 border border-amber-200 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderT2" class="font-bold text-amber-950">Cílová teplota Stavu 2 (t₂)</label>
+              <div class="flex items-center gap-1">
+                <input id="inputT2" type="number" min="-50" max="250" step="0.1" value="55"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-amber-300 bg-white rounded-lg text-amber-900" />
+                <span class="text-xs text-slate-600 w-8">°C</span>
+              </div>
+            </div>
+            <input id="sliderT2" type="range" min="-50" max="250" step="0.5" value="55" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-amber-900">
+              <span>Termodynamická T₂:</span>
+              <strong><span id="lblT2K">328,15</span> K</strong>
+            </div>
+          </div>
+
+          <div id="targetV2Box" class="hidden space-y-1 bg-amber-50/75 border border-amber-200 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderV2" class="font-bold text-amber-950">Cílový objem Stavu 2 (V₂)</label>
+              <div class="flex items-center gap-1">
+                <input id="inputV2" type="number" min="1.0" max="20.0" step="0.1" value="2.5"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-amber-300 bg-white rounded-lg text-amber-900" />
+                <span class="text-xs text-slate-600 w-8">l</span>
+              </div>
+            </div>
+            <input id="sliderV2" type="range" min="1.0" max="20.0" step="0.1" value="2.5" class="w-full" />
+          </div>
+
+          <!-- 7. Bezpečnostní limit tlaku p_limit [MPa] -->
+          <div class="space-y-1 bg-rose-50/65 border border-rose-200 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderPlimit" class="font-bold text-rose-950">Bezpečnostní limit p<sub>limit</sub></label>
+              <div class="flex items-center gap-1">
+                <input id="inputPlimit" type="number" min="0.5" max="35.0" step="0.5" value="23.0"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-rose-300 bg-white rounded-lg text-rose-900" />
+                <span class="text-xs text-slate-600 w-8">MPa</span>
+              </div>
+            </div>
+            <input id="sliderPlimit" type="range" min="0.5" max="35.0" step="0.5" value="23.0" class="w-full" />
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 5. TEORETICKÝ PŘEHLED A DVOUREŽIMOVÁ KALKULAČKA (KaTeX) -->
+    <section id="theoryAndCalcSection" class="space-y-5">
+      <!-- Teoretický tahák se vzorci v KaTeX -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2.5 mb-3.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+          <span>Teoretický přehled – Stavová rovnice, děje s ideálním plynem a 1. termodynamický zákon</span>
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3.5 text-xs text-slate-700">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1">
+            <div class="font-bold text-slate-900">1. Stavová rovnice</div>
+            <div>$$p \cdot V = n \cdot R \cdot T$$</div>
+            <div>$T\,[\text{K}] = t\,[^\circ\text{C}] + 273{,}15$</div>
+            <div>$\Delta U = \frac{5}{2} n R \Delta T$ (vzduch)</div>
+          </div>
+
+          <div class="bg-sky-50/70 p-3 rounded-xl border border-sky-200 space-y-1">
+            <div class="font-bold text-sky-900">2. Izochorický děj ($V = \text{konst.}$)</div>
+            <div>$$\frac{p_1}{T_1} = \frac{p_2}{T_2} \implies p_2 = p_1 \frac{T_2}{T_1}$$</div>
+            <div>$W' = 0\text{ J}$, $Q = \Delta U$</div>
+          </div>
+
+          <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200 space-y-1">
+            <div class="font-bold text-amber-900">3. Izotermický děj ($T = \text{konst.}$)</div>
+            <div>$$p_1 V_1 = p_2 V_2 \implies p_2 = p_1 \frac{V_1}{V_2}$$</div>
+            <div>$W' = n R T \ln\frac{V_2}{V_1}$, $\Delta U = 0$</div>
+          </div>
+
+          <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 space-y-1">
+            <div class="font-bold text-emerald-900">4. Izobarický děj ($p = \text{konst.}$)</div>
+            <div>$$\frac{V_1}{T_1} = \frac{V_2}{T_2} \implies V_2 = V_1 \frac{T_2}{T_1}$$</div>
+            <div>$W' = p \cdot (V_2 - V_1)$, $Q = \Delta U + W'$</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dvourežimová fyzikální kalkulačka -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-mono font-bold">
+              ∑
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">Fyzikální kalkulačka dějů s ideálním plynem</h2>
+              <p class="text-xs text-slate-400">Vypočítej koncový stav, práci plynu W', vnitřní energii ΔU a teplo Q nebo zkontroluj bezpečnost tlakové lahve</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex flex-wrap items-center gap-1">
+            <button id="tabCalcA" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+              Režim A: Výpočet děje a termodynamické bilance
+            </button>
+            <button id="tabCalcB" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+              Režim B: Bezpečnostní kontrola tlakové lahve
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-6">
+          <!-- REŽIM A: VÝPOČET KONCOVÉHO STAVU A TERMODYNAMICKÉ BILANCE -->
+          <div id="panelCalcA" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">Vstupní parametry děje</h3>
+                <button id="btnSyncCalcA" type="button"
+                  class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-semibold text-sky-800">
+                  ↓ Načíst ze simulátoru
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div class="col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Typ děje</label>
+                  <select id="caProc" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                    <option value="isochoric">Izochorický (V = konst.)</option>
+                    <option value="isothermal">Izotermický (T = konst.)</option>
+                    <option value="isobaric">Izobarický (p = konst.)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Počáteční tlak p₁ [MPa]</label>
+                  <input id="caP1" type="number" step="0.1" min="0.05" value="20.0"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Počáteční objem V₁ [l]</label>
+                  <input id="caV1" type="number" step="0.5" min="0.5" value="12.0"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Počáteční teplota t₁ [°C]</label>
+                  <input id="caT1" type="number" step="1" value="15"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div id="caT2Wrap">
+                  <label class="block text-[11px] font-semibold text-amber-800 mb-1">Koncová teplota t₂ [°C]</label>
+                  <input id="caT2" type="number" step="0.5" value="55"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                </div>
+                <div id="caV2Wrap" class="hidden">
+                  <label class="block text-[11px] font-semibold text-amber-800 mb-1">Koncový objem V₂ [l]</label>
+                  <input id="caV2" type="number" step="0.1" min="0.5" value="2.5"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                </div>
+              </div>
+
+              <button id="btnApplyCalcAToSim" type="button"
+                class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                Přenést do simulátoru →
+              </button>
+            </div>
+
+            <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+              <h3 class="text-sm font-extrabold text-slate-800">Výpočet koncového stavu, látkového množství n a 1. termodynamického zákona</h3>
+              <div id="calcAOutput" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+            </div>
+          </div>
+
+          <!-- REŽIM B: BEZPEČNOSTNÍ KONTROLA TLAKOVÉ LAHVE -->
+          <div id="panelCalcB" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">Kontrola tlakové lahve (V = konst.)</h3>
+                <button id="btnSyncCalcB" type="button"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold text-emerald-800">
+                  ↓ Načíst ze simulátoru
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Plnicí tlak p₁ [MPa]</label>
+                  <input id="cbP1" type="number" step="0.1" min="0.5" value="20.0"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teplota plnění t₁ [°C]</label>
+                  <input id="cbT1" type="number" step="1" value="15"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-amber-800 mb-1">Teplota na slunci t₂ [°C]</label>
+                  <input id="cbT2" type="number" step="1" value="55"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-rose-800 mb-1">Limit membrány p<sub>limit</sub> [MPa]</label>
+                  <input id="cbPlimit" type="number" step="0.5" min="1" value="23.0"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-rose-300 rounded-lg" />
+                </div>
+              </div>
+
+              <button id="btnApplyCalcBToSim" type="button"
+                class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                Otestovat v simulátoru →
+              </button>
+            </div>
+
+            <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+              <h3 class="text-sm font-extrabold text-slate-800">Výsledný tlak p₂ a kritická teplota protržení pojistné membrány t<sub>krit</sub></h3>
+              <div id="calcBOutput" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Děje s ideálním plynem a stavová rovnice – Potápěčská tlaková lahev a pneumatický píst
+  </footer>
+
+  <!-- JAVASCRIPT FYZIKÁLNÍ MODEL IDEÁLNÍHO PLYNU, 60FPS CANVAS (LAHEV/PÍST + KINETICKÁ TEORIE), GRAFY A KALKULAČKA -->
+  <script>
+    const R_GAS = 8.314;         // Molární plynová konstanta [J/(mol·K)]
+    const ABS_ZERO_C = 273.15;   // Převod mezi °C a K
+    const DOF_F = 5;             // Stupně volnosti dvouatomových molekul vzduchu (N2, O2) -> Cv = 5/2 R
+    const PARTICLE_COUNT = 68;   // Počet částic v mikroskopickém pohledu
+
+    // České formátování čísel s desetinnou čárkou
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function fmtSigned(num, digits = 2) {
+      const sign = num > 0.0001 ? '+' : '';
+      return sign + fmt(num, digits);
+    }
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      process: 'isochoric', // 'isochoric' | 'isothermal' | 'isobaric'
+      vessel: 'tank',       // 'tank' (Potápěčská lahev) | 'piston' (Pneumatický píst)
+
+      p1Mpa: 20.0,          // počáteční tlak p1 [MPa]
+      v1Liters: 12.0,       // počáteční objem V1 [l]
+      t1C: 15.0,            // počáteční teplota t1 [°C]
+      t2C: 55.0,            // cílová teplota t2 [°C] (pro izochorický a izobarický děj)
+      v2Liters: 2.5,        // cílový objem V2 [l] (pro izotermický děj)
+      pLimitMpa: 23.0,      // bezpečnostní limit tlaku [MPa]
+
+      // Plynulý průběh děje [0..1] a animace
+      progress: 0.0,
+      isAnimating: false,
+
+      // Částice a tlakové impulsy na stěnách v mikroskopickém pohledu
+      particles: [],
+      wallImpulses: [],
+      collisionCounter: 0,
+      collisionsPerSec: 0,
+      collisionWindowTimer: 0,
+
+      // Grafy a kalkulačka
+      chartTab: 'pv', // 'pv' | 'absZero'
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      gasCanvas: document.getElementById('gasCanvas'),
+      gasChart: document.getElementById('gasChart'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      safetyPillBadge: document.getElementById('safetyPillBadge'),
+      burstAlertBanner: document.getElementById('burstAlertBanner'),
+      burstAlertDesc: document.getElementById('burstAlertDesc'),
+
+      btnAnimateProcess: document.getElementById('btnAnimateProcess'),
+      btnAnimateText: document.getElementById('btnAnimateText'),
+      btnResetProcess: document.getElementById('btnResetProcess'),
+      sliderProgress: document.getElementById('sliderProgress'),
+      lblProgressPct: document.getElementById('lblProgressPct'),
+
+      telPressureBox: document.getElementById('telPressureBox'),
+      telP: document.getElementById('telP'),
+      telP2: document.getElementById('telP2'),
+      telV: document.getElementById('telV'),
+      telV2: document.getElementById('telV2'),
+      telTc: document.getElementById('telTc'),
+      telTk: document.getElementById('telTk'),
+      telW: document.getElementById('telW'),
+      telWGoal: document.getElementById('telWGoal'),
+      telDu: document.getElementById('telDu'),
+      telDuGoal: document.getElementById('telDuGoal'),
+      telQ: document.getElementById('telQ'),
+      telQGoal: document.getElementById('telQGoal'),
+
+      badgeMol: document.getElementById('badgeMol'),
+      btnVesselTank: document.getElementById('btnVesselTank'),
+      btnVesselPiston: document.getElementById('btnVesselPiston'),
+
+      sliderP1: document.getElementById('sliderP1'),
+      inputP1: document.getElementById('inputP1'),
+      sliderV1: document.getElementById('sliderV1'),
+      inputV1: document.getElementById('inputV1'),
+      sliderT1: document.getElementById('sliderT1'),
+      inputT1: document.getElementById('inputT1'),
+      lblT1K: document.getElementById('lblT1K'),
+
+      targetT2Box: document.getElementById('targetT2Box'),
+      sliderT2: document.getElementById('sliderT2'),
+      inputT2: document.getElementById('inputT2'),
+      lblT2K: document.getElementById('lblT2K'),
+
+      targetV2Box: document.getElementById('targetV2Box'),
+      sliderV2: document.getElementById('sliderV2'),
+      inputV2: document.getElementById('inputV2'),
+
+      sliderPlimit: document.getElementById('sliderPlimit'),
+      inputPlimit: document.getElementById('inputPlimit'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný výpočet stavových veličin v Stavu 1, Stavu 2 i v libovolném mezistavu progress ∈ [0..1]
+     */
+    function computeGasProcess(
+      proc = state.process,
+      p1Mpa = state.p1Mpa,
+      v1L = state.v1Liters,
+      t1C = state.t1C,
+      t2C = state.t2C,
+      v2L = state.v2Liters,
+      prog = state.progress,
+      pLimitMpa = state.pLimitMpa
+    ) {
+      const p1Pa = p1Mpa * 1e6;
+      const v1M3 = v1L * 1e-3;
+      const t1K = t1C + ABS_ZERO_C;
+
+      // Látkové množství n = p1 * V1 / (R * T1) [mol]
+      const nMol = (p1Pa * v1M3) / (R_GAS * t1K);
+
+      let p2Mpa, v2FinalL, t2K;
+      if (proc === 'isochoric') {
+        v2FinalL = v1L;
+        t2K = Math.max(20, t2C + ABS_ZERO_C);
+        p2Mpa = p1Mpa * (t2K / t1K);
+      } else if (proc === 'isothermal') {
+        t2K = t1K;
+        v2FinalL = Math.max(0.5, v2L);
+        p2Mpa = p1Mpa * (v1L / v2FinalL);
+      } else {
+        // Izobarický děj (p = konst.)
+        p2Mpa = p1Mpa;
+        t2K = Math.max(20, t2C + ABS_ZERO_C);
+        v2FinalL = v1L * (t2K / t1K);
+      }
+      const t2FinalC = t2K - ABS_ZERO_C;
+
+      // Okamžitý stav v průběhu děje prog ∈ [0..1]
+      let pCurrMpa, vCurrL, tCurrK;
+      if (proc === 'isochoric') {
+        vCurrL = v1L;
+        tCurrK = t1K + prog * (t2K - t1K);
+        pCurrMpa = p1Mpa * (tCurrK / t1K);
+      } else if (proc === 'isothermal') {
+        tCurrK = t1K;
+        vCurrL = v1L + prog * (v2FinalL - v1L);
+        pCurrMpa = p1Mpa * (v1L / vCurrL);
+      } else {
+        pCurrMpa = p1Mpa;
+        tCurrK = t1K + prog * (t2K - t1K);
+        vCurrL = v1L * (tCurrK / t1K);
+      }
+      const tCurrC = tCurrK - ABS_ZERO_C;
+
+      // Termodynamická bilance: práce konaná plynem W' [kJ], změna vnitřní energie dU [kJ], teplo Q [kJ]
+      const calcThermo = (vEndL, tEndK) => {
+        const vEndM3 = vEndL * 1e-3;
+        let wGasJ = 0;
+        if (proc === 'isochoric') {
+          wGasJ = 0;
+        } else if (proc === 'isothermal') {
+          wGasJ = nMol * R_GAS * t1K * Math.log(vEndM3 / v1M3);
+        } else {
+          wGasJ = p1Pa * (vEndM3 - v1M3);
+        }
+        const duJ = (DOF_F / 2) * nMol * R_GAS * (tEndK - t1K);
+        const qJ = duJ + wGasJ;
+        return { wKj: wGasJ / 1000, duKj: duJ / 1000, qKj: qJ / 1000 };
+      };
+
+      const thermoCurr = calcThermo(vCurrL, tCurrK);
+      const thermoGoal = calcThermo(v2FinalL, t2K);
+
+      // Kritická teplota prasknutí membrány při izochorickém ohřevu: T_krit = T1 * (p_limit / p1)
+      const tCritK = t1K * (pLimitMpa / p1Mpa);
+      const tCritC = tCritK - ABS_ZERO_C;
+      const isBurst = pCurrMpa > pLimitMpa + 1e-4;
+
+      return {
+        nMol,
+        p1Mpa,
+        v1L,
+        t1K,
+        t1C,
+        p2Mpa,
+        v2FinalL,
+        t2K,
+        t2FinalC,
+        pCurrMpa,
+        vCurrL,
+        tCurrK,
+        tCurrC,
+        thermoCurr,
+        thermoGoal,
+        tCritK,
+        tCritC,
+        isBurst,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace aplikace po načtení
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initParticles();
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateCalcA();
+      updateCalcB();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function initParticles() {
+      state.particles = [];
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const speedMag = 0.65 + Math.random() * 0.7; // Maxwell-Boltzmann rozptyl rychlostí
+        state.particles.push({
+          x: 0.1 + Math.random() * 0.8, // relativní souřadnice v boxu [0..1]
+          y: 0.1 + Math.random() * 0.8,
+          vx: Math.cos(ang) * speedMag,
+          vy: Math.sin(ang) * speedMag,
+          r: 4.0,
+        });
+      }
+    }
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // 3 badatelské mise
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Přepínač dějů
+      document.querySelectorAll('.proc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setProcessType(btn.dataset.proc));
+      });
+
+      // Přepínač nádoby
+      dom.btnVesselTank.addEventListener('click', () => setVesselType('tank'));
+      dom.btnVesselPiston.addEventListener('click', () => setVesselType('piston'));
+
+      // Posuvníky počátečního a koncového stavu
+      bindSliderPair(dom.sliderP1, dom.inputP1, 0.1, 25.0, 1, (v) => {
+        state.p1Mpa = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderV1, dom.inputV1, 1.0, 20.0, 1, (v) => {
+        state.v1Liters = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderT1, dom.inputT1, -30, 150, 0, (v) => {
+        state.t1C = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderT2, dom.inputT2, -50, 250, 1, (v) => {
+        state.t2C = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderV2, dom.inputV2, 1.0, 20.0, 1, (v) => {
+        state.v2Liters = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderPlimit, dom.inputPlimit, 0.5, 35.0, 1, (v) => {
+        state.pLimitMpa = v;
+        refreshAll();
+      });
+
+      // Posuvník a tlačítka průběhu děje (Stav 1 -> Stav 2)
+      dom.sliderProgress.addEventListener('input', () => {
+        state.isAnimating = false;
+        dom.btnAnimateText.textContent = '▶ Spustit děj (Stav 1 → Stav 2)';
+        state.progress = parseFloat(dom.sliderProgress.value) / 100;
+        refreshAll();
+      });
+
+      dom.btnAnimateProcess.addEventListener('click', () => {
+        if (state.progress >= 0.999) {
+          state.progress = 0;
+        }
+        state.isAnimating = !state.isAnimating;
+        dom.btnAnimateText.textContent = state.isAnimating ? '⏸ Pozastavit děj' : '▶ Spustit děj (Stav 1 → Stav 2)';
+      });
+
+      dom.btnResetProcess.addEventListener('click', () => {
+        state.isAnimating = false;
+        state.progress = 0;
+        dom.btnAnimateText.textContent = '▶ Spustit děj (Stav 1 → Stav 2)';
+        refreshAll();
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setProcessType(proc) {
+      state.process = proc;
+      document.querySelectorAll('.proc-btn').forEach((btn) => {
+        if (btn.dataset.proc === proc) {
+          btn.className = 'proc-btn py-2 px-1 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-900 text-xs font-bold text-center transition-all';
+        } else {
+          btn.className = 'proc-btn py-2 px-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition-all';
+        }
+      });
+
+      if (proc === 'isothermal') {
+        dom.targetV2Box.classList.remove('hidden');
+        dom.targetT2Box.classList.add('hidden');
+        setVesselType('piston');
+      } else {
+        dom.targetT2Box.classList.remove('hidden');
+        dom.targetV2Box.classList.add('hidden');
+        if (proc === 'isobaric') {
+          setVesselType('piston');
+        }
+      }
+
+      state.progress = 0;
+      state.isAnimating = false;
+      dom.btnAnimateText.textContent = '▶ Spustit děj (Stav 1 → Stav 2)';
+      refreshAll();
+    }
+
+    function setVesselType(vessel) {
+      state.vessel = vessel;
+      if (vessel === 'tank') {
+        dom.btnVesselTank.className = 'py-2 px-2.5 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-950 text-xs font-bold text-center transition-all';
+        dom.btnVesselPiston.className = 'py-2 px-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition-all';
+      } else {
+        dom.btnVesselPiston.className = 'py-2 px-2.5 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-950 text-xs font-bold text-center transition-all';
+        dom.btnVesselTank.className = 'py-2 px-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition-all';
+      }
+    }
+
+    /**
+     * Aplikace jedné ze 3 přednastavených misí jedním kliknutím
+     */
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/85 hover:bg-slate-800 transition-all';
+      });
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-sky-400 bg-sky-500/15 transition-all shadow';
+        state.process = 'isochoric';
+        state.vessel = 'tank';
+        state.p1Mpa = 20.0;
+        state.v1Liters = 12.0;
+        state.t1C = 15.0;
+        state.t2C = 55.0;
+        state.pLimitMpa = 23.0;
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-amber-400 bg-amber-500/15 transition-all shadow';
+        state.process = 'isothermal';
+        state.vessel = 'piston';
+        state.p1Mpa = 0.20;
+        state.v1Liters = 10.0;
+        state.t1C = 25.0;
+        state.v2Liters = 2.5;
+        state.pLimitMpa = 1.2;
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 transition-all shadow';
+        state.process = 'isobaric';
+        state.vessel = 'piston';
+        state.p1Mpa = 0.50;
+        state.v1Liters = 6.0;
+        state.t1C = 20.0;
+        state.t2C = 166.6;
+        state.pLimitMpa = 1.5;
+      }
+
+      setProcessType(state.process);
+      setVesselType(state.vessel);
+      syncInputsFromState();
+      refreshAll();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderP1.value = state.p1Mpa.toFixed(1);
+      dom.inputP1.value = state.p1Mpa.toFixed(1);
+      dom.sliderV1.value = state.v1Liters.toFixed(1);
+      dom.inputV1.value = state.v1Liters.toFixed(1);
+      dom.sliderT1.value = Math.round(state.t1C);
+      dom.inputT1.value = Math.round(state.t1C);
+      dom.sliderT2.value = state.t2C.toFixed(1);
+      dom.inputT2.value = state.t2C.toFixed(1);
+      dom.sliderV2.value = state.v2Liters.toFixed(1);
+      dom.inputV2.value = state.v2Liters.toFixed(1);
+      dom.sliderPlimit.value = state.pLimitMpa.toFixed(1);
+      dom.inputPlimit.value = state.pLimitMpa.toFixed(1);
+    }
+
+    /**
+     * Aktualizace všech textů, telemetrických karet, odznaků a grafů
+     */
+    function refreshAll() {
+      const phys = computeGasProcess();
+
+      dom.badgeMol.textContent = fmt(phys.nMol, 2);
+      dom.lblT1K.textContent = fmt(phys.t1K, 2);
+      dom.lblT2K.textContent = fmt(phys.t2K, 2);
+
+      dom.sliderProgress.value = (state.progress * 100).toFixed(1);
+      dom.lblProgressPct.textContent = `${Math.round(state.progress * 100)} %`;
+
+      // Telemetrické karty pod plátnem
+      dom.telP.textContent = fmt(phys.pCurrMpa, 2);
+      dom.telP2.textContent = fmt(phys.p2Mpa, 2);
+      dom.telV.textContent = fmt(phys.vCurrL, 2);
+      dom.telV2.textContent = fmt(phys.v2FinalL, 2);
+      dom.telTc.textContent = fmt(phys.tCurrC, 1);
+      dom.telTk.textContent = fmt(phys.tCurrK, 2);
+
+      dom.telW.textContent = fmtSigned(phys.thermoCurr.wKj, 2);
+      dom.telWGoal.textContent = fmtSigned(phys.thermoGoal.wKj, 2);
+      dom.telDu.textContent = fmtSigned(phys.thermoCurr.duKj, 2);
+      dom.telDuGoal.textContent = fmtSigned(phys.thermoGoal.duKj, 2);
+      dom.telQ.textContent = fmtSigned(phys.thermoCurr.qKj, 2);
+      dom.telQGoal.textContent = fmtSigned(phys.thermoGoal.qKj, 2);
+
+      // Stav pojistné membrány a tlaku vůči limitu p_limit
+      if (phys.isBurst) {
+        dom.safetyPillBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 animate-pulse';
+        dom.safetyPillBadge.textContent = `POJISTNÁ MEMBRÁNA PRASKLA! (${fmt(phys.pCurrMpa, 2)} > ${fmt(state.pLimitMpa, 1)} MPa)`;
+
+        dom.telPressureBox.className = 'p-2.5 text-center bg-rose-50 text-rose-900';
+        dom.burstAlertBanner.classList.remove('hidden');
+        dom.burstAlertDesc.textContent = `Tlak dosáhl ${fmt(phys.pCurrMpa, 2)} MPa a překročil bezpečnostní limit ${fmt(state.pLimitMpa, 1)} MPa! Plyn prudce uniká pojistným ventilem.`;
+      } else {
+        const marginPct = Math.round((phys.pCurrMpa / state.pLimitMpa) * 100);
+        dom.safetyPillBadge.className =
+          marginPct >= 90
+            ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900'
+            : 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900';
+        dom.safetyPillBadge.textContent = `TLAK V LIMITU (${marginPct} % z ${fmt(state.pLimitMpa, 1)} MPa)`;
+
+        dom.telPressureBox.className = 'p-2.5 text-center bg-emerald-50/40 text-slate-900';
+        dom.burstAlertBanner.classList.add('hidden');
+      }
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka (plynulá změna průběhu děje + kmitání a srážky molekul v mikroskopickém pohledu)
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isAnimating) {
+        state.progress += dt * 0.34;
+        if (state.progress >= 1.0) {
+          state.progress = 1.0;
+          state.isAnimating = false;
+          dom.btnAnimateText.textContent = '▶ Spustit děj (Stav 1 → Stav 2)';
+        }
+        refreshAll();
+      }
+
+      stepMicroscopicParticles(dt);
+      renderGasCanvas(ts * 0.001);
+      requestAnimationFrame(animationLoop);
+    }
+
+    function stepMicroscopicParticles(dt) {
+      const phys = computeGasProcess();
+      // Střední rychlost částic je přímo úměrná sqrt(T)
+      const speedScale = 0.72 * Math.sqrt(Math.max(50, phys.tCurrK) / 288.15);
+
+      state.collisionWindowTimer += dt;
+      if (state.collisionWindowTimer >= 0.6) {
+        state.collisionsPerSec = Math.round(state.collisionCounter / state.collisionWindowTimer);
+        state.collisionCounter = 0;
+        state.collisionWindowTimer = 0;
+      }
+
+      state.particles.forEach((pt) => {
+        pt.x += pt.vx * speedScale * dt;
+        pt.y += pt.vy * speedScale * dt;
+
+        if (pt.x < 0.04) {
+          pt.x = 0.04;
+          pt.vx = Math.abs(pt.vx);
+          state.collisionCounter++;
+          spawnWallImpulse('left', pt.y);
+        } else if (pt.x > 0.96) {
+          pt.x = 0.96;
+          pt.vx = -Math.abs(pt.vx);
+          state.collisionCounter++;
+          spawnWallImpulse('right', pt.y);
+        }
+
+        if (pt.y < 0.04) {
+          pt.y = 0.04;
+          pt.vy = Math.abs(pt.vy);
+          state.collisionCounter++;
+          spawnWallImpulse('top', pt.x);
+        } else if (pt.y > 0.96) {
+          pt.y = 0.96;
+          pt.vy = -Math.abs(pt.vy);
+          state.collisionCounter++;
+          spawnWallImpulse('bottom', pt.x);
+        }
+      });
+
+      for (let i = state.wallImpulses.length - 1; i >= 0; i--) {
+        state.wallImpulses[i].life -= dt * 4.5;
+        if (state.wallImpulses[i].life <= 0) {
+          state.wallImpulses.splice(i, 1);
+        }
+      }
+    }
+
+    function spawnWallImpulse(side, posFrac) {
+      if (state.wallImpulses.length < 28) {
+        state.wallImpulses.push({ side, posFrac, life: 1.0 });
+      }
+    }
+
+    /**
+     * 2. VYKRESLENÍ INTERAKTIVNÍHO PLÁTNA (58 % MAKRO NÁDOBA + 42 % MIKROSKOPICKÁ KINETICKÁ TEORIE)
+     */
+    function renderGasCanvas(timeSec) {
+      const canvas = dom.gasCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+      const phys = computeGasProcess();
+
+      // Pozadí zkušební stanice
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, width, height);
+
+      const leftW = width * 0.58;
+      const rightX = leftW;
+      const rightW = width - leftW;
+
+      // Vykreslení makroskopického pohledu vlevo (Potápěčská lahev NEBO Pneumatický válec)
+      if (state.vessel === 'tank') {
+        renderScubaTankView(ctx, leftW, height, phys, timeSec);
+      } else {
+        renderPneumaticPistonView(ctx, leftW, height, phys, timeSec);
+      }
+
+      // Vykreslení mikroskopického pohledu vpravo (kinetická teorie plynů)
+      renderMicroscopicGasBox(ctx, rightX, 0, rightW, height, phys);
+    }
+
+    /**
+     * Barva plynu a částic podle termodynamické teploty (modrá studená -> bílá/žlutá -> rudá horká)
+     */
+    function getGasTempColor(tempC) {
+      const f = Math.min(1, Math.max(0, (tempC + 30) / 210));
+      if (f < 0.35) {
+        return interpolateHex('#38bdf8', '#22d3ee', f / 0.35);
+      } else if (f < 0.7) {
+        return interpolateHex('#22d3ee', '#f59e0b', (f - 0.35) / 0.35);
+      }
+      return interpolateHex('#f59e0b', '#ef4444', (f - 0.7) / 0.3);
+    }
+
+    function interpolateHex(hex1, hex2, t) {
+      const c1 = parseInt(hex1.slice(1), 16);
+      const c2 = parseInt(hex2.slice(1), 16);
+      const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+      const r2 = (c2 >> 16) & 255, g2 = (c2 >> 8) & 255, b2 = c2 & 255;
+      const r = Math.round(r1 + (r2 - r1) * t);
+      const g = Math.round(g1 + (g2 - g1) * t);
+      const b = Math.round(b1 + (b2 - b1) * t);
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    /**
+     * 2A. Makroskopický pohled: Vysokotlaká ocelová potápěčská lahev s manometrem, sluncem a pojistnou membránou
+     */
+    function renderScubaTankView(ctx, w, h, phys, timeSec) {
+      ctx.save();
+      const floorY = h - 32;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(14, floorY, w - 24, h - floorY);
+
+      const cx = w * 0.44;
+      const tankW = 108;
+      const tankH = Math.min(245, h * 0.56);
+      const tankBotY = floorY;
+      const tankTopY = tankBotY - tankH;
+
+      // Sluneční paprsky (při ohřevu t > t1) nebo chladicí lázeň (při ochlazení t < t1)
+      if (phys.tCurrC > state.t1C + 1) {
+        const sunX = 68;
+        const sunY = 66;
+        ctx.fillStyle = '#facc15';
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 22;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.lineDashOffset = -timeSec * 32;
+        for (let i = 0; i < 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(sunX + 24, sunY + i * 10 - 10);
+          ctx.lineTo(cx - tankW * 0.5 - 6, tankTopY + 55 + i * 34);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      } else if (phys.tCurrC < state.t1C - 1) {
+        // Chladicí modrá lázeň kolem spodku lahve
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(cx - tankW * 0.75, tankBotY - tankH * 0.55, tankW * 1.5, tankH * 0.55);
+        ctx.strokeRect(cx - tankW * 0.75, tankBotY - tankH * 0.55, tankW * 1.5, tankH * 0.55);
+      }
+
+      // Tělo ocelové potápěčské tlakové lahve (žlutý vysokotlaký válec s kulatým ramenem)
+      const gasColor = getGasTempColor(phys.tCurrC);
+      ctx.fillStyle = '#eab308';
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - tankW * 0.5, tankTopY, tankW, tankH, [46, 46, 8, 8]);
+      ctx.fill();
+      ctx.stroke();
+
+      // Průzor do vnitřku lahve ukazující barvu a hustotu plynu
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(cx - tankW * 0.34, tankTopY + 46, tankW * 0.68, tankH - 64, 14);
+      ctx.fill();
+
+      ctx.fillStyle = gasColor;
+      ctx.globalAlpha = 0.28;
+      ctx.beginPath();
+      ctx.roundRect(cx - tankW * 0.34, tankTopY + 46, tankW * 0.68, tankH - 64, 14);
+      ctx.fill();
+      ctx.globalAlpha = 1.0;
+
+      // Krk lahve a ventil nahoře
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(cx - 14, tankTopY - 24, 28, 24);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cx - 22, tankTopY - 30, 44, 8);
+
+      // Pojistná membrána vpravo na hrdle ventilu (při p > p_limit praskne a vypustí proud plynu!)
+      const burstX = cx + 14;
+      const burstY = tankTopY - 14;
+      if (phys.isBurst) {
+        // Únik plynu z prasklé pojistné membrány
+        ctx.save();
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.75)';
+        for (let i = 0; i < 8; i++) {
+          const dist = ((timeSec * 140 + i * 16) % 95);
+          const spread = (i - 3.5) * (dist * 0.08);
+          ctx.beginPath();
+          ctx.arc(burstX + dist, burstY + spread, 4 + dist * 0.06, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawTag(ctx, burstX + 48, burstY - 18, 'MEMBRÁNA PRASKLA!', '#dc2626', '#ffffff');
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(burstX, burstY - 4, 7, 8);
+      }
+
+      // Analogovo-digitální manometr vpravo vedle lahve
+      const gaugeX = Math.min(w - 54, cx + tankW * 0.5 + 54);
+      const gaugeY = tankTopY + 48;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx + 14, tankTopY - 12);
+      ctx.lineTo(gaugeX, gaugeY - 32);
+      ctx.stroke();
+
+      drawAnalogManometer(ctx, gaugeX, gaugeY, 34, phys.pCurrMpa, state.pLimitMpa);
+
+      // Teploměr vlevo vedle lahve
+      drawThermometerGauge(ctx, Math.max(42, cx - tankW * 0.5 - 38), tankTopY + 75, phys.tCurrC, phys.tCurrK);
+
+      // Štítek objemu lahve V = const.
+      drawTag(ctx, cx, tankTopY + tankH * 0.55, `V = ${fmt(phys.vCurrL, 1)} l (konst.)`, '#0f172a', '#ffffff');
+      ctx.restore();
+    }
+
+    /**
+     * 2B. Makroskopický pohled: Pneumatický válec s pohyblivým pístem, stupnicí litrů, hořákem a ukazatelem práce W'
+     */
+    function renderPneumaticPistonView(ctx, w, h, phys, timeSec) {
+      ctx.save();
+      const floorY = h - 32;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(14, floorY, w - 24, h - floorY);
+
+      const cx = w * 0.44;
+      const cylW = 136;
+      const maxVolScaleL = 20.0;
+      const cylMaxH = Math.min(235, h * 0.52);
+      const cylBotY = floorY - 34; // prostor pod válcem pro hořák / chladič
+      const cylTopY = cylBotY - cylMaxH;
+
+      // Výška pístu podle aktuálního objemu V (1 až 20 l)
+      const volFrac = Math.min(1.0, Math.max(0.05, phys.vCurrL / maxVolScaleL));
+      const pistonBotY = cylBotY - volFrac * cylMaxH;
+      const pistonH = 16;
+      const pistonTopY = pistonBotY - pistonH;
+
+      // Barevná výplň plynu pod pístem
+      const gasColor = getGasTempColor(phys.tCurrC);
+      ctx.fillStyle = gasColor;
+      ctx.globalAlpha = 0.35;
+      ctx.fillRect(cx - cylW * 0.5 + 2, pistonBotY, cylW - 4, cylBotY - pistonBotY);
+      ctx.globalAlpha = 1.0;
+
+      // Stěny pneumatického válce
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - cylW * 0.5, cylTopY - 12);
+      ctx.lineTo(cx - cylW * 0.5, cylBotY);
+      ctx.lineTo(cx + cylW * 0.5, cylBotY);
+      ctx.lineTo(cx + cylW * 0.5, cylTopY - 12);
+      ctx.stroke();
+
+      // Pohyblivý píst a pístnice nahoru
+      ctx.fillStyle = '#64748b';
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(cx - cylW * 0.5 + 2, pistonTopY, cylW - 4, pistonH);
+      ctx.strokeRect(cx - cylW * 0.5 + 2, pistonTopY, cylW - 4, pistonH);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(cx - 8, pistonTopY - 46, 16, 46);
+
+      // Závaží na pístu (úměrné tlaku p)
+      const weightCount = Math.max(1, Math.min(4, Math.round(phys.pCurrMpa * 2.5)));
+      for (let i = 0; i < weightCount; i++) {
+        const wy = pistonTopY - 10 - i * 9;
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(cx - 34, wy, 68, 7);
+        ctx.strokeRect(cx - 34, wy, 68, 7);
+      }
+
+      // Hořák nebo chladič pod dnem válce (při ohřevu / ochlazování)
+      if (state.process !== 'isothermal') {
+        const isHeating = phys.tCurrC >= state.t1C;
+        ctx.fillStyle = isHeating ? '#f97316' : '#38bdf8';
+        for (let f = -2; f <= 2; f++) {
+          const fx = cx + f * 18;
+          const fh = 12 + Math.sin(timeSec * 14 + f) * 3;
+          ctx.beginPath();
+          ctx.arc(fx, cylBotY + 14, fh * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Stupnice objemu v litrech vpravo od válce (0 až 20 l po 5 l)
+      const scaleX = cx + cylW * 0.5 + 8;
+      ctx.font = '600 9.5px ui-monospace, monospace';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.textAlign = 'left';
+      for (let l = 0; l <= maxVolScaleL; l += 5) {
+        const sy = cylBotY - (l / maxVolScaleL) * cylMaxH;
+        ctx.beginPath();
+        ctx.moveTo(scaleX - 4, sy);
+        ctx.lineTo(scaleX + 4, sy);
+        ctx.stroke();
+        ctx.fillText(`${l}l`, scaleX + 6, sy + 3);
+      }
+
+      // Ukazatel směru konané mechanické práce W'
+      if (Math.abs(phys.thermoGoal.wKj) > 0.01) {
+        const isExpanding = phys.v2FinalL > phys.v1L;
+        const dirY = isExpanding ? -1 : 1; // -1 = plyn koná práci (rozpíná se nahoru), +1 = vnější síly stlačují dolů
+        const arrowX = cx - cylW * 0.5 - 24;
+        drawArrow(ctx, arrowX, pistonTopY, arrowX, pistonTopY + dirY * 38, '#10b981', 3.0);
+        drawTag(
+          ctx,
+          arrowX - 18,
+          pistonTopY + dirY * 20,
+          isExpanding ? 'W > 0 (expanze)' : 'W < 0 (komprese)',
+          '#065f46',
+          '#ecfdf5'
+        );
+      }
+
+      // Manometr a teploměr vlevo
+      drawAnalogManometer(ctx, 54, 62, 30, phys.pCurrMpa, state.pLimitMpa);
+      drawThermometerGauge(ctx, 54, 146, phys.tCurrC, phys.tCurrK);
+
+      drawTag(ctx, cx, (pistonBotY + cylBotY) * 0.5, `V = ${fmt(phys.vCurrL, 2)} l`, '#0f172a', '#ffffff');
+      ctx.restore();
+    }
+
+    function drawAnalogManometer(ctx, cx, cy, r, pMpa, pLimitMpa) {
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = pMpa > pLimitMpa ? '#ef4444' : '#94a3b8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Červená zóna nad p_limit
+      const maxDial = Math.max(25, pLimitMpa * 1.2);
+      const startAng = Math.PI * 0.75;
+      const sweep = Math.PI * 1.5;
+      const limitAng = startAng + Math.min(1, pLimitMpa / maxDial) * sweep;
+
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 5, limitAng, startAng + sweep, false);
+      ctx.stroke();
+
+      // Ručička manometru
+      const valAng = startAng + Math.min(1.05, pMpa / maxDial) * sweep;
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(valAng) * (r - 7), cy + Math.sin(valAng) * (r - 7));
+      ctx.stroke();
+
+      drawTag(ctx, cx, cy + r + 12, `p = ${fmt(pMpa, 2)} MPa`, '#0f172a', '#fde047');
+      ctx.restore();
+    }
+
+    function drawThermometerGauge(ctx, cx, cy, tempC, tempK) {
+      ctx.save();
+      drawTag(ctx, cx, cy, `t = ${fmt(tempC, 1)} °C`, '#1e293b', '#38bdf8');
+      drawTag(ctx, cx, cy + 18, `T = ${fmt(tempK, 1)} K`, '#1e293b', '#cbd5e1');
+      ctx.restore();
+    }
+
+    /**
+     * 2C. Pravý mikroskopický pohled (kinetická teorie plynů: částice, změna objemu boxu, tlakové impulsy na stěny)
+     */
+    function renderMicroscopicGasBox(ctx, x, y, w, h, phys) {
+      ctx.save();
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(x, y, w, h);
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+
+      drawTag(ctx, x + w * 0.5, 22, 'MIKROSKOPICKÝ POHLED (KINETICKÁ TEORIE)', '#1e293b', '#7dd3fc');
+
+      // Velikost boxu odpovídá objemu V (škálováno v rozsahu 1 až 20 l)
+      const maxBoxW = w - 36;
+      const maxBoxH = h - 108;
+      const vRatio = Math.min(1.0, Math.max(0.18, phys.vCurrL / 20.0));
+      const scaleDim = Math.sqrt(vRatio);
+
+      const boxW = Math.max(96, maxBoxW * scaleDim);
+      const boxH = Math.max(96, maxBoxH * scaleDim);
+      const boxX = x + (w - boxW) * 0.5;
+      const boxY = 46 + (maxBoxH - boxH) * 0.5;
+
+      // Rámeček nádoby v mikroskopickém pohledu
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = phys.isBurst ? '#ef4444' : '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Vizuální tlakové impulsy při nárazech částic na stěny
+      state.wallImpulses.forEach((imp) => {
+        ctx.fillStyle = `rgba(250, 204, 21, ${imp.life * 0.85})`;
+        let ix = boxX, iy = boxY;
+        if (imp.side === 'left') { ix = boxX; iy = boxY + imp.posFrac * boxH; }
+        else if (imp.side === 'right') { ix = boxX + boxW; iy = boxY + imp.posFrac * boxH; }
+        else if (imp.side === 'top') { ix = boxX + imp.posFrac * boxW; iy = boxY; }
+        else { ix = boxX + imp.posFrac * boxW; iy = boxY + boxH; }
+
+        ctx.beginPath();
+        ctx.arc(ix, iy, 5 + (1 - imp.life) * 6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Částice ideálního plynu (barva podle teploty od modré po rudou)
+      const pColor = getGasTempColor(phys.tCurrC);
+      ctx.fillStyle = pColor;
+      state.particles.forEach((pt) => {
+        const px = boxX + pt.x * boxW;
+        const py = boxY + pt.y * boxH;
+        ctx.beginPath();
+        ctx.arc(px, py, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Počítadlo srážek a střední rychlosti molekul dole pod boxem
+      const vRms = Math.sqrt((3 * R_GAS * phys.tCurrK) / 0.029); // střední kvadratická rychlost molekul vzduchu [m/s]
+      drawTag(
+        ctx,
+        x + w * 0.5,
+        h - 42,
+        `v_kvadr = ${Math.round(vRms)} m/s | T = ${fmt(phys.tCurrK, 1)} K`,
+        '#1e293b',
+        '#e2e8f0'
+      );
+      drawTag(
+        ctx,
+        x + w * 0.5,
+        h - 21,
+        `Nárazy na stěny: ${state.collisionsPerSec} srážek/s`,
+        '#0f172a',
+        '#fde047'
+      );
+
+      ctx.restore();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 4) return;
+      const headLen = 7.5;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px ui-monospace, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 4. ŽIVÉ GRAFY POMOCÍ CHART.JS (Záložka 1: p(V) s plochou práce W' | Záložka 2: Absolutní nula 0 K)
+     */
+    function initChart() {
+      const ctx = dom.gasChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const phys = computeGasProcess();
+
+      if (state.chartTab === 'pv') {
+        dom.chartMainTitle.textContent = 'Záložka 1: Stavový diagram p(V) s referenčními izotermami T₁ a T₂';
+        dom.chartMainSubtitle.innerHTML =
+          'Vybarvená plocha pod křivkou děje znázorňuje mechanickou práci plynu W\' = &int; p dV';
+
+        const maxV = Math.max(15, Math.ceil(Math.max(phys.v1L, phys.v2FinalL) * 1.25));
+        const minV = 1.0;
+
+        // Referenční izotermy T1 a T2 (p(V) = p1 * V1 * (T / T1) / V)
+        const isoT1 = [];
+        const isoT2 = [];
+        for (let v = minV; v <= maxV; v += 0.5) {
+          isoT1.push({ x: Number(v.toFixed(1)), y: Number(((phys.p1Mpa * phys.v1L) / v).toFixed(3)) });
+          isoT2.push({ x: Number(v.toFixed(1)), y: Number(((phys.p2Mpa * phys.v2FinalL) / v).toFixed(3)) });
+        }
+
+        // Křivka probíhajícího děje od Stavu 1 do aktuálního stavu (s vybarvenou plochou práce pod křivkou)
+        const activeCurve = [];
+        const steps = 25;
+        for (let i = 0; i <= steps; i++) {
+          const pFrac = (state.progress * i) / steps;
+          const st = computeGasProcess(
+            state.process,
+            state.p1Mpa,
+            state.v1Liters,
+            state.t1C,
+            state.t2C,
+            state.v2Liters,
+            pFrac,
+            state.pLimitMpa
+          );
+          activeCurve.push({ x: Number(st.vCurrL.toFixed(2)), y: Number(st.pCurrMpa.toFixed(3)) });
+        }
+
+        const limitLine = [
+          { x: minV, y: state.pLimitMpa },
+          { x: maxV, y: state.pLimitMpa },
+        ];
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: minV,
+            max: maxV,
+            title: { display: true, text: 'Objem plynu V [l]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            suggestedMax: Math.max(state.pLimitMpa * 1.15, phys.p1Mpa * 1.2, phys.p2Mpa * 1.2),
+            title: { display: true, text: 'Tlak plynu p [MPa]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Aktuální stav plynu',
+            data: [{ x: Number(phys.vCurrL.toFixed(2)), y: Number(phys.pCurrMpa.toFixed(3)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: 'Průběh děje (plocha = práce W\')',
+            data: activeCurve,
+            borderColor: '#0284c7',
+            backgroundColor: 'rgba(2, 132, 199, 0.22)',
+            borderWidth: 3.2,
+            pointRadius: 0,
+            fill: state.process !== 'isochoric',
+          },
+          {
+            label: `Izoterma T₁ (${fmt(phys.t1K, 1)} K)`,
+            data: isoT1,
+            borderColor: '#38bdf8',
+            borderWidth: 1.6,
+            borderDash: [4, 4],
+            pointRadius: 0,
+          },
+          {
+            label: `Izoterma T₂ (${fmt(phys.t2K, 1)} K)`,
+            data: isoT2,
+            borderColor: '#f43f5e',
+            borderWidth: 1.6,
+            borderDash: [4, 4],
+            pointRadius: 0,
+          },
+          {
+            label: `Bezpečnostní limit p_limit = ${fmt(state.pLimitMpa, 1)} MPa`,
+            data: limitLine,
+            borderColor: '#dc2626',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Závislost p(T) nebo V(T) v Kelvinech směřující k absolutní nule 0 K (-273,15 °C)
+        const isIsobaric = state.process === 'isobaric';
+        dom.chartMainTitle.textContent = isIsobaric
+          ? 'Záložka 2: Závislost objemu V(T) v Kelvinech (Gay-Lussacův zákon)'
+          : 'Záložka 2: Závislost tlaku p(T) v Kelvinech (Charlesův zákon)';
+        dom.chartMainSubtitle.textContent =
+          'Přímá úměrnost směřující k absolutní nule 0 K (−273,15 °C)';
+
+        const maxT = Math.max(450, Math.ceil(Math.max(phys.t1K, phys.t2K) * 1.15));
+        const slope = isIsobaric ? phys.v1L / phys.t1K : phys.p1Mpa / phys.t1K;
+
+        const linePts = [
+          { x: 0, y: 0 },
+          { x: Number(phys.t1K.toFixed(1)), y: Number((slope * phys.t1K).toFixed(3)) },
+          { x: Number(phys.t2K.toFixed(1)), y: Number((slope * phys.t2K).toFixed(3)) },
+          { x: maxT, y: Number((slope * maxT).toFixed(3)) },
+        ];
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: maxT,
+            title: { display: true, text: 'Termodynamická teplota T [K] (0 K = −273,15 °C)', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            title: {
+              display: true,
+              text: isIsobaric ? 'Objem plynu V [l]' : 'Tlak plynu p [MPa]',
+              font: { size: 10.5, weight: 'bold' },
+            },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Aktuální stav plynu',
+            data: [
+              {
+                x: Number(phys.tCurrK.toFixed(1)),
+                y: Number((isIsobaric ? phys.vCurrL : phys.pCurrMpa).toFixed(3)),
+              },
+            ],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: isIsobaric ? 'Přímá úměrnost V(T) → 0 K' : 'Přímá úměrnost p(T) → 0 K',
+            data: linePts,
+            borderColor: '#0284c7',
+            borderWidth: 2.5,
+            pointRadius: 3,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 5. DVOUREŽIMOVÁ KALKULAČKA SE VZORCI V KATEX A PŘENOSEM DO SIMULÁTORU
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+        updateCalcA();
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+        updateCalcB();
+      });
+
+      document.getElementById('caProc').addEventListener('change', () => {
+        const proc = document.getElementById('caProc').value;
+        document.getElementById('caV2Wrap').classList.toggle('hidden', proc !== 'isothermal');
+        document.getElementById('caT2Wrap').classList.toggle('hidden', proc === 'isothermal');
+        updateCalcA();
+      });
+
+      document.getElementById('btnSyncCalcA').addEventListener('click', () => {
+        document.getElementById('caProc').value = state.process;
+        document.getElementById('caP1').value = state.p1Mpa.toFixed(1);
+        document.getElementById('caV1').value = state.v1Liters.toFixed(1);
+        document.getElementById('caT1').value = Math.round(state.t1C);
+        document.getElementById('caT2').value = state.t2C.toFixed(1);
+        document.getElementById('caV2').value = state.v2Liters.toFixed(1);
+        document.getElementById('caV2Wrap').classList.toggle('hidden', state.process !== 'isothermal');
+        document.getElementById('caT2Wrap').classList.toggle('hidden', state.process === 'isothermal');
+        updateCalcA();
+      });
+
+      ['caProc', 'caP1', 'caV1', 'caT1', 'caT2', 'caV2'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      document.getElementById('btnApplyCalcAToSim').addEventListener('click', () => {
+        const proc = document.getElementById('caProc').value;
+        state.p1Mpa = Math.max(0.1, Math.min(25.0, Number((parseFloat(document.getElementById('caP1').value) || 20.0).toFixed(1))));
+        state.v1Liters = Math.max(1.0, Math.min(20.0, Number((parseFloat(document.getElementById('caV1').value) || 12.0).toFixed(1))));
+        state.t1C = Math.max(-30, Math.min(150, Math.round(parseFloat(document.getElementById('caT1').value) || 15)));
+        state.t2C = Math.max(-50, Math.min(250, Number((parseFloat(document.getElementById('caT2').value) || 55).toFixed(1))));
+        state.v2Liters = Math.max(1.0, Math.min(20.0, Number((parseFloat(document.getElementById('caV2').value) || 2.5).toFixed(1))));
+
+        setProcessType(proc);
+        syncInputsFromState();
+        refreshAll();
+        dom.gasCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Režim B: Bezpečnostní kontrola tlakové lahve
+      document.getElementById('btnSyncCalcB').addEventListener('click', () => {
+        document.getElementById('cbP1').value = state.p1Mpa.toFixed(1);
+        document.getElementById('cbT1').value = Math.round(state.t1C);
+        document.getElementById('cbT2').value = state.t2C.toFixed(1);
+        document.getElementById('cbPlimit').value = state.pLimitMpa.toFixed(1);
+        updateCalcB();
+      });
+
+      ['cbP1', 'cbT1', 'cbT2', 'cbPlimit'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+
+      document.getElementById('btnApplyCalcBToSim').addEventListener('click', () => {
+        state.p1Mpa = Math.max(0.1, Math.min(25.0, Number((parseFloat(document.getElementById('cbP1').value) || 20.0).toFixed(1))));
+        state.t1C = Math.max(-30, Math.min(150, Math.round(parseFloat(document.getElementById('cbT1').value) || 15)));
+        state.t2C = Math.max(-50, Math.min(250, Number((parseFloat(document.getElementById('cbT2').value) || 55).toFixed(1))));
+        state.pLimitMpa = Math.max(0.5, Math.min(35.0, Number((parseFloat(document.getElementById('cbPlimit').value) || 23.0).toFixed(1))));
+
+        setProcessType('isochoric');
+        setVesselType('tank');
+        syncInputsFromState();
+        refreshAll();
+        dom.gasCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcA() {
+      const proc = document.getElementById('caProc').value;
+      const p1 = Math.max(0.05, parseFloat(document.getElementById('caP1').value) || 20.0);
+      const v1 = Math.max(0.1, parseFloat(document.getElementById('caV1').value) || 12.0);
+      const t1 = parseFloat(document.getElementById('caT1').value) || 15;
+      const t2 = parseFloat(document.getElementById('caT2').value) || 55;
+      const v2 = Math.max(0.1, parseFloat(document.getElementById('caV2').value) || 2.5);
+
+      const res = computeGasProcess(proc, p1, v1, t1, t2, v2, 1.0, state.pLimitMpa);
+      const out = document.getElementById('calcAOutput');
+
+      out.innerHTML = `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
+          <div><strong>1. Látkové množství plynu:</strong> $n = \\dfrac{p_1 V_1}{R T_1} = \\dfrac{${fmt(p1 * 1e6, 0)} \\cdot ${fmt(v1 * 1e-3, 4)}}{8{,}314 \\cdot ${fmt(res.t1K, 2)}} = \\mathbf{${fmt(res.nMol, 2)}\\text{ mol}}$</div>
+          <div><strong>2. Koncový stav plynu:</strong> $p_2 = \\mathbf{${fmt(res.p2Mpa, 2)}\\text{ MPa}}$, $V_2 = \\mathbf{${fmt(res.v2FinalL, 2)}\\text{ l}}$, $T_2 = \\mathbf{${fmt(res.t2K, 2)}\\text{ K}}$ ($${fmt(res.t2FinalC, 1)}\\,^\\circ\\text{C}$)</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 text-emerald-950">
+            <span class="text-[11px] block opacity-80">Práce plynu $W'$:</span>
+            <strong class="font-mono text-sm">${fmtSigned(res.thermoGoal.wKj, 2)} kJ</strong>
+          </div>
+          <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200 text-indigo-950">
+            <span class="text-[11px] block opacity-80">Změna vnitřní energie $\\Delta U$:</span>
+            <strong class="font-mono text-sm">${fmtSigned(res.thermoGoal.duKj, 2)} kJ</strong>
+          </div>
+          <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200 text-amber-950">
+            <span class="text-[11px] block opacity-80">Vyměněné teplo $Q = \\Delta U + W'$:</span>
+            <strong class="font-mono text-sm">${fmtSigned(res.thermoGoal.qKj, 2)} kJ</strong>
+          </div>
+        </div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateCalcB() {
+      const p1 = Math.max(0.1, parseFloat(document.getElementById('cbP1').value) || 20.0);
+      const t1 = parseFloat(document.getElementById('cbT1').value) || 15;
+      const t2 = parseFloat(document.getElementById('cbT2').value) || 55;
+      const pLim = Math.max(0.2, parseFloat(document.getElementById('cbPlimit').value) || 23.0);
+
+      const t1K = t1 + ABS_ZERO_C;
+      const t2K = t2 + ABS_ZERO_C;
+      const p2 = p1 * (t2K / t1K);
+      const tCritK = t1K * (pLim / p1);
+      const tCritC = tCritK - ABS_ZERO_C;
+      const isSafe = p2 <= pLim;
+
+      const out = document.getElementById('calcBOutput');
+      out.innerHTML = `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5">
+          <div>
+            <strong>1. Tlak v lahvi při teplotě $t_2 = ${fmt(t2, 1)}\\,^\\circ\\text{C}$ ($T_2 = ${fmt(t2K, 2)}\\text{ K}$):</strong><br/>
+            $$p_2 = p_1 \\cdot \\dfrac{T_2}{T_1} = ${fmt(p1, 1)} \\cdot \\dfrac{${fmt(t2K, 2)}}{${fmt(t1K, 2)}} = \\mathbf{${fmt(p2, 2)}\\text{ MPa}}$$
+          </div>
+          <div>
+            <strong>2. Kritická teplota protržení membrány ($p_{\\text{limit}} = ${fmt(pLim, 1)}\\text{ MPa}$):</strong><br/>
+            $$T_{\\text{krit}} = T_1 \\cdot \\dfrac{p_{\\text{limit}}}{p_1} = ${fmt(t1K, 2)} \\cdot \\dfrac{${fmt(pLim, 1)}}{${fmt(p1, 1)}} = \\mathbf{${fmt(tCritK, 2)}\\text{ K}} \\implies t_{\\text{krit}} = \\mathbf{${fmt(tCritC, 1)}\\,^\\circ\\text{C}}$$
+          </div>
+        </div>
+        <div class="${isSafe ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'} p-2.5 rounded-xl border font-bold text-xs">
+          ${
+            isSafe
+              ? `BEZPEČNÉ: Tlak p₂ = ${fmt(p2, 2)} MPa je pod limitem ${fmt(pLim, 1)} MPa (rezerva do prasknutí je ${fmt(tCritC - t2, 1)} °C).`
+              : `NEBEZPEČÍ! Tlak p₂ = ${fmt(p2, 2)} MPa překročí limit ${fmt(pLim, 1)} MPa a pojistná membrána se protrhne!`
+          }
+        </div>
+      `;
+      renderMathIn(out);
+    }
+  </script>
+</body>
+</html>

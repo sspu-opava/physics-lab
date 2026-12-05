@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Kvantová optika a fotoelektrický jev – Solární článek, fotobuňka a spektrální čáry</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    #sliderLambda::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #9333ea 0%, #7c3aed 38%, #2563eb 46%, #10b981 58%, #eab308 66%, #ef4444 77%, #7f1d1d 100%);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease;
+    }
+    #sliderLambda::-webkit-slider-thumb {
+      margin-top: -5px;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A LIŠTA 3 BADATELSKÝCH MISÍ -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center shrink-0 text-indigo-600 shadow-2xs">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M3 8c1.5-2 3-2 4.5 0s3 2 4.5 0" class="text-violet-600" stroke="currentColor" />
+              <line x1="13" y1="4" x2="13" y2="20" class="text-slate-700" stroke="currentColor" />
+              <circle cx="18" cy="12" r="2.5" class="text-amber-500" fill="currentColor" />
+              <path stroke-linecap="round" d="M13 12h3" class="text-sky-600" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Kvantová fyzika • Experiment #5
+              </span>
+              <span class="text-xs text-slate-500 font-mono">E = h·f = h·c/λ • h·f = Wᵥ + Eₖ,max • e·U_b = Eₖ,max • ΔE = Eₘ − Eₙ</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Kvantová optika a fotoelektrický jev – Solární článek, fotobuňka a spektrální čáry
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Vakuová fotobuňka, Einsteinova rovnice, energetické hladiny vodíku a křemíkový fotovoltaický článek
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač pracovních režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Režim kvantové laboratoře">
+          <button id="btnModePhotocell" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs">
+            1. Vnější fotoelektrický jev (Fotobuňka)
+          </button>
+          <button id="btnModeSpectra" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            2. Čárová spektra atomů a solární článek
+          </button>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-indigo-950">Mise 1 (Úkol): Zinek Zn (4,30 eV) – UV vs. červená</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold">250 nm / 650 nm</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Zinková katoda (Wᵥ = 4,30 eV): UV foton 250 nm (4,96 eV) uvolní elektrony s Eₖ,max = <strong>0,66 eV</strong>; červené světlo 650 nm (1,91 eV) nevyvolá fotoefekt!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-900">Mise 2: Brzdicí napětí U_b a Planckova konstanta</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">Draslík K • 400 nm</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Draslíková katoda (Wᵥ = 2,30 eV) osvětlená fialovým světlem 400 nm (3,10 eV). Změnou záporného napětí zastav nejrychlejší elektrony při <strong>U_b = 0,80 V</strong>!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-900">Mise 3: Spektra atomů a solární článek Si</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Balmer • Eg = 1,12 eV</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Kvantové přechody elektronu v atomu vodíku (Balmerova série Hα–Hδ) a prahová vlnová délka křemíkového solárního článku (<strong>1 107 nm</strong>).
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL A TEORIE -->
+      <aside class="xl:col-span-4 space-y-4">
+
+        <!-- OVLÁDÁNÍ REŽIMU 1: VNĚJŠÍ FOTOELEKTRICKÝ JEV (FOTOBUŇKA) -->
+        <div id="controlsPhotocell" class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              <span>Ovládání vakuové fotobuňky</span>
+            </h2>
+            <span id="photoEmissionBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              EMISE ELEKTRONŮ ✓
+            </span>
+          </div>
+
+          <!-- 1. Vlnová délka dopadajícího záření lambda (150 až 800 nm) -->
+          <div class="bg-slate-50 border border-[#e2e8f0] rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderLambda" class="font-bold text-slate-800">Vlnová délka záření &lambda;</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputLambda" type="number" min="150" max="800" step="1" value="250"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 bg-white rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">nm</span>
+              </div>
+            </div>
+            <input id="sliderLambda" type="range" min="150" max="800" step="1" value="250" class="w-full" />
+
+            <!-- 4 rychlá tlačítka vlnových délek -->
+            <div class="grid grid-cols-4 gap-1 pt-0.5 text-[10px] font-mono">
+              <button type="button" data-wl="250" class="wl-btn py-1 px-1 rounded-lg border-2 border-indigo-600 bg-indigo-50 font-extrabold text-indigo-950 text-center">UV<br/>250 nm</button>
+              <button type="button" data-wl="400" class="wl-btn py-1 px-1 rounded-lg border border-violet-300 bg-violet-50 hover:bg-violet-100 font-bold text-violet-900 text-center">Fialová<br/>400 nm</button>
+              <button type="button" data-wl="532" class="wl-btn py-1 px-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 font-bold text-emerald-900 text-center">Zelená<br/>532 nm</button>
+              <button type="button" data-wl="650" class="wl-btn py-1 px-1 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 font-bold text-rose-900 text-center">Červená<br/>650 nm</button>
+            </div>
+
+            <div class="flex justify-between text-[11px] font-mono text-slate-600 pt-1">
+              <span>Frekvence f = c / &lambda;:</span>
+              <strong class="text-indigo-800"><span id="lblFreqThz">1 199,2</span> THz</strong>
+            </div>
+          </div>
+
+          <!-- 2. Materiál katody (výstupní práce Wv) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="selectCathode" class="font-bold text-slate-800">Materiál katody (W<sub>v</sub>)</label>
+              <span class="font-mono text-xs font-bold text-amber-800">W<sub>v</sub> = <span id="lblWv">4,30</span> eV</span>
+            </div>
+            <select id="selectCathode"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl text-slate-800">
+              <option value="2.30">Draslík K (Wv = 2,30 eV)</option>
+              <option value="2.87">Vápník Ca (Wv = 2,87 eV)</option>
+              <option value="4.30" selected>Zinek Zn (Wv = 4,30 eV)</option>
+              <option value="4.70">Měď Cu (Wv = 4,70 eV)</option>
+              <option value="5.65">Platina Pt (Wv = 5,65 eV)</option>
+            </select>
+            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+              <span>Mezní &lambda;₀ = <strong id="lblLambda0" class="text-slate-800">288,3 nm</strong></span>
+              <span>Mezní f₀ = <strong id="lblF0" class="text-slate-800">1 040 THz</strong></span>
+            </div>
+          </div>
+
+          <!-- 3. Intenzita záření / zářivý tok (10 % až 100 %) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderIntensity" class="font-semibold text-slate-700">Intenzita záření (počet fotonů/s)</label>
+              <span class="font-mono text-xs font-bold text-slate-800"><span id="lblIntensity">60</span> %</span>
+            </div>
+            <input id="sliderIntensity" type="range" min="10" max="100" step="5" value="60" class="w-full" />
+          </div>
+
+          <!-- 4. Napětí mezi anodou a katodou U (-5,0 V až +5,0 V) -->
+          <div class="bg-amber-50/75 border border-amber-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderVoltage" class="font-bold text-amber-950">Napětí anoda–katoda U</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputVoltage" type="number" min="-5.0" max="5.0" step="0.05" value="1.50"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-amber-300 bg-white rounded-lg text-amber-950" />
+                <span class="text-xs text-slate-600 w-4">V</span>
+              </div>
+            </div>
+            <input id="sliderVoltage" type="range" min="-5.0" max="5.0" step="0.05" value="1.50" class="w-full" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-500">
+              <span>−5,0 V (brzdicí)</span>
+              <span>0 V</span>
+              <span>+5,0 V (urychlující)</span>
+            </div>
+
+            <button id="btnFindStoppingU" type="button"
+              class="w-full py-1.5 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-2xs transition-all">
+              🎯 Najít přesné brzdicí napětí U_b
+            </button>
+          </div>
+        </div>
+
+        <!-- OVLÁDÁNÍ REŽIMU 2: ČÁROVÁ SPEKTRA ATOMŮ A SOLÁRNÍ ČLÁNEK -->
+        <div id="controlsSpectra" class="hidden bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              <span>Kvantové přechody a spektra</span>
+            </h2>
+            <span id="transitionBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900">
+              Hα • 656,3 nm
+            </span>
+          </div>
+
+          <!-- Výběr energetických hladin přechodu elektronu v atomu vodíku -->
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-2.5">
+            <div class="text-xs font-bold text-indigo-950">Kvantový přechod elektronu (atom vodíku):</div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <label for="selectUpperN" class="block text-[11px] font-semibold text-slate-600 mb-1">Horní hladina m</label>
+                <select id="selectUpperN" class="w-full px-2 py-1.5 font-mono font-bold bg-white border border-indigo-300 rounded-lg">
+                  <option value="2">m = 2 (−3,40 eV)</option>
+                  <option value="3" selected>m = 3 (−1,51 eV)</option>
+                  <option value="4">m = 4 (−0,85 eV)</option>
+                  <option value="5">m = 5 (−0,54 eV)</option>
+                  <option value="6">m = 6 (−0,38 eV)</option>
+                </select>
+              </div>
+              <div>
+                <label for="selectLowerN" class="block text-[11px] font-semibold text-slate-600 mb-1">Dolní hladina n</label>
+                <select id="selectLowerN" class="w-full px-2 py-1.5 font-mono font-bold bg-white border border-indigo-300 rounded-lg">
+                  <option value="1">n = 1 (−13,60 eV, UV)</option>
+                  <option value="2" selected>n = 2 (−3,40 eV, Balmer)</option>
+                  <option value="3">n = 3 (−1,51 eV, IR)</option>
+                </select>
+              </div>
+            </div>
+
+            <button id="btnEmitPhoton" type="button"
+              class="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-2xs transition-all">
+              ✨ Vyzářit foton (přechod m → n)
+            </button>
+          </div>
+
+          <!-- Porovnání emisních čárových spekter prvků -->
+          <div class="space-y-1.5">
+            <label for="selectElementSpectrum" class="block text-xs font-bold text-slate-700">Zobrazené emisní čárové spektrum:</label>
+            <select id="selectElementSpectrum"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl text-slate-800">
+              <option value="H" selected>Vodík (H) – Balmerova série (Hα, Hβ, Hγ, Hδ)</option>
+              <option value="Na">Sodík (Na) – Charakteristický žlutý dublet 589 nm</option>
+              <option value="Hg">Rtuť (Hg) – Fialové, modré, zelené a žluté čáry</option>
+            </select>
+          </div>
+
+          <!-- Prahová vlnová délka křemíkového solárního článku -->
+          <div class="bg-emerald-50/75 border border-emerald-200 rounded-xl p-3 space-y-1 text-xs text-emerald-950">
+            <div class="font-extrabold">Křemíkový solární článek (vnitřní fotoefekt)</div>
+            <div>• Šířka zakázaného pásu Si: <strong>E<sub>g</sub> = 1,12 eV</strong></div>
+            <div>• Prahová vlnová délka: <strong>&lambda;<sub>max</sub> = h·c / E<sub>g</sub> = 1 107 nm</strong></div>
+            <p class="text-[11px] text-emerald-900 pt-0.5">
+              Fotony s &lambda; &le; 1 107 nm uvolní elektron do vodivostního pásu; přebytečná energie se přemění v teplo.
+            </p>
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span>Základní rovnice kvantové optiky (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Energie fotonu:</strong> $E = h \cdot f = \dfrac{h \cdot c}{\lambda}$ ($1\text{ eV} = 1{,}602 \cdot 10^{-19}\text{ J}$)</div>
+            <div>• <strong>Einsteinova rovnice fotoefektu:</strong> $h f = W_v + E_{k,\max}$</div>
+            <div>• <strong>Mezní frekvence a vlnová délka:</strong> $f_0 = \dfrac{W_v}{h}, \quad \lambda_0 = \dfrac{h c}{W_v}$</div>
+            <div>• <strong>Brzdicí napětí:</strong> $e \cdot U_b = E_{k,\max} \implies U_b = \dfrac{E_{k,\max}}{e}$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): HLAVNÍ PLÁTNO, TELEMETRIE, ŽIVÉ GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRICKÝ PANEL -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span id="canvasHeaderTitle" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-bold">
+                Vakuová fotobuňka s katodou, anodou, zdrojem napětí U a mikroampérmetrem
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btnPlayPause" type="button"
+                class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all">
+                <span id="btnPlayPauseText">⏸ Pauza</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap bg-slate-950">
+            <canvas id="quantumCanvas" class="block w-full h-[420px] sm:h-[470px] lg:h-[495px]"></canvas>
+          </div>
+
+          <!-- ŽIVÝ TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center bg-indigo-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-800 font-sans font-bold">Energie fotonu E</div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-950 mt-0.5"><span id="telEev">4,96</span> <span class="text-xs font-normal text-indigo-700">eV</span></div>
+              <div class="text-[10px] text-slate-500">(<span id="telEj">7,95·10⁻¹⁹</span> J)</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Výstupní práce W<sub>v</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telWv">4,30</span> <span class="text-xs font-normal text-amber-700">eV</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Mezní f₀ / &lambda;₀</div>
+              <div class="text-xs font-bold text-slate-800 mt-0.5"><span id="telF0">1 040</span> THz</div>
+              <div class="text-[10px] text-slate-500">&lambda;₀ = <span id="telL0">288,3</span> nm</div>
+            </div>
+            <div class="p-2.5 text-center bg-sky-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-sky-800 font-sans font-bold">Max. E<sub>k,max</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-950 mt-0.5"><span id="telEkMax">0,66</span> <span class="text-xs font-normal text-sky-700">eV</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Brzdicí napětí U<sub>b</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-900 mt-0.5"><span id="telUb">0,66</span> <span class="text-xs font-normal text-rose-700">V</span></div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-emerald-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Fotoproud I</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5"><span id="telCurrentUa">36,0</span> <span class="text-xs font-normal text-emerald-700">μA</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Závislost maximální kinetické energie E<sub>k,max</sub>(f) na frekvenci záření
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Rovnoběžné přímky Eₖ,max = h·f − Wᵥ se stejnou směrnicí h (Planckova konstanta) a různými mezními frekvencemi f₀
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="ekOfF" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition-all">
+                Závislost E<sub>k,max</sub>(f)
+              </button>
+              <button type="button" data-chart="ivCurve" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                VA charakteristika I(U)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="quantumChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. INTERAKTIVNÍ KALKULAČKA EINSTEINOVY ROVNICE (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- KALKULAČKA EINSTEINOVY ROVNICE (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kalkulačka Einsteinovy rovnice fotoefektu</h2>
+                  <p class="text-[11px] text-slate-400">Energie fotonu E, kinetická energie Eₖ,max, mezní vlnová délka λ₀ a brzdicí napětí U_b</p>
+                </div>
+              </div>
+
+              <button id="btnSyncCalc" type="button"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-indigo-200">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                <div>
+                  <label class="block text-[11px] font-semibold text-indigo-900 mb-1">Vlnová délka &lambda; [nm]</label>
+                  <input id="calcLambda" type="number" step="1" min="50" max="2000" value="250"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-amber-900 mb-1">Výstupní práce W<sub>v</sub> [eV]</label>
+                  <input id="calcWv" type="number" step="0.05" min="0.5" max="10" value="4.30"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div id="calcEinsteinOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+
+              <button id="btnApplyCalcToSim" type="button"
+                class="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                Přenést hodnoty do simulace →
+              </button>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Zinková katoda: UV 250 nm vs. 650 nm</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-indigo-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Na zinkovou destičku s výstupní prací $W_v = 4{,}3\text{ eV}$ dopadá záření o vlnové délce $\lambda = 250\text{ nm}$. Vypočítejte <strong>energii fotonu $E$ v elektronvoltech</strong> a <strong>maximální kinetickou energii $E_{k,\max}$</strong> uvolněných elektronů a ověřte, zda dojde k fotoefektu i při červeném světle ($650\text{ nm}$).
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-indigo-50/85 border border-indigo-200 rounded-xl p-2.5 text-xs text-indigo-950 space-y-1">
+              <div>• Energie UV fotonu ($250\text{ nm}$): $E = \dfrac{h c}{\lambda} \approx \dfrac{1\,240}{250} = \mathbf{4{,}96\text{ eV}}$</div>
+              <div>• Kinetická energie elektronů: $E_{k,\max} = E - W_v = 4{,}96 - 4{,}30 = \mathbf{0{,}66\text{ eV}}$</div>
+              <div>• Červený foton ($650\text{ nm}$) má energii jen $1{,}91\text{ eV} &lt; 4{,}30\text{ eV}$ &rarr; <strong>k fotoefektu nedojde!</strong></div>
+            </div>
+
+            <div class="space-y-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="ansPhotonE" class="block font-bold text-indigo-900 mb-1">Energie E (250 nm) [eV]</label>
+                  <input id="ansPhotonE" type="number" step="0.01" placeholder="např. 4,96"
+                    class="w-full px-2 py-1 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+                </div>
+                <div>
+                  <label for="ansEkMax" class="block font-bold text-sky-900 mb-1">Energie Eₖ,max [eV]</label>
+                  <input id="ansEkMax" type="number" step="0.01" placeholder="např. 0,66"
+                    class="w-full px-2 py-1 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-bold text-slate-800">Dojde k fotoefektu při 650 nm?</span>
+                <div class="flex items-center gap-3">
+                  <label class="inline-flex items-center gap-1 cursor-pointer">
+                    <input type="radio" name="ansRedEffect" value="no" class="accent-indigo-600" />
+                    <span class="font-semibold">Ne</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer">
+                    <input type="radio" name="ansRedEffect" value="yes" class="accent-indigo-600" />
+                    <span class="font-semibold">Ano</span>
+                  </label>
+                </div>
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-all">
+                Ověřit řešení úkolu
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Kvantová optika a fotoelektrický jev – Solární článek, fotobuňka a spektrální čáry
+  </footer>
+
+  <!-- JAVASCRIPT KVANTOVÝ ENGINE FOTOEFEKTU A SPEKTER ATOMŮ, 60FPS CANVAS, GRAFY A KALKULAČKA -->
+  <script>
+    const H_PLANCK = 6.62607015e-34; // Planckova konstanta [J·s]
+    const C_LIGHT = 2.99792458e8;   // Rychlost světla [m/s]
+    const E_CHARGE = 1.602176634e-19; // Elementární náboj [C]
+
+    const CATHODES = [
+      { symbol: 'K', name: 'Draslík (K)', wv: 2.30, color: '#10b981' },
+      { symbol: 'Ca', name: 'Vápník (Ca)', wv: 2.87, color: '#0284c7' },
+      { symbol: 'Zn', name: 'Zinek (Zn)', wv: 4.30, color: '#4f46e5' },
+      { symbol: 'Cu', name: 'Měď (Cu)', wv: 4.70, color: '#f59e0b' },
+      { symbol: 'Pt', name: 'Platina (Pt)', wv: 5.65, color: '#e11d48' },
+    ];
+
+    const SPECTRAL_LINES = {
+      H: [
+        { name: 'Hδ', wl: 410.2 },
+        { name: 'Hγ', wl: 434.0 },
+        { name: 'Hβ', wl: 486.1 },
+        { name: 'Hα', wl: 656.3 },
+      ],
+      Na: [
+        { name: 'Modrá', wl: 498.3 },
+        { name: 'Zelená', wl: 568.8 },
+        { name: 'D₂', wl: 589.0 },
+        { name: 'D₁', wl: 589.6 },
+      ],
+      Hg: [
+        { name: 'Fialová', wl: 404.7 },
+        { name: 'Modrá', wl: 435.8 },
+        { name: 'Zelená', wl: 546.1 },
+        { name: 'Žlutá 1', wl: 577.0 },
+        { name: 'Žlutá 2', wl: 579.1 },
+      ],
+    };
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function fmtSci(val) {
+      if (!isFinite(val) || Math.abs(val) < 1e-30) return '0,00';
+      const exp = Math.floor(Math.log10(Math.abs(val)));
+      const mant = val / Math.pow(10, exp);
+      return `${fmt(mant, 2)}·10^${exp}`;
+    }
+
+    /**
+     * Barva záření od UV (< 400 nm) přes viditelné spektrum (400–700 nm) po IR (> 700 nm)
+     */
+    function getRadiationVisualColor(nm) {
+      if (nm < 380) return { r: 168, g: 85, b: 247, css: '#a855f7', band: 'UV záření' };
+      if (nm > 700) return { r: 185, g: 28, b: 28, css: '#b91c1c', band: 'IR záření' };
+      let r = 0, g = 0, b = 0;
+      if (nm < 440) { r = -(nm - 440) / 60; b = 1; }
+      else if (nm < 490) { g = (nm - 440) / 50; b = 1; }
+      else if (nm < 510) { g = 1; b = -(nm - 510) / 20; }
+      else if (nm < 580) { r = (nm - 510) / 70; g = 1; }
+      else if (nm < 645) { r = 1; g = -(nm - 645) / 65; }
+      else { r = 1; }
+      return {
+        r: Math.round(r * 255),
+        g: Math.round(g * 255),
+        b: Math.round(b * 255),
+        css: `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`,
+        band: 'Viditelné světlo',
+      };
+    }
+
+    /**
+     * Centrální stav laboratorní simulace
+     */
+    const state = {
+      mainMode: 'photocell', // 'photocell' | 'spectra'
+      lambdaNm: 250,         // vlnová délka [nm] (150..800)
+      wvEv: 4.30,            // výstupní práce katody [eV]
+      intensityPct: 60,      // intenzita záření [%] (10..100)
+      voltageU: 1.50,        // napětí anoda-katoda U [V] (-5..+5)
+
+      // Animace fotonů a fotoelektronů
+      isRunning: true,
+      photons: [],
+      electrons: [],
+      spawnAccum: 0,
+
+      // Režim 2: Kvantové přechody vodíku a spektra
+      upperN: 3,
+      lowerN: 2,
+      selectedElement: 'H',
+      emittedPhotons: [],
+      electronJumpTimer: 0,
+
+      // Grafy
+      chartTab: 'ekOfF',     // 'ekOfF' | 'ivCurve'
+    };
+
+    const dom = {
+      quantumCanvas: document.getElementById('quantumCanvas'),
+      quantumChart: document.getElementById('quantumChart'),
+
+      btnModePhotocell: document.getElementById('btnModePhotocell'),
+      btnModeSpectra: document.getElementById('btnModeSpectra'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      controlsPhotocell: document.getElementById('controlsPhotocell'),
+      photoEmissionBadge: document.getElementById('photoEmissionBadge'),
+      sliderLambda: document.getElementById('sliderLambda'),
+      inputLambda: document.getElementById('inputLambda'),
+      lblFreqThz: document.getElementById('lblFreqThz'),
+
+      selectCathode: document.getElementById('selectCathode'),
+      lblWv: document.getElementById('lblWv'),
+      lblLambda0: document.getElementById('lblLambda0'),
+      lblF0: document.getElementById('lblF0'),
+
+      sliderIntensity: document.getElementById('sliderIntensity'),
+      lblIntensity: document.getElementById('lblIntensity'),
+
+      sliderVoltage: document.getElementById('sliderVoltage'),
+      inputVoltage: document.getElementById('inputVoltage'),
+      btnFindStoppingU: document.getElementById('btnFindStoppingU'),
+
+      controlsSpectra: document.getElementById('controlsSpectra'),
+      transitionBadge: document.getElementById('transitionBadge'),
+      selectUpperN: document.getElementById('selectUpperN'),
+      selectLowerN: document.getElementById('selectLowerN'),
+      btnEmitPhoton: document.getElementById('btnEmitPhoton'),
+      selectElementSpectrum: document.getElementById('selectElementSpectrum'),
+
+      canvasHeaderTitle: document.getElementById('canvasHeaderTitle'),
+      btnPlayPause: document.getElementById('btnPlayPause'),
+      btnPlayPauseText: document.getElementById('btnPlayPauseText'),
+
+      telEev: document.getElementById('telEev'),
+      telEj: document.getElementById('telEj'),
+      telWv: document.getElementById('telWv'),
+      telF0: document.getElementById('telF0'),
+      telL0: document.getElementById('telL0'),
+      telEkMax: document.getElementById('telEkMax'),
+      telUb: document.getElementById('telUb'),
+      telCurrentUa: document.getElementById('telCurrentUa'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný výpočet Einsteinovy rovnice fotoelektrického jevu a fotoproudu I(U)
+     */
+    function computePhotoelectricPhysics(
+      lambdaNm = state.lambdaNm,
+      wvEv = state.wvEv,
+      intensityPct = state.intensityPct,
+      voltageU = state.voltageU
+    ) {
+      const lambdaM = lambdaNm * 1e-9;
+      const freqHz = C_LIGHT / lambdaM;
+      const freqThz = freqHz / 1e12;
+
+      const ePhotonJ = H_PLANCK * freqHz;
+      const ePhotonEv = ePhotonJ / E_CHARGE;
+
+      const f0Hz = (wvEv * E_CHARGE) / H_PLANCK;
+      const f0Thz = f0Hz / 1e12;
+      const lambda0Nm = (C_LIGHT / f0Hz) * 1e9;
+
+      const isEmitting = ePhotonEv > wvEv + 1e-6;
+      const ekMaxEv = isEmitting ? ePhotonEv - wvEv : 0;
+      const stoppingUb = ekMaxEv; // v eV numericky shodné se závěrným napětím ve V
+
+      // Nasycený fotoproud úměrný intenzitě záření (max 60 uA při 100 %)
+      const iSatUa = isEmitting ? (intensityPct / 100) * 60.0 : 0;
+      let currentUa = 0;
+
+      if (isEmitting) {
+        if (voltageU <= -stoppingUb) {
+          currentUa = 0;
+        } else if (voltageU >= 1.2) {
+          currentUa = iSatUa;
+        } else {
+          // Hladký přechod VA charakteristiky od -Ub do nasycení
+          const span = stoppingUb + 1.2;
+          const norm = Math.max(0, Math.min(1, (voltageU + stoppingUb) / span));
+          currentUa = iSatUa * Math.pow(norm, 0.72);
+        }
+      }
+
+      return {
+        freqHz,
+        freqThz,
+        ePhotonJ,
+        ePhotonEv,
+        f0Thz,
+        lambda0Nm,
+        isEmitting,
+        ekMaxEv,
+        stoppingUb,
+        iSatUa,
+        currentUa,
+      };
+    }
+
+    /**
+     * Výpočet přechodu mezi energetickými hladinami atomu vodíku En = -13,6 / n^2 [eV]
+     */
+    function computeHydrogenTransition(m = state.upperN, n = state.lowerN) {
+      const upper = Math.max(m, n + 1);
+      const lower = Math.min(n, upper - 1);
+      const em = -13.6 / (upper * upper);
+      const en = -13.6 / (lower * lower);
+      const deltaEv = em - en;
+      const lambdaNm = ((H_PLANCK * C_LIGHT) / (deltaEv * E_CHARGE)) * 1e9;
+
+      let lineLabel = `${fmt(lambdaNm, 1)} nm`;
+      if (lower === 2 && upper === 3) lineLabel = 'Hα • 656,3 nm';
+      else if (lower === 2 && upper === 4) lineLabel = 'Hβ • 486,1 nm';
+      else if (lower === 2 && upper === 5) lineLabel = 'Hγ • 434,0 nm';
+      else if (lower === 2 && upper === 6) lineLabel = 'Hδ • 410,2 nm';
+      else if (lower === 1) lineLabel = `Lymanova čára • ${fmt(lambdaNm, 1)} nm (UV)`;
+
+      return { upper, lower, em, en, deltaEv, lambdaNm, lineLabel };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateEinsteinCalc();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val.toFixed(digits);
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val.toFixed(digits);
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      dom.btnModePhotocell.addEventListener('click', () => setMainMode('photocell'));
+      dom.btnModeSpectra.addEventListener('click', () => setMainMode('spectra'));
+
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      bindSliderPair(dom.sliderLambda, dom.inputLambda, 150, 800, 0, (v) => {
+        state.lambdaNm = v;
+        highlightWlPreset(v);
+        refreshAll();
+      });
+
+      document.querySelectorAll('.wl-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.lambdaNm = parseFloat(btn.dataset.wl);
+          dom.sliderLambda.value = Math.round(state.lambdaNm);
+          dom.inputLambda.value = Math.round(state.lambdaNm);
+          highlightWlPreset(state.lambdaNm);
+          refreshAll();
+        });
+      });
+
+      dom.selectCathode.addEventListener('change', () => {
+        state.wvEv = parseFloat(dom.selectCathode.value);
+        refreshAll();
+      });
+
+      dom.sliderIntensity.addEventListener('input', () => {
+        state.intensityPct = parseInt(dom.sliderIntensity.value, 10);
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderVoltage, dom.inputVoltage, -5.0, 5.0, 2, (v) => {
+        state.voltageU = v;
+        refreshAll();
+      });
+
+      dom.btnFindStoppingU.addEventListener('click', () => {
+        const phys = computePhotoelectricPhysics();
+        if (phys.isEmitting) {
+          state.voltageU = Math.max(-5.0, Number((-phys.stoppingUb).toFixed(2)));
+          dom.sliderVoltage.value = state.voltageU.toFixed(2);
+          dom.inputVoltage.value = state.voltageU.toFixed(2);
+          refreshAll();
+        }
+      });
+
+      // Ovládací prvky Režimu 2 (Spektra vodíku)
+      dom.selectUpperN.addEventListener('change', () => {
+        state.upperN = parseInt(dom.selectUpperN.value, 10);
+        if (state.upperN <= state.lowerN) {
+          state.lowerN = state.upperN - 1;
+          dom.selectLowerN.value = String(state.lowerN);
+        }
+        triggerHydrogenEmission();
+        refreshAll();
+      });
+      dom.selectLowerN.addEventListener('change', () => {
+        state.lowerN = parseInt(dom.selectLowerN.value, 10);
+        if (state.upperN <= state.lowerN) {
+          state.upperN = state.lowerN + 1;
+          dom.selectUpperN.value = String(state.upperN);
+        }
+        triggerHydrogenEmission();
+        refreshAll();
+      });
+      dom.btnEmitPhoton.addEventListener('click', () => {
+        triggerHydrogenEmission();
+      });
+      dom.selectElementSpectrum.addEventListener('change', () => {
+        state.selectedElement = dom.selectElementSpectrum.value;
+      });
+
+      dom.btnPlayPause.addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        dom.btnPlayPauseText.textContent = state.isRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setMainMode(mode) {
+      state.mainMode = mode;
+      if (mode === 'photocell') {
+        dom.btnModePhotocell.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs';
+        dom.btnModeSpectra.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsPhotocell.classList.remove('hidden');
+        dom.controlsSpectra.classList.add('hidden');
+        dom.canvasHeaderTitle.textContent = 'Vakuová fotobuňka s katodou, anodou, zdrojem napětí U a mikroampérmetrem';
+      } else {
+        dom.btnModeSpectra.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-2xs';
+        dom.btnModePhotocell.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsSpectra.classList.remove('hidden');
+        dom.controlsPhotocell.classList.add('hidden');
+        dom.canvasHeaderTitle.textContent = 'Energetické hladiny atomu vodíku (Bohrův model) a čárová spektra prvků';
+        triggerHydrogenEmission();
+      }
+      refreshAll();
+    }
+
+    function triggerHydrogenEmission() {
+      const tr = computeHydrogenTransition();
+      state.electronJumpTimer = 1.0;
+      state.emittedPhotons.push({
+        xFrac: 0.25,
+        yFrac: 0.45,
+        wl: tr.lambdaNm,
+        phase: 0,
+      });
+      if (state.emittedPhotons.length > 5) {
+        state.emittedPhotons.shift();
+      }
+    }
+
+    function highlightWlPreset(wl) {
+      document.querySelectorAll('.wl-btn').forEach((btn) => {
+        const val = parseFloat(btn.dataset.wl);
+        if (Math.abs(val - wl) < 1) {
+          btn.className = 'wl-btn py-1 px-1 rounded-lg border-2 border-indigo-600 bg-indigo-50 font-extrabold text-indigo-950 text-center';
+        } else {
+          btn.className = 'wl-btn py-1 px-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-bold text-slate-700 text-center';
+        }
+      });
+    }
+
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs';
+        state.lambdaNm = 250;
+        state.wvEv = 4.30;
+        state.intensityPct = 60;
+        state.voltageU = 1.50;
+        setMainMode('photocell');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-amber-600 bg-amber-50/70 transition-all shadow-2xs';
+        state.lambdaNm = 400;
+        state.wvEv = 2.30;
+        state.intensityPct = 80;
+        state.voltageU = -0.80;
+        setMainMode('photocell');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 transition-all shadow-2xs';
+        state.upperN = 3;
+        state.lowerN = 2;
+        state.selectedElement = 'H';
+        setMainMode('spectra');
+      }
+
+      syncInputsFromState();
+      refreshAll();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderLambda.value = Math.round(state.lambdaNm);
+      dom.inputLambda.value = Math.round(state.lambdaNm);
+      highlightWlPreset(state.lambdaNm);
+      dom.selectCathode.value = state.wvEv.toFixed(2);
+      dom.sliderIntensity.value = state.intensityPct;
+      dom.sliderVoltage.value = state.voltageU.toFixed(2);
+      dom.inputVoltage.value = state.voltageU.toFixed(2);
+    }
+
+    function refreshAll() {
+      const phys = computePhotoelectricPhysics();
+      const tr = computeHydrogenTransition();
+
+      dom.lblFreqThz.textContent = Math.round(phys.freqThz).toLocaleString('cs-CZ');
+      dom.lblWv.textContent = fmt(state.wvEv, 2);
+      dom.lblLambda0.textContent = `${fmt(phys.lambda0Nm, 1)} nm`;
+      dom.lblF0.textContent = `${Math.round(phys.f0Thz).toLocaleString('cs-CZ')} THz`;
+      dom.lblIntensity.textContent = state.intensityPct;
+
+      if (phys.isEmitting) {
+        dom.photoEmissionBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        dom.photoEmissionBadge.textContent = 'EMISE ELEKTRONŮ ✓';
+      } else {
+        dom.photoEmissionBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        dom.photoEmissionBadge.textContent = 'POD MEZNÍ FREKVENCÍ (f < f₀) ✕';
+      }
+
+      dom.transitionBadge.textContent = tr.lineLabel;
+
+      // Telemetrie pod plátnem
+      dom.telEev.textContent = fmt(phys.ePhotonEv, 2);
+      dom.telEj.textContent = fmtSci(phys.ePhotonJ);
+      dom.telWv.textContent = fmt(state.wvEv, 2);
+      dom.telF0.textContent = Math.round(phys.f0Thz).toLocaleString('cs-CZ');
+      dom.telL0.textContent = fmt(phys.lambda0Nm, 1);
+      dom.telEkMax.textContent = fmt(phys.ekMaxEv, 2);
+      dom.telUb.textContent = fmt(phys.stoppingUb, 2);
+      dom.telCurrentUa.textContent = fmt(phys.currentUa, 1);
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka dopadajících fotonů a vyletujících fotoelektronů
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isRunning) {
+        if (state.mainMode === 'photocell') {
+          stepPhotocellParticles(dt);
+        } else {
+          stepSpectraAnimations(dt);
+        }
+      }
+
+      renderQuantumCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    function stepPhotocellParticles(dt) {
+      const phys = computePhotoelectricPhysics();
+      const spawnRate = 3 + (state.intensityPct / 100) * 18; // počet fotonů za sekundu
+      state.spawnAccum += spawnRate * dt;
+
+      while (state.spawnAccum >= 1.0 && state.photons.length < 36) {
+        state.spawnAccum -= 1.0;
+        const targetYFrac = 0.25 + Math.random() * 0.44;
+        state.photons.push({
+          t: 0,
+          targetYFrac,
+        });
+      }
+
+      // Pohyb fotonů ze zdroje (vlevo nahoře) ke katodě (xFrac = 0.28)
+      for (let i = state.photons.length - 1; i >= 0; i--) {
+        const ph = state.photons[i];
+        ph.t += dt * 1.4;
+        if (ph.t >= 1.0) {
+          if (phys.isEmitting && state.electrons.length < 45) {
+            const v0 = 0.22 + Math.sqrt(phys.ekMaxEv) * 0.28 * (0.4 + 0.6 * Math.random());
+            state.electrons.push({
+              xFrac: 0.29,
+              yFrac: ph.targetYFrac,
+              vx: v0,
+              vy: (Math.random() - 0.5) * 0.06,
+            });
+          }
+          state.photons.splice(i, 1);
+        }
+      }
+
+      // Pohyb fotoelektronů v elektrickém poli mezi katodou (0.28) a anodou (0.74)
+      const accelX = state.voltageU * 0.28; // kladné napětí urychluje, záporné brzdí a vrací zpět!
+      for (let i = state.electrons.length - 1; i >= 0; i--) {
+        const el = state.electrons[i];
+        el.vx += accelX * dt;
+        el.xFrac += el.vx * dt;
+        el.yFrac += el.vy * dt;
+
+        if (el.xFrac >= 0.74 || el.xFrac < 0.27 || el.yFrac < 0.14 || el.yFrac > 0.78) {
+          state.electrons.splice(i, 1);
+        }
+      }
+    }
+
+    function stepSpectraAnimations(dt) {
+      if (state.electronJumpTimer > 0) {
+        state.electronJumpTimer = Math.max(0, state.electronJumpTimer - dt * 1.6);
+      }
+      state.emittedPhotons.forEach((ep) => {
+        ep.xFrac += dt * 0.35;
+        ep.phase += dt * 14;
+      });
+      state.emittedPhotons = state.emittedPhotons.filter((ep) => ep.xFrac < 0.96);
+    }
+
+    /**
+     * VYKRESLENÍ HLAVNÍHO PLÁTNA (FOTOBUŇKA NEBO ENERGETICKÉ HLADINY A SPEKTRA)
+     */
+    function renderQuantumCanvas() {
+      const canvas = dom.quantumCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      if (state.mainMode === 'photocell') {
+        renderVacuumPhotocellScene(ctx, width, height);
+      } else {
+        renderHydrogenAndSpectraScene(ctx, width, height);
+      }
+    }
+
+    /**
+     * Režim 1: Vakuová fotobuňka, svazek fotonů, kovová katoda, anoda a vnější obvod s mikroampérmetrem
+     */
+    function renderVacuumPhotocellScene(ctx, width, height) {
+      const phys = computePhotoelectricPhysics();
+      const radCol = getRadiationVisualColor(state.lambdaNm);
+
+      // 1. Skleněná vakuová baňka fotobuňky uprostřed
+      const tubeLeft = width * 0.22;
+      const tubeRight = width * 0.80;
+      const tubeTop = 44;
+      const tubeBot = height * 0.76;
+      const tubeH = tubeBot - tubeTop;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.45)';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(tubeLeft, tubeTop, tubeRight - tubeLeft, tubeH, 70);
+      ctx.fill();
+      ctx.stroke();
+
+      // 2. Zdroj monochromatického světla vlevo nahoře a barevný světelný kužel na katodu
+      const lampX = 52;
+      const lampY = 66;
+      const cathX = width * 0.28;
+      const anodeX = width * 0.74;
+
+      const beamAlpha = 0.08 + (state.intensityPct / 100) * 0.28;
+      ctx.fillStyle = `rgba(${radCol.r}, ${radCol.g}, ${radCol.b}, ${beamAlpha})`;
+      ctx.beginPath();
+      ctx.moveTo(lampX + 18, lampY);
+      ctx.lineTo(cathX, tubeTop + 34);
+      ctx.lineTo(cathX, tubeBot - 34);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tělo světelného zdroje
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = radCol.css;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(14, lampY - 18, 44, 36, 8);
+      ctx.fill();
+      ctx.stroke();
+      drawTag(ctx, 36, lampY + 28, `${Math.round(state.lambdaNm)} nm`, '#0f172a', radCol.css);
+
+      // 3. Kovová katoda K (vlevo) a sběrná anoda A (vpravo)
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(cathX - 6, tubeTop + 30, 8, tubeH - 60);
+      drawTag(ctx, cathX, tubeTop + 18, 'KATODA (K)', '#0f172a', '#fde047');
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(anodeX, tubeTop + 42, 7, tubeH - 84);
+      drawTag(ctx, anodeX, tubeTop + 26, 'ANODA (A)', '#0f172a', '#38bdf8');
+
+      // 4. Animované fotony (vlnové balíčky) letící od zdroje ke katodě
+      state.photons.forEach((ph) => {
+        const startX = lampX + 18;
+        const startY = lampY;
+        const endX = cathX;
+        const endY = ph.targetYFrac * height;
+        const px = startX + ph.t * (endX - startX);
+        const py = startY + ph.t * (endY - startY);
+
+        ctx.strokeStyle = radCol.css;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let k = -10; k <= 10; k += 2) {
+          const wx = px + k;
+          const wy = py + Math.sin(k * 0.7 + ph.t * 14) * 3.5;
+          if (k === -10) ctx.moveTo(wx, wy);
+          else ctx.lineTo(wx, wy);
+        }
+        ctx.stroke();
+      });
+
+      // 5. Vyletující fotoelektrony (modré kuličky e⁻)
+      state.electrons.forEach((el) => {
+        const ex = el.xFrac * width;
+        const ey = el.yFrac * height;
+        ctx.fillStyle = '#38bdf8';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      // 6. Vnější elektrický obvod dole s regulovatelným zdrojem napětí U a mikroampérmetrem
+      const circuitY = height - 36;
+      ctx.strokeStyle = phys.currentUa > 0.05 ? '#10b981' : '#475569';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(cathX - 2, tubeBot - 30);
+      ctx.lineTo(cathX - 2, circuitY);
+      ctx.lineTo(anodeX + 3, circuitY);
+      ctx.lineTo(anodeX + 3, tubeBot - 42);
+      ctx.stroke();
+
+      drawTag(
+        ctx,
+        width * 0.40,
+        circuitY,
+        `Zdroj U = ${state.voltageU >= 0 ? '+' : ''}${fmt(state.voltageU, 2)} V`,
+        '#1e293b',
+        state.voltageU < 0 ? '#fb7185' : '#fde047'
+      );
+      drawTag(
+        ctx,
+        width * 0.62,
+        circuitY,
+        `Mikroampérmetr: ${fmt(phys.currentUa, 1)} μA`,
+        '#064e3b',
+        '#6ee7b7'
+      );
+
+      ctx.restore();
+    }
+
+    /**
+     * Režim 2: Energetické hladiny atomu vodíku (n = 1..6) vlevo a porovnání spojitého a čárového spektra vpravo
+     */
+    function renderHydrogenAndSpectraScene(ctx, width, height) {
+      const tr = computeHydrogenTransition();
+      const leftW = width * 0.46;
+
+      // 1. Vlevo: Diagram energetických hladin atomu vodíku n = 1..6
+      ctx.save();
+      drawTag(ctx, leftW * 0.5, 22, 'ENERGETICKÉ HLADINY VODÍKU (n = 1..6)', '#1e293b', '#7dd3fc');
+
+      const levels = [
+        { n: 1, e: -13.60, yFrac: 0.86 },
+        { n: 2, e: -3.40, yFrac: 0.54 },
+        { n: 3, e: -1.51, yFrac: 0.40 },
+        { n: 4, e: -0.85, yFrac: 0.30 },
+        { n: 5, e: -0.54, yFrac: 0.23 },
+        { n: 6, e: -0.38, yFrac: 0.17 },
+      ];
+
+      const x1 = 44;
+      const x2 = leftW - 36;
+      const levelYMap = {};
+
+      levels.forEach((lv) => {
+        const y = lv.yFrac * height;
+        levelYMap[lv.n] = y;
+        const isActive = lv.n === tr.upper || lv.n === tr.lower;
+
+        ctx.strokeStyle = isActive ? '#f59e0b' : '#475569';
+        ctx.lineWidth = isActive ? 2.4 : 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+
+        ctx.fillStyle = isActive ? '#fde047' : '#94a3b8';
+        ctx.font = '700 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`n=${lv.n}`, 12, y + 3.5);
+        ctx.textAlign = 'right';
+        ctx.fillText(`${fmt(lv.e, 2)} eV`, leftW - 6, y + 3.5);
+      });
+
+      // Šipka kvantového přechodu m -> n a vyzařovaný vlnový balíček fotonu
+      const yUpper = levelYMap[tr.upper];
+      const yLower = levelYMap[tr.lower];
+      const midX = (x1 + x2) * 0.5;
+      const phColor = getRadiationVisualColor(tr.lambdaNm).css;
+
+      ctx.strokeStyle = phColor;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(midX, yUpper);
+      ctx.lineTo(midX, yLower);
+      ctx.stroke();
+
+      // Vyzářené fotony letící doprava ze přechodu
+      state.emittedPhotons.forEach((ep) => {
+        const px = midX + (ep.xFrac - 0.25) * 320;
+        const py = (yUpper + yLower) * 0.5;
+        ctx.strokeStyle = getRadiationVisualColor(ep.wl).css;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let k = -12; k <= 12; k += 2) {
+          const wy = py + Math.sin(k * 0.6 + ep.phase) * 4.5;
+          if (k === -12) ctx.moveTo(px + k, wy);
+          else ctx.lineTo(px + k, wy);
+        }
+        ctx.stroke();
+      });
+
+      drawTag(ctx, midX, height - 22, `ΔE = ${fmt(tr.deltaEv, 2)} eV → λ = ${fmt(tr.lambdaNm, 1)} nm`, '#0f172a', phColor);
+
+      // 2. Vpravo: Srovnání spojitého spektra (Slunce/žárovka) a emisního čárového spektra zvoleného prvku
+      const specLeft = leftW + 24;
+      const specW = width - specLeft - 24;
+
+      drawTag(ctx, specLeft + specW * 0.5, 22, 'SPOJITÉ VS. EMISNÍ ČÁROVÉ SPEKTRUM (400–700 nm)', '#1e293b', '#fde047');
+
+      // Horní pás: Spojité spektrum (400..700 nm)
+      const contTop = 58;
+      const bandH = 64;
+      for (let i = 0; i < specW; i += 2) {
+        const wl = 400 + (i / specW) * 300;
+        ctx.fillStyle = getRadiationVisualColor(wl).css;
+        ctx.fillRect(specLeft + i, contTop, 2.5, bandH);
+      }
+      drawTag(ctx, specLeft + specW * 0.5, contTop + bandH + 14, 'Spojité spektrum (žárovka / Slunce)', '#0f172a', '#e2e8f0');
+
+      // Dolní pás: Emisní čárové spektrum zvoleného prvku (H, Na, Hg)
+      const lineTop = contTop + bandH + 46;
+      ctx.fillStyle = '#020617';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(specLeft, lineTop, specW, bandH);
+      ctx.strokeRect(specLeft, lineTop, specW, bandH);
+
+      const lines = SPECTRAL_LINES[state.selectedElement] || SPECTRAL_LINES.H;
+      lines.forEach((ln) => {
+        if (ln.wl >= 400 && ln.wl <= 700) {
+          const lx = specLeft + ((ln.wl - 400) / 300) * specW;
+          const col = getRadiationVisualColor(ln.wl).css;
+          ctx.strokeStyle = col;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(lx, lineTop + 2);
+          ctx.lineTo(lx, lineTop + bandH - 2);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          drawTag(ctx, lx, lineTop + bandH + 15, `${ln.name} (${fmt(ln.wl, 0)})`, '#0f172a', col);
+        }
+      });
+
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.quantumChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const phys = computePhotoelectricPhysics();
+
+      if (state.chartTab === 'ekOfF') {
+        dom.chartMainTitle.innerHTML = 'Záložka 1: Závislost maximální kinetické energie E<sub>k,max</sub>(f) na frekvenci záření';
+        dom.chartMainSubtitle.textContent =
+          'Rovnoběžné přímky Ek,max = h·f − Wv se stejnou směrnicí h (Planckova konstanta) a různými mezními frekvencemi f₀';
+
+        const hEvPerThz = (H_PLANCK * 1e12) / E_CHARGE; // ~ 0,0041357 eV/THz
+
+        const datasets = CATHODES.map((cat) => {
+          const f0 = cat.wv / hEvPerThz;
+          const isSelected = Math.abs(cat.wv - state.wvEv) < 0.05;
+          const pts = [];
+          for (let f = Math.floor(f0); f <= 2000; f += 50) {
+            const ek = Math.max(0, hEvPerThz * f - cat.wv);
+            pts.push({ x: f, y: Number(ek.toFixed(2)) });
+          }
+          return {
+            label: `${cat.name} (Wv = ${fmt(cat.wv, 2)} eV)`,
+            data: pts,
+            borderColor: cat.color,
+            borderWidth: isSelected ? 3.2 : 1.6,
+            borderDash: isSelected ? [] : [4, 3],
+            pointRadius: 0,
+          };
+        });
+
+        datasets.unshift({
+          label: `Aktuální fotobuňka (f = ${Math.round(phys.freqThz)} THz, Ek,max = ${fmt(phys.ekMaxEv, 2)} eV)`,
+          data: [{ x: Math.round(phys.freqThz), y: Number(phys.ekMaxEv.toFixed(2)) }],
+          borderColor: '#0f172a',
+          backgroundColor: '#f59e0b',
+          pointRadius: 7,
+          showLine: false,
+        });
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 400,
+            max: 2000,
+            title: { display: true, text: 'Frekvence dopadajícího záření f [THz]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 200, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 6.5,
+            title: { display: true, text: 'Max. kinetická energie Ek,max [eV]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+        chartInstance.data.datasets = datasets;
+        chartInstance.update();
+      } else {
+        // Záložka 2: VA charakteristika fotobuňky I(U) pro aktuální intenzitu i 100 % intenzitu
+        dom.chartMainTitle.textContent = 'Záložka 2: Voltampérová charakteristika fotobuňky I(U)';
+        dom.chartMainSubtitle.textContent =
+          'Fotoproud I(U) klesá na nulu při brzdicím napětí U = −Ub a při kladném napětí dosahuje nasycené hodnoty';
+
+        const currCurve = [];
+        const fullIntCurve = [];
+        for (let u = -5.0; u <= 5.01; u += 0.25) {
+          const p1 = computePhotoelectricPhysics(state.lambdaNm, state.wvEv, state.intensityPct, u);
+          const pFull = computePhotoelectricPhysics(state.lambdaNm, state.wvEv, 100, u);
+          currCurve.push({ x: Number(u.toFixed(2)), y: Number(p1.currentUa.toFixed(2)) });
+          fullIntCurve.push({ x: Number(u.toFixed(2)), y: Number(pFull.currentUa.toFixed(2)) });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: -5,
+            max: 5,
+            title: { display: true, text: 'Napětí anoda–katoda U [V]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 1, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 65,
+            title: { display: true, text: 'Fotoproud I [μA]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Pracovní bod (U = ${fmt(state.voltageU, 2)} V, I = ${fmt(phys.currentUa, 1)} μA)`,
+            data: [{ x: state.voltageU, y: Number(phys.currentUa.toFixed(2)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: `Aktuální intenzita (${state.intensityPct} %) I(U) [μA]`,
+            data: currCurve,
+            borderColor: '#4f46e5',
+            borderWidth: 2.8,
+            pointRadius: 0,
+          },
+          {
+            label: 'Maximální intenzita (100 %) I(U) [μA]',
+            data: fullIntCurve,
+            borderColor: '#94a3b8',
+            borderWidth: 2,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. KALKULAČKA EINSTEINOVY ROVNICE (KaTeX) A KONTROLA ÚKOLU ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      document.getElementById('btnSyncCalc').addEventListener('click', () => {
+        document.getElementById('calcLambda').value = Math.round(state.lambdaNm);
+        document.getElementById('calcWv').value = state.wvEv.toFixed(2);
+        updateEinsteinCalc();
+      });
+
+      ['calcLambda', 'calcWv'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateEinsteinCalc);
+      });
+
+      document.getElementById('btnApplyCalcToSim').addEventListener('click', () => {
+        const wl = Math.max(150, Math.min(800, Math.round(parseFloat(document.getElementById('calcLambda').value) || 250)));
+        const wv = parseFloat(document.getElementById('calcWv').value) || 4.30;
+
+        state.lambdaNm = wl;
+        const closestCat = CATHODES.reduce((prev, curr) => (Math.abs(curr.wv - wv) < Math.abs(prev.wv - wv) ? curr : prev));
+        state.wvEv = closestCat.wv;
+
+        setMainMode('photocell');
+        syncInputsFromState();
+        refreshAll();
+        dom.quantumCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateEinsteinCalc() {
+      const wl = Math.max(50, parseFloat(document.getElementById('calcLambda').value) || 250);
+      const wv = Math.max(0.1, parseFloat(document.getElementById('calcWv').value) || 4.30);
+
+      const p = computePhotoelectricPhysics(wl, wv, 60, 1.5);
+      const out = document.getElementById('calcEinsteinOutput');
+
+      if (p.isEmitting) {
+        out.innerHTML = `
+          <div>• Energie fotonu: $E = \\dfrac{h c}{\\lambda} = \\mathbf{${fmt(p.ePhotonEv, 2)}\\text{ eV}}$ ($\\mathbf{${fmtSci(p.ePhotonJ)}\\text{ J}}$), &nbsp; $\\lambda_0 = \\mathbf{${fmt(p.lambda0Nm, 1)}\\text{ nm}}$</div>
+          <div>• Kinetická energie a brzdicí napětí: $E_{k,\\max} = E - W_v = \\mathbf{${fmt(p.ekMaxEv, 2)}\\text{ eV}}$, &nbsp; $U_b = \\mathbf{${fmt(p.stoppingUb, 2)}\\text{ V}}$</div>
+        `;
+      } else {
+        out.innerHTML = `
+          <div>• Energie fotonu: $E = \\mathbf{${fmt(p.ePhotonEv, 2)}\\text{ eV}} &lt; W_v = ${fmt(wv, 2)}\\text{ eV}$ (mezní $\\lambda_0 = \\mathbf{${fmt(p.lambda0Nm, 1)}\\text{ nm}}$)</div>
+          <div class="text-rose-700 font-bold">• Fotoelektrický jev nenastane ($E_{k,\\max} = 0\\text{ eV}$, fotoproud $I = 0\\,\\mu\\text{A}$).</div>
+        `;
+      }
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const eUser = parseFloat(document.getElementById('ansPhotonE').value.replace(',', '.'));
+        const ekUser = parseFloat(document.getElementById('ansEkMax').value.replace(',', '.'));
+        const redRadio = document.querySelector('input[name="ansRedEffect"]:checked');
+
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(eUser) || isNaN(ekUser) || !redRadio) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím energii fotonu E, kinetickou energii Eₖ,max a vyber Ano/Ne pro červené světlo 650 nm.';
+          return;
+        }
+
+        const okE = Math.abs(eUser - 4.96) <= 0.08;
+        const okEk = Math.abs(ekUser - 0.66) <= 0.08;
+        const okRed = redRadio.value === 'no';
+
+        if (okE && okEk && okRed) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ SKVĚLÉ! UV foton 250 nm má energii E = 4,96 eV, uvolněné elektrony mají Eₖ,max = 0,66 eV a při červeném světle (650 nm, 1,91 eV < 4,30 eV) k fotoefektu nedojde!';
+          applyMission(1);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): E = 4,96 eV, Eₖ,max = 4,96 − 4,30 = 0,66 eV a červené světlo 650 nm fotoefekt nevyvolá (Ne).';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vyproštění zapadlého vozidla – Skládání a rozklad sil (Vektorová laboratoř)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    input[type="range"]:disabled::-webkit-slider-thumb {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none; /* Umožňuje plynulé přetahování vektorů prstem bez posouvání stránky */
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- HORNÍ HLAVIČKA A ZÁCHRANNÁ MISE -->
+  <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white shadow-lg border-b border-slate-700">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Název a odznak -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0 text-emerald-300 shadow-inner">
+            <!-- SVG ikona vektorů sil -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <circle cx="5" cy="12" r="2.5" fill="currentColor" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 11l11-6m0 0h-4m4 0v4" class="text-sky-400" stroke="currentColor" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 13l11 6m0 0h-4m4 0v-4" class="text-purple-400" stroke="currentColor" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 12H20m0 0l-3-2.5M20 12l-3 2.5" class="text-emerald-400" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                Virtuální laboratoř • Mechanika sil
+              </span>
+              <span class="text-xs text-slate-400">Skládání a rozklad sil • Vektorová laboratoř</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+              Vyproštění zapadlého vozidla
+            </h1>
+          </div>
+        </div>
+
+        <!-- Tlačítko Teorie a vzorce -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnToggleTheory" type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Teorie a vzorce</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Lišta misí -->
+      <div class="mt-3.5 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-400 mr-1">Badatelské mise:</span>
+        <button type="button" data-mission="m1"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow">
+          Mise 1: Nebezpečné rozevření (100°)
+        </button>
+        <button type="button" data-mission="m2"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Mise 2: Hraniční úhel lan (&alpha;<sub>max</sub>)
+        </button>
+        <button type="button" data-mission="m3"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Mise 3: Asymetrické stromy (25° / -45°)
+        </button>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="mt-3 bg-slate-800/85 border border-slate-700/80 rounded-xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span id="missionTag" class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold shrink-0">
+            MISE 1 • PŘETÍŽENÍ
+          </span>
+          <p id="missionStoryText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Expediční terénní vůz zapadl v hlubokém bahně (odpor <strong>F<sub>odpor</sub> = 8 000 N</strong>). Přímo před ním je strž, takže záchranáři musí použít dva navijáky ukotvené ke stromům po stranách. Každé lano snese max. <strong>F<sub>max</sub> = 5 500 N</strong>. Nyní jsou lana rozevřena na <strong>&alpha; = 100°</strong> – zkus zatáhnout a pak najdi bezpečný úhel!
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0 text-xs font-mono bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-700">
+          <span class="text-slate-400">Odpor:</span>
+          <span class="text-rose-400 font-bold"><span id="badgeMudResistance">8 000</span> N</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">Limit lana:</span>
+          <span class="text-amber-300 font-bold"><span id="badgeRopeLimit">5 500</span> N</span>
+        </div>
+      </div>
+
+      <!-- Sbalitelný teoretický tahák -->
+      <div id="theoryDrawer" class="hidden mt-3 bg-slate-900/95 border border-slate-700 rounded-xl p-4 text-xs sm:text-sm text-slate-200">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3">
+          <h2 class="font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Fyzikální principy skládání a rozkladu vektorů sil</span>
+          </h2>
+          <button id="btnCloseTheory" type="button" class="text-slate-400 hover:text-white font-bold px-2 py-0.5 rounded">✕ Zavřít</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-sky-300">1. Rozklad síly do pravoúhlých složek</div>
+            <p class="text-xs text-slate-300">Každou tažnou sílu <span class="font-mono text-white">F</span> svírající s osou vozu úhel <span class="font-mono text-white">&theta;</span> rozložíme na dvě kolmé složky:</p>
+            <ul class="font-mono text-xs space-y-1 text-slate-100 pt-1">
+              <li>• Dopředná (užitečná): <span class="text-emerald-300">F<sub>x</sub> = F · cos(&theta;)</span></li>
+              <li>• Boční (příčná): <span class="text-amber-300">F<sub>y</sub> = F · sin(&theta;)</span></li>
+            </ul>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-emerald-300">2. Skládání sil (Pravidlo rovnoběžníku)</div>
+            <p class="text-xs text-slate-300">Výslednice <span class="font-mono text-white">F<sub>výsl</sub></span> je úhlopříčkou rovnoběžníku sestrojeného nad vektory <span class="font-mono text-sky-300">F<sub>1</sub></span> a <span class="font-mono text-purple-300">F<sub>2</sub></span>:</p>
+            <ul class="font-mono text-xs space-y-1 text-slate-100 pt-1">
+              <li>• Složky: <span class="text-white">F<sub>x</sub> = F<sub>1x</sub> + F<sub>2x</sub></span>, <span class="text-white">F<sub>y</sub> = F<sub>1y</sub> + F<sub>2y</sub></span></li>
+              <li>• Velikost: <span class="text-emerald-300">F<sub>výsl</sub> = &radic;(F<sub>x</sub>&sup2; + F<sub>y</sub>&sup2;)</span></li>
+            </ul>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-rose-300">3. Podmínky bezpečného vyproštění</div>
+            <p class="text-xs text-slate-300">Při velkém úhlu rozevření <span class="font-mono text-white">&alpha;</span> klesá cos(&alpha;/2) a tah v lanech prudce roste:</p>
+            <ul class="font-mono text-xs space-y-1 text-slate-100 pt-1">
+              <li>• Symetrický tah: <span class="text-sky-300">F<sub>1</sub> = F<sub>odpor</sub> / (2 · cos(&alpha;/2))</span></li>
+              <li>• Podmínky: <span class="text-emerald-300">F<sub>x</sub> &ge; F<sub>odpor</sub></span>, <span class="text-amber-300">F<sub>y</sub> &approx; 0</span>, <span class="text-rose-300">F<sub>1,2</sub> &le; F<sub>max</sub></span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- HORNÍ SEKCE: INTERAKTIVNÍ TERÉNNÍ SCÉNA (8 sloupců) + OVLÁDACÍ PANEL (4 sloupce) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ / HLAVNÍ ČÁST: CANVAS + OVLÁDÁNÍ NAVIJÁKŮ + ŽIVÉ GRAFY -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta plátna s legendou a přepínačem rozkladu složek -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-sky-700">
+                <span class="w-3.5 h-1 rounded bg-sky-600 inline-block"></span> F<sub>1</sub> (levý naviják)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-purple-700">
+                <span class="w-3.5 h-1 rounded bg-purple-600 inline-block"></span> F<sub>2</sub> (pravý naviják)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                <span class="w-3.5 h-1 rounded bg-emerald-600 inline-block"></span> F<sub>výsl</sub> (výslednice)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-rose-600">
+                <span class="w-3.5 h-1 rounded bg-rose-600 inline-block"></span> F<sub>odpor</sub> (odpor bahna)
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowComponents" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4" />
+                <span>Zobrazit složky F<sub>x</sub>, F<sub>y</sub></span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowParallelogram" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4" />
+                <span>Rovnoběžník sil</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas s přímým uchopením konců vektorů -->
+          <div class="canvas-container bg-emerald-950">
+            <canvas id="vectorCanvas" class="block w-full h-[380px] sm:h-[440px] lg:h-[470px] cursor-grab"></canvas>
+
+            <!-- Nápověda pro interaktivní přetahování šipek -->
+            <div class="absolute bottom-2.5 left-3 px-2.5 py-1 rounded-lg bg-slate-900/75 text-slate-200 text-[11px] font-medium backdrop-blur-sm border border-white/10 pointer-events-none">
+              Tip: Uchop myší nebo prstem špičku vektoru <strong class="text-sky-300">F<sub>1</sub></strong> nebo <strong class="text-purple-300">F<sub>2</sub></strong> přímo na plátně
+            </div>
+
+            <!-- Plovoucí karta vyhodnocení po spuštění navijáků -->
+            <div id="actionOutcomeBanner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-lg rounded-2xl shadow-2xl border-2 px-4 py-3 backdrop-blur-md transition-all z-10">
+              <div class="flex items-start gap-3">
+                <div id="outcomeIcon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-xl"></div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 id="outcomeTitle" class="font-extrabold text-sm sm:text-base"></h3>
+                    <button id="btnCloseOutcome" type="button" class="text-slate-500 hover:text-slate-800 text-xs font-bold px-1.5 py-0.5 rounded">✕</button>
+                  </div>
+                  <p id="outcomeDesc" class="text-xs sm:text-sm mt-0.5 leading-snug"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spodní akční lišta pod plátnem -->
+          <div class="p-3 sm:px-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="btnPullWinch" type="button"
+                class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span>Spustit navijáky (Zatáhni!)</span>
+              </button>
+
+              <button id="btnResetScene" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm transition-all flex items-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5" />
+                </svg>
+                <span>Resetovat vůz</span>
+              </button>
+            </div>
+
+            <!-- Rychlý indikátor zatížení lan -->
+            <div class="flex items-center gap-3 text-xs font-mono">
+              <span class="text-slate-400">Zatížení lan:</span>
+              <span id="loadPill1" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/30 font-bold">
+                Lano 1: 73 %
+              </span>
+              <span id="loadPill2" class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-400/30 font-bold">
+                Lano 2: 73 %
+              </span>
+            </div>
+          </div>
+
+          <!-- Telemetrické karty pod plátnem -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200">
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-emerald-700 font-semibold">Výslednice F<sub>výsl</sub></div>
+              <div class="font-mono font-extrabold text-sm sm:text-base text-emerald-800"><span id="telFres">5 142</span> <span class="text-xs font-normal text-slate-500">N</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-sky-700 font-semibold">Dopředná F<sub>x</sub></div>
+              <div class="font-mono font-bold text-sm sm:text-base text-sky-800"><span id="telFx">5 142</span> <span class="text-xs font-normal text-slate-500">N</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-amber-600 font-semibold">Boční složka F<sub>y</sub></div>
+              <div class="font-mono font-bold text-sm sm:text-base text-amber-700"><span id="telFy">0</span> <span class="text-xs font-normal text-slate-500">N</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Rozevření lan &alpha;</div>
+              <div class="font-mono font-bold text-sm sm:text-base text-slate-800"><span id="telAlpha">100.0</span> <span class="text-xs font-normal text-slate-500">°</span></div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-slate-50">
+              <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Mezní úhel &alpha;<sub>max</sub></div>
+              <div class="font-mono font-bold text-sm sm:text-base text-slate-900"><span id="telAlphaMax">86.7</span> <span class="text-xs font-normal text-slate-500">°</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ŽIVÉ GRAFY (Chart.js s dvěma záložkami) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 id="chartHeading" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Graf 1: Závislost potřebného tahu v laně F<sub>1</sub>(&alpha;) na úhlu rozevření lan
+              </h2>
+              <p id="chartSubheading" class="text-xs text-slate-500">
+                Při rozevření nad &alpha;<sub>max</sub> křivka překročí červený limit nosnosti lana F<sub>max</sub>
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center shrink-0">
+              <button type="button" data-chart="curve" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm">
+                Křivka tahu F<sub>1</sub>(&alpha;)
+              </button>
+              <button type="button" data-chart="bars" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">
+                Porovnání složek sil
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="analyticsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRAVÝ SLOUPEC (4 sloupce): OVLÁDÁNÍ NAVIJÁKŮ A TERÉNU -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <svg class="w-5 h-5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span>Ovládání navijáků a terénu</span>
+            </h2>
+
+            <!-- Přepínač symetrického kotvení -->
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+              <input id="chkSymmetric" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-3.5 h-3.5" />
+              <span>Symetricky</span>
+            </label>
+          </div>
+
+          <!-- NAVIJÁK 1 (Levý strom, modrá) -->
+          <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Levý naviják (Síla F<sub>1</sub>)
+              </span>
+              <span class="text-[11px] font-mono text-sky-700">F<sub>1x</sub>=<span id="lblF1x">0</span> N | F<sub>1y</sub>=<span id="lblF1y">0</span> N</span>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderF1" class="font-semibold text-slate-700">Tahová síla F<sub>1</sub></label>
+                <div class="flex items-center gap-1">
+                  <input id="inputF1" type="number" min="0" max="9000" step="50" value="4000"
+                    class="w-24 px-2 py-0.5 text-right font-mono text-xs font-bold border border-sky-300 bg-white rounded-lg" />
+                  <span class="text-slate-500">N</span>
+                </div>
+              </div>
+              <input id="sliderF1" type="range" min="0" max="9000" step="50" value="4000" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderTheta1" class="font-semibold text-slate-700">Úhel kotvení &theta;<sub>1</sub> <span class="text-slate-400 font-normal">(vlevo +)</span></label>
+                <div class="flex items-center gap-1">
+                  <input id="inputTheta1" type="number" min="-85" max="85" step="1" value="50"
+                    class="w-24 px-2 py-0.5 text-right font-mono text-xs font-bold border border-sky-300 bg-white rounded-lg" />
+                  <span class="text-slate-500">°</span>
+                </div>
+              </div>
+              <input id="sliderTheta1" type="range" min="-85" max="85" step="1" value="50" class="w-full" />
+            </div>
+          </div>
+
+          <!-- NAVIJÁK 2 (Pravý strom, fialová) -->
+          <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-purple-900 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span> Pravý naviják (Síla F<sub>2</sub>)
+              </span>
+              <span class="text-[11px] font-mono text-purple-700">F<sub>2x</sub>=<span id="lblF2x">0</span> N | F<sub>2y</sub>=<span id="lblF2y">0</span> N</span>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderF2" class="font-semibold text-slate-700">Tahová síla F<sub>2</sub></label>
+                <div class="flex items-center gap-1">
+                  <input id="inputF2" type="number" min="0" max="9000" step="50" value="4000"
+                    class="w-24 px-2 py-0.5 text-right font-mono text-xs font-bold border border-purple-300 bg-white rounded-lg" />
+                  <span class="text-slate-500">N</span>
+                </div>
+              </div>
+              <input id="sliderF2" type="range" min="0" max="9000" step="50" value="4000" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderTheta2" class="font-semibold text-slate-700">Úhel kotvení &theta;<sub>2</sub> <span class="text-slate-400 font-normal">(vpravo −)</span></label>
+                <div class="flex items-center gap-1">
+                  <input id="inputTheta2" type="number" min="-85" max="85" step="1" value="-50"
+                    class="w-24 px-2 py-0.5 text-right font-mono text-xs font-bold border border-purple-300 bg-white rounded-lg" />
+                  <span class="text-slate-500">°</span>
+                </div>
+              </div>
+              <input id="sliderTheta2" type="range" min="-85" max="85" step="1" value="-50" class="w-full" />
+            </div>
+          </div>
+
+          <!-- PARAMETRY BAHNA A NOSNOST LAN -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Podmínky terénu a techniky</div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderMud" class="font-semibold text-slate-700">Odpor bahna F<sub>odpor</sub></label>
+                <div class="flex items-center gap-1">
+                  <input id="inputMud" type="number" min="2000" max="12000" step="200" value="8000"
+                    class="w-24 px-2 py-0.5 text-right font-mono text-xs font-bold border border-slate-300 bg-white rounded-lg" />
+                  <span class="text-slate-500">N</span>
+                </div>
+              </div>
+              <input id="sliderMud" type="range" min="2000" max="12000" step="200" value="8000" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderLimit" class="font-semibold text-slate-700">Nosnost každého lana F<sub>max</sub></label>
+                <div class="flex items-center gap-1">
+                  <input id="inputLimit" type="number" min="2500" max="9000" step="100" value="5500"
+                    class="w-24 px-2 py-0.5 text-right font-mono text-xs font-bold border border-slate-300 bg-white rounded-lg" />
+                  <span class="text-slate-500">N</span>
+                </div>
+              </div>
+              <input id="sliderLimit" type="range" min="2500" max="9000" step="100" value="5500" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Průběžná diagnostika stavu soustavy -->
+        <div id="liveDiagnosisBox" class="rounded-2xl shadow-sm border p-4 transition-all bg-amber-50 border-amber-200 text-amber-950">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-75">Okamžitá diagnostika sil</div>
+          <div id="liveDiagnosisText" class="text-xs sm:text-sm font-bold mt-1 leading-snug">
+            Dopředná síla Fx = 5 142 N nestačí na překonání odporu bahna 8 000 N.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- SPODNÍ SEKCE: DVOUREŽIMOVÁ VEKTOROVÁ KALKULAČKA -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="8" y2="10.01" />
+              <line x1="12" y1="10" x2="12" y2="10.01" />
+              <line x1="16" y1="10" x2="16" y2="10.01" />
+              <line x1="8" y1="14" x2="8" y2="14.01" />
+              <line x1="12" y1="14" x2="12" y2="14.01" />
+              <line x1="16" y1="14" x2="16" y2="14.01" />
+              <line x1="8" y1="18" x2="12" y2="18" />
+              <line x1="16" y1="18" x2="16" y2="18.01" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">Vektorová kalkulačka záchranáře</h2>
+            <p class="text-xs text-slate-400">Vypočítej přesný rozklad sil do složek nebo maximální bezpečný úhel rozevření lan</p>
+          </div>
+        </div>
+
+        <!-- Přepínač Režimu A / Režimu B -->
+        <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+          <button id="tabCalcA" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all">
+            Režim A: Rozklad a výslednice dvou sil
+          </button>
+          <button id="tabCalcB" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+            Režim B: Návrh bezpečného úhlu rozevření
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6">
+        <!-- REŽIM A: ROZKLAD A VÝSLEDNICE DVOU SIL -->
+        <div id="panelCalcA" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Vstupní vektory F<sub>1</sub> a F<sub>2</sub></h3>
+              <button id="btnSyncToCalcA" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-sky-800 mb-1">Síla F<sub>1</sub> [N]</label>
+                <input id="caF1" type="number" step="50" min="0" value="4500" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-sky-800 mb-1">Úhel &theta;<sub>1</sub> [°]</label>
+                <input id="caTh1" type="number" step="1" min="-85" max="85" value="25" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-purple-800 mb-1">Síla F<sub>2</sub> [N]</label>
+                <input id="caF2" type="number" step="50" min="0" value="4500" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-purple-800 mb-1">Úhel &theta;<sub>2</sub> [°]</label>
+                <input id="caTh2" type="number" step="1" min="-85" max="85" value="-25" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalcAToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+              <span>Přenést hodnoty do simulace</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-800">Výpočet složek a výslednice sil</h3>
+            <div id="calcAOutput" class="space-y-2.5 text-xs sm:text-sm font-mono text-slate-700">
+              <!-- Vyplní JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- REŽIM B: NÁVRH BEZPEČNÉHO ÚHLU ROZEVŘENÍ -->
+        <div id="panelCalcB" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Zadání pro symetrické vyproštění</h3>
+              <button id="btnSyncToCalcB" type="button" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Odpor F<sub>odpor</sub> [N]</label>
+                <input id="cbMud" type="number" step="100" min="500" value="8000" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Limit F<sub>max</sub> [N]</label>
+                <input id="cbLimit" type="number" step="100" min="1000" value="5500" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Úhel &alpha; [°]</label>
+                <input id="cbAlpha" type="number" step="1" min="0" max="165" value="60" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalcBToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+              <span>Nastavit v simulaci (symetricky &plusmn;&alpha;/2)</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-800">Posouzení bezpečnosti a hraničního úhlu</h3>
+            <div id="calcBOutput" class="space-y-2.5 text-xs sm:text-sm font-mono text-slate-700">
+              <!-- Vyplní JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální fyzikální laboratoř • Mechanika: Skládání a rozklad vektorů sil • Vytvořeno pro interaktivní výuku fyziky
+  </footer>
+
+  <!-- JAVASCRIPT LOGIKA SIMULACE, PŘÍMÉ MANIPULACE VEKTORY, GRAFŮ A KALKULAČKY -->
+  <script>
+    /**
+     * Hlavní stav aplikace
+     */
+    const state = {
+      mission: 'm1',
+      F1: 5200,         // velikost síly levého navijáku [N]
+      theta1: 50,       // úhel levého navijáku [°] (kladný = nahoru/vlevo na plátně)
+      F2: 5200,         // velikost síly pravého navijáku [N]
+      theta2: -50,      // úhel pravého navijáku [°] (záporný = dolů/vpravo na plátně)
+      mudResistance: 8000, // odpor bahna v ose -x [N]
+      ropeLimit: 5500,     // maximální bezpečná nosnost každého lana [N]
+
+      symmetric: true,
+      showComponents: true,
+      showParallelogram: true,
+
+      // Stav animace vyprošťování
+      animState: 'idle', // 'idle' | 'pulling' | 'snapped' | 'swerved' | 'stuck' | 'rescued'
+      animTime: 0,
+      carOffsetX: 0,     // posun vozu v ose x [px]
+      carOffsetY: 0,     // boční vybočení vozu v ose y [px]
+      snappedRope: null, // 1 | 2 | 'both' | null
+      sparks: [],
+
+      // Přetahování špiček vektorů myší / dotykem
+      draggingVector: null, // 1 | 2 | null
+      hoveredVector: null,  // 1 | 2 | null
+
+      // Aktivní karta grafu ('curve' | 'bars')
+      chartTab: 'curve',
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      vectorCanvas: document.getElementById('vectorCanvas'),
+      analyticsChart: document.getElementById('analyticsChart'),
+
+      btnToggleTheory: document.getElementById('btnToggleTheory'),
+      btnCloseTheory: document.getElementById('btnCloseTheory'),
+      theoryDrawer: document.getElementById('theoryDrawer'),
+
+      missionTag: document.getElementById('missionTag'),
+      missionStoryText: document.getElementById('missionStoryText'),
+      badgeMudResistance: document.getElementById('badgeMudResistance'),
+      badgeRopeLimit: document.getElementById('badgeRopeLimit'),
+
+      chkShowComponents: document.getElementById('chkShowComponents'),
+      chkShowParallelogram: document.getElementById('chkShowParallelogram'),
+      chkSymmetric: document.getElementById('chkSymmetric'),
+
+      btnPullWinch: document.getElementById('btnPullWinch'),
+      btnResetScene: document.getElementById('btnResetScene'),
+
+      actionOutcomeBanner: document.getElementById('actionOutcomeBanner'),
+      outcomeIcon: document.getElementById('outcomeIcon'),
+      outcomeTitle: document.getElementById('outcomeTitle'),
+      outcomeDesc: document.getElementById('outcomeDesc'),
+      btnCloseOutcome: document.getElementById('btnCloseOutcome'),
+
+      loadPill1: document.getElementById('loadPill1'),
+      loadPill2: document.getElementById('loadPill2'),
+
+      telFres: document.getElementById('telFres'),
+      telFx: document.getElementById('telFx'),
+      telFy: document.getElementById('telFy'),
+      telAlpha: document.getElementById('telAlpha'),
+      telAlphaMax: document.getElementById('telAlphaMax'),
+
+      sliderF1: document.getElementById('sliderF1'),
+      inputF1: document.getElementById('inputF1'),
+      sliderTheta1: document.getElementById('sliderTheta1'),
+      inputTheta1: document.getElementById('inputTheta1'),
+      lblF1x: document.getElementById('lblF1x'),
+      lblF1y: document.getElementById('lblF1y'),
+
+      sliderF2: document.getElementById('sliderF2'),
+      inputF2: document.getElementById('inputF2'),
+      sliderTheta2: document.getElementById('sliderTheta2'),
+      inputTheta2: document.getElementById('inputTheta2'),
+      lblF2x: document.getElementById('lblF2x'),
+      lblF2y: document.getElementById('lblF2y'),
+
+      sliderMud: document.getElementById('sliderMud'),
+      inputMud: document.getElementById('inputMud'),
+      sliderLimit: document.getElementById('sliderLimit'),
+      inputLimit: document.getElementById('inputLimit'),
+
+      liveDiagnosisBox: document.getElementById('liveDiagnosisBox'),
+      liveDiagnosisText: document.getElementById('liveDiagnosisText'),
+
+      chartHeading: document.getElementById('chartHeading'),
+      chartSubheading: document.getElementById('chartSubheading'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Výpočet všech vektorových veličin soustavy
+     */
+    function computeVectorPhysics() {
+      const r1 = (state.theta1 * Math.PI) / 180;
+      const r2 = (state.theta2 * Math.PI) / 180;
+
+      const F1x = state.F1 * Math.cos(r1);
+      const F1y = state.F1 * Math.sin(r1);
+      const F2x = state.F2 * Math.cos(r2);
+      const F2y = state.F2 * Math.sin(r2);
+
+      const Fx = F1x + F2x;
+      const Fy = F1y + F2y;
+      const Fres = Math.hypot(Fx, Fy);
+      const thetaRes = (Math.atan2(Fy, Fx) * 180) / Math.PI;
+
+      const alpha = Math.abs(state.theta1 - state.theta2);
+
+      // Maximální bezpečný úhel rozevření pro symetrické kotvení: alpha_max = 2 * arccos(F_odpor / (2 * F_max))
+      const ratio = state.mudResistance / (2 * state.ropeLimit);
+      let alphaMax = null;
+      if (ratio <= 1) {
+        alphaMax = (2 * Math.acos(ratio) * 180) / Math.PI;
+      }
+
+      const load1Pct = (state.F1 / state.ropeLimit) * 100;
+      const load2Pct = (state.F2 / state.ropeLimit) * 100;
+
+      return {
+        F1x,
+        F1y,
+        F2x,
+        F2y,
+        Fx,
+        Fy,
+        Fres,
+        thetaRes,
+        alpha,
+        alphaMax,
+        load1Pct,
+        load2Pct,
+      };
+    }
+
+    /**
+     * Inicializace aplikace po načtení
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      setupCanvasPointerEvents();
+      initChart();
+      applyMission('m1');
+      updateCalcA();
+      updateCalcB();
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Teorie
+      dom.btnToggleTheory.addEventListener('click', () => dom.theoryDrawer.classList.toggle('hidden'));
+      dom.btnCloseTheory.addEventListener('click', () => dom.theoryDrawer.classList.add('hidden'));
+
+      // Mise
+      document.querySelectorAll('.mission-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyMission(btn.dataset.mission));
+      });
+
+      // Přepínače vizualizace
+      dom.chkShowComponents.addEventListener('change', () => {
+        state.showComponents = dom.chkShowComponents.checked;
+        renderScene();
+      });
+      dom.chkShowParallelogram.addEventListener('change', () => {
+        state.showParallelogram = dom.chkShowParallelogram.checked;
+        renderScene();
+      });
+      dom.chkSymmetric.addEventListener('change', () => {
+        state.symmetric = dom.chkSymmetric.checked;
+        if (state.symmetric) {
+          state.F2 = state.F1;
+          state.theta2 = -state.theta1;
+          syncInputsFromState();
+          refreshAll();
+        }
+      });
+
+      // Posuvníky Naviják 1
+      bindSliderPair(dom.sliderF1, dom.inputF1, 0, 9000, (val) => {
+        state.F1 = val;
+        if (state.symmetric) state.F2 = val;
+        resetAnimationState();
+        syncInputsFromState();
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderTheta1, dom.inputTheta1, -85, 85, (val) => {
+        state.theta1 = val;
+        if (state.symmetric) state.theta2 = -val;
+        resetAnimationState();
+        syncInputsFromState();
+        refreshAll();
+      });
+
+      // Posuvníky Naviják 2
+      bindSliderPair(dom.sliderF2, dom.inputF2, 0, 9000, (val) => {
+        state.F2 = val;
+        if (state.symmetric) state.F1 = val;
+        resetAnimationState();
+        syncInputsFromState();
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderTheta2, dom.inputTheta2, -85, 85, (val) => {
+        state.theta2 = val;
+        if (state.symmetric) state.theta1 = -val;
+        resetAnimationState();
+        syncInputsFromState();
+        refreshAll();
+      });
+
+      // Posuvníky terénu
+      bindSliderPair(dom.sliderMud, dom.inputMud, 2000, 12000, (val) => {
+        state.mudResistance = val;
+        resetAnimationState();
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderLimit, dom.inputLimit, 2500, 9000, (val) => {
+        state.ropeLimit = val;
+        resetAnimationState();
+        refreshAll();
+      });
+
+      // Akční tlačítka navijáků
+      dom.btnPullWinch.addEventListener('click', triggerWinchPull);
+      dom.btnResetScene.addEventListener('click', () => {
+        resetAnimationState();
+        renderScene();
+      });
+      dom.btnCloseOutcome.addEventListener('click', () => dom.actionOutcomeBanner.classList.add('hidden'));
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm';
+          state.chartTab = btn.dataset.chart;
+          updateChartContent();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        renderScene();
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function syncInputsFromState() {
+      dom.sliderF1.value = state.F1;
+      dom.inputF1.value = state.F1;
+      dom.sliderTheta1.value = state.theta1;
+      dom.inputTheta1.value = state.theta1;
+
+      dom.sliderF2.value = state.F2;
+      dom.inputF2.value = state.F2;
+      dom.sliderTheta2.value = state.theta2;
+      dom.inputTheta2.value = state.theta2;
+
+      dom.sliderMud.value = state.mudResistance;
+      dom.inputMud.value = state.mudResistance;
+      dom.sliderLimit.value = state.ropeLimit;
+      dom.inputLimit.value = state.ropeLimit;
+      dom.chkSymmetric.checked = state.symmetric;
+    }
+
+    /**
+     * Aplikace badatelských misí
+     */
+    function applyMission(missionId) {
+      state.mission = missionId;
+      document.querySelectorAll('.mission-btn').forEach((btn) => {
+        if (btn.dataset.mission === missionId) {
+          btn.className = 'mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow';
+        } else {
+          btn.className = 'mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700';
+        }
+      });
+
+      if (missionId === 'm1') {
+        state.F1 = 6250;
+        state.theta1 = 50;
+        state.F2 = 6250;
+        state.theta2 = -50;
+        state.mudResistance = 8000;
+        state.ropeLimit = 5500;
+        state.symmetric = true;
+        dom.missionTag.textContent = 'MISE 1 • PŘETÍŽENÍ';
+        dom.missionStoryText.innerHTML =
+          '<strong>Úkol 1:</strong> Lana jsou ukotvena ke stromům pod celkovým úhlem rozevření <strong>&alpha; = 100°</strong> (&theta;<sub>1</sub> = 50°, &theta;<sub>2</sub> = −50°). Aby dopředná síla překonala odpor bahna <strong>8 000 N</strong>, musí každý naviják táhnout silou <strong>6 223 N</strong>, což překračuje nosnost <strong>5 500 N</strong>! Stiskni <em>Spustit navijáky</em>, sleduj přetržení a poté přepoj lana na bezpečnější úhel.';
+      } else if (missionId === 'm2') {
+        state.F1 = 5500;
+        state.theta1 = 45;
+        state.F2 = 5500;
+        state.theta2 = -45;
+        state.mudResistance = 8000;
+        state.ropeLimit = 5500;
+        state.symmetric = true;
+        dom.missionTag.textContent = 'MISE 2 • HRANIČNÍ ÚHEL';
+        dom.missionStoryText.innerHTML =
+          '<strong>Úkol 2:</strong> Při plném bezpečném tahu obou lan (<strong>F<sub>1</sub> = F<sub>2</sub> = 5 500 N</strong>) zjisti v kalkulačce i v grafu maximální možný úhel rozevření lan <strong>&alpha;<sub>max</sub></strong>, při kterém ještě dopředná složka F<sub>x</sub> dokáže vyprostit vůz z bahna o odporu <strong>8 000 N</strong>.';
+      } else if (missionId === 'm3') {
+        state.F1 = 5000;
+        state.theta1 = 25;
+        state.F2 = 5000;
+        state.theta2 = -45;
+        state.mudResistance = 7500;
+        state.ropeLimit = 5500;
+        state.symmetric = false;
+        dom.missionTag.textContent = 'MISE 3 • ASYMETRIE';
+        dom.missionStoryText.innerHTML =
+          '<strong>Úkol 3:</strong> Vhodné stromy nerostou symetricky! Levé lano svírá úhel <strong>&theta;<sub>1</sub> = 25°</strong>, pravé lano <strong>&theta;<sub>2</sub> = −45°</strong>. Pokud oba navijáky táhnou stejně (5 000 N), auto vybočí do strany. Uprav velikosti sil <strong>F<sub>1</sub></strong> a <strong>F<sub>2</sub></strong> tak, aby se boční složky vyrušily (<strong>F<sub>y</sub> &approx; 0 N</strong>) a F<sub>x</sub> &ge; 7 500 N!';
+      }
+
+      resetAnimationState();
+      syncInputsFromState();
+      refreshAll();
+    }
+
+    function resetAnimationState() {
+      state.animState = 'idle';
+      state.animTime = 0;
+      state.carOffsetX = 0;
+      state.carOffsetY = 0;
+      state.snappedRope = null;
+      state.sparks = [];
+      dom.actionOutcomeBanner.classList.add('hidden');
+    }
+
+    /**
+     * Spuštění akce navijáků a vyhodnocení fyzikálního scénáře
+     */
+    function triggerWinchPull() {
+      resetAnimationState();
+      const phys = computeVectorPhysics();
+
+      const over1 = state.F1 > state.ropeLimit;
+      const over2 = state.F2 > state.ropeLimit;
+
+      if (over1 || over2) {
+        state.animState = 'snapped';
+        state.snappedRope = over1 && over2 ? 'both' : over1 ? 1 : 2;
+        spawnSparks();
+        showOutcomeCard(
+          'snapped',
+          'Lano prasklo! Překročena nosnost Fmax',
+          over1 && over2
+            ? `Obě lana jsou přetížená (F1 = ${state.F1} N, F2 = ${state.F2} N > ${state.ropeLimit} N). Zmenši úhel rozevření lan α, aby klesl potřebný tah!`
+            : `Přetížené lano č. ${state.snappedRope} (${over1 ? state.F1 : state.F2} N > ${state.ropeLimit} N) se přetrhlo! Zmenši úhel kotvení nebo sniž tah.`
+        );
+      } else if (Math.abs(phys.Fy) > 350) {
+        state.animState = 'swerved';
+        const sideDir = phys.Fy > 0 ? 'vlevo (nahoru)' : 'vpravo (dolů)';
+        showOutcomeCard(
+          'swerved',
+          'Vůz vybočil ze stopy! Nevyvážené boční síly',
+          `Boční výsledná složka Fy = ${phys.Fy.toFixed(0)} N táhne auto ${sideDir} mimo bezpečnou cestu. Vyrovnej boční složky F1y a F2y (Fy ≈ 0 N).`
+        );
+      } else if (phys.Fx < state.mudResistance) {
+        state.animState = 'stuck';
+        const missing = state.mudResistance - phys.Fx;
+        showOutcomeCard(
+          'stuck',
+          'Kola prokluzují! Nedostatečná dopředná síla',
+          `Užitečná dopředná složka Fx = ${phys.Fx.toFixed(0)} N je menší než odpor bahna ${state.mudResistance} N (chybí ${missing.toFixed(0)} N). Zvyš tah nebo zmenši úhel rozevření α.`
+        );
+      } else {
+        state.animState = 'rescued';
+        showOutcomeCard(
+          'rescued',
+          'Mise splněna! Vůz úspěšně vyproštěn z bahna',
+          `Dopředná síla Fx = ${phys.Fx.toFixed(0)} N překonala odpor bahna (${state.mudResistance} N), boční odchylka je minimální (Fy = ${phys.Fy.toFixed(0)} N) a obě lana vydržela!`
+        );
+      }
+    }
+
+    function showOutcomeCard(type, title, desc) {
+      dom.actionOutcomeBanner.classList.remove('hidden');
+      if (type === 'rescued') {
+        dom.actionOutcomeBanner.className =
+          'absolute top-14 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-lg rounded-2xl shadow-2xl border-2 border-emerald-400 bg-emerald-50/95 text-emerald-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+        dom.outcomeIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-xl bg-emerald-600 text-white';
+        dom.outcomeIcon.textContent = '✓';
+      } else if (type === 'snapped') {
+        dom.actionOutcomeBanner.className =
+          'absolute top-14 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-lg rounded-2xl shadow-2xl border-2 border-rose-500 bg-rose-50/95 text-rose-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+        dom.outcomeIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-xl bg-rose-600 text-white';
+        dom.outcomeIcon.textContent = '⚡';
+      } else {
+        dom.actionOutcomeBanner.className =
+          'absolute top-14 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-lg rounded-2xl shadow-2xl border-2 border-amber-500 bg-amber-50/95 text-amber-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+        dom.outcomeIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-xl bg-amber-500 text-white';
+        dom.outcomeIcon.textContent = '!';
+      }
+      dom.outcomeTitle.textContent = title;
+      dom.outcomeDesc.textContent = desc;
+    }
+
+    function spawnSparks() {
+      state.sparks = [];
+      for (let i = 0; i < 28; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 140;
+        state.sparks.push({
+          x: 0,
+          y: 0,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 0.6 + Math.random() * 0.5,
+        });
+      }
+    }
+
+    /**
+     * Aktualizace všech čísel v UI, diagnostice a grafech
+     */
+    function refreshAll() {
+      const phys = computeVectorPhysics();
+
+      dom.badgeMudResistance.textContent = state.mudResistance.toLocaleString('cs-CZ');
+      dom.badgeRopeLimit.textContent = state.ropeLimit.toLocaleString('cs-CZ');
+
+      dom.telFres.textContent = Math.round(phys.Fres).toLocaleString('cs-CZ');
+      dom.telFx.textContent = Math.round(phys.Fx).toLocaleString('cs-CZ');
+      dom.telFy.textContent = Math.round(phys.Fy).toLocaleString('cs-CZ');
+      dom.telAlpha.textContent = phys.alpha.toFixed(1);
+      dom.telAlphaMax.textContent = phys.alphaMax !== null ? phys.alphaMax.toFixed(1) : 'Nelze';
+
+      dom.lblF1x.textContent = Math.round(phys.F1x);
+      dom.lblF1y.textContent = Math.round(phys.F1y);
+      dom.lblF2x.textContent = Math.round(phys.F2x);
+      dom.lblF2y.textContent = Math.round(phys.F2y);
+
+      // Zatížení lan v %
+      dom.loadPill1.textContent = `Lano 1: ${Math.round(phys.load1Pct)} %`;
+      dom.loadPill1.className =
+        phys.load1Pct > 100
+          ? 'px-2.5 py-1 rounded-lg bg-rose-600 text-white border border-rose-400 font-bold animate-pulse'
+          : 'px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/30 font-bold';
+
+      dom.loadPill2.textContent = `Lano 2: ${Math.round(phys.load2Pct)} %`;
+      dom.loadPill2.className =
+        phys.load2Pct > 100
+          ? 'px-2.5 py-1 rounded-lg bg-rose-600 text-white border border-rose-400 font-bold animate-pulse'
+          : 'px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-400/30 font-bold';
+
+      // Průběžná diagnostika
+      if (state.F1 > state.ropeLimit || state.F2 > state.ropeLimit) {
+        dom.liveDiagnosisBox.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-rose-50 border-rose-300 text-rose-950';
+        dom.liveDiagnosisText.textContent = `KRITICKÉ PŘETÍŽENÍ: Tah v laně překračuje limit ${state.ropeLimit.toLocaleString('cs-CZ')} N! Lano se při zátahu přetrhne.`;
+      } else if (Math.abs(phys.Fy) > 350) {
+        dom.liveDiagnosisBox.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-amber-50 border-amber-300 text-amber-950';
+        dom.liveDiagnosisText.textContent = `BOČNÍ VYCHÝLENÍ: Nevyrušená boční síla Fy = ${Math.round(phys.Fy)} N strhne vůz mimo osu cesty.`;
+      } else if (phys.Fx < state.mudResistance) {
+        dom.liveDiagnosisBox.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-amber-50 border-amber-200 text-amber-950';
+        dom.liveDiagnosisText.textContent = `NEDOSTATEČNÝ TAH: Dopředná síla Fx = ${Math.round(phys.Fx)} N < odpor bahna ${state.mudResistance} N.`;
+      } else {
+        dom.liveDiagnosisBox.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-emerald-50 border-emerald-300 text-emerald-950';
+        dom.liveDiagnosisText.textContent = `PŘIPRAVENO K VYPROŠTĚNÍ: Fx = ${Math.round(phys.Fx)} N ≥ ${state.mudResistance} N, lana v bezpečném limitu, směr v ose!`;
+      }
+
+      renderScene();
+      updateChartContent();
+    }
+
+    /**
+     * PŘÍMÁ MANIPULACE SE ŠPIČKAMI VEKTORŮ NA PLÁTNĚ (MYŠ I DOTYK)
+     */
+    function getCanvasGeometry(width, height) {
+      // Tažný bod navijáku na předním nárazníku zapadlého terénního vozu
+      const anchorX = width * 0.34 + state.carOffsetX;
+      const anchorY = height * 0.52 + state.carOffsetY;
+      // Měřítko: kolik pixelů odpovídá 1 000 N síly
+      const pxPerNewton = Math.min(width, height) * 0.000046;
+      return { anchorX, anchorY, pxPerNewton };
+    }
+
+    function getVectorEndpoints(width, height) {
+      const { anchorX, anchorY, pxPerNewton } = getCanvasGeometry(width, height);
+      const r1 = (state.theta1 * Math.PI) / 180;
+      const r2 = (state.theta2 * Math.PI) / 180;
+
+      // V souřadnicích plátna je kladné theta1 nahoru (-Y) a kladné Fx doprava (+X)
+      const tip1 = {
+        x: anchorX + state.F1 * pxPerNewton * Math.cos(r1),
+        y: anchorY - state.F1 * pxPerNewton * Math.sin(r1),
+      };
+      const tip2 = {
+        x: anchorX + state.F2 * pxPerNewton * Math.cos(r2),
+        y: anchorY - state.F2 * pxPerNewton * Math.sin(r2),
+      };
+      return { anchorX, anchorY, pxPerNewton, tip1, tip2 };
+    }
+
+    function setupCanvasPointerEvents() {
+      const canvas = dom.vectorCanvas;
+
+      const getPointerPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top, width: rect.width, height: rect.height };
+      };
+
+      const onDown = (e) => {
+        const pos = getPointerPos(e);
+        const { tip1, tip2 } = getVectorEndpoints(pos.width, pos.height);
+        const d1 = Math.hypot(pos.x - tip1.x, pos.y - tip1.y);
+        const d2 = Math.hypot(pos.x - tip2.x, pos.y - tip2.y);
+
+        const hitRadius = 26;
+        if (d1 <= hitRadius || d2 <= hitRadius) {
+          state.draggingVector = d1 <= d2 ? 1 : 2;
+          canvas.style.cursor = 'grabbing';
+          resetAnimationState();
+          e.preventDefault();
+        }
+      };
+
+      const onMove = (e) => {
+        const pos = getPointerPos(e);
+        const { anchorX, anchorY, pxPerNewton, tip1, tip2 } = getVectorEndpoints(pos.width, pos.height);
+
+        if (!state.draggingVector) {
+          const d1 = Math.hypot(pos.x - tip1.x, pos.y - tip1.y);
+          const d2 = Math.hypot(pos.x - tip2.x, pos.y - tip2.y);
+          const prevHover = state.hoveredVector;
+          state.hoveredVector = d1 <= 24 ? 1 : d2 <= 24 ? 2 : null;
+          canvas.style.cursor = state.hoveredVector ? 'grab' : 'default';
+          if (prevHover !== state.hoveredVector) renderScene();
+          return;
+        }
+
+        e.preventDefault();
+        const dx = pos.x - anchorX;
+        const dy = anchorY - pos.y; // kladné nahoru
+        const rawForce = Math.hypot(dx, dy) / pxPerNewton;
+        const clampedForce = Math.round(Math.max(0, Math.min(9000, rawForce)) / 50) * 50;
+
+        let rawDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+        rawDeg = Math.round(Math.max(-85, Math.min(85, rawDeg)));
+
+        if (state.draggingVector === 1) {
+          state.F1 = clampedForce;
+          state.theta1 = rawDeg;
+          if (state.symmetric) {
+            state.F2 = clampedForce;
+            state.theta2 = -rawDeg;
+          }
+        } else {
+          state.F2 = clampedForce;
+          state.theta2 = rawDeg;
+          if (state.symmetric) {
+            state.F1 = clampedForce;
+            state.theta1 = -rawDeg;
+          }
+        }
+
+        syncInputsFromState();
+        refreshAll();
+      };
+
+      const onUp = () => {
+        if (state.draggingVector) {
+          state.draggingVector = null;
+          canvas.style.cursor = 'grab';
+          renderScene();
+        }
+      };
+
+      canvas.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+
+      canvas.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    }
+
+    /**
+     * HLAVNÍ ANIMAČNÍ SMYČKA PRO FYZIKÁLNÍ REAKCI VOZU (VYPROŠTĚNÍ / PŘETRŽENÍ / VYBOČENÍ)
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.animState !== 'idle') {
+        state.animTime += dt;
+
+        if (state.animState === 'rescued') {
+          // Vůz plynule vyjíždí z bahna dopředu (+x)
+          state.carOffsetX = Math.min(135, state.carOffsetX + 95 * dt);
+        } else if (state.animState === 'swerved') {
+          // Vůz se posune mírně vpřed a vybočí do strany podle znaménka Fy
+          const phys = computeVectorPhysics();
+          const dirY = phys.Fy > 0 ? -1 : 1;
+          state.carOffsetX = Math.min(45, state.carOffsetX + 35 * dt);
+          state.carOffsetY = Math.max(-68, Math.min(68, state.carOffsetY + dirY * 55 * dt));
+        } else if (state.animState === 'stuck') {
+          // Mírné cuknutí a vibrace kol v bahně
+          state.carOffsetX = Math.sin(state.animTime * 28) * 2.5 * Math.max(0, 1 - state.animTime * 0.6);
+        } else if (state.animState === 'snapped') {
+          // Zpětné cuknutí auta a animace jisker
+          state.carOffsetX = -Math.sin(Math.min(Math.PI, state.animTime * 10)) * 8;
+          state.sparks.forEach((s) => {
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.life -= dt;
+          });
+        }
+        renderScene();
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * VYKRESLENÍ TERÉNNÍ SCÉNY, STROMŮ, TERÉNNÍHO VOZU, STRŽE A VEKTORŮ SIL
+     */
+    function renderScene() {
+      const canvas = dom.vectorCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+      const phys = computeVectorPhysics();
+      const { anchorX, anchorY, pxPerNewton, tip1, tip2 } = getVectorEndpoints(width, height);
+
+      // 1. Lesní podklad (sytě přírodní zeleň)
+      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+      bgGrad.addColorStop(0, '#14532d');
+      bgGrad.addColorStop(0.6, '#166534');
+      bgGrad.addColorStop(1, '#15803d');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Jemná souřadnicová mřížka pro orientaci v úhlech a silách
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < width; gx += 40) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      // 2. Bahnitá lesní cesta v ose vozidla
+      const roadCenterY = height * 0.52;
+      const roadHalfH = 56;
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(0, roadCenterY - roadHalfH, width * 0.78, roadHalfH * 2);
+
+      // Vyjeté koleje v bahně
+      ctx.strokeStyle = 'rgba(28, 10, 0, 0.55)';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(0, roadCenterY - 22);
+      ctx.lineTo(width * 0.76, roadCenterY - 22);
+      ctx.moveTo(0, roadCenterY + 22);
+      ctx.lineTo(width * 0.76, roadCenterY + 22);
+      ctx.stroke();
+
+      // Hluboká bahenní kaluž kolem zapadlého vozu
+      ctx.fillStyle = '#290f02';
+      ctx.beginPath();
+      ctx.ellipse(width * 0.25, roadCenterY, 95, 44, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Osa cesty (čárkovaná vodící čára +x)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(20, roadCenterY);
+      ctx.lineTo(width * 0.77, roadCenterY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Hluboká strž vpravo (proto nelze táhnout přímo rovně!)
+      const cliffX = width * 0.78;
+      const cliffGrad = ctx.createLinearGradient(cliffX, 0, width, 0);
+      cliffGrad.addColorStop(0, '#0f172a');
+      cliffGrad.addColorStop(0.25, '#1e293b');
+      cliffGrad.addColorStop(1, '#020617');
+      ctx.fillStyle = cliffGrad;
+      ctx.beginPath();
+      ctx.moveTo(cliffX, 0);
+      ctx.lineTo(width, 0);
+      ctx.lineTo(width, height);
+      ctx.lineTo(cliffX - 12, height);
+      ctx.quadraticCurveTo(cliffX + 10, height * 0.5, cliffX, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Výstražná černo-žlutá páska na okraji strže
+      ctx.save();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.moveTo(cliffX - 6, 12);
+      ctx.lineTo(cliffX - 14, height - 12);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '800 11px "Inter", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('HLUBOKÁ STRŽ', cliffX + (width - cliffX) * 0.5, height * 0.48);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 10px "Inter", sans-serif';
+      ctx.fillText('(nelze táhnout rovně)', cliffX + (width - cliffX) * 0.5, height * 0.48 + 15);
+
+      // 4. Dva mohutné stromy jako kotevní body navijáků + napnutá ocelová lana
+      const tree1Pos = { x: Math.min(cliffX - 35, width * 0.68), y: height * 0.14 };
+      const tree2Pos = { x: Math.min(cliffX - 35, width * 0.68), y: height * 0.88 };
+
+      // Ocelová lana z vozu ke stromům (pokud nejsou přetržená)
+      drawWinchCable(ctx, anchorX, anchorY, tree1Pos.x, tree1Pos.y, state.snappedRope === 1 || state.snappedRope === 'both', '#38bdf8');
+      drawWinchCable(ctx, anchorX, anchorY, tree2Pos.x, tree2Pos.y, state.snappedRope === 2 || state.snappedRope === 'both', '#c084fc');
+
+      drawTreeTopView(ctx, tree1Pos.x, tree1Pos.y, 'Kotevní strom A');
+      drawTreeTopView(ctx, tree2Pos.x, tree2Pos.y, 'Kotevní strom B');
+
+      // 5. Terénní expediční vůz pohledem shora
+      drawOffroadCar(ctx, anchorX, anchorY, state.animState === 'swerved' ? (phys.Fy > 0 ? -0.18 : 0.18) : 0);
+
+      // 6. Vektor odporu bahna F_odpor (červená šipka doleva -x z těžiště vozu)
+      const mudLen = state.mudResistance * pxPerNewton;
+      const carCenterX = anchorX - 46;
+      drawVectorArrow(ctx, carCenterX, anchorY, carCenterX - mudLen, anchorY, '#ef4444', 3.2);
+      drawVectorTag(ctx, carCenterX - mudLen * 0.5, anchorY - 14, `Fodpor = ${state.mudResistance} N`, '#fecaca', '#7f1d1d');
+
+      // 7. Pravoúhlé složky sil F1x, F1y, F2x, F2y (pokud jsou zapnuté)
+      if (state.showComponents) {
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.6;
+
+        // Složky F1 (modrá)
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.beginPath();
+        ctx.moveTo(anchorX, anchorY);
+        ctx.lineTo(tip1.x, anchorY);
+        ctx.lineTo(tip1.x, tip1.y);
+        ctx.stroke();
+
+        // Složky F2 (fialová)
+        ctx.strokeStyle = 'rgba(192, 132, 252, 0.85)';
+        ctx.beginPath();
+        ctx.moveTo(anchorX, anchorY);
+        ctx.lineTo(tip2.x, anchorY);
+        ctx.lineTo(tip2.x, tip2.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 8. Rovnoběžník sil (čárkované rovnoběžky)
+      const resTip = {
+        x: anchorX + phys.Fx * pxPerNewton,
+        y: anchorY - phys.Fy * pxPerNewton,
+      };
+      if (state.showParallelogram && state.F1 > 100 && state.F2 > 100) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(tip1.x, tip1.y);
+        ctx.lineTo(resTip.x, resTip.y);
+        ctx.lineTo(tip2.x, tip2.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 9. Výslednice sil F_výsl (výrazná smaragdově zelená šipka)
+      if (phys.Fres > 80) {
+        drawVectorArrow(ctx, anchorX, anchorY, resTip.x, resTip.y, '#10b981', 3.8);
+        drawVectorTag(ctx, resTip.x + 12, resTip.y, `Fvýsl = ${Math.round(phys.Fres)} N`, '#d1fae5', '#064e3b', 'left');
+      }
+
+      // 10. Hlavní tažné vektory F1 (modrá) a F2 (fialová) + interaktivní úchyty na špičkách
+      const color1 = state.F1 > state.ropeLimit ? '#fb7185' : '#38bdf8';
+      const color2 = state.F2 > state.ropeLimit ? '#fb7185' : '#c084fc';
+
+      drawVectorArrow(ctx, anchorX, anchorY, tip1.x, tip1.y, color1, 3.2);
+      drawVectorArrow(ctx, anchorX, anchorY, tip2.x, tip2.y, color2, 3.2);
+
+      // Interaktivní úchyty na koncích šipek pro přetahování myší
+      drawDragHandle(ctx, tip1.x, tip1.y, color1, state.draggingVector === 1 || state.hoveredVector === 1);
+      drawDragHandle(ctx, tip2.x, tip2.y, color2, state.draggingVector === 2 || state.hoveredVector === 2);
+
+      // Popisky vektorů F1 a F2
+      drawVectorTag(ctx, tip1.x, tip1.y - 18, `F1=${state.F1}N (${state.theta1}°)`, '#e0f2fe', '#0c4a6e');
+      drawVectorTag(ctx, tip2.x, tip2.y + 20, `F2=${state.F2}N (${state.theta2}°)`, '#f3e8ff', '#581c87');
+
+      // 11. Animace jisker při přetržení lana
+      if (state.animState === 'snapped' && state.sparks.length > 0) {
+        ctx.save();
+        state.sparks.forEach((s) => {
+          if (s.life > 0) {
+            ctx.fillStyle = Math.random() > 0.4 ? '#fde047' : '#fb923c';
+            ctx.beginPath();
+            ctx.arc(anchorX + 25 + s.x, anchorY + s.y, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.restore();
+      }
+
+      // 12. Telemetrický HUD panel v levém horním rohu plátna
+      drawCanvasHud(ctx, phys);
+    }
+
+    /**
+     * Pomocné kreslicí funkce pro terénní scénu
+     */
+    function drawWinchCable(ctx, x1, y1, x2, y2, isSnapped, color) {
+      ctx.save();
+      ctx.strokeStyle = isSnapped ? '#f43f5e' : 'rgba(226, 232, 240, 0.45)';
+      ctx.lineWidth = 2;
+      if (isSnapped) {
+        ctx.setLineDash([4, 6]);
+        const midX = (x1 + x2) * 0.45;
+        const midY = (y1 + y2) * 0.45;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(midX - 8, midY + 12);
+        ctx.moveTo(midX + 12, midY - 6);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawTreeTopView(ctx, x, y, label) {
+      ctx.save();
+      // Stín koruny
+      ctx.fillStyle = 'rgba(2, 44, 34, 0.45)';
+      ctx.beginPath();
+      ctx.arc(x + 3, y + 4, 22, 0, Math.PI * 2);
+      ctx.fill();
+      // Koruna stromu
+      ctx.fillStyle = '#065f46';
+      ctx.strokeStyle = '#047857';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, 21, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Kmen / kotevní smyčka
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath();
+      ctx.arc(x, y, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ecfdf5';
+      ctx.font = '600 10px "Inter", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, y - 26);
+      ctx.restore();
+    }
+
+    function drawOffroadCar(ctx, anchorX, anchorY, tiltRad) {
+      const carLen = 92;
+      const carW = 46;
+      ctx.save();
+      ctx.translate(anchorX, anchorY);
+      ctx.rotate(tiltRad);
+
+      // Kola s terénním vzorkem
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-carLen + 10, -carW / 2 - 4, 22, 6);
+      ctx.fillRect(-carLen + 10, carW / 2 - 2, 22, 6);
+      ctx.fillRect(-28, -carW / 2 - 4, 22, 6);
+      ctx.fillRect(-28, carW / 2 - 2, 22, 6);
+
+      // Karoserie expedičního off-roadu
+      ctx.fillStyle = '#d97706';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-carLen, -carW / 2, carLen - 4, carW, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Čelní sklo a střešní zahrádka
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath();
+      ctx.roundRect(-34, -carW / 2 + 5, 13, carW - 10, 3);
+      ctx.fill();
+
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(-76, -carW / 2 + 7, 36, carW - 14);
+
+      // Pevnostní přední nárazník a naviják v bodě (0, 0)
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-6, -carW / 2 + 3, 6, carW - 6);
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawVectorArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 3) return;
+      const headLen = Math.min(12, len * 0.45);
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDragHandle(ctx, x, y, color, isActive) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, isActive ? 11 : 8, 0, Math.PI * 2);
+      ctx.fillStyle = isActive ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.22)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawVectorTag(ctx, x, y, text, bgColor, textColor, align = 'center') {
+      ctx.save();
+      ctx.font = '700 10.5px "JetBrains Mono", monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 17;
+      let drawX = x - w / 2;
+      if (align === 'left') drawX = x;
+
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(drawX, y - h / 2, w, h, 5);
+      ctx.fill();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, drawX + w / 2, y + 3.5);
+      ctx.restore();
+    }
+
+    function drawCanvasHud(ctx, phys) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(12, 12, 235, 64, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`Fvýsl = ${Math.round(phys.Fres)} N (Fx = ${Math.round(phys.Fx)} N)`, 22, 31);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(`Boční Fy = ${Math.round(phys.Fy)} N | α = ${phys.alpha.toFixed(1)}°`, 22, 48);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(`Zatížení: ${Math.round(phys.load1Pct)}% / ${Math.round(phys.load2Pct)}%`, 22, 65);
+      ctx.restore();
+    }
+
+    /**
+     * ŽIVÉ GRAFY POMOCÍ CHART.JS (Záložka 1: Křivka F1(alpha) | Záložka 2: Sloupce sil)
+     */
+    function initChart() {
+      const ctx = dom.analyticsChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels: [], datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { family: 'Inter', size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { grid: { color: '#f1f5f9' }, ticks: { font: { family: 'JetBrains Mono', size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { family: 'JetBrains Mono', size: 10 } } },
+          },
+        },
+      });
+      updateChartContent();
+    }
+
+    function updateChartContent() {
+      if (!chartInstance) return;
+      const phys = computeVectorPhysics();
+
+      if (state.chartTab === 'curve') {
+        dom.chartHeading.innerHTML = 'Graf 1: Závislost potřebného tahu v laně F<sub>1</sub>(&alpha;) na úhlu rozevření lan';
+        dom.chartSubheading.innerHTML = 'Křivka ukazuje tah potřebný k překonání odporu bahna (F<sub>x</sub> = F<sub>odpor</sub>). Červená čára = limit nosnosti F<sub>max</sub>.';
+
+        const angles = [];
+        const curveForces = [];
+        const limitLine = [];
+        const currentPoint = [];
+
+        const roundedCurrentAlpha = Math.round(phys.alpha / 5) * 5;
+
+        for (let a = 0; a <= 155; a += 5) {
+          angles.push(`${a}°`);
+          const radHalf = ((a / 2) * Math.PI) / 180;
+          const reqF = state.mudResistance / (2 * Math.cos(radHalf));
+          curveForces.push(Math.min(18000, Math.round(reqF)));
+          limitLine.push(state.ropeLimit);
+          currentPoint.push(a === roundedCurrentAlpha ? Math.round(state.F1) : null);
+        }
+
+        chartInstance.config.type = 'line';
+        chartInstance.data.labels = angles;
+        chartInstance.data.datasets = [
+          {
+            label: 'Aktuální tah F1 [N]',
+            data: currentPoint,
+            borderColor: '#0284c7',
+            backgroundColor: '#0284c7',
+            pointRadius: 7,
+            pointHoverRadius: 9,
+            showLine: false,
+          },
+          {
+            label: 'Potřebný tah F1(α) pro vyproštění [N]',
+            data: curveForces,
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+            borderWidth: 2.5,
+            pointRadius: 0,
+            fill: true,
+            tension: 0.25,
+          },
+          {
+            label: 'Limit nosnosti lana Fmax [N]',
+            data: limitLine,
+            borderColor: '#ef4444',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            fill: false,
+          },
+        ];
+        chartInstance.options.scales.y.max = Math.max(12000, state.ropeLimit + 3000, state.F1 + 1500);
+        chartInstance.update();
+      } else {
+        dom.chartHeading.innerHTML = 'Graf 2: Srovnání složek sil, odporu bahna a limitu lana';
+        dom.chartSubheading.innerHTML = 'Užitečná dopředná síla F<sub>x</sub> musí překonat odpor bahna F<sub>odpor</sub>, zatímco F<sub>1</sub> a F<sub>2</sub> nesmí překročit F<sub>max</sub>.';
+
+        chartInstance.config.type = 'bar';
+        chartInstance.data.labels = [
+          'Tah F1',
+          'Tah F2',
+          'Dopředná Fx',
+          'Odpor bahna',
+          'Boční |Fy|',
+          'Limit Fmax',
+        ];
+        chartInstance.data.datasets = [
+          {
+            label: 'Velikost síly [N]',
+            data: [
+              Math.round(state.F1),
+              Math.round(state.F2),
+              Math.round(phys.Fx),
+              Math.round(state.mudResistance),
+              Math.round(Math.abs(phys.Fy)),
+              Math.round(state.ropeLimit),
+            ],
+            backgroundColor: [
+              state.F1 > state.ropeLimit ? '#f43f5e' : '#0284c7',
+              state.F2 > state.ropeLimit ? '#f43f5e' : '#9333ea',
+              '#10b981',
+              '#dc2626',
+              '#f59e0b',
+              '#64748b',
+            ],
+            borderRadius: 8,
+          },
+        ];
+        chartInstance.options.scales.y.max = undefined;
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * INTERAKTIVNÍ VEKTOROVÁ KALKULAČKA (Režim A & Režim B)
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+      });
+
+      document.getElementById('btnSyncToCalcA').addEventListener('click', () => {
+        document.getElementById('caF1').value = state.F1;
+        document.getElementById('caTh1').value = state.theta1;
+        document.getElementById('caF2').value = state.F2;
+        document.getElementById('caTh2').value = state.theta2;
+        updateCalcA();
+      });
+
+      ['caF1', 'caTh1', 'caF2', 'caTh2'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      document.getElementById('btnApplyCalcAToSim').addEventListener('click', () => {
+        const f1 = Math.max(0, Math.min(9000, parseFloat(document.getElementById('caF1').value) || 0));
+        const th1 = Math.max(-85, Math.min(85, parseFloat(document.getElementById('caTh1').value) || 0));
+        const f2 = Math.max(0, Math.min(9000, parseFloat(document.getElementById('caF2').value) || 0));
+        const th2 = Math.max(-85, Math.min(85, parseFloat(document.getElementById('caTh2').value) || 0));
+
+        state.F1 = f1;
+        state.theta1 = th1;
+        state.F2 = f2;
+        state.theta2 = th2;
+        state.symmetric = f1 === f2 && th1 === -th2;
+
+        resetAnimationState();
+        syncInputsFromState();
+        refreshAll();
+        dom.vectorCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      document.getElementById('btnSyncToCalcB').addEventListener('click', () => {
+        document.getElementById('cbMud').value = state.mudResistance;
+        document.getElementById('cbLimit').value = state.ropeLimit;
+        document.getElementById('cbAlpha').value = Math.round(Math.abs(state.theta1 - state.theta2));
+        updateCalcB();
+      });
+
+      ['cbMud', 'cbLimit', 'cbAlpha'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+
+      document.getElementById('btnApplyCalcBToSim').addEventListener('click', () => {
+        const mud = Math.max(2000, Math.min(12000, parseFloat(document.getElementById('cbMud').value) || 8000));
+        const limit = Math.max(2500, Math.min(9000, parseFloat(document.getElementById('cbLimit').value) || 5500));
+        const alpha = Math.max(0, Math.min(165, parseFloat(document.getElementById('cbAlpha').value) || 60));
+
+        const halfAngle = Math.min(85, alpha / 2);
+        const radHalf = (halfAngle * Math.PI) / 180;
+        const reqF = Math.min(9000, Math.ceil(mud / (2 * Math.cos(radHalf)) / 50) * 50);
+
+        state.mudResistance = mud;
+        state.ropeLimit = limit;
+        state.symmetric = true;
+        state.theta1 = halfAngle;
+        state.theta2 = -halfAngle;
+        state.F1 = reqF;
+        state.F2 = reqF;
+
+        resetAnimationState();
+        syncInputsFromState();
+        refreshAll();
+        dom.vectorCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcA() {
+      const f1 = parseFloat(document.getElementById('caF1').value) || 0;
+      const th1 = parseFloat(document.getElementById('caTh1').value) || 0;
+      const f2 = parseFloat(document.getElementById('caF2').value) || 0;
+      const th2 = parseFloat(document.getElementById('caTh2').value) || 0;
+
+      const r1 = (th1 * Math.PI) / 180;
+      const r2 = (th2 * Math.PI) / 180;
+
+      const f1x = f1 * Math.cos(r1);
+      const f1y = f1 * Math.sin(r1);
+      const f2x = f2 * Math.cos(r2);
+      const f2y = f2 * Math.sin(r2);
+
+      const fx = f1x + f2x;
+      const fy = f1y + f2y;
+      const fres = Math.hypot(fx, fy);
+      const thRes = (Math.atan2(fy, fx) * 180) / Math.PI;
+
+      document.getElementById('calcAOutput').innerHTML = `
+        <div class="bg-white p-2.5 rounded-lg border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div><span class="text-sky-700 font-bold">Lano 1:</span> F<sub>1x</sub> = ${f1x.toFixed(1)} N, F<sub>1y</sub> = ${f1y.toFixed(1)} N</div>
+          <div><span class="text-purple-700 font-bold">Lano 2:</span> F<sub>2x</sub> = ${f2x.toFixed(1)} N, F<sub>2y</sub> = ${f2y.toFixed(1)} N</div>
+        </div>
+        <div class="bg-white p-2.5 rounded-lg border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div><strong>Dopředná složka F<sub>x</sub>:</strong> <span class="text-emerald-700 font-bold">${fx.toFixed(1)} N</span></div>
+          <div><strong>Boční složka F<sub>y</sub>:</strong> <span class="text-amber-700 font-bold">${fy.toFixed(1)} N</span></div>
+        </div>
+        <div class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 text-emerald-950">
+          <strong>Výslednice sil:</strong> F<sub>výsl</sub> = &radic;(F<sub>x</sub>&sup2; + F<sub>y</sub>&sup2;) = <strong class="text-base">${fres.toFixed(1)} N</strong> (směr &theta;<sub>výsl</sub> = ${thRes.toFixed(1)}°)
+        </div>
+      `;
+    }
+
+    function updateCalcB() {
+      const mud = Math.max(100, parseFloat(document.getElementById('cbMud').value) || 8000);
+      const limit = Math.max(100, parseFloat(document.getElementById('cbLimit').value) || 5500);
+      const alpha = Math.max(0, Math.min(175, parseFloat(document.getElementById('cbAlpha').value) || 60));
+
+      const radHalf = ((alpha / 2) * Math.PI) / 180;
+      const reqF = mud / (2 * Math.cos(radHalf));
+      const ratio = mud / (2 * limit);
+      const alphaMaxText = ratio <= 1 ? `${((2 * Math.acos(ratio) * 180) / Math.PI).toFixed(2)}°` : 'Nelze vyprostit (2·Fmax < Fodpor)';
+      const isSafe = reqF <= limit;
+
+      document.getElementById('calcBOutput').innerHTML = `
+        <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+          <strong>1. Potřebná síla v každém laně při úhlu &alpha; = ${alpha}°:</strong><br/>
+          F<sub>1</sub> = F<sub>odpor</sub> / (2 · cos(${(alpha / 2).toFixed(1)}°)) =
+          <span class="${isSafe ? 'text-emerald-700' : 'text-rose-700'} font-bold text-base">${reqF.toFixed(1)} N</span>
+          (${isSafe ? 'V LIMITU ✓' : 'PŘETÍŽENÍ LANA ✕'})
+        </div>
+        <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+          <strong>2. Maximální bezpečný úhel rozevření lan (&alpha;<sub>max</sub>):</strong><br/>
+          &alpha;<sub>max</sub> = 2 · arccos(${mud} / (2 · ${limit})) =
+          <span class="text-sky-700 font-bold text-base">${alphaMaxText}</span>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multimetr a Ohmův kalkulátor obvodů — Interaktivní laboratoř</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 20% 10%, #131c31 0%, #0a0e17 62%, #060910 100%);
+      color: #f1f5f9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #273449;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
+      margin-top: -6px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+      border-color: #fbbf24;
+    }
+
+    .lcd-glow {
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+    .lcd-glow-amber {
+      text-shadow: 0 0 14px rgba(251, 191, 36, 0.5);
+    }
+    .lcd-glow-emerald {
+      text-shadow: 0 0 14px rgba(52, 211, 153, 0.48);
+    }
+    .lcd-glow-red {
+      text-shadow: 0 0 14px rgba(248, 113, 113, 0.65);
+    }
+
+    @keyframes pulseWarning {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .fuse-blink {
+      animation: pulseWarning 0.85s infinite;
+    }
+
+    #rotaryDialSvg {
+      touch-action: none;
+      user-select: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0e17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #273449;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- HORNÍ PŘÍSTROJOVÁ LIŠTA -->
+  <header class="sticky top-0 z-30 bg-[#0a0e17]/90 backdrop-blur-md border-b border-[#273449] px-4 sm:px-6 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl border border-amber-400/50 bg-gradient-to-br from-amber-500/20 via-sky-500/15 to-emerald-500/15 flex items-center justify-center shadow-[0_0_20px_rgba(251,191,36,0.18)] shrink-0">
+          <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="4" y="2.5" width="16" height="19" rx="3" />
+            <rect x="7" y="5.5" width="10" height="5" rx="1" class="text-sky-300" stroke="currentColor" />
+            <circle cx="12" cy="15.5" r="3.2" class="text-amber-300" stroke="currentColor" />
+            <path d="M12 15.5l1.6-2.1" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+              Elektřina a obvody • Laboratorní utilita
+            </span>
+            <span class="text-xs text-slate-400 font-mono">U = R · I &nbsp;•&nbsp; P = U · I = R · I² = U² / R</span>
+          </div>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white mt-0.5">
+            Multimetr &amp; <span class="text-sky-300">Ohmův kalkulátor obvodů</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Živá stavová telemetrie -->
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+        <div class="px-3 py-1.5 rounded-full bg-[#121927] border border-[#273449] text-slate-300">
+          Volič: <strong id="hdrMeterMode" class="text-sky-300">V= (Stejnosměrné napětí)</strong>
+        </div>
+        <div class="px-3 py-1.5 rounded-full bg-[#121927] border border-[#273449] text-slate-300">
+          Sondy: <strong id="hdrProbeTarget" class="text-amber-300">Celkové napětí zdroje U</strong>
+        </div>
+        <div id="hdrFuseStatus" class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold">
+          ● Pojistka 10 A OK
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- HORNÍ SEKCE: 1. DIGITÁLNĚ-ANALOGOVÝ MULTIMETR S OTOČNÝM VOLIČEM (5 sl.) + 2. ANIMOVANÉ SCHÉMA OBVODU (7 sl.) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- 1. LEVÝ PANEL (5 sloupců): LABORATORNÍ MULTIMETR -->
+      <section class="xl:col-span-5 bg-gradient-to-b from-[#182235] to-[#111726] border-2 border-amber-500/40 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5">
+          <div>
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+              <span>Digitálně-analogový multimetr</span>
+            </h2>
+            <p class="text-[11px] text-slate-400">Táhněte voličem, klikněte na režim nebo použijte šipky ◀ ▶</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnAudioBeep" type="button" title="Povolit zvuk pípáku pro test vodivosti"
+              class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-emerald-300 transition-all">
+              🔊 Zvuk: ZAP
+            </button>
+            <button id="btnResetFuse" type="button"
+              class="hidden px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400 text-xs font-bold text-rose-200 transition-all">
+              ⚡ Vyměnit pojistku
+            </button>
+          </div>
+        </div>
+
+        <!-- Podsvícený LCD displej + bargraf + ručková analogová stupnice -->
+        <div class="bg-[#070b13] border-2 border-slate-700/90 rounded-2xl p-3.5 space-y-3 shadow-inner">
+          <div class="flex items-baseline justify-between gap-2 bg-[#0c1322] border border-slate-800 rounded-xl px-3.5 py-2.5">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2 font-mono text-[10px] text-slate-400">
+                <span class="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 font-bold">AUTO-RANGE</span>
+                <span id="lcdModeTag">DC VOLTAGE (V=)</span>
+              </div>
+              <div id="lcdMainValue" class="font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-sky-300 lcd-glow">
+                +12,00
+              </div>
+            </div>
+            <div class="text-right font-mono">
+              <div id="lcdUnitBig" class="text-xl font-extrabold text-amber-300">V</div>
+              <div id="lcdSubInfo" class="text-[11px] text-slate-400">R_in = 10 MΩ</div>
+            </div>
+          </div>
+
+          <!-- 30segmentový bargraf -->
+          <div class="space-y-1">
+            <div id="lcdBargraph" class="grid gap-0.5 h-2.5 bg-slate-950 p-0.5 rounded border border-slate-800" style="grid-template-columns: repeat(30, minmax(0, 1fr));"></div>
+            <div class="flex justify-between font-mono text-[9px] text-slate-500">
+              <span>0 %</span>
+              <span>25 %</span>
+              <span>50 %</span>
+              <span>75 %</span>
+              <span>100 % rozsahu</span>
+            </div>
+          </div>
+
+          <!-- Analogový ručkový ukazatel (Canvas) -->
+          <div class="w-full h-[126px] rounded-xl bg-[#0a0f1a] border border-slate-800/90 overflow-hidden">
+            <canvas id="analogNeedleCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- INTUITIVNÍ OTOČNÝ VOLIČ S KRAJNÍMI DORAZY (OFF, V=, Ω, 🔔, A=) -->
+        <div class="bg-[#0d1320] border border-slate-700/80 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-200">Otočný volič (krajní dorazy OFF ↔ A=):</span>
+            <span id="dialRangeBadge" class="font-mono text-xs text-amber-300 font-bold">V= • Napětí</span>
+          </div>
+
+          <!-- Velký interaktivní SVG otočný přepínač s klikatelnými štítky, dorazy a přímým tažením -->
+          <div class="flex flex-col items-center">
+            <svg id="rotaryDialSvg" class="w-64 h-48 cursor-grab active:cursor-grabbing" viewBox="0 0 280 205">
+              <defs>
+                <radialGradient id="dialBaseGrad" cx="50%" cy="45%" r="55%">
+                  <stop offset="0%" stop-color="#1e293b" />
+                  <stop offset="75%" stop-color="#0f172a" />
+                  <stop offset="100%" stop-color="#070b13" />
+                </radialGradient>
+                <linearGradient id="knobRidgeGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#334155" />
+                  <stop offset="50%" stop-color="#64748b" />
+                  <stop offset="100%" stop-color="#1e293b" />
+                </linearGradient>
+              </defs>
+
+              <!-- Vnější oblouk stupnice voliče -->
+              <path d="M 52 132 A 94 94 0 0 1 228 132" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+
+              <!-- Mechanické dorazové kolíky na levém (-64°) a pravém (+64°) konci -->
+              <g id="endStopsGroup"></g>
+
+              <!-- Klikatelné pozice a popisky kolem voliče (generované v JS) -->
+              <g id="dialPositionsGroup"></g>
+
+              <!-- Tělo otočného knoflíku (střed v 140, 134, poloměr 54) -->
+              <circle cx="140" cy="134" r="56" fill="url(#dialBaseGrad)" stroke="#475569" stroke-width="2.5" />
+              <circle cx="140" cy="134" r="46" fill="none" stroke="rgba(148, 163, 184, 0.22)" stroke-width="1" stroke-dasharray="3 3" />
+
+              <!-- Otočný hřeben knoflíku s ukazatelem -->
+              <g id="dialKnobGroup" transform="rotate(-32 140 134)">
+                <rect x="130" y="82" width="20" height="104" rx="10" fill="url(#knobRidgeGrad)" stroke="#38bdf8" stroke-width="2" />
+                <!-- Šipka / ryska ukazatele -->
+                <polygon points="140,85 135,96 145,96" fill="#fbbf24" />
+                <line x1="140" y1="96" x2="140" y2="122" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Přístrojové banánkové zdířky (10A | VΩ | COM) se zvýrazněním správného zapojení kabelů -->
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-center font-mono text-[10px]">
+            <div id="jack10A" class="p-2 rounded-xl bg-slate-950 border border-slate-800 transition-all">
+              <div class="w-5 h-5 mx-auto rounded-full border-4 border-rose-500 bg-slate-900"></div>
+              <div class="font-bold text-rose-300 mt-1">10 A DC</div>
+              <div class="text-[9px] text-slate-400">sériově (A=)</div>
+            </div>
+            <div id="jackVOhm" class="p-2 rounded-xl bg-rose-500/15 border-2 border-rose-400 transition-all">
+              <div class="w-5 h-5 mx-auto rounded-full border-4 border-rose-500 bg-rose-500/40"></div>
+              <div class="font-bold text-rose-200 mt-1">V Ω 🔔</div>
+              <div class="text-[9px] text-rose-300">červená sonda</div>
+            </div>
+            <div id="jackCOM" class="p-2 rounded-xl bg-slate-800/80 border-2 border-slate-400 transition-all">
+              <div class="w-5 h-5 mx-auto rounded-full border-4 border-slate-300 bg-slate-600"></div>
+              <div class="font-bold text-white mt-1">COM (−)</div>
+              <div class="text-[9px] text-slate-300">černá sonda</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PRAVÝ PANEL (7 sloupců): INTERAKTIVNÍ SCHÉMATA ZAPOJENÍ OBVODŮ S ANIMACÍ PROUDU -->
+      <section class="xl:col-span-7 bg-[#121927] border border-[#273449] rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+              <span>Interaktivní schémata zapojení &amp; animace proudu</span>
+            </h2>
+            <p class="text-[11px] text-slate-400">Klikněte na libovolný prvek nebo měřicí uzel ve schématu a přiložte sondy</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono">
+            <button id="btnToggleSwitch" type="button"
+              class="px-2.5 py-1.5 rounded-lg font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 transition-all">
+              🔌 Spínač: SEPNUTO
+            </button>
+            <button id="btnToggleFlowDir" type="button"
+              class="px-2.5 py-1.5 rounded-lg font-bold bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 transition-all">
+              Směr: Dohodnutý (+ → −)
+            </button>
+          </div>
+        </div>
+
+        <!-- Přepínač 5 schémat zapojení demonstrujících různé možnosti měření -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs">
+          <button type="button" data-topo="single" class="topo-btn py-2 px-2 rounded-xl border-2 border-sky-400 bg-sky-500/15 text-white font-bold text-left transition-all">
+            1. Základní<br/><span class="font-mono text-[10px] text-sky-300">Zdroj + R₁</span>
+          </button>
+          <button type="button" data-topo="series" class="topo-btn py-2 px-2 rounded-xl border border-[#273449] bg-[#182133] hover:border-slate-500 text-slate-300 font-semibold text-left transition-all">
+            2. Sériové<br/><span class="font-mono text-[10px] text-amber-300">Dělič U₁ + U₂</span>
+          </button>
+          <button type="button" data-topo="parallel" class="topo-btn py-2 px-2 rounded-xl border border-[#273449] bg-[#182133] hover:border-slate-500 text-slate-300 font-semibold text-left transition-all">
+            3. Paralelní<br/><span class="font-mono text-[10px] text-emerald-300">Větvení I₁ + I₂</span>
+          </button>
+          <button type="button" data-topo="mixed" class="topo-btn py-2 px-2 rounded-xl border border-[#273449] bg-[#182133] hover:border-slate-500 text-slate-300 font-semibold text-left transition-all">
+            4. Smíšené<br/><span class="font-mono text-[10px] text-purple-300">R₁ + (R₂ ∥ R₃)</span>
+          </button>
+          <button type="button" data-topo="ohm_continuity" class="topo-btn py-2 px-2 rounded-xl border border-[#273449] bg-[#182133] hover:border-slate-500 text-slate-300 font-semibold text-left transition-all col-span-2 sm:col-span-1">
+            5. Test Ω a 🔔<br/><span class="font-mono text-[10px] text-rose-300">Odpor / Pojistka</span>
+          </button>
+        </div>
+
+        <!-- Interaktivní HTML5 Canvas obvodu -->
+        <div class="relative w-full h-[380px] sm:h-[415px] rounded-2xl bg-[#070b13] border border-[#273449] overflow-hidden">
+          <canvas id="circuitCanvas" class="w-full h-full block cursor-pointer"></canvas>
+
+          <!-- Výstraha při zkratu ampérmetrem nebo měření odporu pod napětím -->
+          <div id="circuitAlertBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-lg rounded-xl border-2 border-rose-500 bg-rose-950/95 text-rose-100 px-3.5 py-2 text-xs shadow-2xl z-10">
+            <div id="circuitAlertTitle" class="font-extrabold text-rose-200">⚠️ POZOR: ZKRAT AMPÉRMETREM!</div>
+            <p id="circuitAlertText" class="mt-0.5 leading-snug text-rose-100">
+              Ampérmetr má téměř nulový odpor. Připojením paralelně ke zdroji se přepálila pojistka 10 A!
+            </p>
+          </div>
+        </div>
+
+        <!-- Tlačítka pro přiložení sond k měřicím bodům aktuálního schématu -->
+        <div class="bg-[#182133] border border-[#273449] rounded-2xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-200">Měřicí body v aktuálním schématu:</span>
+            <span id="circuitSummaryFormula" class="font-mono text-xs text-sky-300 font-bold">R_celk = 100,0 Ω • I_celk = 120,0 mA</span>
+          </div>
+          <div id="probeTargetsBar" class="flex flex-wrap gap-1.5 font-mono text-xs"></div>
+        </div>
+
+        <!-- Posuvníky napětí zdroje a odporů -->
+        <div id="circuitResistorsControls" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+      </section>
+    </div>
+
+    <!-- SPODNÍ SEKCE: 3. OHMŮV KALKULÁTOR A OHMŮV KRUH (6 sl.) + 4. DEKODÉR BAREVNÉHO KÓDU REZISTORŮ (6 sl.) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- 3. OHMŮV A VÝKONOVÝ KALKULÁTOR (U, I, R, P) + OHMŮV KRUH VZORCŮ -->
+      <section class="lg:col-span-6 bg-[#121927] border border-[#273449] rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#273449] pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span>Ohmův &amp; výkonový kalkulátor (U, I, R, P)</span>
+            </h2>
+            <p class="text-xs text-slate-400">Zadejte libovolné <strong>2 veličiny</strong> — zbývající 2 se automaticky dopočítají</p>
+          </div>
+          <button id="btnPushCalcToCircuit" type="button"
+            class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow transition-all">
+            Přenést U a R₁ do schématu ↑
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+          <!-- 4 vstupní karty se zámkem posledních dvou zadaných hodnot -->
+          <div class="sm:col-span-7 space-y-2.5 font-mono text-xs">
+            <div id="boxCalcU" class="p-2.5 rounded-xl bg-[#182133] border-2 border-sky-400/70 space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="calcU" class="font-sans font-bold text-sky-300 text-xs">Napětí U</label>
+                <span id="badgeLockU" class="text-[10px] px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 font-bold">VSTUP 1</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="calcU" type="number" step="0.1" value="12"
+                  class="w-full px-2.5 py-1.5 font-bold bg-[#0a0e17] border border-slate-700 rounded-lg text-white focus:border-sky-400 focus:outline-none" />
+                <select id="unitU" class="px-2 py-1.5 font-bold bg-[#0a0e17] border border-slate-700 rounded-lg text-sky-300">
+                  <option value="0.001">mV</option>
+                  <option value="1" selected>V</option>
+                  <option value="1000">kV</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="boxCalcI" class="p-2.5 rounded-xl bg-[#182133] border border-[#273449] space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="calcI" class="font-sans font-bold text-amber-300 text-xs">Elektrický proud I</label>
+                <span id="badgeLockI" class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">VÝPOČET</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="calcI" type="number" step="0.1" value="120"
+                  class="w-full px-2.5 py-1.5 font-bold bg-[#0a0e17] border border-slate-700 rounded-lg text-white focus:border-amber-400 focus:outline-none" />
+                <select id="unitI" class="px-2 py-1.5 font-bold bg-[#0a0e17] border border-slate-700 rounded-lg text-amber-300">
+                  <option value="0.000001">µA</option>
+                  <option value="0.001" selected>mA</option>
+                  <option value="1">A</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="boxCalcR" class="p-2.5 rounded-xl bg-[#182133] border-2 border-emerald-400/70 space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="calcR" class="font-sans font-bold text-emerald-300 text-xs">Elektrický odpor R</label>
+                <span id="badgeLockR" class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold">VSTUP 2</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="calcR" type="number" step="1" value="100"
+                  class="w-full px-2.5 py-1.5 font-bold bg-[#0a0e17] border border-slate-700 rounded-lg text-white focus:border-emerald-400 focus:outline-none" />
+                <select id="unitR" class="px-2 py-1.5 font-bold bg-[#0a0e17] border border-slate-700 rounded-lg text-emerald-300">
+                  <option value="1" selected>Ω</option>
+                  <option value="1000">kΩ</option>
+                  <option value="1000000">MΩ</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="boxCalcP" class="p-2.5 rounded-xl bg-[#182133] border border-[#273449] space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="calcP" class="font-sans font-bold text-purple-300 text-xs">Elektrický výkon P</label>
+                <span id="badgeLockP" class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">VÝPOČET</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="calcP" type="number" step="0.01" value="1.44"
+                  class="w-full px-2.5 py-1.5 font-bold bg-[#0a0e17] border border-slate-700 rounded-lg text-white focus:border-purple-400 focus:outline-none" />
+                <select id="unitP" class="px-2 py-1.5 font-bold bg-[#0a0e17] border border-slate-700 rounded-lg text-purple-300">
+                  <option value="0.001">mW</option>
+                  <option value="1" selected>W</option>
+                  <option value="1000">kW</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ohmův kruh 12 vzorců + doplňkové veličiny -->
+          <div class="sm:col-span-5 flex flex-col items-center space-y-3">
+            <svg class="w-48 h-48 select-none" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="92" fill="#0a0e17" stroke="#273449" stroke-width="2" />
+              <circle cx="100" cy="100" r="34" fill="#182133" stroke="#38bdf8" stroke-width="2" />
+              <line x1="100" y1="8" x2="100" y2="192" stroke="#273449" stroke-width="1.5" />
+              <line x1="8" y1="100" x2="192" y2="100" stroke="#273449" stroke-width="1.5" />
+
+              <text x="84" y="88" fill="#38bdf8" font-family="JetBrains Mono" font-weight="800" font-size="14" text-anchor="middle">U</text>
+              <text x="116" y="88" fill="#fbbf24" font-family="JetBrains Mono" font-weight="800" font-size="14" text-anchor="middle">I</text>
+              <text x="84" y="122" fill="#34d399" font-family="JetBrains Mono" font-weight="800" font-size="14" text-anchor="middle">R</text>
+              <text x="116" y="122" fill="#c084fc" font-family="JetBrains Mono" font-weight="800" font-size="14" text-anchor="middle">P</text>
+
+              <g font-family="JetBrains Mono" font-size="9.5" font-weight="700" text-anchor="middle">
+                <text x="54" y="46" fill="#7dd3fc">U = R·I</text>
+                <text x="48" y="62" fill="#7dd3fc">U = P/I</text>
+                <text x="45" y="78" fill="#7dd3fc">U = √(P·R)</text>
+
+                <text x="146" y="46" fill="#fde047">I = U/R</text>
+                <text x="152" y="62" fill="#fde047">I = P/U</text>
+                <text x="155" y="78" fill="#fde047">I = √(P/R)</text>
+
+                <text x="46" y="132" fill="#6ee7b7">R = U/I</text>
+                <text x="50" y="148" fill="#6ee7b7">R = U²/P</text>
+                <text x="56" y="164" fill="#6ee7b7">R = P/I²</text>
+
+                <text x="154" y="132" fill="#d8b4fe">P = U·I</text>
+                <text x="150" y="148" fill="#d8b4fe">P = R·I²</text>
+                <text x="144" y="164" fill="#d8b4fe">P = U²/R</text>
+              </g>
+            </svg>
+
+            <div class="w-full bg-[#0a0e17] border border-[#273449] rounded-xl p-2.5 text-center font-mono text-xs space-y-0.5">
+              <div class="text-[10px] font-sans text-slate-400">Jouleovo teplo za 1 min (Q = P · t)</div>
+              <div id="calcHeatMinute" class="font-extrabold text-amber-300">86,40 J</div>
+              <div id="calcConductance" class="text-[10px] text-slate-400">Vodivost G = 10,0 mS</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. INTERAKTIVNÍ DEKODÉR BAREVNÉHO KÓDU REZISTORŮ (4 PÁSY I 5 PÁSŮ) -->
+      <section class="lg:col-span-6 bg-[#121927] border border-[#273449] rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#273449] pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span>Dekodér barevného kódu rezistoru</span>
+            </h2>
+            <p class="text-xs text-slate-400">Vyberte barvy proužků nebo klikněte na proužek přímo na rezistoru</p>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <div class="bg-[#0a0e17] p-1 rounded-xl border border-[#273449] flex items-center text-xs font-mono">
+              <button id="btnBands4" type="button" class="px-2.5 py-1 rounded-lg font-bold bg-amber-400/20 text-amber-200 border border-amber-400/70">
+                4 pásy
+              </button>
+              <button id="btnBands5" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white">
+                5 pásů
+              </button>
+            </div>
+            <button id="btnApplyResistorToCircuit" type="button"
+              class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition-all">
+              Použít jako R₁ ↑
+            </button>
+          </div>
+        </div>
+
+        <!-- SVG keramický rezistor s interaktivními proužky -->
+        <div class="bg-[#070b13] border border-[#273449] rounded-2xl p-3 flex flex-col items-center">
+          <svg id="resistorSvg" class="w-full max-w-[440px] h-24 select-none" viewBox="0 0 440 96">
+            <line x1="10" y1="48" x2="105" y2="48" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+            <line x1="335" y1="48" x2="430" y2="48" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+            <line x1="10" y1="46.5" x2="105" y2="46.5" stroke="#e2e8f0" stroke-width="1.5" />
+            <line x1="335" y1="46.5" x2="430" y2="46.5" stroke="#e2e8f0" stroke-width="1.5" />
+
+            <defs>
+              <linearGradient id="resBodyBeige" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f3e5c0" />
+                <stop offset="30%" stop-color="#e5cfa0" />
+                <stop offset="85%" stop-color="#b89b67" />
+                <stop offset="100%" stop-color="#8c7143" />
+              </linearGradient>
+              <linearGradient id="resBodyBlue" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7dd3fc" />
+                <stop offset="30%" stop-color="#38bdf8" />
+                <stop offset="85%" stop-color="#0284c7" />
+                <stop offset="100%" stop-color="#0369a1" />
+              </linearGradient>
+            </defs>
+
+            <path id="resistorBodyPath"
+              d="M 105 28 Q 105 20 116 20 L 146 20 Q 156 24 166 24 L 274 24 Q 284 24 294 20 L 324 20 Q 335 20 335 28 L 335 68 Q 335 76 324 76 L 294 76 Q 284 72 274 72 L 166 72 Q 156 72 146 76 L 116 76 Q 105 76 105 68 Z"
+              fill="url(#resBodyBeige)" stroke="#475569" stroke-width="1.5" />
+
+            <g id="resistorBandsGroup"></g>
+          </svg>
+
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80 font-mono text-xs">
+            <div>
+              <span class="text-slate-400 font-sans">Jmenovitý odpor:</span>
+              <strong id="resDecodedValue" class="text-base sm:text-lg font-extrabold text-amber-300 ml-1">100 Ω ±5 %</strong>
+            </div>
+            <div class="text-right text-[11px] text-slate-300">
+              Rozsah: <strong id="resToleranceRange" class="text-sky-300">95,0 Ω – 105,0 Ω</strong>
+              <span id="resSeriesBadge" class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">Řada E12 ✓</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="bandSelectorsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-[#0a0e17] border-t border-[#273449] py-3 px-4 text-center text-xs text-slate-400 mt-auto">
+    Multimetr a Ohmův kalkulátor obvodů • Interaktivní fyzikální laboratorní utilita
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // 5 diskrétních poloh otočného voliče s krajními dorazy v -64° a +64°
+      const DIAL_POSITIONS = [
+        { key: "OFF", shortLabel: "OFF", title: "OFF (Vypnuto)", angleDeg: -64, color: "#94a3b8", rangeText: "Přístroj vypnut" },
+        { key: "VDC", shortLabel: "V=", title: "V= (Stejnosměrné napětí)", angleDeg: -32, color: "#38bdf8", rangeText: "V= • Rozsah Auto DC V" },
+        { key: "OHM", shortLabel: "Ω", title: "Ω (Elektrický odpor)", angleDeg: 0, color: "#34d399", rangeText: "Ω • Rozsah Auto Ω" },
+        { key: "CONT", shortLabel: "🔔", title: "🔔 (Test vodivosti)", angleDeg: 32, color: "#f43f5e", rangeText: "🔔 • Test vodivosti (< 50 Ω)" },
+        { key: "ADC", shortLabel: "A=", title: "A= (Stejnosměrný proud)", angleDeg: 64, color: "#fbbf24", rangeText: "A= • Rozsah 10 A / mA DC" }
+      ];
+
+      const MIN_DIAL_ANGLE = -64;
+      const MAX_DIAL_ANGLE = 64;
+
+      const COLOR_CODES = [
+        { key: "black", name: "Černá", hex: "#111827", digit: 0, mult: 1, tol: null },
+        { key: "brown", name: "Hnědá", hex: "#78350f", digit: 1, mult: 10, tol: 1 },
+        { key: "red", name: "Červená", hex: "#dc2626", digit: 2, mult: 100, tol: 2 },
+        { key: "orange", name: "Oranžová", hex: "#f97316", digit: 3, mult: 1000, tol: null },
+        { key: "yellow", name: "Žlutá", hex: "#eab308", digit: 4, mult: 10000, tol: null },
+        { key: "green", name: "Zelená", hex: "#16a34a", digit: 5, mult: 100000, tol: 0.5 },
+        { key: "blue", name: "Modrá", hex: "#2563eb", digit: 6, mult: 1000000, tol: 0.25 },
+        { key: "violet", name: "Fialová", hex: "#7c3aed", digit: 7, mult: 10000000, tol: 0.1 },
+        { key: "grey", name: "Šedá", hex: "#64748b", digit: 8, mult: null, tol: 0.05 },
+        { key: "white", name: "Bílá", hex: "#f8fafc", digit: 9, mult: null, tol: null },
+        { key: "gold", name: "Zlatá", hex: "#fbbf24", digit: null, mult: 0.1, tol: 5 },
+        { key: "silver", name: "Stříbrná", hex: "#cbd5e1", digit: null, mult: 0.01, tol: 10 }
+      ];
+
+      const E12_VALUES = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+
+      const state = {
+        dialIndex: 1,              // Výchozí pozice 1 = "V=" (-32°)
+        dialVisualAngle: -32,      // Plynulý úhel otočného knoflíku ve stupních [-64 .. +64]
+        isDraggingDial: false,
+        dragMovedDial: false,
+
+        audioEnabled: true,
+        fuseBlown: false,
+        switchClosed: true,
+        electronFlowView: false,
+        topology: "single",
+        probeTarget: "U_total",
+
+        uSource: 12.0,
+        r1: 100.0,
+        r2: 200.0,
+        r3: 300.0,
+        testComponent: "resistor", // resistor | fuse_ok | fuse_blown
+
+        calcHistory: ["U", "R"],
+        calcVals: { U: 12.0, I: 0.12, R: 100.0, P: 1.44 },
+
+        bandCount: 4,
+        bands: ["brown", "black", "black", "brown", "gold"],
+
+        flowPhase: 0,
+        needleCurrentFrac: 0.5,
+        needleTargetFrac: 0.5
+      };
+
+      // Zvukový pípák pro test vodivosti (Web Audio API)
+      let audioCtx = null;
+      let lastBeepTime = 0;
+
+      function playContinuityBeep() {
+        if (!state.audioEnabled) return;
+        const nowPerf = performance.now();
+        if (nowPerf - lastBeepTime < 340) return;
+        lastBeepTime = nowPerf;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!audioCtx) audioCtx = new AudioCtx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const t0 = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(2400, t0);
+          gain.gain.setValueAtTime(0.05, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.17);
+        } catch (e) {}
+      }
+
+      function fmtValUnit(val, baseUnit) {
+        if (!isFinite(val)) return { numStr: "OL", unitStr: baseUnit, full: `OL ${baseUnit}` };
+        const absV = Math.abs(val);
+        let scaled = val;
+        let prefix = "";
+        if (absV > 0 && absV < 1e-3) {
+          scaled = val * 1e6;
+          prefix = "µ";
+        } else if (absV > 0 && absV < 1) {
+          scaled = val * 1e3;
+          prefix = "m";
+        } else if (absV >= 1e6) {
+          scaled = val / 1e6;
+          prefix = "M";
+        } else if (absV >= 1e3) {
+          scaled = val / 1e3;
+          prefix = "k";
+        }
+        const digits = Math.abs(scaled) >= 100 ? 1 : Math.abs(scaled) >= 10 ? 2 : 3;
+        const numStr = scaled.toLocaleString("cs-CZ", {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits
+        });
+        const unitStr = `${prefix}${baseUnit}`;
+        return { numStr, unitStr, full: `${numStr} ${unitStr}` };
+      }
+
+      /* =======================================================================
+         1. INTUITIVNÍ OTOČNÝ VOLIČ S KRAJNÍMI DORAZY (OFF, V=, Ω, 🔔, A=)
+         ======================================================================= */
+      const rotarySvg = document.getElementById("rotaryDialSvg");
+      const DIAL_CX = 140;
+      const DIAL_CY = 134;
+
+      function buildRotaryDialFace() {
+        const posGroup = document.getElementById("dialPositionsGroup");
+        const stopsGroup = document.getElementById("endStopsGroup");
+        const rLabel = 80;
+        const rTickIn = 60;
+        const rTickOut = 67;
+
+        // Mechanické dorazové kolíky u -76° (vlevo od OFF) a +76° (vpravo od A=)
+        const stopAngles = [-76, 76];
+        stopsGroup.innerHTML = stopAngles
+          .map((deg) => {
+            const rad = ((deg - 90) * Math.PI) / 180;
+            const sx = DIAL_CX + 66 * Math.cos(rad);
+            const sy = DIAL_CY + 66 * Math.sin(rad);
+            return `
+              <g>
+                <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.5" fill="#475569" stroke="#94a3b8" stroke-width="1.2" />
+                <text x="${(DIAL_CX + 83 * Math.cos(rad)).toFixed(1)}" y="${(DIAL_CY + 83 * Math.sin(rad)).toFixed(1)}"
+                  fill="#64748b" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle" dominant-baseline="middle">STOP</text>
+              </g>
+            `;
+          })
+          .join("");
+
+        posGroup.innerHTML = DIAL_POSITIONS.map((pos, idx) => {
+          const rad = ((pos.angleDeg - 90) * Math.PI) / 180;
+          const x1 = DIAL_CX + rTickIn * Math.cos(rad);
+          const y1 = DIAL_CY + rTickIn * Math.sin(rad);
+          const x2 = DIAL_CX + rTickOut * Math.cos(rad);
+          const y2 = DIAL_CY + rTickOut * Math.sin(rad);
+          const lx = DIAL_CX + rLabel * Math.cos(rad);
+          const ly = DIAL_CY + rLabel * Math.sin(rad);
+          const isActive = idx === state.dialIndex;
+
+          return `
+            <g class="dial-pos-target cursor-pointer" data-dial-idx="${idx}">
+              <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+                stroke="${isActive ? pos.color : "#64748b"}" stroke-width="${isActive ? 3 : 2}" stroke-linecap="round" />
+              <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="15"
+                fill="${isActive ? "rgba(56, 189, 248, 0.16)" : "transparent"}"
+                stroke="${isActive ? pos.color : "transparent"}" stroke-width="1.5" />
+              <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}"
+                fill="${isActive ? pos.color : "#cbd5e1"}"
+                font-family="JetBrains Mono, sans-serif" font-weight="800" font-size="13"
+                text-anchor="middle" dominant-baseline="middle">${pos.shortLabel}</text>
+            </g>
+          `;
+        }).join("");
+
+        posGroup.querySelectorAll(".dial-pos-target").forEach((el) => {
+          el.addEventListener("pointerdown", (e) => {
+            e.stopPropagation();
+            const idx = parseInt(el.dataset.dialIdx, 10);
+            selectDialIndex(idx);
+          });
+        });
+      }
+
+      // Výpočet úhlu kurzoru vůči středu voliče s respektováním krajních dorazů [-64°, +64°]
+      function pointerEventToClampedDialAngle(e) {
+        const rect = rotarySvg.getBoundingClientRect();
+        const scaleX = 280 / rect.width;
+        const scaleY = 205 / rect.height;
+        const svgX = (e.clientX - rect.left) * scaleX;
+        const svgY = (e.clientY - rect.top) * scaleY;
+
+        const dx = svgX - DIAL_CX;
+        const dy = svgY - DIAL_CY;
+        // Úhel od svislé osy nahoru (0° = nahoře, záporné vlevo, kladné vpravo)
+        let angleDeg = (Math.atan2(dx, -dy) * 180) / Math.PI;
+
+        // Ošetření spodního sektoru (pokud uživatel klikne pod střed voliče, přichytí se na levý nebo pravý doraz podle strany)
+        if (angleDeg < -115) angleDeg = MIN_DIAL_ANGLE;
+        if (angleDeg > 115) angleDeg = MAX_DIAL_ANGLE;
+
+        return Math.max(MIN_DIAL_ANGLE, Math.min(MAX_DIAL_ANGLE, angleDeg));
+      }
+
+      function nearestDialIndexForAngle(angleDeg) {
+        let bestIdx = 0;
+        let minDiff = Infinity;
+        DIAL_POSITIONS.forEach((p, idx) => {
+          const diff = Math.abs(p.angleDeg - angleDeg);
+          if (diff < minDiff) {
+            minDiff = diff;
+            bestIdx = idx;
+          }
+        });
+        return bestIdx;
+      }
+
+      function selectDialIndex(idx) {
+        state.dialIndex = Math.max(0, Math.min(DIAL_POSITIONS.length - 1, idx));
+        state.dialVisualAngle = DIAL_POSITIONS[state.dialIndex].angleDeg;
+        document.getElementById("dialKnobGroup").setAttribute("transform", `rotate(${state.dialVisualAngle} ${DIAL_CX} ${DIAL_CY})`);
+        buildRotaryDialFace();
+        refreshCircuitAndMultimeter();
+      }
+
+      rotarySvg.addEventListener("pointerdown", (e) => {
+        state.isDraggingDial = true;
+        state.dragMovedDial = false;
+        rotarySvg.setPointerCapture(e.pointerId);
+
+        const clampedAng = pointerEventToClampedDialAngle(e);
+        state.dialVisualAngle = clampedAng;
+        document.getElementById("dialKnobGroup").setAttribute("transform", `rotate(${clampedAng} ${DIAL_CX} ${DIAL_CY})`);
+      });
+
+      rotarySvg.addEventListener("pointermove", (e) => {
+        if (!state.isDraggingDial) return;
+        state.dragMovedDial = true;
+        const clampedAng = pointerEventToClampedDialAngle(e);
+        state.dialVisualAngle = clampedAng;
+        document.getElementById("dialKnobGroup").setAttribute("transform", `rotate(${clampedAng} ${DIAL_CX} ${DIAL_CY})`);
+
+        const nearestIdx = nearestDialIndexForAngle(clampedAng);
+        if (nearestIdx !== state.dialIndex) {
+          state.dialIndex = nearestIdx;
+          buildRotaryDialFace();
+          refreshCircuitAndMultimeter();
+        }
+      });
+
+      rotarySvg.addEventListener("pointerup", (e) => {
+        if (!state.isDraggingDial) return;
+        state.isDraggingDial = false;
+        try {
+          rotarySvg.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+
+        const clampedAng = pointerEventToClampedDialAngle(e);
+        const nearestIdx = nearestDialIndexForAngle(clampedAng);
+        selectDialIndex(nearestIdx);
+      });
+
+      // Ovládání otočného voliče šipkami vlevo / vpravo na klávesnici
+      window.addEventListener("keydown", (e) => {
+        if (document.activeElement && ["INPUT", "SELECT"].includes(document.activeElement.tagName)) return;
+        if (e.key === "ArrowLeft") {
+          selectDialIndex(state.dialIndex - 1);
+        } else if (e.key === "ArrowRight") {
+          selectDialIndex(state.dialIndex + 1);
+        }
+      });
+
+      /* =======================================================================
+         2. ŘEŠIČ ELEKTRICKÉHO OBVODU PODLE ZVOLENÉHO SCHÉMATU A MĚŘICÍCH SOND
+         ======================================================================= */
+      const TOPOLOGY_PROBES = {
+        single: [
+          { id: "U_total", label: "U zdroje (paralelně)" },
+          { id: "U_R1", label: "U₁ na rezistoru R₁" },
+          { id: "I_main", label: "Proud I obvodem (sériově)" }
+        ],
+        series: [
+          { id: "U_total", label: "U_celk (celý dělič)" },
+          { id: "U_R1", label: "U₁ na R₁" },
+          { id: "U_R2", label: "U₂ na R₂" },
+          { id: "I_main", label: "Proud I (stejný v obvodu)" }
+        ],
+        parallel: [
+          { id: "U_total", label: "U na větvích (U₁ = U₂)" },
+          { id: "I_main", label: "Celkový proud I = I₁ + I₂" },
+          { id: "I_branch1", label: "Proud I₁ větví R₁" },
+          { id: "I_branch2", label: "Proud I₂ větví R₂" }
+        ],
+        mixed: [
+          { id: "U_total", label: "Celkové napětí U" },
+          { id: "U_R1", label: "U₁ na R₁" },
+          { id: "U_R2", label: "U₂₃ na paralelní sekci" },
+          { id: "I_main", label: "Hlavní proud I₁" },
+          { id: "I_branch2", label: "Proud I₂ větví R₂" }
+        ],
+        ohm_continuity: [
+          { id: "TEST_R1", label: "Odpojený rezistor R₁" },
+          { id: "TEST_FUSE_OK", label: "Dobrá pojistka (0,2 Ω)" },
+          { id: "TEST_FUSE_BLOWN", label: "Přerušená pojistka (OL)" }
+        ]
+      };
+
+      function solveActiveCircuit() {
+        const isIsolatedOhmScene = state.topology === "ohm_continuity";
+        const closed = !isIsolatedOhmScene && state.switchClosed && !state.fuseBlown;
+        const U = state.uSource;
+        const R1 = Math.max(1, state.r1);
+        const R2 = Math.max(1, state.r2);
+        const R3 = Math.max(1, state.r3);
+
+        let rTotal = R1;
+        let iTotal = 0;
+        let u1 = 0, u2 = 0, u3 = 0, uTerminal = closed ? U : 0;
+        let i1 = 0, i2 = 0, i3 = 0;
+
+        if (state.topology === "single") {
+          rTotal = R1;
+          iTotal = closed ? U / R1 : 0;
+          u1 = closed ? U : 0;
+          i1 = iTotal;
+        } else if (state.topology === "series") {
+          rTotal = R1 + R2;
+          iTotal = closed ? U / rTotal : 0;
+          u1 = iTotal * R1;
+          u2 = iTotal * R2;
+          i1 = iTotal;
+          i2 = iTotal;
+        } else if (state.topology === "parallel") {
+          rTotal = (R1 * R2) / (R1 + R2);
+          iTotal = closed ? U / rTotal : 0;
+          u1 = closed ? U : 0;
+          u2 = closed ? U : 0;
+          i1 = closed ? U / R1 : 0;
+          i2 = closed ? U / R2 : 0;
+        } else if (state.topology === "mixed") {
+          const rPar = (R2 * R3) / (R2 + R3);
+          rTotal = R1 + rPar;
+          iTotal = closed ? U / rTotal : 0;
+          u1 = iTotal * R1;
+          u2 = iTotal * rPar;
+          u3 = u2;
+          i1 = iTotal;
+          i2 = closed ? u2 / R2 : 0;
+          i3 = closed ? u3 / R3 : 0;
+        } else if (isIsolatedOhmScene) {
+          if (state.probeTarget === "TEST_FUSE_OK") {
+            rTotal = 0.2;
+          } else if (state.probeTarget === "TEST_FUSE_BLOWN") {
+            rTotal = Infinity;
+          } else {
+            rTotal = R1;
+          }
+        }
+
+        let measuredU = uTerminal;
+        let measuredI = iTotal;
+        let measuredR = rTotal;
+
+        if (state.probeTarget === "U_R1") {
+          measuredU = u1;
+          measuredI = i1;
+          measuredR = R1;
+        } else if (state.probeTarget === "U_R2") {
+          measuredU = u2;
+          measuredI = i2;
+          measuredR = R2;
+        } else if (state.probeTarget === "I_main") {
+          measuredU = uTerminal;
+          measuredI = iTotal;
+          measuredR = rTotal;
+        } else if (state.probeTarget === "I_branch1") {
+          measuredU = u1;
+          measuredI = i1;
+          measuredR = R1;
+        } else if (state.probeTarget === "I_branch2") {
+          measuredU = u2;
+          measuredI = i2;
+          measuredR = R2;
+        } else if (isIsolatedOhmScene) {
+          measuredU = 0;
+          measuredI = 0;
+          measuredR = rTotal;
+        }
+
+        return {
+          isIsolatedOhmScene,
+          closed,
+          U,
+          R1,
+          R2,
+          R3,
+          rTotal,
+          iTotal,
+          uTerminal,
+          u1,
+          u2,
+          u3,
+          i1,
+          i2,
+          i3,
+          measuredU,
+          measuredI,
+          measuredR
+        };
+      }
+
+      /* =======================================================================
+         3. AKTUALIZACE DISPLEJE MULTIMETRU A VAROVÁNÍ
+         ======================================================================= */
+      function buildBargraphSegments() {
+        const container = document.getElementById("lcdBargraph");
+        container.innerHTML = "";
+        for (let i = 0; i < 30; i++) {
+          const seg = document.createElement("div");
+          seg.className = "h-full rounded-[1px] bg-slate-800/70 transition-colors duration-75";
+          container.appendChild(seg);
+        }
+      }
+
+      function updateMultimeterDisplay(sim) {
+        const pos = DIAL_POSITIONS[state.dialIndex];
+        const mode = pos.key;
+
+        document.getElementById("hdrMeterMode").textContent = pos.title;
+        document.getElementById("dialRangeBadge").textContent = pos.rangeText;
+
+        // Kontrola zkratu ampérmetrem (režim A= připojený paralelně ke zdroji pod napětím)
+        if (mode === "ADC" && sim.closed && state.probeTarget === "U_total") {
+          state.fuseBlown = true;
+        }
+
+        // Varování při měření odporu nebo vodivosti v obvodu pod napětím
+        const liveOhmWarning = (mode === "OHM" || mode === "CONT") && sim.closed;
+
+        const fuseBadge = document.getElementById("hdrFuseStatus");
+        const resetFuseBtn = document.getElementById("btnResetFuse");
+        const alertBanner = document.getElementById("circuitAlertBanner");
+        const alertTitle = document.getElementById("circuitAlertTitle");
+        const alertText = document.getElementById("circuitAlertText");
+
+        if (state.fuseBlown) {
+          fuseBadge.className = "px-3 py-1.5 rounded-full bg-rose-500/20 border border-rose-400 text-rose-300 font-bold fuse-blink";
+          fuseBadge.textContent = "⚡ POJISTKA PŘEPÁLENA!";
+          resetFuseBtn.classList.remove("hidden");
+          alertBanner.classList.remove("hidden");
+          alertTitle.textContent = "⚠️ POZOR: ZKRAT AMPÉRMETREM (PŘEPÁLENÁ POJISTKA)!";
+          alertText.textContent = "Ampérmetr má téměř nulový odpor. Připojením paralelně ke zdroji se přepálila pojistka 10 A!";
+        } else if (liveOhmWarning) {
+          fuseBadge.className = "px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold";
+          fuseBadge.textContent = "● Pojistka 10 A OK";
+          resetFuseBtn.classList.add("hidden");
+          alertBanner.classList.remove("hidden");
+          alertTitle.textContent = "⚠️ UPOZORNĚNÍ: MĚŘENÍ ODPORU POD NAPĚTÍM!";
+          alertText.textContent = "Odpor (Ω) a vodivost (🔔) se měří vždy při rozpojeném spínači nebo na odpojené součástce (režim 5).";
+        } else {
+          fuseBadge.className = "px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold";
+          fuseBadge.textContent = "● Pojistka 10 A OK";
+          resetFuseBtn.classList.add("hidden");
+          alertBanner.classList.add("hidden");
+        }
+
+        // Zvýraznění zdířek
+        const jack10A = document.getElementById("jack10A");
+        const jackVOhm = document.getElementById("jackVOhm");
+        if (mode === "ADC") {
+          jack10A.className = "p-2 rounded-xl bg-rose-500/15 border-2 border-rose-400 transition-all";
+          jackVOhm.className = "p-2 rounded-xl bg-slate-950 border border-slate-800 transition-all";
+        } else {
+          jackVOhm.className = "p-2 rounded-xl bg-rose-500/15 border-2 border-rose-400 transition-all";
+          jack10A.className = "p-2 rounded-xl bg-slate-950 border border-slate-800 transition-all";
+        }
+
+        const lcdMain = document.getElementById("lcdMainValue");
+        const lcdUnit = document.getElementById("lcdUnitBig");
+        const lcdTag = document.getElementById("lcdModeTag");
+        const lcdSub = document.getElementById("lcdSubInfo");
+
+        let needleFrac = 0;
+
+        if (mode === "OFF") {
+          lcdTag.textContent = "POWER OFF";
+          lcdMain.textContent = "— — — —";
+          lcdMain.className = "font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-600";
+          lcdUnit.textContent = "";
+          lcdSub.textContent = "Otočte voličem";
+          needleFrac = 0;
+        } else if (state.fuseBlown) {
+          lcdTag.textContent = "FUSE ERROR";
+          lcdMain.textContent = "FUSE !";
+          lcdMain.className = "font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-400 lcd-glow-red";
+          lcdUnit.textContent = "ERR";
+          lcdSub.textContent = "Vyměňte pojistku";
+          needleFrac = 0;
+        } else if (mode === "VDC") {
+          const fmt = fmtValUnit(sim.measuredU, "V");
+          lcdTag.textContent = "DC VOLTAGE (V=)";
+          lcdMain.textContent = `+${fmt.numStr}`;
+          lcdMain.className = "font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-sky-300 lcd-glow";
+          lcdUnit.textContent = fmt.unitStr;
+          lcdSub.textContent = "R_in = 10,0 MΩ";
+          needleFrac = Math.min(1, Math.abs(sim.measuredU) / 24);
+        } else if (mode === "ADC") {
+          const fmt = fmtValUnit(sim.measuredI, "A");
+          lcdTag.textContent = "DC CURRENT (A=)";
+          lcdMain.textContent = `+${fmt.numStr}`;
+          lcdMain.className = "font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-amber-300 lcd-glow-amber";
+          lcdUnit.textContent = fmt.unitStr;
+          lcdSub.textContent = "R_shunt = 0,01 Ω";
+          needleFrac = Math.min(1, Math.abs(sim.measuredI) / 0.5);
+        } else if (mode === "OHM") {
+          if (liveOhmWarning) {
+            lcdTag.textContent = "LIVE CIRCUIT ERR";
+            lcdMain.textContent = "ERR U!";
+            lcdMain.className = "font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-400 lcd-glow-red";
+            lcdUnit.textContent = "Ω";
+            lcdSub.textContent = "Odpojte napětí!";
+            needleFrac = 1;
+          } else {
+            const fmt = fmtValUnit(sim.measuredR, "Ω");
+            lcdTag.textContent = "RESISTANCE (Ω)";
+            lcdMain.textContent = fmt.numStr;
+            lcdMain.className = "font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-300 lcd-glow-emerald";
+            lcdUnit.textContent = fmt.unitStr;
+            lcdSub.textContent = isFinite(sim.measuredR) ? "Zkušební proud 1 mA" : "Přerušený obvod";
+            needleFrac = isFinite(sim.measuredR) ? Math.min(1, Math.log10(Math.max(1, sim.measuredR)) / 4) : 1;
+          }
+        } else if (mode === "CONT") {
+          if (liveOhmWarning) {
+            lcdTag.textContent = "LIVE CIRCUIT ERR";
+            lcdMain.textContent = "ERR U!";
+            lcdMain.className = "font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-400 lcd-glow-red";
+            lcdUnit.textContent = "🔔";
+            lcdSub.textContent = "Rozpojte spínač!";
+            needleFrac = 1;
+          } else {
+            const isShort = sim.measuredR < 50;
+            const fmt = fmtValUnit(sim.measuredR, "Ω");
+            lcdTag.textContent = isShort ? "🔔 VODIVÉ SPOJENÍ (< 50 Ω)" : "NEPÍPÁ (R ≥ 50 Ω)";
+            lcdMain.textContent = fmt.numStr;
+            lcdMain.className = isShort
+              ? "font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-300 lcd-glow-emerald"
+              : "font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-400";
+            lcdUnit.textContent = fmt.unitStr;
+            lcdSub.textContent = isShort ? "Akustický signál 2,4 kHz" : "Bez akustického tónu";
+            needleFrac = isShort ? 0.94 : 0.14;
+            if (isShort) playContinuityBeep();
+          }
+        }
+
+        state.needleTargetFrac = needleFrac;
+
+        // Bargraf
+        const barSegs = document.getElementById("lcdBargraph").children;
+        const activeCount = Math.round(needleFrac * barSegs.length);
+        for (let i = 0; i < barSegs.length; i++) {
+          if (i < activeCount) {
+            barSegs[i].className =
+              i > 24
+                ? "h-full rounded-[1px] bg-rose-400 shadow-[0_0_6px_#fb7185]"
+                : i > 17
+                ? "h-full rounded-[1px] bg-amber-300"
+                : "h-full rounded-[1px] bg-sky-400";
+          } else {
+            barSegs[i].className = "h-full rounded-[1px] bg-slate-800/60";
+          }
+        }
+      }
+
+      /* =======================================================================
+         4. ANALOGOVÝ RUČKOVÝ UKAZATEL A ANIMOVANÉ SCHÉMA OBVODU (CANVAS)
+         ======================================================================= */
+      const analogCanvas = document.getElementById("analogNeedleCanvas");
+      const actx = analogCanvas.getContext("2d");
+
+      const circuitCanvas = document.getElementById("circuitCanvas");
+      const cctx = circuitCanvas.getContext("2d");
+      let clickableCircuitHotspots = [];
+
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const r1 = analogCanvas.parentElement.getBoundingClientRect();
+        analogCanvas.width = Math.max(1, Math.round(r1.width * dpr));
+        analogCanvas.height = Math.max(1, Math.round(r1.height * dpr));
+        actx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = circuitCanvas.parentElement.getBoundingClientRect();
+        circuitCanvas.width = Math.max(1, Math.round(r2.width * dpr));
+        circuitCanvas.height = Math.max(1, Math.round(r2.height * dpr));
+        cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvases);
+
+      function renderAnalogNeedle() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = analogCanvas.width / dpr;
+        const h = analogCanvas.height / dpr;
+
+        actx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h * 1.18;
+        const rOuter = Math.min(w * 0.45, h * 0.98);
+        const startAng = -Math.PI * 0.78;
+        const endAng = -Math.PI * 0.22;
+        const spanAng = endAng - startAng;
+
+        actx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+        actx.lineWidth = 4;
+        actx.beginPath();
+        actx.arc(cx, cy, rOuter * 0.78, startAng, endAng);
+        actx.stroke();
+
+        actx.font = "700 8.5px JetBrains Mono, monospace";
+        actx.textAlign = "center";
+        for (let i = 0; i <= 50; i++) {
+          const u = i / 50;
+          const ang = startAng + u * spanAng;
+          const isMajor = i % 10 === 0;
+          const r1 = rOuter * (isMajor ? 0.82 : 0.88);
+          const r2 = rOuter * 0.95;
+
+          actx.strokeStyle = i >= 40 ? "#fb7185" : isMajor ? "#38bdf8" : "#64748b";
+          actx.lineWidth = isMajor ? 1.8 : 1;
+          actx.beginPath();
+          actx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+          actx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+          actx.stroke();
+
+          if (isMajor) {
+            actx.fillStyle = i >= 40 ? "#fda4af" : "#cbd5e1";
+            actx.fillText(String(i * 2), cx + Math.cos(ang) * (rOuter * 0.67), cy + Math.sin(ang) * (rOuter * 0.67));
+          }
+        }
+
+        const needleAng = startAng + Math.max(0, Math.min(1.04, state.needleCurrentFrac)) * spanAng;
+        actx.strokeStyle = "#f43f5e";
+        actx.shadowColor = "rgba(244, 63, 94, 0.65)";
+        actx.shadowBlur = 8;
+        actx.lineWidth = 2.4;
+        actx.beginPath();
+        actx.moveTo(cx, cy);
+        actx.lineTo(cx + Math.cos(needleAng) * (rOuter * 0.93), cy + Math.sin(needleAng) * (rOuter * 0.93));
+        actx.stroke();
+        actx.shadowBlur = 0;
+      }
+
+      function drawAnimatedChargesAlongPath(ctx, points, currentAmp, color) {
+        if (!state.switchClosed || state.fuseBlown || Math.abs(currentAmp) < 1e-6) return;
+
+        const dir = state.electronFlowView ? -1 : 1;
+        const speedPxPerSec = Math.min(180, Math.max(24, Math.sqrt(Math.abs(currentAmp)) * 165));
+        const spacing = 34;
+
+        ctx.save();
+        ctx.fillStyle = state.electronFlowView ? "#38bdf8" : color;
+        ctx.shadowColor = state.electronFlowView ? "#38bdf8" : color;
+        ctx.shadowBlur = 7;
+
+        for (let seg = 0; seg < points.length - 1; seg++) {
+          const p1 = points[seg];
+          const p2 = points[seg + 1];
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const len = Math.hypot(dx, dy);
+          if (len < 1) continue;
+
+          const offset = (((state.flowPhase * speedPxPerSec * dir) % spacing) + spacing) % spacing;
+          for (let d = offset; d < len; d += spacing) {
+            const t = d / len;
+            ctx.beginPath();
+            ctx.arc(p1.x + dx * t, p1.y + dy * t, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawResistorSymbol(ctx, cx, cy, label, ohmage, powerW, isSelected, hotId) {
+        ctx.save();
+        const heatRatio = Math.min(1, powerW / 3.5);
+        if (heatRatio > 0.03 && state.switchClosed && !state.fuseBlown && state.topology !== "ohm_continuity") {
+          const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 38);
+          glow.addColorStop(0, `rgba(249, 115, 22, ${(heatRatio * 0.55).toFixed(2)})`);
+          glow.addColorStop(1, "rgba(249, 115, 22, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const rw = 64;
+        const rh = 22;
+        ctx.fillStyle = isSelected ? "#1e293b" : "#0f172a";
+        ctx.strokeStyle = isSelected ? "#fbbf24" : "#38bdf8";
+        ctx.lineWidth = isSelected ? 2.4 : 1.8;
+        ctx.beginPath();
+        ctx.roundRect(cx - rw / 2, cy - rh / 2, rw, rh, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ["#f97316", "#38bdf8", "#fbbf24"].forEach((sc, idx) => {
+          ctx.fillStyle = sc;
+          ctx.fillRect(cx - 18 + idx * 14, cy - rh / 2 + 2, 4, rh - 4);
+        });
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 11px JetBrains Mono, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`${label} = ${fmtValUnit(ohmage, "Ω").full}`, cx, cy - 18);
+
+        if (state.topology !== "ohm_continuity") {
+          ctx.fillStyle = heatRatio > 0.4 ? "#fdba74" : "#94a3b8";
+          ctx.font = "600 9.5px JetBrains Mono, monospace";
+          ctx.fillText(`P = ${fmtValUnit(powerW, "W").full}`, cx, cy + 23);
+        }
+
+        ctx.restore();
+
+        if (hotId) {
+          clickableCircuitHotspots.push({
+            id: hotId,
+            x1: cx - 44,
+            y1: cy - 28,
+            x2: cx + 44,
+            y2: cy + 28
+          });
+        }
+      }
+
+      function drawBatterySource(ctx, x, y, voltage) {
+        ctx.save();
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x - 22, y - 8);
+        ctx.lineTo(x + 22, y - 8);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(x - 12, y + 8);
+        ctx.lineTo(x + 12, y + 8);
+        ctx.stroke();
+
+        ctx.fillStyle = "#f43f5e";
+        ctx.font = "800 13px JetBrains Mono, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText("+", x - 26, y - 4);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText("−", x - 26, y + 13);
+
+        ctx.fillStyle = "#fde047";
+        ctx.font = "800 11px JetBrains Mono, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(`U = ${voltage.toFixed(1).replace(".", ",")} V`, x + 28, y + 3);
+        ctx.restore();
+      }
+
+      function drawMultimeterProbesOnCircuit(ctx, redPt, blackPt, modeKey) {
+        ctx.save();
+        // Černý vodič COM
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(16, 26);
+        ctx.quadraticCurveTo(blackPt.x - 35, blackPt.y + 30, blackPt.x, blackPt.y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#334155";
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(blackPt.x, blackPt.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Červený vodič VΩ / 10A
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(16, 14);
+        ctx.quadraticCurveTo(redPt.x - 35, redPt.y - 30, redPt.x, redPt.y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#f43f5e";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(redPt.x, redPt.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Kroužek měřidla mezi sondami
+        const midX = (redPt.x + blackPt.x) / 2;
+        const midY = (redPt.y + blackPt.y) / 2;
+        const symMap = { OFF: "OFF", VDC: "V=", OHM: "Ω", CONT: "🔔", ADC: "A=" };
+
+        ctx.fillStyle = "#070b13";
+        ctx.strokeStyle = modeKey === "ADC" ? "#fbbf24" : modeKey === "OHM" || modeKey === "CONT" ? "#34d399" : "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(midX, midY, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 11px JetBrains Mono, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(symMap[modeKey] || "V=", midX, midY);
+
+        ctx.restore();
+      }
+
+      function renderCircuitCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = circuitCanvas.width / dpr;
+        const h = circuitCanvas.height / dpr;
+
+        cctx.clearRect(0, 0, w, h);
+        clickableCircuitHotspots = [];
+
+        const sim = solveActiveCircuit();
+        const modeKey = DIAL_POSITIONS[state.dialIndex].key;
+
+        // Mřížka desky
+        cctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
+        cctx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 26) {
+          cctx.beginPath();
+          cctx.moveTo(gx, 0);
+          cctx.lineTo(gx, h);
+          cctx.stroke();
+        }
+        for (let gy = 0; gy < h; gy += 26) {
+          cctx.beginPath();
+          cctx.moveTo(0, gy);
+          cctx.lineTo(w, gy);
+          cctx.stroke();
+        }
+
+        const leftX = Math.max(84, w * 0.17);
+        const rightX = w - Math.max(84, w * 0.17);
+        const topY = 58;
+        const botY = h - 54;
+        const midY = (topY + botY) / 2;
+
+        let redProbePt = { x: rightX, y: topY + 25 };
+        let blackProbePt = { x: rightX, y: botY - 25 };
+
+        if (state.topology === "ohm_continuity") {
+          // 3 samostatné odpojené testované součástky (R1, dobrá pojistka, přerušená pojistka)
+          const y1 = h * 0.25;
+          const y2 = h * 0.54;
+          const y3 = h * 0.82;
+          const cx = w * 0.52;
+
+          // 1. Odpojený rezistor R1
+          cctx.strokeStyle = "#475569";
+          cctx.lineWidth = 3;
+          cctx.beginPath();
+          cctx.moveTo(cx - 90, y1);
+          cctx.lineTo(cx + 90, y1);
+          cctx.stroke();
+          drawResistorSymbol(cctx, cx, y1, "R₁ (mimo obvod)", sim.R1, 0, state.probeTarget === "TEST_R1", "TEST_R1");
+
+          // 2. Dobrá skleněná pojistka (0,2 Ohm)
+          cctx.strokeStyle = "#34d399";
+          cctx.lineWidth = 3;
+          cctx.beginPath();
+          cctx.moveTo(cx - 90, y2);
+          cctx.lineTo(cx + 90, y2);
+          cctx.stroke();
+          cctx.fillStyle = "#0f172a";
+          cctx.strokeStyle = state.probeTarget === "TEST_FUSE_OK" ? "#fbbf24" : "#34d399";
+          cctx.lineWidth = 2;
+          cctx.beginPath();
+          cctx.roundRect(cx - 34, y2 - 12, 68, 24, 6);
+          cctx.fill();
+          cctx.stroke();
+          cctx.beginPath();
+          cctx.moveTo(cx - 30, y2);
+          cctx.lineTo(cx + 30, y2);
+          cctx.stroke();
+          cctx.fillStyle = "#6ee7b7";
+          cctx.font = "700 10.5px JetBrains Mono, monospace";
+          cctx.textAlign = "center";
+          cctx.fillText("Pojistka OK (0,2 Ω)", cx, y2 - 19);
+          clickableCircuitHotspots.push({ id: "TEST_FUSE_OK", x1: cx - 75, y1: y2 - 22, x2: cx + 75, y2: y2 + 22 });
+
+          // 3. Přerušená pojistka (OL)
+          cctx.strokeStyle = "#f43f5e";
+          cctx.lineWidth = 3;
+          cctx.beginPath();
+          cctx.moveTo(cx - 90, y3);
+          cctx.lineTo(cx - 10, y3);
+          cctx.moveTo(cx + 10, y3);
+          cctx.lineTo(cx + 90, y3);
+          cctx.stroke();
+          cctx.fillStyle = "#0f172a";
+          cctx.strokeStyle = state.probeTarget === "TEST_FUSE_BLOWN" ? "#fbbf24" : "#f43f5e";
+          cctx.lineWidth = 2;
+          cctx.beginPath();
+          cctx.roundRect(cx - 34, y3 - 12, 68, 24, 6);
+          cctx.fill();
+          cctx.stroke();
+          cctx.fillStyle = "#fda4af";
+          cctx.font = "700 10.5px JetBrains Mono, monospace";
+          cctx.fillText("Přerušená pojistka (OL)", cx, y3 - 19);
+          clickableCircuitHotspots.push({ id: "TEST_FUSE_BLOWN", x1: cx - 75, y1: y3 - 22, x2: cx + 75, y2: y3 + 22 });
+
+          const targetY = state.probeTarget === "TEST_FUSE_OK" ? y2 : state.probeTarget === "TEST_FUSE_BLOWN" ? y3 : y1;
+          redProbePt = { x: cx - 64, y: targetY };
+          blackProbePt = { x: cx + 64, y: targetY };
+        } else {
+          // Vodiče obvodů pod napětím
+          cctx.strokeStyle = "#475569";
+          cctx.lineWidth = 3;
+
+          if (state.topology === "single") {
+            cctx.beginPath();
+            cctx.moveTo(leftX, midY - 12);
+            cctx.lineTo(leftX, topY);
+            cctx.lineTo(rightX, topY);
+            cctx.lineTo(rightX, botY);
+            cctx.lineTo(leftX, botY);
+            cctx.lineTo(leftX, midY + 12);
+            cctx.stroke();
+
+            drawAnimatedChargesAlongPath(
+              cctx,
+              [
+                { x: leftX, y: midY - 12 },
+                { x: leftX, y: topY },
+                { x: rightX, y: topY },
+                { x: rightX, y: botY },
+                { x: leftX, y: botY },
+                { x: leftX, y: midY + 12 }
+              ],
+              sim.iTotal,
+              "#fbbf24"
+            );
+
+            drawBatterySource(cctx, leftX, midY, sim.U);
+            drawResistorSymbol(cctx, rightX, midY, "R₁", sim.R1, sim.u1 * sim.i1, true, "U_R1");
+
+            if (state.probeTarget === "U_total") {
+              redProbePt = { x: leftX + 26, y: topY };
+              blackProbePt = { x: leftX + 26, y: botY };
+            } else if (state.probeTarget === "I_main") {
+              redProbePt = { x: (leftX + rightX) * 0.44, y: topY };
+              blackProbePt = { x: (leftX + rightX) * 0.64, y: topY };
+            } else {
+              redProbePt = { x: rightX - 24, y: midY - 38 };
+              blackProbePt = { x: rightX - 24, y: midY + 38 };
+            }
+          } else if (state.topology === "series") {
+            const xR1 = leftX + (rightX - leftX) * 0.36;
+            const xR2 = leftX + (rightX - leftX) * 0.74;
+
+            cctx.beginPath();
+            cctx.moveTo(leftX, midY - 12);
+            cctx.lineTo(leftX, topY);
+            cctx.lineTo(rightX, topY);
+            cctx.lineTo(rightX, botY);
+            cctx.lineTo(leftX, botY);
+            cctx.lineTo(leftX, midY + 12);
+            cctx.stroke();
+
+            drawAnimatedChargesAlongPath(
+              cctx,
+              [
+                { x: leftX, y: midY - 12 },
+                { x: leftX, y: topY },
+                { x: rightX, y: topY },
+                { x: rightX, y: botY },
+                { x: leftX, y: botY },
+                { x: leftX, y: midY + 12 }
+              ],
+              sim.iTotal,
+              "#fbbf24"
+            );
+
+            drawBatterySource(cctx, leftX, midY, sim.U);
+            drawResistorSymbol(cctx, xR1, topY, "R₁", sim.R1, sim.u1 * sim.i1, state.probeTarget === "U_R1", "U_R1");
+            drawResistorSymbol(cctx, xR2, topY, "R₂", sim.R2, sim.u2 * sim.i2, state.probeTarget === "U_R2", "U_R2");
+
+            if (state.probeTarget === "U_R1") {
+              redProbePt = { x: xR1 - 44, y: topY };
+              blackProbePt = { x: xR1 + 44, y: topY };
+            } else if (state.probeTarget === "U_R2") {
+              redProbePt = { x: xR2 - 44, y: topY };
+              blackProbePt = { x: xR2 + 44, y: topY };
+            } else if (state.probeTarget === "I_main") {
+              redProbePt = { x: rightX, y: midY - 30 };
+              blackProbePt = { x: rightX, y: midY + 30 };
+            } else {
+              redProbePt = { x: leftX + 24, y: topY };
+              blackProbePt = { x: leftX + 24, y: botY };
+            }
+          } else if (state.topology === "parallel" || state.topology === "mixed") {
+            const branch1X = leftX + (rightX - leftX) * 0.56;
+            const branch2X = rightX;
+
+            cctx.beginPath();
+            cctx.moveTo(leftX, midY - 12);
+            cctx.lineTo(leftX, topY);
+            cctx.lineTo(branch2X, topY);
+            cctx.lineTo(branch2X, botY);
+            cctx.lineTo(leftX, botY);
+            cctx.lineTo(leftX, midY + 12);
+            cctx.moveTo(branch1X, topY);
+            cctx.lineTo(branch1X, botY);
+            cctx.stroke();
+
+            drawAnimatedChargesAlongPath(
+              cctx,
+              [
+                { x: leftX, y: midY - 12 },
+                { x: leftX, y: topY },
+                { x: branch1X, y: topY }
+              ],
+              sim.iTotal,
+              "#fbbf24"
+            );
+            drawAnimatedChargesAlongPath(
+              cctx,
+              [
+                { x: branch1X, y: topY },
+                { x: branch1X, y: botY },
+                { x: leftX, y: botY }
+              ],
+              state.topology === "parallel" ? sim.i1 : sim.i2,
+              "#34d399"
+            );
+            drawAnimatedChargesAlongPath(
+              cctx,
+              [
+                { x: branch1X, y: topY },
+                { x: branch2X, y: topY },
+                { x: branch2X, y: botY },
+                { x: branch1X, y: botY }
+              ],
+              state.topology === "parallel" ? sim.i2 : sim.i3,
+              "#38bdf8"
+            );
+
+            drawBatterySource(cctx, leftX, midY, sim.U);
+
+            if (state.topology === "parallel") {
+              drawResistorSymbol(cctx, branch1X, midY, "R₁", sim.R1, sim.u1 * sim.i1, state.probeTarget === "I_branch1", "I_branch1");
+              drawResistorSymbol(cctx, branch2X, midY, "R₂", sim.R2, sim.u2 * sim.i2, state.probeTarget === "I_branch2", "I_branch2");
+
+              if (state.probeTarget === "I_branch1") {
+                redProbePt = { x: branch1X, y: topY + 16 };
+                blackProbePt = { x: branch1X, y: midY - 26 };
+              } else if (state.probeTarget === "I_branch2") {
+                redProbePt = { x: branch2X, y: topY + 16 };
+                blackProbePt = { x: branch2X, y: midY - 26 };
+              } else if (state.probeTarget === "I_main") {
+                redProbePt = { x: leftX + 26, y: topY };
+                blackProbePt = { x: leftX + 68, y: topY };
+              } else {
+                redProbePt = { x: branch1X - 24, y: topY };
+                blackProbePt = { x: branch1X - 24, y: botY };
+              }
+            } else {
+              const xR1 = leftX + (branch1X - leftX) * 0.48;
+              drawResistorSymbol(cctx, xR1, topY, "R₁", sim.R1, sim.u1 * sim.i1, state.probeTarget === "U_R1", "U_R1");
+              drawResistorSymbol(cctx, branch1X, midY, "R₂", sim.R2, sim.u2 * sim.i2, state.probeTarget === "I_branch2", "I_branch2");
+              drawResistorSymbol(cctx, branch2X, midY, "R₃", sim.R3, sim.u3 * sim.i3, false, null);
+
+              if (state.probeTarget === "U_R1") {
+                redProbePt = { x: xR1 - 40, y: topY };
+                blackProbePt = { x: xR1 + 40, y: topY };
+              } else if (state.probeTarget === "U_R2") {
+                redProbePt = { x: branch1X - 22, y: topY };
+                blackProbePt = { x: branch1X - 22, y: botY };
+              } else if (state.probeTarget === "I_branch2") {
+                redProbePt = { x: branch1X, y: topY + 15 };
+                blackProbePt = { x: branch1X, y: midY - 26 };
+              } else if (state.probeTarget === "I_main") {
+                redProbePt = { x: leftX + 14, y: topY };
+                blackProbePt = { x: xR1 - 42, y: topY };
+              } else {
+                redProbePt = { x: leftX + 18, y: topY };
+                blackProbePt = { x: leftX + 18, y: botY };
+              }
+            }
+          }
+        }
+
+        if (modeKey !== "OFF") {
+          drawMultimeterProbesOnCircuit(cctx, redProbePt, blackProbePt, modeKey);
+        }
+      }
+
+      circuitCanvas.addEventListener("click", (e) => {
+        const rect = circuitCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        for (const hs of clickableCircuitHotspots) {
+          if (px >= hs.x1 && px <= hs.x2 && py >= hs.y1 && py <= hs.y2) {
+            state.probeTarget = hs.id;
+            refreshCircuitAndMultimeter();
+            return;
+          }
+        }
+      });
+
+      /* =======================================================================
+         5. OHMŮV A VÝKONOVÝ KALKULÁTOR (U, I, R, P SOLVER)
+         ======================================================================= */
+      function registerCalcEdit(varKey) {
+        const idx = state.calcHistory.indexOf(varKey);
+        if (idx !== -1) state.calcHistory.splice(idx, 1);
+        state.calcHistory.unshift(varKey);
+        if (state.calcHistory.length > 2) state.calcHistory.length = 2;
+      }
+
+      function solveOhmsLawFromTwo() {
+        const [k1, k2] = state.calcHistory;
+        const pair = new Set([k1, k2]);
+
+        const getBase = (k) => {
+          const raw = parseFloat(document.getElementById(`calc${k}`).value) || 0;
+          const mult = parseFloat(document.getElementById(`unit${k}`).value) || 1;
+          return Math.max(1e-9, raw * mult);
+        };
+
+        let { U, I, R, P } = state.calcVals;
+
+        if (pair.has("U") && pair.has("R")) {
+          U = getBase("U");
+          R = getBase("R");
+          I = U / R;
+          P = (U * U) / R;
+        } else if (pair.has("U") && pair.has("I")) {
+          U = getBase("U");
+          I = getBase("I");
+          R = U / I;
+          P = U * I;
+        } else if (pair.has("I") && pair.has("R")) {
+          I = getBase("I");
+          R = getBase("R");
+          U = I * R;
+          P = R * I * I;
+        } else if (pair.has("P") && pair.has("U")) {
+          P = getBase("P");
+          U = getBase("U");
+          I = P / U;
+          R = (U * U) / P;
+        } else if (pair.has("P") && pair.has("I")) {
+          P = getBase("P");
+          I = getBase("I");
+          U = P / I;
+          R = P / (I * I);
+        } else if (pair.has("P") && pair.has("R")) {
+          P = getBase("P");
+          R = getBase("R");
+          I = Math.sqrt(P / R);
+          U = Math.sqrt(P * R);
+        }
+
+        state.calcVals = { U, I, R, P };
+
+        ["U", "I", "R", "P"].forEach((k) => {
+          const isLocked = pair.has(k);
+          const box = document.getElementById(`boxCalc${k}`);
+          const badge = document.getElementById(`badgeLock${k}`);
+          const input = document.getElementById(`calc${k}`);
+          const mult = parseFloat(document.getElementById(`unit${k}`).value) || 1;
+
+          if (!isLocked) {
+            const dispVal = state.calcVals[k] / mult;
+            input.value = dispVal >= 100 ? dispVal.toFixed(1) : dispVal >= 1 ? dispVal.toFixed(3) : dispVal.toPrecision(4);
+            box.className = "p-2.5 rounded-xl bg-[#182133] border border-[#273449] space-y-1";
+            badge.className = "text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400";
+            badge.textContent = "VÝPOČET";
+          } else {
+            box.className = "p-2.5 rounded-xl bg-[#182133] border-2 border-sky-400/70 space-y-1";
+            badge.className = "text-[10px] px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 font-bold";
+            badge.textContent = k1 === k ? "VSTUP 1" : "VSTUP 2";
+          }
+        });
+
+        document.getElementById("calcHeatMinute").textContent = fmtValUnit(P * 60, "J").full;
+        document.getElementById("calcConductance").textContent = `Vodivost G = ${fmtValUnit(1 / R, "S").full}`;
+      }
+
+      /* =======================================================================
+         6. DEKODÉR BAREVNÉHO KÓDU REZISTORŮ (4 PÁSY I 5 PÁSŮ)
+         ======================================================================= */
+      function renderResistorDecoder() {
+        const is5 = state.bandCount === 5;
+        document.getElementById("resistorBodyPath").setAttribute("fill", is5 ? "url(#resBodyBlue)" : "url(#resBodyBeige)");
+
+        const d1Obj = COLOR_CODES.find((c) => c.key === state.bands[0]) || COLOR_CODES[1];
+        const d2Obj = COLOR_CODES.find((c) => c.key === state.bands[1]) || COLOR_CODES[0];
+        const d3Obj = COLOR_CODES.find((c) => c.key === state.bands[2]) || COLOR_CODES[0];
+        const multObj = COLOR_CODES.find((c) => c.key === state.bands[3]) || COLOR_CODES[1];
+        const tolObj = COLOR_CODES.find((c) => c.key === state.bands[4]) || COLOR_CODES[10];
+
+        const baseNumber = is5
+          ? d1Obj.digit * 100 + d2Obj.digit * 10 + d3Obj.digit
+          : d1Obj.digit * 10 + d2Obj.digit;
+        const ohmage = baseNumber * (multObj.mult || 1);
+        const tolPct = tolObj.tol || 5;
+
+        const minOhm = ohmage * (1 - tolPct / 100);
+        const maxOhm = ohmage * (1 + tolPct / 100);
+
+        document.getElementById("resDecodedValue").textContent = `${fmtValUnit(ohmage, "Ω").full} ±${tolPct} %`;
+        document.getElementById("resToleranceRange").textContent =
+          `${fmtValUnit(minOhm, "Ω").full} – ${fmtValUnit(maxOhm, "Ω").full}`;
+
+        const exp10 = ohmage > 0 ? Math.floor(Math.log10(ohmage)) : 0;
+        const mantissa = ohmage / Math.pow(10, exp10);
+        const inE12 = E12_VALUES.some((v) => Math.abs(v - mantissa) < 0.05);
+        const e12Badge = document.getElementById("resSeriesBadge");
+        e12Badge.textContent = inE12 ? "Řada E12 ✓" : "Mimo E12";
+        e12Badge.className = inE12
+          ? "ml-1.5 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold"
+          : "ml-1.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-400";
+
+        const bandsGroup = document.getElementById("resistorBandsGroup");
+        const activeSlots = is5
+          ? [
+              { idx: 0, x: 132, h: 56, y: 20, col: d1Obj.hex },
+              { idx: 1, x: 174, h: 48, y: 24, col: d2Obj.hex },
+              { idx: 2, x: 204, h: 48, y: 24, col: d3Obj.hex },
+              { idx: 3, x: 234, h: 48, y: 24, col: multObj.hex },
+              { idx: 4, x: 304, h: 56, y: 20, col: tolObj.hex }
+            ]
+          : [
+              { idx: 0, x: 132, h: 56, y: 20, col: d1Obj.hex },
+              { idx: 1, x: 182, h: 48, y: 24, col: d2Obj.hex },
+              { idx: 3, x: 224, h: 48, y: 24, col: multObj.hex },
+              { idx: 4, x: 304, h: 56, y: 20, col: tolObj.hex }
+            ];
+
+        bandsGroup.innerHTML = activeSlots
+          .map(
+            (s) =>
+              `<rect x="${s.x}" y="${s.y}" width="13" height="${s.h}" rx="2" fill="${s.col}" stroke="rgba(15,23,42,0.5)" stroke-width="0.8" />`
+          )
+          .join("");
+
+        const grid = document.getElementById("bandSelectorsGrid");
+        const slotConfigs = is5
+          ? [
+              { idx: 0, title: "1. číslice", filter: (c) => c.digit !== null && c.digit > 0 },
+              { idx: 1, title: "2. číslice", filter: (c) => c.digit !== null },
+              { idx: 2, title: "3. číslice", filter: (c) => c.digit !== null },
+              { idx: 3, title: "Násobitel", filter: (c) => c.mult !== null },
+              { idx: 4, title: "Tolerance", filter: (c) => c.tol !== null }
+            ]
+          : [
+              { idx: 0, title: "1. číslice", filter: (c) => c.digit !== null && c.digit > 0 },
+              { idx: 1, title: "2. číslice", filter: (c) => c.digit !== null },
+              { idx: 3, title: "Násobitel", filter: (c) => c.mult !== null },
+              { idx: 4, title: "Tolerance", filter: (c) => c.tol !== null }
+            ];
+
+        grid.className = is5 ? "grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs" : "grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs";
+        grid.innerHTML = slotConfigs
+          .map((sc) => {
+            const opts = COLOR_CODES.filter(sc.filter)
+              .map((c) => {
+                let extra = "";
+                if (sc.idx <= 2) extra = ` (${c.digit})`;
+                else if (sc.idx === 3) extra = ` (×${fmtValUnit(c.mult, "").numStr})`;
+                else if (sc.idx === 4) extra = ` (±${c.tol}%)`;
+                return `<option value="${c.key}" ${state.bands[sc.idx] === c.key ? "selected" : ""}>${c.name}${extra}</option>`;
+              })
+              .join("");
+
+            const curCol = COLOR_CODES.find((c) => c.key === state.bands[sc.idx]);
+            return `
+              <div class="bg-[#182133] border border-[#273449] rounded-xl p-2 space-y-1">
+                <div class="flex items-center justify-between text-[10px] font-bold text-slate-300">
+                  <span>${sc.title}</span>
+                  <span class="w-3 h-3 rounded-full border border-slate-500" style="background:${curCol ? curCol.hex : "#000"}"></span>
+                </div>
+                <select data-band-slot="${sc.idx}" class="band-select w-full px-1.5 py-1 text-[11px] font-bold bg-[#0a0e17] border border-slate-700 rounded text-white">
+                  ${opts}
+                </select>
+              </div>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll(".band-select").forEach((sel) => {
+          sel.addEventListener("change", (e) => {
+            const slot = parseInt(e.target.dataset.bandSlot, 10);
+            state.bands[slot] = e.target.value;
+            renderResistorDecoder();
+          });
+        });
+
+        return ohmage;
+      }
+
+      /* =======================================================================
+         7. OVLÁDACÍ PRVKY OBVODU A HLAVNÍ REFRESH
+         ======================================================================= */
+      function buildCircuitControls() {
+        const box = document.getElementById("circuitResistorsControls");
+        const items = [];
+
+        if (state.topology !== "ohm_continuity") {
+          items.push({ key: "uSource", label: "Napětí zdroje U", unit: "V", min: 1, max: 24, step: 0.5, val: state.uSource });
+        }
+        items.push({ key: "r1", label: "Odpor R₁", unit: "Ω", min: 10, max: 1000, step: 10, val: state.r1 });
+
+        if (state.topology === "series" || state.topology === "parallel" || state.topology === "mixed") {
+          items.push({ key: "r2", label: "Odpor R₂", unit: "Ω", min: 10, max: 1000, step: 10, val: state.r2 });
+        }
+        if (state.topology === "mixed") {
+          items.push({ key: "r3", label: "Odpor R₃", unit: "Ω", min: 10, max: 1000, step: 10, val: state.r3 });
+        }
+
+        box.innerHTML = items
+          .map(
+            (it) => `
+            <div class="bg-[#182133] border border-[#273449] rounded-xl p-2.5 space-y-1">
+              <div class="flex justify-between font-mono text-[11px]">
+                <span class="font-sans font-bold text-slate-300">${it.label}</span>
+                <strong class="text-sky-300">${it.val} ${it.unit}</strong>
+              </div>
+              <input type="range" data-param-key="${it.key}" min="${it.min}" max="${it.max}" step="${it.step}" value="${it.val}" class="circuit-param-slider w-full" />
+            </div>
+          `
+          )
+          .join("");
+
+        box.querySelectorAll(".circuit-param-slider").forEach((sl) => {
+          sl.addEventListener("input", (e) => {
+            const k = e.target.dataset.paramKey;
+            state[k] = parseFloat(e.target.value);
+            buildCircuitControls();
+            refreshCircuitAndMultimeter();
+          });
+        });
+      }
+
+      function refreshCircuitAndMultimeter() {
+        const sim = solveActiveCircuit();
+        const probes = TOPOLOGY_PROBES[state.topology] || TOPOLOGY_PROBES.single;
+        if (!probes.some((p) => p.id === state.probeTarget)) {
+          state.probeTarget = probes[0].id;
+        }
+        const activeProbeObj = probes.find((p) => p.id === state.probeTarget) || probes[0];
+        document.getElementById("hdrProbeTarget").textContent = activeProbeObj.label;
+
+        const bar = document.getElementById("probeTargetsBar");
+        bar.innerHTML = probes
+          .map(
+            (pr) => `
+            <button type="button" data-probe-id="${pr.id}"
+              class="probe-btn px-2.5 py-1 rounded-lg border transition-all ${
+                pr.id === state.probeTarget
+                  ? "bg-amber-400/20 border-amber-400 text-amber-200 font-bold"
+                  : "bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300"
+              }">
+              ${pr.label}
+            </button>
+          `
+          )
+          .join("");
+
+        bar.querySelectorAll(".probe-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.probeTarget = btn.dataset.probeId;
+            refreshCircuitAndMultimeter();
+          });
+        });
+
+        document.getElementById("circuitSummaryFormula").textContent =
+          state.topology === "ohm_continuity"
+            ? `Odpojený prvek: R = ${fmtValUnit(sim.measuredR, "Ω").full}`
+            : `R_celk = ${fmtValUnit(sim.rTotal, "Ω").full} • I_celk = ${fmtValUnit(sim.iTotal, "A").full}`;
+
+        updateMultimeterDisplay(sim);
+      }
+
+      document.getElementById("btnAudioBeep").addEventListener("click", () => {
+        state.audioEnabled = !state.audioEnabled;
+        document.getElementById("btnAudioBeep").textContent = state.audioEnabled ? "🔊 Zvuk: ZAP" : "🔇 Zvuk: VYP";
+      });
+
+      document.getElementById("btnResetFuse").addEventListener("click", () => {
+        state.fuseBlown = false;
+        state.probeTarget = "U_total";
+        refreshCircuitAndMultimeter();
+      });
+
+      document.querySelectorAll(".topo-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.topology = btn.dataset.topo;
+          document.querySelectorAll(".topo-btn").forEach((b) => {
+            b.className = "topo-btn py-2 px-2 rounded-xl border border-[#273449] bg-[#182133] hover:border-slate-500 text-slate-300 font-semibold text-left transition-all";
+          });
+          btn.className = "topo-btn py-2 px-2 rounded-xl border-2 border-sky-400 bg-sky-500/15 text-white font-bold text-left transition-all";
+          buildCircuitControls();
+          refreshCircuitAndMultimeter();
+        });
+      });
+
+      document.getElementById("btnToggleSwitch").addEventListener("click", () => {
+        state.switchClosed = !state.switchClosed;
+        const btn = document.getElementById("btnToggleSwitch");
+        btn.textContent = state.switchClosed ? "🔌 Spínač: SEPNUTO" : "⭕ Spínač: ROZEPNUTO";
+        btn.className = state.switchClosed
+          ? "px-2.5 py-1.5 rounded-lg font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 transition-all"
+          : "px-2.5 py-1.5 rounded-lg font-extrabold bg-rose-500/20 text-rose-300 border border-rose-400/50 transition-all";
+        refreshCircuitAndMultimeter();
+      });
+
+      document.getElementById("btnToggleFlowDir").addEventListener("click", () => {
+        state.electronFlowView = !state.electronFlowView;
+        document.getElementById("btnToggleFlowDir").textContent = state.electronFlowView
+          ? "Směr: Elektrony (− → +)"
+          : "Směr: Dohodnutý (+ → −)";
+      });
+
+      ["U", "I", "R", "P"].forEach((k) => {
+        document.getElementById(`calc${k}`).addEventListener("input", () => {
+          registerCalcEdit(k);
+          solveOhmsLawFromTwo();
+        });
+        document.getElementById(`unit${k}`).addEventListener("change", () => {
+          solveOhmsLawFromTwo();
+        });
+      });
+
+      document.getElementById("btnPushCalcToCircuit").addEventListener("click", () => {
+        state.uSource = Math.max(1, Math.min(24, Number(state.calcVals.U.toFixed(1))));
+        state.r1 = Math.max(10, Math.min(1000, Math.round(state.calcVals.R)));
+        buildCircuitControls();
+        refreshCircuitAndMultimeter();
+      });
+
+      document.getElementById("btnBands4").addEventListener("click", () => {
+        state.bandCount = 4;
+        document.getElementById("btnBands4").className = "px-2.5 py-1 rounded-lg font-bold bg-amber-400/20 text-amber-200 border border-amber-400/70";
+        document.getElementById("btnBands5").className = "px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white";
+        renderResistorDecoder();
+      });
+
+      document.getElementById("btnBands5").addEventListener("click", () => {
+        state.bandCount = 5;
+        document.getElementById("btnBands5").className = "px-2.5 py-1 rounded-lg font-bold bg-sky-500/20 text-sky-200 border border-sky-400/70";
+        document.getElementById("btnBands4").className = "px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white";
+        renderResistorDecoder();
+      });
+
+      document.getElementById("btnApplyResistorToCircuit").addEventListener("click", () => {
+        const ohmVal = renderResistorDecoder();
+        state.r1 = Math.max(10, Math.min(1000, Math.round(ohmVal)));
+        buildCircuitControls();
+        refreshCircuitAndMultimeter();
+      });
+
+      let lastTs = performance.now();
+      function animate(now) {
+        const dt = (now - lastTs) / 1000;
+        lastTs = now;
+        state.flowPhase += dt;
+        state.needleCurrentFrac += (state.needleTargetFrac - state.needleCurrentFrac) * Math.min(1, dt * 12);
+
+        renderAnalogNeedle();
+        renderCircuitCanvas();
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        resizeCanvases();
+        buildBargraphSegments();
+        buildRotaryDialFace();
+        buildCircuitControls();
+        solveOhmsLawFromTwo();
+        renderResistorDecoder();
+        refreshCircuitAndMultimeter();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

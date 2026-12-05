@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moderní fyzikální orloj — Měření času a rytmy vesmíru</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 18% 12%, #0e1a33 0%, #050912 62%, #020409 100%);
+      color: #f1f5f9;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 7px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #818cf8 35%, #34d399 65%, #f59e0b 100%);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #0b1222;
+      border: 3px solid #fbbf24;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
+      margin-top: -6px;
+    }
+    .canvas-stage {
+      touch-action: none;
+      user-select: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090f1d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-400/30 selection:text-amber-200">
+
+  <!-- HORNÍ OBSERVATORNÍ LIŠTA -->
+  <header class="sticky top-0 z-30 bg-[#070d1b]/90 backdrop-blur-md border-b border-slate-800/90 px-4 sm:px-6 py-3">
+    <div class="max-w-[1540px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full border border-amber-400/70 bg-gradient-to-br from-amber-400/20 to-sky-400/10 flex items-center justify-center shadow-[0_0_18px_rgba(251,191,36,0.2)] shrink-0">
+          <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9.5" />
+            <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-23.4 12 12)" class="text-sky-400" stroke="currentColor" />
+            <path d="M12 6.5v5.5l3.5 2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">
+            Moderní <span class="text-amber-300">fyzikální orloj</span>
+          </h1>
+          <p class="text-xs text-slate-400">Interaktivní 3D glóbus • Civilizační kalendáře • Fáze Měsíce • Roční období a časová měřítka</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+        <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700/80 flex items-center gap-2">
+          <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          <span id="hdrLocationName" class="text-slate-300 font-sans font-semibold">Praha / Opava</span>
+          <strong id="hdrLocalClock" class="text-white text-sm">--:--:--</strong>
+        </div>
+        <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-amber-400/35 text-slate-300">
+          Hvězdný čas (GMST): <strong id="hdrGmst" class="text-amber-300">--:--:--</strong>
+        </div>
+        <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-sky-400/35 text-slate-300 hidden sm:block">
+          JD: <strong id="hdrJd" class="text-sky-300">2461380.00</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ DVOUSLOUPCOVÁ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1540px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (6 sloupců): INTERAKTIVNÍ 3D TRACKBALL ZEMĚKOULE + CIFERNÍK ORLOJE + OVLÁDÁNÍ ČASU -->
+      <section class="xl:col-span-6 bg-[#0b1324] border border-amber-400/30 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-200 font-bold">
+            🌍 Tažením otáčejte glóbem • Kliknutím vyberte libovolné místo na Zemi
+          </span>
+          <label class="inline-flex items-center gap-2 text-slate-300 font-semibold cursor-pointer select-none">
+            <input id="chkAutoRotate" type="checkbox" checked class="w-4 h-4 rounded accent-amber-400" />
+            <span>Auto-rotace se Zemí</span>
+          </label>
+        </div>
+
+        <!-- HTML5 Canvas: Astronomický ciferník orloje s 3D trackball Zeměkoulí uprostřed -->
+        <div id="canvasStage" class="canvas-stage relative w-full aspect-square max-h-[600px] mx-auto rounded-2xl bg-[#04070f] border border-slate-800 overflow-hidden">
+          <canvas id="orlojCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+          <!-- Informační štítek vybrané lokality přímo v rohu plátna -->
+          <div class="absolute top-3 left-3 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-2 text-[11px] font-mono pointer-events-none space-y-0.5">
+            <div class="text-amber-300 font-sans font-bold text-xs" id="globeLocTitle">Praha / Opava (Česko)</div>
+            <div class="text-slate-300" id="globeCoordsText">50,08° s. š., 14,44° v. d.</div>
+            <div class="text-sky-300" id="globeSolarElevText">Výška Slunce: --° • Pravý slun. čas: --:--</div>
+          </div>
+
+          <!-- Tooltip při najetí myší -->
+          <div id="orlojTooltip" class="pointer-events-none opacity-0 transition-opacity duration-150 absolute z-20 max-w-[250px] bg-slate-950/95 border border-amber-400/70 rounded-xl px-3 py-2 text-xs shadow-xl">
+            <div id="ttTitle" class="font-bold text-amber-300 mb-0.5">Prstenec orloje</div>
+            <div id="ttDesc" class="text-slate-300 text-[11px] leading-snug">Popis prvku</div>
+          </div>
+        </div>
+
+        <!-- Ovládání rychlosti běhu času a posunu data -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+              <button type="button" data-speed="1" class="speed-btn px-2.5 py-1.5 rounded-lg font-bold bg-amber-400/20 text-amber-200 border border-amber-400">1× Reálný</button>
+              <button type="button" data-speed="60" class="speed-btn px-2.5 py-1.5 rounded-lg font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500">60×</button>
+              <button type="button" data-speed="3600" class="speed-btn px-2.5 py-1.5 rounded-lg font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500">3600× (1 h/s)</button>
+              <button type="button" data-speed="86400" class="speed-btn px-2.5 py-1.5 rounded-lg font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500">86400× (1 d/s)</button>
+            </div>
+
+            <div class="flex items-center gap-1.5 font-mono text-xs">
+              <button id="btnPausePlay" type="button" class="px-2.5 py-1.5 rounded-lg font-bold bg-slate-900 text-slate-200 border border-slate-700 hover:border-amber-400">⏸ Pauza</button>
+              <button id="btnNow" type="button" class="px-2.5 py-1.5 rounded-lg font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40 hover:bg-sky-500/30">⟳ Teď</button>
+            </div>
+          </div>
+
+          <!-- Posun času o hodiny, dny, měsíce -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80 font-mono text-[11px]">
+            <span class="text-slate-400 font-sans font-semibold">Rychlý posun času:</span>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-shift-hours="-1" class="shift-btn px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300">−1 h</button>
+              <button type="button" data-shift-hours="1" class="shift-btn px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300">+1 h</button>
+              <button type="button" data-shift-hours="-24" class="shift-btn px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300">−1 den</button>
+              <button type="button" data-shift-hours="24" class="shift-btn px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300">+1 den</button>
+              <button type="button" data-shift-hours="-730.5" class="shift-btn px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300">−1 měs.</button>
+              <button type="button" data-shift-hours="730.5" class="shift-btn px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300">+1 měs.</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legenda prstenců ciferníku -->
+        <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-slate-400 px-1">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>24h sluneční čas &amp; soumrak</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Zvěrokruh &amp; ekliptika</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>Lunární cyklus &amp; osa Země (23,44°)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Vybrané místo</span>
+        </div>
+      </section>
+
+      <!-- PRAVÝ SLOUPEC (6 sloupců): ČESKÉ DATUM A CIVILIZAČNÍ KALENDÁŘE, SVĚTOVÁ MĚSTA, MĚSÍC A ROČNÍ OBDOBÍ, MĚŘÍTKO ČASU -->
+      <div class="xl:col-span-6 space-y-4">
+
+        <!-- 1. ČAS A DATUM V OBVYKLÉ ČESKÉ PODOBĚ + CIVILIZAČNÍ A HISTORICKÉ KALENDÁŘE -->
+        <section class="bg-[#0b1324] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+            <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span>Datum a civilizační kalendáře</span>
+            </h2>
+            <span id="utcOffsetBadge" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
+              UTC+1 (SEČ)
+            </span>
+          </div>
+
+          <!-- Obvyklé české zobrazení dne v týdnu a data -->
+          <div class="bg-gradient-to-r from-amber-400/15 via-slate-900 to-sky-400/10 border border-amber-400/35 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Místní občanské datum a čas</div>
+              <div id="czechFullDate" class="text-lg sm:text-xl font-extrabold text-amber-200 capitalize mt-0.5">
+                sobota 5. prosince 2026
+              </div>
+            </div>
+            <div class="text-right font-mono">
+              <div id="panelLocalTime" class="text-xl sm:text-2xl font-extrabold text-white">14:03:00</div>
+              <div id="dayNightSummary" class="text-xs text-sky-300 font-sans font-semibold">Den: 8 h 12 min • Noc: 15 h 48 min</div>
+            </div>
+          </div>
+
+          <!-- Přepínač 7 kalendářních soustav -->
+          <div id="calendarTabs" class="flex flex-wrap gap-1.5">
+            <button type="button" data-cal="gregorian" class="cal-tab px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-400">Gregoriánský</button>
+            <button type="button" data-cal="julian" class="cal-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500">Juliánský</button>
+            <button type="button" data-cal="islamic" class="cal-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500">Islámský (Hidžra)</button>
+            <button type="button" data-cal="hebrew" class="cal-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500">Hebrejský</button>
+            <button type="button" data-cal="chinese" class="cal-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500">Čínský lunisolární</button>
+            <button type="button" data-cal="mayan" class="cal-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500">Mayský (Dlouhý počet)</button>
+            <button type="button" data-cal="french" class="cal-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500">Francouzský revoluční</button>
+          </div>
+
+          <!-- Detail zvoleného kalendáře -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
+            <div id="calPrimaryLine" class="text-sm sm:text-base font-bold text-white">--</div>
+            <div id="calSecondaryLine" class="text-xs font-mono text-sky-300">--</div>
+            <p id="calDescriptionLine" class="text-xs text-slate-400 leading-relaxed pt-0.5">--</p>
+          </div>
+        </section>
+
+        <!-- 2. SVĚTOVÁ MĚSTA A ČASOVÁ PÁSMA -->
+        <section class="bg-[#0b1324] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              <span>Světová města a časová pásma</span>
+            </h2>
+            <span class="text-xs text-slate-400">Kliknutím natočíte glóbus na město</span>
+          </div>
+
+          <div id="worldCitiesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </section>
+
+        <!-- 3. FÁZE MĚSÍCE & ROČNÍ OBDOBÍ (OBĚH ZEMĚ KOLEM SLUNCE) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Karta Měsíce -->
+          <section class="bg-[#0b1324] border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <h2 class="text-sm font-extrabold text-white">🌙 Fáze Měsíce</h2>
+              <span id="moonIllumBadge" class="text-xs font-mono font-bold text-sky-300">Osvětlení: -- %</span>
+            </div>
+            <div class="flex items-center gap-3.5">
+              <canvas id="moonCanvas" width="74" height="74" class="rounded-full border border-slate-700 bg-slate-950 shrink-0"></canvas>
+              <div class="space-y-1 text-xs">
+                <div id="moonPhaseTitle" class="text-sm font-extrabold text-amber-200">--</div>
+                <div class="font-mono text-slate-300">Stáří: <strong id="moonAgeDays" class="text-white">--</strong> / 29,53 d</div>
+                <div class="text-slate-400" id="moonNextMilestone">Do dalšího úplňku: -- d</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Karta Ročního období a oběhu Země kolem Slunce -->
+          <section class="bg-[#0b1324] border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <h2 class="text-sm font-extrabold text-white">☀️ Roční období &amp; oběh Země</h2>
+              <span id="seasonBadge" class="text-xs font-bold text-amber-300">Zima (S) / Léto (J)</span>
+            </div>
+            <div class="flex items-center gap-3.5">
+              <canvas id="orbitMiniCanvas" width="84" height="74" class="rounded-xl border border-slate-800 bg-slate-950 shrink-0"></canvas>
+              <div class="space-y-1 text-xs">
+                <div id="seasonLocalTitle" class="text-sm font-extrabold text-white">Zima (severní polokoule)</div>
+                <div class="font-mono text-slate-300">Pravé poledne: <strong id="noonSunElev" class="text-amber-300">--°</strong> nad obzorem</div>
+                <div class="font-mono text-slate-400">Vzdálenost: <strong id="earthSunDist" class="text-sky-300">0,985 AU</strong></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 4. PŘEHLED ČASOVÝCH MĚŘÍTEK VESMÍRU (10^-44 s AŽ 10^18 s) -->
+        <section class="bg-[#0b1324] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span>Časová měřítka vesmíru (10⁻⁴⁴ s → 10¹⁸ s)</span>
+            </h2>
+            <span id="scaleOrderText" class="text-xs font-mono font-bold text-amber-300">Řád: 10⁰ s</span>
+          </div>
+
+          <div>
+            <input id="logScaleSlider" type="range" min="-44" max="18" step="0.1" value="0" class="w-full" />
+            <div class="flex justify-between font-mono text-[10px] text-slate-400 mt-1">
+              <span>10⁻⁴⁴ s (Planck)</span>
+              <span>10⁻¹⁵ s (fs)</span>
+              <span>10⁻³ s (ms)</span>
+              <span>10⁰ s (1 s)</span>
+              <span>10⁷ s (rok)</span>
+              <span>10¹⁷ s (vesmír)</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div id="scaleValueDisplay" class="font-mono text-base font-extrabold text-amber-300">1,00 s</div>
+              <div id="scaleEventTitle" class="text-sm font-bold text-white mt-0.5">1 sekunda — základní jednotka času SI</div>
+              <p id="scaleEventDesc" class="text-xs text-slate-400 mt-0.5">Definována 9 192 631 770 periodami záření atomu cesia-133.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 font-mono text-[11px] text-slate-300 shrink-0 space-y-0.5">
+              <div>Převod: <strong id="scaleAltUnit" class="text-sky-300">1 000 ms</strong></div>
+              <div>Světlo urazí: <strong id="scaleLightDist" class="text-emerald-300">299 792 km</strong></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DEG = Math.PI / 180;
+      const RAD = 180 / Math.PI;
+      const OBLIQUITY = 23.43928;
+      const C_LIGHT = 299792458;
+
+      const WORLD_CITIES = [
+        { id: "praha", name: "Praha / Opava", country: "Česko", lat: 50.08, lon: 14.44, tz: "Europe/Prague", utcOff: 1 },
+        { id: "london", name: "Londýn", country: "Velká Británie", lat: 51.51, lon: -0.13, tz: "Europe/London", utcOff: 0 },
+        { id: "newyork", name: "New York", country: "USA", lat: 40.71, lon: -74.01, tz: "America/New_York", utcOff: -5 },
+        { id: "tokyo", name: "Tokio", country: "Japonsko", lat: 35.68, lon: 139.69, tz: "Asia/Tokyo", utcOff: 9 },
+        { id: "sydney", name: "Sydney", country: "Austrálie", lat: -33.87, lon: 151.21, tz: "Australia/Sydney", utcOff: 11 },
+        { id: "cairo", name: "Káhira", country: "Egypt", lat: 30.04, lon: 31.24, tz: "Africa/Cairo", utcOff: 2 },
+        { id: "rio", name: "Rio de Janeiro", country: "Brazílie", lat: -22.91, lon: -43.17, tz: "America/Sao_Paulo", utcOff: -3 },
+        { id: "reykjavik", name: "Reykjavík", country: "Island", lat: 64.15, lon: -21.94, tz: "Atlantic/Reykjavik", utcOff: 0 },
+        { id: "delhi", name: "Nové Dillí", country: "Indie", lat: 28.61, lon: 77.21, tz: "Asia/Kolkata", utcOff: 5.5 },
+        { id: "anchorage", name: "Anchorage", country: "Aljaška (USA)", lat: 61.22, lon: -149.90, tz: "America/Anchorage", utcOff: -9 }
+      ];
+
+      // Zjednodušené polygonové obrysy kontinentů [lon, lat]
+      const CONTINENTS = [
+        [[-165, 65], [-135, 69], [-105, 71], [-80, 65], [-60, 50], [-75, 35], [-82, 25], [-97, 25], [-106, 19], [-125, 49], [-152, 60]],
+        [[-80, 10], [-52, 2], [-35, -7], [-47, -24], [-68, -55], [-75, -45], [-71, -18], [-81, -4]],
+        [[-9, 37], [-5, 48], [3, 51], [9, 57], [15, 68], [29, 71], [42, 66], [38, 46], [24, 37], [13, 42], [2, 42]],
+        [[-17, 15], [-9, 36], [10, 37], [34, 31], [43, 12], [51, 11], [40, -12], [32, -28], [18, -34], [12, -16], [8, 4], [-8, 5]],
+        [[42, 42], [60, 68], [105, 74], [148, 63], [165, 63], [134, 43], [121, 31], [106, 12], [78, 8], [68, 25], [56, 26], [48, 30]],
+        [[114, -22], [131, -12], [143, -12], [153, -28], [148, -38], [135, -35], [115, -34]],
+        [[-52, 60], [-42, 65], [-22, 76], [-45, 82], [-60, 76]]
+      ];
+
+      // Velká noční města pro svit na noční straně glóbu [lon, lat]
+      const NIGHT_LIGHTS = [
+        [14.4, 50.1], [-0.1, 51.5], [2.3, 48.9], [37.6, 55.8], [31.2, 30.0],
+        [-74.0, 40.7], [-87.6, 41.9], [-118.2, 34.1], [-46.6, -23.5], [-58.4, -34.6],
+        [77.2, 28.6], [72.8, 19.1], [116.4, 39.9], [121.5, 31.2], [139.7, 35.7], [151.2, -33.9]
+      ];
+
+      const CZECH_WEEKDAYS = ["neděle", "pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota"];
+      const CZECH_MONTHS_GEN = [
+        "ledna", "února", "března", "dubna", "května", "června",
+        "července", "srpna", "září", "října", "listopadu", "prosince"
+      ];
+      const ZODIAC = [
+        "Beran ♈", "Býk ♉", "Blíženci ♊", "Rak ♋", "Lev ♌", "Panna ♍",
+        "Váhy ♎", "Štír ♏", "Střelec ♐", "Kozoroh ♑", "Vodnář ♒", "Ryby ♓"
+      ];
+
+      // Stav aplikace
+      const state = {
+        simTimeMs: Date.now(),
+        speed: 1,
+        paused: false,
+        autoRotate: true,
+
+        // Aktuálně vybraná lokalita na Zemi
+        selectedLat: 50.08,
+        selectedLon: 14.44,
+        selectedName: "Praha / Opava (Česko)",
+        selectedTz: "Europe/Prague",
+        selectedUtcOff: 1,
+
+        // Orientace 3D trackballu (středová zeměpisná délka a šířka pohledu)
+        viewLonDeg: 14.44,
+        viewLatDeg: 24.0,
+        targetViewLon: null,
+        targetViewLat: null,
+
+        // Tažení trackballu
+        isDragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        dragMoved: false,
+
+        activeCal: "gregorian",
+      };
+
+      const pad2 = (n) => String(Math.floor(Math.abs(n))).padStart(2, "0");
+
+      /* =======================================================================
+         1. ASTRONOMICKÉ VÝPOČTY (SLUNCE, MĚSÍC, HVĚZDNÝ ČAS, SVĚTELNÝ DEN)
+         ======================================================================= */
+      function getJulianDate(dateObj) {
+        return dateObj.getTime() / 86400000 + 2440587.5;
+      }
+
+      function getGMSTHours(jd) {
+        const d = jd - 2451545.0;
+        return ((18.697374558 + 24.06570982441908 * d) % 24 + 24) % 24;
+      }
+
+      function getSunCoordinates(jd) {
+        const d = jd - 2451545.0;
+        const g = ((357.529 + 0.98560028 * d) % 360 + 360) % 360;
+        const q = ((280.459 + 0.98564736 * d) % 360 + 360) % 360;
+        const gRad = g * DEG;
+        const lonDeg = ((q + 1.915 * Math.sin(gRad) + 0.020 * Math.sin(2 * gRad)) % 360 + 360) % 360;
+        const distAu = 1.00014 - 0.01671 * Math.cos(gRad) - 0.00014 * Math.cos(2 * gRad);
+
+        // Deklinace Slunce (subsolární zeměpisná šířka)
+        const declRad = Math.asin(Math.sin(OBLIQUITY * DEG) * Math.sin(lonDeg * DEG));
+        const declDeg = declRad * RAD;
+
+        // Rovnice času (v minutách) a subsolární zeměpisná délka
+        const eotMin = 9.87 * Math.sin(2 * lonDeg * DEG) - 7.53 * Math.cos(gRad) - 1.5 * Math.sin(gRad);
+        return { lonDeg, distAu, declDeg, declRad, eotMin };
+      }
+
+      function getSubsolarLonDeg(dateObj, eotMin) {
+        const utcHours =
+          dateObj.getUTCHours() +
+          dateObj.getUTCMinutes() / 60 +
+          dateObj.getUTCSeconds() / 3600 +
+          eotMin / 60;
+        let lon = (12 - utcHours) * 15;
+        return ((lon + 540) % 360) - 180;
+      }
+
+      function getSolarElevationAndDaylight(latDeg, lonDeg, dateObj, sun) {
+        const subLon = getSubsolarLonDeg(dateObj, sun.eotMin);
+        const hourAngleDeg = ((lonDeg - subLon + 540) % 360) - 180;
+        const haRad = hourAngleDeg * DEG;
+        const latRad = latDeg * DEG;
+
+        const sinAlt =
+          Math.sin(latRad) * Math.sin(sun.declRad) +
+          Math.cos(latRad) * Math.cos(sun.declRad) * Math.cos(haRad);
+        const elevationDeg = Math.asin(Math.max(-1, Math.min(1, sinAlt))) * RAD;
+
+        // Výška Slunce v pravé poledne
+        const noonElevDeg = 90 - Math.abs(latDeg - sun.declDeg);
+
+        // Délka denního světla
+        const cosH0 = -Math.tan(latRad) * Math.tan(sun.declRad);
+        let dayHours = 12;
+        if (cosH0 <= -1) dayHours = 24;
+        else if (cosH0 >= 1) dayHours = 0;
+        else dayHours = (2 * Math.acos(cosH0) * RAD) / 15;
+
+        const nightHours = 24 - dayHours;
+
+        // Pravý místní sluneční čas
+        const utcHours =
+          dateObj.getUTCHours() +
+          dateObj.getUTCMinutes() / 60 +
+          dateObj.getUTCSeconds() / 3600;
+        const trueSolarHours = ((utcHours + lonDeg / 15 + sun.eotMin / 60) % 24 + 24) % 24;
+
+        return { elevationDeg, noonElevDeg, dayHours, nightHours, trueSolarHours, subLon };
+      }
+
+      function getMoonInfo(jd) {
+        const synodic = 29.530588853;
+        const age = (((jd - 2451550.26) % synodic) + synodic) % synodic;
+        const phaseAngle = (age / synodic) * 2 * Math.PI;
+        const illum = 0.5 * (1 - Math.cos(phaseAngle));
+
+        let name = "Dorůstající srpek";
+        if (age < 1.1 || age > synodic - 1.1) name = "Nov";
+        else if (age < 6.4) name = "Dorůstající srpek";
+        else if (age < 8.4) name = "První čtvrť";
+        else if (age < 13.8) name = "Dorůstající měsíc";
+        else if (age < 15.8) name = "Úplněk";
+        else if (age < 21.1) name = "Couvající měsíc";
+        else if (age < 23.1) name = "Poslední čtvrť";
+        else name = "Couvající srpek";
+
+        const fullMoonAge = synodic / 2;
+        const daysToFull = age <= fullMoonAge ? fullMoonAge - age : synodic - age + fullMoonAge;
+        return { age, phaseAngle, illum, name, daysToFull, synodic };
+      }
+
+      /* =======================================================================
+         2. VÝPOČTY CIVILIZAČNÍCH A HISTORICKÝCH KALENDÁŘŮ
+         ======================================================================= */
+      function getLocalPartsForOffset(dateObj, utcOffsetHours, tzName) {
+        if (tzName) {
+          try {
+            const parts = new Intl.DateTimeFormat("en-CA", {
+              timeZone: tzName,
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+              hour12: false,
+            }).formatToParts(dateObj);
+            const map = {};
+            for (const p of parts) if (p.type !== "literal") map[p.type] = parseInt(p.value, 10);
+            const wdShort = new Intl.DateTimeFormat("en-US", { timeZone: tzName, weekday: "short" }).format(dateObj);
+            const wdMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+            return {
+              year: map.year,
+              month: map.month,
+              day: map.day,
+              hour: map.hour === 24 ? 0 : map.hour,
+              minute: map.minute,
+              second: map.second,
+              weekday: wdMap[wdShort] ?? 0,
+            };
+          } catch (e) {}
+        }
+        const shifted = new Date(dateObj.getTime() + utcOffsetHours * 3600000);
+        return {
+          year: shifted.getUTCFullYear(),
+          month: shifted.getUTCMonth() + 1,
+          day: shifted.getUTCDate(),
+          hour: shifted.getUTCHours(),
+          minute: shifted.getUTCMinutes(),
+          second: shifted.getUTCSeconds(),
+          weekday: shifted.getUTCDay(),
+        };
+      }
+
+      function jdnToJulian(jdn) {
+        const j = jdn + 1402;
+        const k = Math.floor((j - 1) / 1461);
+        const l = j - 1461 * k;
+        const n = Math.floor((l - 1) / 365) - Math.floor(l / 1461);
+        const i = l - 365 * n + 30;
+        const m = Math.floor((80 * i) / 2447);
+        const day = i - Math.floor((2447 * m) / 80);
+        const mm = Math.floor(m / 11);
+        const month = m + 2 - 12 * mm;
+        const year = 4 * k + n + mm - 4716;
+        return { year, month, day };
+      }
+
+      function formatIntlCalendar(dateObj, calendarCode, tzName) {
+        try {
+          const opts = {
+            calendar: calendarCode,
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          };
+          if (tzName) opts.timeZone = tzName;
+          return new Intl.DateTimeFormat("cs-CZ", opts).format(dateObj);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function getChineseCalendarInfo(year, month) {
+        const stems = [
+          "dřevěný ťia", "dřevěný i", "ohnivý ping", "ohnivý ting",
+          "zemní wu", "zemní či", "kovový keng", "kovový sin",
+          "vodní žen", "vodní kuej"
+        ];
+        const animals = [
+          "Krysa", "Buvol", "Tygr", "Králík", "Drak", "Had",
+          "Kůň", "Koza", "Opice", "Kohout", "Pes", "Vepř"
+        ];
+        const lunarYear = month >= 2 ? year : year - 1;
+        const idx = (((lunarYear - 1984) % 60) + 60) % 60;
+        return {
+          cycleYear: idx + 1,
+          stem: stems[idx % 10],
+          animal: animals[idx % 12],
+          traditionalYear: lunarYear + 2697,
+        };
+      }
+
+      function getMayanCalendarInfo(jdn) {
+        const kinTotal = Math.max(0, jdn - 584283);
+        const baktun = Math.floor(kinTotal / 144000);
+        let rem = kinTotal % 144000;
+        const katun = Math.floor(rem / 7200);
+        rem %= 7200;
+        const tun = Math.floor(rem / 360);
+        rem %= 360;
+        const uinal = Math.floor(rem / 20);
+        const kin = rem % 20;
+
+        const tzolkinNames = [
+          "Imix'", "Ik'", "Ak'b'al", "K'an", "Chikchan", "Kimi", "Manik'", "Lamat",
+          "Muluk", "Ok", "Chuwen", "Eb'", "B'en", "Ix", "Men", "K'ib'", "Kab'an",
+          "Etz'nab'", "Kawak", "Ajaw"
+        ];
+        const haabMonths = [
+          "Pop", "Wo'", "Sip", "Sotz'", "Sek", "Xul", "Yaxk'in", "Mol", "Ch'en",
+          "Yax", "Sak'", "Keh", "Mak", "K'ank'in", "Muwan", "Pax", "K'ayab'", "Kumk'u", "Wayeb'"
+        ];
+        const tNum = ((kinTotal + 3) % 13) + 1;
+        const tName = tzolkinNames[(((kinTotal + 19) % 20) + 20) % 20];
+        const hPos = (((kinTotal + 348) % 365) + 365) % 365;
+        const hMonth = haabMonths[Math.min(18, Math.floor(hPos / 20))];
+        const hDay = hPos % 20;
+
+        return {
+          longCount: `${baktun}.${katun}.${tun}.${uinal}.${kin}`,
+          tzolkin: `${tNum} ${tName}`,
+          haab: `${hDay} ${hMonth}`,
+        };
+      }
+
+      function getFrenchRepublicanInfo(jdn) {
+        // Počátek republiky: 22. září 1792 = JDN 2375840
+        const daysSinceEpoch = jdn - 2375840;
+        const repMonths = [
+          "Vendémiaire", "Brumaire", "Frimaire", "Nivôse", "Pluviôse", "Ventôse",
+          "Germinal", "Floréal", "Prairial", "Messidor", "Thermidor", "Fructidor"
+        ];
+        const approxYear = Math.floor(daysSinceEpoch / 365.2422) + 1;
+        const yearStart = 2375840 + Math.floor((approxYear - 1) * 365.2422);
+        const dayOfYear = (((jdn - yearStart) % 365) + 365) % 365;
+        if (dayOfYear < 360) {
+          const mIdx = Math.floor(dayOfYear / 30);
+          const day = (dayOfYear % 30) + 1;
+          return `${day}. ${repMonths[mIdx]}, rok ${approxYear} republiky`;
+        }
+        return `${dayOfYear - 359}. doplňkový den (Sansculottides), rok ${approxYear} republiky`;
+      }
+
+      /* =======================================================================
+         3. INTERAKTIVNÍ 3D TRACKBALL ZEMĚKOULE + ASTRONOMICKÝ CIFERNÍK (CANVAS)
+         ======================================================================= */
+      const canvas = document.getElementById("orlojCanvas");
+      const ctx = canvas.getContext("2d");
+      const stage = document.getElementById("canvasStage");
+      const tooltip = document.getElementById("orlojTooltip");
+
+      let globeGeom = { cx: 0, cy: 0, rGlobe: 100, rSolarIn: 120, rZodiacIn: 140, rDialOut: 160 };
+      let projectedCities = [];
+
+      function resizeMainCanvas() {
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeMainCanvas);
+      resizeMainCanvas();
+
+      // Sférická rotace 3D bodu (lat, lon) vůči pohledu (viewLat, viewLon) se sklonem osy 23,44°
+      function projectSpherePoint(latDeg, lonDeg, viewLatDeg, viewLonDeg, tiltDeg, cx, cy, rGlobe) {
+        const lat = latDeg * DEG;
+        const dLon = (lonDeg - viewLonDeg) * DEG;
+        const vLat = viewLatDeg * DEG;
+        const tilt = tiltDeg * DEG;
+
+        // 1. Kartézské souřadnice na jednotkové kouli po natočení poledníku
+        const x0 = Math.cos(lat) * Math.sin(dLon);
+        const y0 = Math.sin(lat);
+        const z0 = Math.cos(lat) * Math.cos(dLon);
+
+        // 2. Naklonění pohledu podle viewLatDeg
+        const y1 = y0 * Math.cos(vLat) - z0 * Math.sin(vLat);
+        const z1 = y0 * Math.sin(vLat) + z0 * Math.cos(vLat);
+
+        // 3. Sklon zemské osy v rovině obrazu (23,44°)
+        const x2 = x0 * Math.cos(tilt) + y1 * Math.sin(tilt);
+        const y2 = -x0 * Math.sin(tilt) + y1 * Math.cos(tilt);
+
+        return {
+          x: cx + x2 * rGlobe,
+          y: cy - y2 * rGlobe,
+          z: z1,
+          visible: z1 >= 0,
+        };
+      }
+
+      // Inverzní projekce kliknutí (px, py) na glóbus -> { latDeg, lonDeg }
+      function unprojectScreenToLatLon(px, py, viewLatDeg, viewLonDeg, tiltDeg, cx, cy, rGlobe) {
+        const dx = (px - cx) / rGlobe;
+        const dy = -(py - cy) / rGlobe;
+        const r2 = dx * dx + dy * dy;
+        if (r2 > 1.0) return null;
+
+        const z1 = Math.sqrt(Math.max(0, 1 - r2));
+        const tilt = tiltDeg * DEG;
+        const vLat = viewLatDeg * DEG;
+
+        // Inverze sklonu osy
+        const x0 = dx * Math.cos(tilt) - dy * Math.sin(tilt);
+        const y1 = dx * Math.sin(tilt) + dy * Math.cos(tilt);
+
+        // Inverze náklonu pohledu
+        const y0 = y1 * Math.cos(vLat) + z1 * Math.sin(vLat);
+        const z0 = -y1 * Math.sin(vLat) + z1 * Math.cos(vLat);
+
+        const latDeg = Math.asin(Math.max(-1, Math.min(1, y0))) * RAD;
+        const dLonDeg = Math.atan2(x0, z0) * RAD;
+        let lonDeg = ((viewLonDeg + dLonDeg + 540) % 360) - 180;
+        return { latDeg, lonDeg };
+      }
+
+      function renderHorologium(nowDate, sun, solarInfo, moon) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        const cx = w / 2;
+        const cy = h / 2;
+        const R = Math.min(cx, cy) * 0.94;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const rOuter = R;
+        const rSolarIn = R * 0.85;
+        const rZodiacIn = R * 0.73;
+        const rLunarIn = R * 0.64;
+        const rGlobe = R * 0.61;
+
+        globeGeom = { cx, cy, rGlobe, rSolarIn, rZodiacIn, rDialOut: rOuter };
+
+        // 1. Vnější obruba orloje
+        ctx.beginPath();
+        ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
+        ctx.fillStyle = "#091122";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
+        ctx.stroke();
+
+        // 2. 24hodinový prstenec s vyznačením dne, soumraku a noci pro vybranou lokalitu
+        const localParts = getLocalPartsForOffset(nowDate, state.selectedUtcOff, state.selectedTz);
+        const localH = localParts.hour + localParts.minute / 60 + localParts.second / 3600;
+        const hToAng = (hv) => ((hv - 12) / 24) * Math.PI * 2 - Math.PI / 2;
+
+        const halfDay = solarInfo.dayHours / 2;
+        const dawnH = Math.max(0, 12 - halfDay - 0.6);
+        const sunriseH = Math.max(0, 12 - halfDay);
+        const sunsetH = Math.min(24, 12 + halfDay);
+        const duskH = Math.min(24, 12 + halfDay + 0.6);
+
+        const segs = [
+          { a: 0, b: dawnH, col: "rgba(6, 11, 24, 0.92)" },
+          { a: dawnH, b: sunriseH, col: "rgba(217, 119, 6, 0.42)" },
+          { a: sunriseH, b: sunsetH, col: "rgba(56, 189, 248, 0.22)" },
+          { a: sunsetH, b: duskH, col: "rgba(234, 88, 12, 0.42)" },
+          { a: duskH, b: 24, col: "rgba(6, 11, 24, 0.92)" }
+        ];
+        segs.forEach((s) => {
+          if (s.b <= s.a) return;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rOuter, hToAng(s.a), hToAng(s.b));
+          ctx.arc(cx, cy, rSolarIn, hToAng(s.b), hToAng(s.a), true);
+          ctx.closePath();
+          ctx.fillStyle = s.col;
+          ctx.fill();
+        });
+
+        // Číslice 24h ciferníku
+        const rSolarTxt = (rOuter + rSolarIn) / 2;
+        ctx.save();
+        ctx.font = `700 ${Math.max(9.5, R * 0.036)}px JetBrains Mono, monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let h24 = 0; h24 < 24; h24 += 2) {
+          const ang = hToAng(h24);
+          ctx.fillStyle = h24 === 12 ? "#fde047" : h24 === 0 ? "#38bdf8" : "#cbd5e1";
+          ctx.fillText(pad2(h24), cx + rSolarTxt * Math.cos(ang), cy + rSolarTxt * Math.sin(ang));
+        }
+        ctx.restore();
+
+        // Ukazatel místního času a Slunce na 24h prstenci
+        const sunAng = hToAng(localH);
+        const sunX = cx + rSolarTxt * Math.cos(sunAng);
+        const sunY = cy + rSolarTxt * Math.sin(sunAng);
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, R * 0.03, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, R * 0.016, 0, Math.PI * 2);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fill();
+
+        // 3. Zvěrokruh / Ekliptika se znameními a polohou Slunce
+        ctx.beginPath();
+        ctx.arc(cx, cy, rSolarIn, 0, Math.PI * 2);
+        ctx.arc(cx, cy, rZodiacIn, 0, Math.PI * 2, true);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(167, 139, 250, 0.4)";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        const rZodiacTxt = (rSolarIn + rZodiacIn) / 2;
+        const zodiacSymbols = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
+        ctx.save();
+        ctx.font = `700 ${Math.max(10, R * 0.038)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let z = 0; z < 12; z++) {
+          const degMid = z * 30 + 15 - sun.lonDeg;
+          const ang = degMid * DEG - Math.PI / 2;
+          const isCurrentSunSign = Math.floor(sun.lonDeg / 30) === z;
+          ctx.fillStyle = isCurrentSunSign ? "#fde047" : "rgba(196, 181, 253, 0.72)";
+          ctx.fillText(zodiacSymbols[z], cx + rZodiacTxt * Math.cos(ang), cy + rZodiacTxt * Math.sin(ang));
+        }
+        ctx.restore();
+
+        // 4. Lunární prstenec se stářím Měsíce (0..29,5 d)
+        ctx.beginPath();
+        ctx.arc(cx, cy, rZodiacIn, 0, Math.PI * 2);
+        ctx.arc(cx, cy, rLunarIn, 0, Math.PI * 2, true);
+        ctx.fillStyle = "rgba(8, 14, 28, 0.96)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const moonAng = (moon.age / moon.synodic) * Math.PI * 2 - Math.PI / 2;
+        const rMoonOrb = (rZodiacIn + rLunarIn) / 2;
+        const mx = cx + rMoonOrb * Math.cos(moonAng);
+        const my = cy + rMoonOrb * Math.sin(moonAng);
+        ctx.beginPath();
+        ctx.arc(mx, my, R * 0.017, 0, Math.PI * 2);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fill();
+
+        // 5. INTERAKTIVNÍ 3D TRACKBALL ZEMĚKOULE UPROSTŘED CIFERNÍKU
+        render3DGlobeTrackball(cx, cy, rGlobe, solarInfo.subLon, sun.declDeg);
+      }
+
+      function render3DGlobeTrackball(cx, cy, rGlobe, subsolarLonDeg, subsolarLatDeg) {
+        const tiltDeg = OBLIQUITY; // Sklon zemské osy 23,44°
+
+        // Zemská osa otáčení (severní a jižní pól přesahující okraj glóbu)
+        const axisRad = tiltDeg * DEG;
+        const axisLen = rGlobe * 1.13;
+        ctx.save();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx - Math.sin(axisRad) * axisLen, cy + Math.cos(axisRad) * axisLen);
+        ctx.lineTo(cx + Math.sin(axisRad) * axisLen, cy - Math.cos(axisRad) * axisLen);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Ořez na kruh zeměkoule
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, rGlobe, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Oceán
+        const oceanGrad = ctx.createRadialGradient(
+          cx - rGlobe * 0.25,
+          cy - rGlobe * 0.25,
+          rGlobe * 0.1,
+          cx,
+          cy,
+          rGlobe
+        );
+        oceanGrad.addColorStop(0, "#1d4ed8");
+        oceanGrad.addColorStop(0.65, "#0f2952");
+        oceanGrad.addColorStop(1, "#050c1a");
+        ctx.fillStyle = oceanGrad;
+        ctx.fillRect(cx - rGlobe, cy - rGlobe, rGlobe * 2, rGlobe * 2);
+
+        // Poledníky a rovnoběžky (rovník, obratník Raka a Kozoroha, polární kruhy)
+        const drawParallel = (latDeg, color, width, dash = []) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.setLineDash(dash);
+          ctx.beginPath();
+          let started = false;
+          for (let lon = -180; lon <= 180; lon += 6) {
+            const p = projectSpherePoint(latDeg, lon, state.viewLatDeg, state.viewLonDeg, tiltDeg, cx, cy, rGlobe);
+            if (!p.visible) { started = false; continue; }
+            if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        };
+
+        for (let lon = -150; lon <= 180; lon += 30) {
+          ctx.strokeStyle = lon === 0 ? "rgba(251, 191, 36, 0.28)" : "rgba(148, 163, 184, 0.16)";
+          ctx.lineWidth = lon === 0 ? 1.1 : 0.8;
+          ctx.beginPath();
+          let started = false;
+          for (let lat = -85; lat <= 85; lat += 6) {
+            const p = projectSpherePoint(lat, lon, state.viewLatDeg, state.viewLonDeg, tiltDeg, cx, cy, rGlobe);
+            if (!p.visible) { started = false; continue; }
+            if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        }
+
+        drawParallel(0, "rgba(56, 189, 248, 0.55)", 1.3); // Rovník
+        drawParallel(23.44, "rgba(251, 191, 36, 0.35)", 0.9, [3, 3]); // Obratník Raka
+        drawParallel(-23.44, "rgba(251, 191, 36, 0.35)", 0.9, [3, 3]); // Obratník Kozoroha
+        drawParallel(66.56, "rgba(148, 163, 184, 0.3)", 0.8, [2, 3]); // Severní polární kruh
+
+        // Kontinenty
+        CONTINENTS.forEach((poly) => {
+          ctx.beginPath();
+          let started = false;
+          for (const [lon, lat] of poly) {
+            const p = projectSpherePoint(lat, lon, state.viewLatDeg, state.viewLonDeg, tiltDeg, cx, cy, rGlobe);
+            if (!p.visible) continue;
+            if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+            else ctx.lineTo(p.x, p.y);
+          }
+          if (started) {
+            ctx.closePath();
+            ctx.fillStyle = "rgba(16, 185, 129, 0.38)";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(110, 231, 183, 0.72)";
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+        });
+
+        // Živý terminátor dne a noci (pixely nebo jemná mřížka osvětlení podle slunečního vektoru)
+        const sunLatR = subsolarLatDeg * DEG;
+        const sunLonR = subsolarLonDeg * DEG;
+        const sx = Math.cos(sunLatR) * Math.sin(sunLonR);
+        const sy = Math.sin(sunLatR);
+        const sz = Math.cos(sunLatR) * Math.cos(sunLonR);
+
+        const stepLat = 9;
+        const stepLon = 9;
+        for (let lat = -85; lat <= 85; lat += stepLat) {
+          const latR = lat * DEG;
+          const cosLat = Math.cos(latR);
+          const sinLat = Math.sin(latR);
+          for (let lon = -180; lon < 180; lon += stepLon) {
+            const p = projectSpherePoint(lat, lon, state.viewLatDeg, state.viewLonDeg, tiltDeg, cx, cy, rGlobe);
+            if (!p.visible) continue;
+            const lonR = lon * DEG;
+            const dotSun = cosLat * Math.sin(lonR) * sx + sinLat * sy + cosLat * Math.cos(lonR) * sz;
+            if (dotSun < 0.08) {
+              const alpha = Math.min(0.76, Math.max(0, (0.08 - dotSun) * 1.45));
+              ctx.fillStyle = `rgba(2, 6, 16, ${alpha.toFixed(2)})`;
+              const patchR = (rGlobe * stepLon * DEG) * 0.88;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, patchR, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // Svit měst na noční straně glóbu
+        NIGHT_LIGHTS.forEach(([lon, lat]) => {
+          const p = projectSpherePoint(lat, lon, state.viewLatDeg, state.viewLonDeg, tiltDeg, cx, cy, rGlobe);
+          if (!p.visible) return;
+          const lonR = lon * DEG;
+          const latR = lat * DEG;
+          const dotSun = Math.cos(latR) * Math.sin(lonR) * sx + Math.sin(latR) * sy + Math.cos(latR) * Math.cos(lonR) * sz;
+          if (dotSun < -0.04) {
+            ctx.fillStyle = "rgba(253, 224, 71, 0.85)";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        // Subsolární bod (Slunce v zenitu)
+        const subPt = projectSpherePoint(subsolarLatDeg, subsolarLonDeg, state.viewLatDeg, state.viewLonDeg, tiltDeg, cx, cy, rGlobe);
+        if (subPt.visible) {
+          ctx.beginPath();
+          ctx.arc(subPt.x, subPt.y, 9, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(subPt.x, subPt.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = "#fef08a";
+          ctx.fill();
+        }
+
+        // Body světových měst na glóbu
+        projectedCities = [];
+        WORLD_CITIES.forEach((city) => {
+          const p = projectSpherePoint(city.lat, city.lon, state.viewLatDeg, state.viewLonDeg, tiltDeg, cx, cy, rGlobe);
+          if (!p.visible) return;
+          projectedCities.push({ city, x: p.x, y: p.y });
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#38bdf8";
+          ctx.fill();
+          ctx.strokeStyle = "#04070f";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+
+        // Zaměřovací kříž vybrané lokality uživatele
+        const selPt = projectSpherePoint(state.selectedLat, state.selectedLon, state.viewLatDeg, state.viewLonDeg, tiltDeg, cx, cy, rGlobe);
+        if (selPt.visible) {
+          ctx.beginPath();
+          ctx.arc(selPt.x, selPt.y, 7.5, 0, Math.PI * 2);
+          ctx.strokeStyle = "#34d399";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(selPt.x, selPt.y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = "#6ee7b7";
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        // Atmosférický okraj glóbu
+        ctx.beginPath();
+        ctx.arc(cx, cy, rGlobe, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      /* =======================================================================
+         4. OVLÁDÁNÍ TRACKBALLU (MYŠ + DOTYK) A VÝBĚR MÍSTA KLIKNUTÍM
+         ======================================================================= */
+      function handleGlobeClick(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+
+        // 1. Zkontrolujeme, zda uživatel klepl blízko některého ze světových měst
+        for (const item of projectedCities) {
+          if (Math.hypot(px - item.x, py - item.y) <= 13) {
+            selectPredefinedCity(item.city);
+            return;
+          }
+        }
+
+        // 2. Jinak převedeme kliknutí na libovolný bod na povrchu zeměkoule
+        const geo = unprojectScreenToLatLon(
+          px,
+          py,
+          state.viewLatDeg,
+          state.viewLonDeg,
+          OBLIQUITY,
+          globeGeom.cx,
+          globeGeom.cy,
+          globeGeom.rGlobe
+        );
+        if (!geo) return;
+
+        // Najdeme nejbližší město (pokud je do 650 km), jinak určíme pásmový čas podle poledníku
+        let nearest = null;
+        let minDeg = Infinity;
+        for (const c of WORLD_CITIES) {
+          const d = Math.hypot(c.lat - geo.latDeg, c.lon - geo.lonDeg);
+          if (d < minDeg) {
+            minDeg = d;
+            nearest = c;
+          }
+        }
+
+        if (nearest && minDeg < 6.0) {
+          selectPredefinedCity(nearest);
+        } else {
+          const utcOff = Math.round(geo.lonDeg / 15);
+          const latStr = `${Math.abs(geo.latDeg).toFixed(1).replace(".", ",")}° ${geo.latDeg >= 0 ? "s. š." : "j. š."}`;
+          const lonStr = `${Math.abs(geo.lonDeg).toFixed(1).replace(".", ",")}° ${geo.lonDeg >= 0 ? "v. d." : "z. d."}`;
+          state.selectedLat = geo.latDeg;
+          state.selectedLon = geo.lonDeg;
+          state.selectedName = `Vybraný bod (${latStr}, ${lonStr})`;
+          state.selectedTz = null;
+          state.selectedUtcOff = utcOff;
+          renderCitiesList();
+          updateAllUI();
+        }
+      }
+
+      function selectPredefinedCity(city) {
+        state.selectedLat = city.lat;
+        state.selectedLon = city.lon;
+        state.selectedName = `${city.name} (${city.country})`;
+        state.selectedTz = city.tz;
+        state.selectedUtcOff = city.utcOff;
+        state.targetViewLon = city.lon;
+        state.targetViewLat = Math.max(-55, Math.min(55, city.lat * 0.65));
+        renderCitiesList();
+        updateAllUI();
+      }
+
+      // Události myši pro otáčení trackballu i kliknutí
+      canvas.addEventListener("mousedown", (e) => {
+        state.isDragging = true;
+        state.dragMoved = false;
+        state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
+        state.targetViewLon = null;
+        state.targetViewLat = null;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        if (state.isDragging) {
+          const dx = e.clientX - state.dragStartX;
+          const dy = e.clientY - state.dragStartY;
+          if (Math.hypot(dx, dy) > 4) state.dragMoved = true;
+          state.dragStartX = e.clientX;
+          state.dragStartY = e.clientY;
+
+          state.viewLonDeg = ((state.viewLonDeg - dx * 0.45 + 540) % 360) - 180;
+          state.viewLatDeg = Math.max(-70, Math.min(70, state.viewLatDeg + dy * 0.4));
+          return;
+        }
+
+        // Tooltip při najetí na prstence nebo glóbus
+        const dist = Math.hypot(mx - globeGeom.cx, my - globeGeom.cy);
+        if (dist > globeGeom.rDialOut || mx < 0 || my < 0 || mx > rect.width || my > rect.height) {
+          tooltip.classList.remove("visible");
+          return;
+        }
+
+        let title = "3D glóbus Země (trackball)";
+        let desc = "Tažením otáčejte Zemí, kliknutím vyberte libovolné místo a jeho časové pásmo.";
+        if (dist > globeGeom.rSolarIn) {
+          title = "24hodinový sluneční prstenec";
+          desc = "Zobrazuje denní světlo, soumrak a noc pro zeměpisnou šířku vybraného místa.";
+        } else if (dist > globeGeom.rZodiacIn) {
+          title = "Ekliptika a zvěrokruh";
+          desc = "Zdánlivý roční pohyb Slunce zvířetníkem určující astronomická roční období.";
+        } else if (dist > globeGeom.rGlobe) {
+          title = "Lunární cyklus (29,53 dne)";
+          desc = "Ukazuje aktuální stáří Měsíce od novu k úplňku.";
+        }
+
+        document.getElementById("ttTitle").textContent = title;
+        document.getElementById("ttDesc").textContent = desc;
+        tooltip.style.left = `${Math.min(rect.width - 260, Math.max(10, mx + 12))}px`;
+        tooltip.style.top = `${Math.min(rect.height - 90, Math.max(10, my + 12))}px`;
+        tooltip.classList.add("visible");
+      });
+
+      window.addEventListener("mouseup", (e) => {
+        if (state.isDragging) {
+          state.isDragging = false;
+          if (!state.dragMoved) {
+            handleGlobeClick(e.clientX, e.clientY);
+          }
+        }
+      });
+
+      canvas.addEventListener("mouseleave", () => tooltip.classList.remove("visible"));
+
+      // Dotykové ovládání pro mobily a tablety
+      canvas.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) {
+          state.isDragging = true;
+          state.dragMoved = false;
+          state.dragStartX = e.touches[0].clientX;
+          state.dragStartY = e.touches[0].clientY;
+          state.targetViewLon = null;
+          state.targetViewLat = null;
+        }
+      }, { passive: true });
+
+      canvas.addEventListener("touchmove", (e) => {
+        if (state.isDragging && e.touches.length === 1) {
+          const dx = e.touches[0].clientX - state.dragStartX;
+          const dy = e.touches[0].clientY - state.dragStartY;
+          if (Math.hypot(dx, dy) > 5) state.dragMoved = true;
+          state.dragStartX = e.touches[0].clientX;
+          state.dragStartY = e.touches[0].clientY;
+
+          state.viewLonDeg = ((state.viewLonDeg - dx * 0.5 + 540) % 360) - 180;
+          state.viewLatDeg = Math.max(-70, Math.min(70, state.viewLatDeg + dy * 0.45));
+        }
+      }, { passive: true });
+
+      canvas.addEventListener("touchend", (e) => {
+        if (state.isDragging) {
+          state.isDragging = false;
+          if (!state.dragMoved && e.changedTouches.length > 0) {
+            handleGlobeClick(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+          }
+        }
+      });
+
+      /* =======================================================================
+         5. AKTUALIZACE DATOVÝCH PANELŮ, KALENDÁŘŮ, MĚSÍCE A ROČNÍCH OBDOBÍ
+         ======================================================================= */
+      function drawMoonMiniCanvas(moon) {
+        const mc = document.getElementById("moonCanvas");
+        const mctx = mc.getContext("2d");
+        const w = mc.width;
+        const h = mc.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = w * 0.43;
+
+        mctx.clearRect(0, 0, w, h);
+        mctx.fillStyle = "#04070f";
+        mctx.fillRect(0, 0, w, h);
+
+        mctx.beginPath();
+        mctx.arc(cx, cy, r, 0, Math.PI * 2);
+        mctx.fillStyle = "#1e293b";
+        mctx.fill();
+
+        const waxing = moon.phaseAngle <= Math.PI;
+        const k = Math.cos(moon.phaseAngle);
+        mctx.beginPath();
+        if (waxing) {
+          mctx.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, false);
+          mctx.ellipse(cx, cy, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, k < 0);
+        } else {
+          mctx.arc(cx, cy, r, Math.PI / 2, -Math.PI / 2, false);
+          mctx.ellipse(cx, cy, Math.abs(k) * r, r, 0, -Math.PI / 2, Math.PI / 2, k < 0);
+        }
+        mctx.closePath();
+        mctx.fillStyle = moon.illum > 0.01 ? "#f8fafc" : "#1e293b";
+        mctx.fill();
+      }
+
+      function drawOrbitMiniCanvas(sunLonDeg) {
+        const oc = document.getElementById("orbitMiniCanvas");
+        const octx = oc.getContext("2d");
+        const w = oc.width;
+        const h = oc.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const rx = w * 0.38;
+        const ry = h * 0.30;
+
+        octx.clearRect(0, 0, w, h);
+
+        // Elipsa dráhy Země
+        octx.strokeStyle = "rgba(148, 163, 184, 0.38)";
+        octx.lineWidth = 1.2;
+        octx.beginPath();
+        octx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        octx.stroke();
+
+        // Slunce uprostřed
+        octx.beginPath();
+        octx.arc(cx, cy, 7, 0, Math.PI * 2);
+        octx.fillStyle = "#fbbf24";
+        octx.fill();
+
+        // Země na dráze (ekliptikální délka Země = sunLonDeg + 180°)
+        const earthAng = (sunLonDeg + 180) * DEG;
+        const ex = cx + rx * Math.cos(earthAng);
+        const ey = cy - ry * Math.sin(earthAng);
+
+        octx.beginPath();
+        octx.arc(ex, ey, 4.5, 0, Math.PI * 2);
+        octx.fillStyle = "#38bdf8";
+        octx.fill();
+
+        // Skloněná zemská osa
+        const tilt = OBLIQUITY * DEG;
+        octx.strokeStyle = "#fde047";
+        octx.lineWidth = 1.2;
+        octx.beginPath();
+        octx.moveTo(ex - Math.sin(tilt) * 8, ey + Math.cos(tilt) * 8);
+        octx.lineTo(ex + Math.sin(tilt) * 8, ey - Math.cos(tilt) * 8);
+        octx.stroke();
+      }
+
+      function updateAllUI() {
+        const nowDate = new Date(state.simTimeMs);
+        const jd = getJulianDate(nowDate);
+        const jdn = Math.floor(jd + 0.5);
+        const gmstH = getGMSTHours(jd);
+        const sun = getSunCoordinates(jd);
+        const solarInfo = getSolarElevationAndDaylight(state.selectedLat, state.selectedLon, nowDate, sun);
+        const moon = getMoonInfo(jd);
+        const local = getLocalPartsForOffset(nowDate, state.selectedUtcOff, state.selectedTz);
+
+        const clockStr = `${pad2(local.hour)}:${pad2(local.minute)}:${pad2(local.second)}`;
+        const gH = Math.floor(gmstH);
+        const gM = Math.floor((gmstH - gH) * 60);
+        const gS = Math.floor(((gmstH - gH) * 60 - gM) * 60);
+
+        document.getElementById("hdrLocationName").textContent = state.selectedName;
+        document.getElementById("hdrLocalClock").textContent = clockStr;
+        document.getElementById("hdrGmst").textContent = `${pad2(gH)}:${pad2(gM)}:${pad2(gS)}`;
+        document.getElementById("hdrJd").textContent = jd.toFixed(2);
+
+        // Štítek na plátně glóbu
+        const latStr = `${Math.abs(state.selectedLat).toFixed(2).replace(".", ",")}° ${state.selectedLat >= 0 ? "s. š." : "j. š."}`;
+        const lonStr = `${Math.abs(state.selectedLon).toFixed(2).replace(".", ",")}° ${state.selectedLon >= 0 ? "v. d." : "z. d."}`;
+        const tsH = Math.floor(solarInfo.trueSolarHours);
+        const tsM = Math.floor((solarInfo.trueSolarHours - tsH) * 60);
+        document.getElementById("globeLocTitle").textContent = state.selectedName;
+        document.getElementById("globeCoordsText").textContent = `${latStr}, ${lonStr}`;
+        document.getElementById("globeSolarElevText").textContent =
+          `Výška Slunce: ${solarInfo.elevationDeg.toFixed(1).replace(".", ",")}° • Pravý slun. čas: ${pad2(tsH)}:${pad2(tsM)}`;
+
+        // Obvyklé české datum
+        const wd = CZECH_WEEKDAYS[local.weekday];
+        const mGen = CZECH_MONTHS_GEN[local.month - 1];
+        document.getElementById("czechFullDate").textContent = `${wd} ${local.day}. ${mGen} ${local.year}`;
+        document.getElementById("panelLocalTime").textContent = clockStr;
+
+        const offSign = state.selectedUtcOff >= 0 ? `+${state.selectedUtcOff}` : `${state.selectedUtcOff}`;
+        document.getElementById("utcOffsetBadge").textContent = `UTC${offSign}${state.selectedTz ? ` (${state.selectedTz})` : ""}`;
+
+        const dH = Math.floor(solarInfo.dayHours);
+        const dM = Math.round((solarInfo.dayHours - dH) * 60);
+        const nH = Math.floor(solarInfo.nightHours);
+        const nM = Math.round((solarInfo.nightHours - nH) * 60);
+        document.getElementById("dayNightSummary").textContent = `Den: ${dH} h ${pad2(dM % 60)} min • Noc: ${nH} h ${pad2(nM % 60)} min`;
+
+        // Civilizační a historické kalendáře
+        const jul = jdnToJulian(jdn);
+        const islStr = formatIntlCalendar(nowDate, "islamic-umalqura", state.selectedTz) || formatIntlCalendar(nowDate, "islamic", state.selectedTz) || "Islámský kalendář";
+        const hebStr = formatIntlCalendar(nowDate, "hebrew", state.selectedTz) || "Hebrejský kalendář";
+        const chn = getChineseCalendarInfo(local.year, local.month);
+        const may = getMayanCalendarInfo(jdn);
+        const fr = getFrenchRepublicanInfo(jdn);
+
+        const calData = {
+          gregorian: {
+            p: `${wd}, ${local.day}. ${mGen} ${local.year}`,
+            s: `ISO 8601: ${local.year}-${pad2(local.month)}-${pad2(local.day)} • Juliánský den JD ${jd.toFixed(2)}`,
+            d: "Standardní mezinárodní občanský kalendář zavedený roku 1582 papežem Řehořem XIII."
+          },
+          julian: {
+            p: `${jul.day}. ${CZECH_MONTHS_GEN[jul.month - 1]} ${jul.year} (juliánský kalendář)`,
+            s: `Rozdíl oproti gregoriánskému datu: −13 dní • JDN ${jdn}`,
+            d: "Zaveden Juliem Caesarem roku 45 př. n. l. s průměrnou délkou roku 365,25 dne."
+          },
+          islamic: {
+            p: islStr,
+            s: `Lunární kalendář hidžry (počátek éry 622 n. l.)`,
+            d: "Čistě lunární kalendář o 12 měsících (354 nebo 355 dní); svátky putují napříč ročními obdobími."
+          },
+          hebrew: {
+            p: hebStr,
+            s: `Lunisolární kalendář (epocha 3761 př. n. l.)`,
+            d: "Kombinuje lunární měsíce se slunečním rokem pomocí 19letého metonického cyklu."
+          },
+          chinese: {
+            p: `Tradiční rok ${chn.traditionalYear} — ${chn.stem} ${chn.animal}`,
+            s: `${chn.cycleYear}. rok 60letého cyklu (Nebeské kmeny a Pozemské větve)`,
+            d: "Lunisolární kalendář používaný ve východní Asii, vázaný na novoluní a sluneční slunovraty."
+          },
+          mayan: {
+            p: `Dlouhý počet: ${may.longCount}`,
+            s: `Tzolk'in: ${may.tzolkin} • Haab: ${may.haab}`,
+            d: "Mezoamerický kalendář počítající dny od mytického počátku 11. srpna 3114 př. n. l."
+          },
+          french: {
+            p: fr,
+            s: `Desítkový republikánský kalendář (epocha 22. září 1792)`,
+            d: "Zaveden během Velké francouzské revoluce: 12 měsíců po 30 dnech rozdělených na tři dekády."
+          }
+        };
+
+        const curCal = calData[state.activeCal] || calData.gregorian;
+        document.getElementById("calPrimaryLine").textContent = curCal.p;
+        document.getElementById("calSecondaryLine").textContent = curCal.s;
+        document.getElementById("calDescriptionLine").textContent = curCal.d;
+
+        // Měsíc
+        document.getElementById("moonIllumBadge").textContent = `Osvětlení: ${Math.round(moon.illum * 100)} %`;
+        document.getElementById("moonPhaseTitle").textContent = moon.name;
+        document.getElementById("moonAgeDays").textContent = `${moon.age.toFixed(1).replace(".", ",")} d`;
+        document.getElementById("moonNextMilestone").textContent = `Do dalšího úplňku: ${moon.daysToFull.toFixed(1).replace(".", ",")} d`;
+        drawMoonMiniCanvas(moon);
+
+        // Roční období
+        let seasonNorth = "Jaro";
+        if (sun.lonDeg >= 90 && sun.lonDeg < 180) seasonNorth = "Léto";
+        else if (sun.lonDeg >= 180 && sun.lonDeg < 270) seasonNorth = "Podzim";
+        else if (sun.lonDeg >= 270) seasonNorth = "Zima";
+        const opp = { Jaro: "Podzim", Léto: "Zima", Podzim: "Jaro", Zima: "Léto" };
+        const isNorth = state.selectedLat >= 0;
+        const localSeason = isNorth ? seasonNorth : opp[seasonNorth];
+
+        document.getElementById("seasonBadge").textContent = `${seasonNorth} (S) / ${opp[seasonNorth]} (J)`;
+        document.getElementById("seasonLocalTitle").textContent = `${localSeason} (${isNorth ? "severní polokoule" : "jižní polokoule"}) • ${ZODIAC[Math.floor(sun.lonDeg / 30) % 12]}`;
+        document.getElementById("noonSunElev").textContent = `${Math.max(0, solarInfo.noonElevDeg).toFixed(1).replace(".", ",")}°`;
+        document.getElementById("earthSunDist").textContent = `${sun.distAu.toFixed(3).replace(".", ",")} AU`;
+        drawOrbitMiniCanvas(sun.lonDeg);
+
+        renderHorologium(nowDate, sun, solarInfo, moon);
+      }
+
+      function renderCitiesList() {
+        const nowDate = new Date(state.simTimeMs);
+        const grid = document.getElementById("worldCitiesGrid");
+        grid.innerHTML = WORLD_CITIES.map((c) => {
+          const p = getLocalPartsForOffset(nowDate, c.utcOff, c.tz);
+          const isSel = Math.abs(c.lat - state.selectedLat) < 0.2 && Math.abs(c.lon - state.selectedLon) < 0.2;
+          const offStr = c.utcOff >= 0 ? `UTC+${c.utcOff}` : `UTC${c.utcOff}`;
+          const hf = p.hour + p.minute / 60;
+          const icon = hf >= 6 && hf < 18 ? "☀️" : "🌙";
+          return `
+            <button type="button" data-city-id="${c.id}"
+              class="text-left p-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+                isSel
+                  ? "bg-amber-400/15 border-amber-400 text-white"
+                  : "bg-slate-900/80 border-slate-800 hover:border-slate-600 text-slate-200"
+              }">
+              <div>
+                <div class="text-xs font-bold">${c.name}</div>
+                <div class="text-[10px] font-mono text-slate-400">${c.country} • ${offStr}</div>
+              </div>
+              <div class="text-right font-mono">
+                <div class="text-xs font-extrabold text-sky-300">${pad2(p.hour)}:${pad2(p.minute)}</div>
+                <div class="text-[10px] text-slate-400">${icon} ${p.day}.${p.month}.</div>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-city-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const found = WORLD_CITIES.find((x) => x.id === btn.dataset.cityId);
+            if (found) selectPredefinedCity(found);
+          });
+        });
+      }
+
+      /* =======================================================================
+         6. ČASOVÁ MĚŘÍTKA VESMÍRU (10^-44 s AŽ 10^18 s)
+         ======================================================================= */
+      const SCALE_MILESTONES = [
+        { exp: -44, title: "Planckův čas (~5,39 × 10⁻⁴⁴ s)", desc: "Nejmenší fyzikálně smysluplný časový interval určený konstantami G, h a c." },
+        { exp: -24, title: "Yoktosekunda (10⁻²⁴ s)", desc: "Doba života nejkratších nestabilních subatomárních rezonancí." },
+        { exp: -15, title: "Femtosekunda (10⁻¹⁵ s)", desc: "Perioda kmitů atomů v molekulách a pulzů femtosekundových laserů." },
+        { exp: -9, title: "Nanosekunda (10⁻⁹ s)", desc: "Doba, za kterou světlo ve vakuu urazí přibližně 30 cm." },
+        { exp: -3, title: "Milisekunda (10⁻³ s)", desc: "Typický děj v akustice, elektronice a nervových vzruších." },
+        { exp: 0, title: "1 sekunda — základní jednotka času SI", desc: "Definována 9 192 631 770 periodami záření atomu cesia-133." },
+        { exp: 4.94, title: "Sluneční den (86 400 s)", desc: "Jedna otočka Země kolem své osy vůči Slunci." },
+        { exp: 7.50, title: "Siderický rok (3,156 × 10⁷ s)", desc: "Jeden úplný oběh Země kolem Slunce (365,256 dne)." },
+        { exp: 15.85, title: "Galaktický rok (~225 mil. let)", desc: "Doba jednoho oběhu Sluneční soustavy kolem středu Mléčné dráhy." },
+        { exp: 17.64, title: "Stáří vesmíru (~13,8 mld. let)", desc: "Čas uplynulý od Velkého třesku po současnost." }
+      ];
+
+      function updateLogScale(expVal) {
+        const exp = parseFloat(expVal);
+        const sec = Math.pow(10, exp);
+        document.getElementById("scaleOrderText").textContent = `Řád: 10^${Math.round(exp)} s`;
+
+        const fmtSci = (v) => {
+          if (v >= 0.01 && v < 1e6) return v.toLocaleString("cs-CZ", { maximumFractionDigits: 3 });
+          const e = Math.floor(Math.log10(v));
+          const m = v / Math.pow(10, e);
+          return `${m.toFixed(2).replace(".", ",")} × 10^${e}`;
+        };
+
+        document.getElementById("scaleValueDisplay").textContent = `${fmtSci(sec)} s`;
+
+        let best = SCALE_MILESTONES[0];
+        let minD = Infinity;
+        for (const item of SCALE_MILESTONES) {
+          const d = Math.abs(item.exp - exp);
+          if (d < minD) { minD = d; best = item; }
+        }
+        document.getElementById("scaleEventTitle").textContent = best.title;
+        document.getElementById("scaleEventDesc").textContent = best.desc;
+
+        // Převodní jednotka
+        let alt = `${fmtSci(sec * 1000)} ms`;
+        if (sec >= 31557600) alt = `${fmtSci(sec / 31557600)} let`;
+        else if (sec >= 86400) alt = `${fmtSci(sec / 86400)} dnů`;
+        else if (sec >= 3600) alt = `${fmtSci(sec / 3600)} h`;
+        document.getElementById("scaleAltUnit").textContent = alt;
+
+        const distM = sec * C_LIGHT;
+        let distStr = `${fmtSci(distM)} m`;
+        if (distM >= 9.461e15) distStr = `${fmtSci(distM / 9.46073e15)} ly`;
+        else if (distM >= 1000) distStr = `${fmtSci(distM / 1000)} km`;
+        document.getElementById("scaleLightDist").textContent = distStr;
+      }
+
+      /* =======================================================================
+         7. OVLÁDACÍ PRVKY A ANIMAČNÍ SMYČKA
+         ======================================================================= */
+      document.querySelectorAll(".speed-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".speed-btn").forEach((b) => {
+            b.className = "speed-btn px-2.5 py-1.5 rounded-lg font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500";
+          });
+          btn.className = "speed-btn px-2.5 py-1.5 rounded-lg font-bold bg-amber-400/20 text-amber-200 border border-amber-400";
+          state.speed = Number(btn.dataset.speed);
+          state.paused = false;
+          document.getElementById("btnPausePlay").textContent = "⏸ Pauza";
+          document.getElementById("liveDot").classList.remove("paused");
+        });
+      });
+
+      document.getElementById("btnPausePlay").addEventListener("click", () => {
+        state.paused = !state.paused;
+        document.getElementById("btnPausePlay").textContent = state.paused ? "▶ Pokračovat" : "⏸ Pauza";
+      });
+
+      document.getElementById("btnNow").addEventListener("click", () => {
+        state.simTimeMs = Date.now();
+        state.speed = 1;
+        state.paused = false;
+        document.querySelectorAll(".speed-btn").forEach((b) => {
+          b.className =
+            b.dataset.speed === "1"
+              ? "speed-btn px-2.5 py-1.5 rounded-lg font-bold bg-amber-400/20 text-amber-200 border border-amber-400"
+              : "speed-btn px-2.5 py-1.5 rounded-lg font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500";
+        });
+        document.getElementById("btnPausePlay").textContent = "⏸ Pauza";
+        updateAllUI();
+      });
+
+      document.querySelectorAll(".shift-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const hrs = parseFloat(btn.dataset.shiftHours);
+          state.simTimeMs += hrs * 3600000;
+          updateAllUI();
+        });
+      });
+
+      document.getElementById("chkAutoRotate").addEventListener("change", (e) => {
+        state.autoRotate = e.target.checked;
+      });
+
+      document.querySelectorAll("#calendarTabs .cal-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.activeCal = tab.dataset.cal;
+          document.querySelectorAll("#calendarTabs .cal-tab").forEach((t) => {
+            t.className = "cal-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500";
+          });
+          tab.className = "cal-tab px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-400";
+          updateAllUI();
+        });
+      });
+
+      const logSlider = document.getElementById("logScaleSlider");
+      logSlider.addEventListener("input", () => updateLogScale(logSlider.value));
+      updateLogScale(0);
+
+      let lastFrame = performance.now();
+      let lastCitiesSync = 0;
+
+      function animate(now) {
+        const dtMs = now - lastFrame;
+        lastFrame = now;
+
+        if (!state.paused) {
+          if (state.speed === 1) {
+            state.simTimeMs = Date.now();
+          } else {
+            state.simTimeMs += dtMs * state.speed;
+          }
+
+          if (state.autoRotate && !state.isDragging && state.targetViewLon === null) {
+            // Rotace glóbu odpovídající otáčení Země (15° za hodinu)
+            const simHoursDelta = (dtMs * state.speed) / 3600000;
+            state.viewLonDeg = ((state.viewLonDeg + simHoursDelta * 15 + 540) % 360) - 180;
+          }
+        }
+
+        // Plynulé natočení trackballu při výběru města
+        if (state.targetViewLon !== null) {
+          const diffLon = ((state.targetViewLon - state.viewLonDeg + 540) % 360) - 180;
+          const diffLat = state.targetViewLat - state.viewLatDeg;
+          state.viewLonDeg = ((state.viewLonDeg + diffLon * 0.14 + 540) % 360) - 180;
+          state.viewLatDeg += diffLat * 0.14;
+          if (Math.abs(diffLon) < 0.2 && Math.abs(diffLat) < 0.2) {
+            state.viewLonDeg = state.targetViewLon;
+            state.viewLatDeg = state.targetViewLat;
+            state.targetViewLon = null;
+            state.targetViewLat = null;
+          }
+        }
+
+        updateAllUI();
+
+        if (now - lastCitiesSync > 1000) {
+          lastCitiesSync = now;
+          renderCitiesList();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        resizeMainCanvas();
+        renderCitiesList();
+        updateAllUI();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Stavba atomu, Bohrův model a spektrální čáry – Astronomická spektroskopie a sodíkové výbojky</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX pro sazbu vzorců s bezpečným fallbackem -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    #sliderAbsWl::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #9333ea 0%, #6366f1 42%, #2563eb 52%, #10b981 65%, #eab308 75%, #ef4444 90%, #991b1b 100%);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease;
+    }
+    #sliderAbsWl::-webkit-slider-thumb {
+      margin-top: -5px;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A 3 BADATELSKÉ MISE -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center shrink-0 text-indigo-600 shadow-2xs">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" class="text-rose-500" />
+              <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(30 12 12)" />
+              <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-30 12 12)" class="text-sky-600" stroke="currentColor" />
+              <circle cx="18.5" cy="8.5" r="1.6" fill="currentColor" class="text-amber-500" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Fyzika mikrosvěta • Experiment #1
+              </span>
+              <span class="text-xs text-slate-500 font-mono">Eₙ = −13,6 eV / n² • ΔE = |Eᵢ − Ef| = h·f = h·c/λ • 1/λ = R_H·(1/nf² − 1/nᵢ²)</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Stavba atomu, Bohrův model a spektrální čáry
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Astronomická spektroskopie vzdálených mlhovin a sodíkové výbojky
+            </p>
+          </div>
+        </div>
+
+        <!-- Přepínač dvou hlavních režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Režim laboratoře">
+          <button id="btnModeBohr" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs">
+            1. Bohrův model vodíku a kvantové přechody
+          </button>
+          <button id="btnModeAstro" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            2. Astronomická spektroskopie a výbojky
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-extrabold shrink-0">
+            ASTROFYZIKÁLNÍ MISE
+          </span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Astrofyzik analyzuje světlo přicházející ze vzdálené mlhoviny a z jasných spektrálních čar (<strong>Balmerova série vodíku</strong>) určuje její chemické složení, zatímco ve spektroskopické laboratoři porovnává čárová spektra sodíkových a heliových výbojek s absorpčním <strong>Fraunhoferovým spektrem</strong> hvězd.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>Rydbergova R<sub>H</sub>: <strong class="text-indigo-700">1,097·10⁷ m⁻¹</strong></div>
+          <div>Ionizace H (E₁): <strong class="text-rose-700">−13,60 eV</strong></div>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-indigo-950">Mise 1 (Úkol): Balmerova série vodíku Hβ a Hα</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-900 font-bold">n = 4 → n = 2</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Přechod n = 4 → n = 2 vyzáří modrozelený foton čáry <strong>Hβ (486,1 nm; ΔE = 2,55 eV)</strong>; přechod n = 3 → n = 2 červený foton <strong>Hα (656,3 nm)</strong>.
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-purple-900">Mise 2: Lymanova série v UV a absorpce fotonu</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 font-bold">121,6 nm • UV</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Excitace elektronu ze základní hladiny n = 1 pomocí UV fotonu (Lyman-α 121,6 nm). Zkus i nenaladěný foton – projde atomem bez absorpce!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-900">Mise 3: Identifikace mlhoviny a sodíkové výbojky</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">H • He • Na • Mlhovina</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Porovnej emisní a absorpční spektra vodíku, helia a sodíku (žlutý dublet 589 nm) a urči chemické složení neznámé mlhoviny!
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL + TEORETICKÝ TAHÁK -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              <span>Ovládání kvantové simulace</span>
+            </h2>
+            <span id="seriesPill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-950">
+              Balmerova (Hβ)
+            </span>
+          </div>
+
+          <!-- 1. Výběr prvku / spektra -->
+          <div class="space-y-1.5">
+            <label for="selectElement" class="block text-xs font-bold text-slate-700">Zkoumaný prvek / astronomický objekt:</label>
+            <select id="selectElement"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl text-slate-800">
+              <option value="H" selected>Vodík (H) – přesný Bohrův model</option>
+              <option value="He">Helium (He) – výbojka a sluneční koróna</option>
+              <option value="Na">Sodík (Na) – sodíková výbojka (dublet 589 nm)</option>
+              <option value="nebula">Neznámý vzorek z mlhoviny Orion (identifikace)</option>
+            </select>
+          </div>
+
+          <!-- 2. Režim interakce: Emise fotonu vs. Absorpce fotonu -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-bold text-slate-700">Režim kvantové interakce:</span>
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+              <button id="btnIntEmission" type="button"
+                class="py-2 px-2 rounded-lg font-bold bg-indigo-600 text-white shadow-2xs text-center transition-all">
+                ✨ Emise fotonu (nᵢ → nf)
+              </button>
+              <button id="btnIntAbsorption" type="button"
+                class="py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center transition-all">
+                🎯 Absorpce fotonu (excitace)
+              </button>
+            </div>
+          </div>
+
+          <!-- 3A. Ovládání pro EMISE FOTONU (n_i -> n_f) -->
+          <div id="emissionControlsBox" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-bold text-indigo-950">
+                <span>Počáteční hladina n<sub>i</sub>:</span>
+                <span class="font-mono">n<sub>i</sub> = <strong id="lblNi">4</strong> (<span id="lblEi">−0,85</span> eV)</span>
+              </div>
+              <div class="grid grid-cols-6 gap-1 font-mono text-xs">
+                <button type="button" data-ni="1" class="ni-btn py-1.5 rounded-lg border border-indigo-200 bg-white text-slate-400 font-bold" disabled>1</button>
+                <button type="button" data-ni="2" class="ni-btn py-1.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 text-slate-700 font-bold">2</button>
+                <button type="button" data-ni="3" class="ni-btn py-1.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 text-slate-700 font-bold">3</button>
+                <button type="button" data-ni="4" class="ni-btn py-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-600 text-white font-extrabold">4</button>
+                <button type="button" data-ni="5" class="ni-btn py-1.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 text-slate-700 font-bold">5</button>
+                <button type="button" data-ni="6" class="ni-btn py-1.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 text-slate-700 font-bold">6</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-bold text-indigo-950">
+                <span>Konečná hladina n<sub>f</sub>:</span>
+                <span class="font-mono">n<sub>f</sub> = <strong id="lblNf">2</strong> (<span id="lblEf">−3,40</span> eV)</span>
+              </div>
+              <div class="grid grid-cols-6 gap-1 font-mono text-xs">
+                <button type="button" data-nf="1" class="nf-btn py-1.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 text-slate-700 font-bold">1</button>
+                <button type="button" data-nf="2" class="nf-btn py-1.5 rounded-lg border-2 border-emerald-600 bg-emerald-600 text-white font-extrabold">2</button>
+                <button type="button" data-nf="3" class="nf-btn py-1.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 text-slate-700 font-bold">3</button>
+                <button type="button" data-nf="4" class="nf-btn py-1.5 rounded-lg border border-indigo-200 bg-white text-slate-400 font-bold" disabled>4</button>
+                <button type="button" data-nf="5" class="nf-btn py-1.5 rounded-lg border border-indigo-200 bg-white text-slate-400 font-bold" disabled>5</button>
+                <button type="button" data-nf="6" class="nf-btn py-1.5 rounded-lg border border-indigo-200 bg-white text-slate-400 font-bold" disabled>6</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3B. Ovládání pro ABSORPCI FOTONU (vlnová délka 90–700 nm + rychlé rezonanční předvolby) -->
+          <div id="absorptionControlsBox" class="hidden bg-purple-50/75 border border-purple-200 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-bold text-purple-950">
+              <span>Výchozí hladina elektronu:</span>
+              <div class="flex items-center gap-1 font-mono">
+                <button type="button" data-abs-n="1" class="abs-n-btn px-2.5 py-0.5 rounded bg-purple-600 text-white font-bold">n = 1</button>
+                <button type="button" data-abs-n="2" class="abs-n-btn px-2.5 py-0.5 rounded bg-white border border-purple-300 text-purple-900 font-bold">n = 2</button>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderAbsWl" class="font-bold text-purple-950">Vlnová délka fotonu &lambda;</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputAbsWl" type="number" min="90" max="700" step="0.1" value="121.6"
+                    class="w-20 px-2 py-0.5 text-right font-bold border border-purple-300 bg-white rounded-lg text-purple-950" />
+                  <span class="text-slate-600">nm</span>
+                </div>
+              </div>
+              <input id="sliderAbsWl" type="range" min="90" max="700" step="0.1" value="121.6" class="w-full" />
+              <div class="text-right text-[11px] font-mono text-purple-900">
+                Energie dopadajícího fotonu: <strong><span id="lblAbsPhotonEv">10,20</span> eV</strong>
+              </div>
+            </div>
+
+            <!-- 4 rychlá tlačítka rezonančních přechodů -->
+            <div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono">
+              <button type="button" data-res-wl="121.6" data-res-n="1" class="res-wl-btn py-1 px-1.5 rounded-lg border border-purple-300 bg-white hover:bg-purple-100 font-bold text-purple-950 text-left">
+                Lyman-α: 121,6 nm (1→2)
+              </button>
+              <button type="button" data-res-wl="102.6" data-res-n="1" class="res-wl-btn py-1 px-1.5 rounded-lg border border-purple-300 bg-white hover:bg-purple-100 font-bold text-purple-950 text-left">
+                Lyman-β: 102,6 nm (1→3)
+              </button>
+              <button type="button" data-res-wl="656.3" data-res-n="2" class="res-wl-btn py-1 px-1.5 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 font-bold text-rose-950 text-left">
+                Balmer Hα: 656,3 nm (2→3)
+              </button>
+              <button type="button" data-res-wl="486.1" data-res-n="2" class="res-wl-btn py-1 px-1.5 rounded-lg border border-cyan-300 bg-cyan-50 hover:bg-cyan-100 font-bold text-cyan-950 text-left">
+                Balmer Hβ: 486,1 nm (2→4)
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. Akční tlačítka: Spustit kvantový skok / Vyslat foton + Tempo animace -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+            <button id="btnTriggerJump" type="button"
+              class="sm:col-span-8 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow transition-all">
+              <span id="btnTriggerJumpText">⚡ Spustit kvantový skok</span>
+            </button>
+
+            <button id="btnToggleSpeed" type="button"
+              class="sm:col-span-4 py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-mono font-bold text-xs transition-all">
+              Tempo: <strong id="lblAnimSpeed">1×</strong>
+            </button>
+          </div>
+        </div>
+
+        <!-- IDENTIFIKACE NEZNÁMÉ MLHOVINY (INTERAKTIVNÍ KVÍZ PRO MISI 3) -->
+        <div id="nebulaQuizCard" class="hidden bg-amber-50/90 rounded-2xl shadow-sm border border-amber-200 p-4 space-y-2.5 text-xs">
+          <div class="font-extrabold text-amber-950 flex items-center gap-1.5">
+            <span>🔭 Identifikace chemického složení mlhoviny Orion</span>
+          </div>
+          <p class="text-amber-950 leading-relaxed">
+            Porovnej čáry neznámého spektra mlhoviny na pásu pod plátnem se spektry H, He a Na. Které prvky mlhovina obsahuje?
+          </p>
+          <div class="flex flex-wrap gap-3 font-semibold text-slate-800">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="chkNebH" type="checkbox" class="w-4 h-4 accent-amber-600" /> Vodík (H)
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="chkNebHe" type="checkbox" class="w-4 h-4 accent-amber-600" /> Helium (He)
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="chkNebNa" type="checkbox" class="w-4 h-4 accent-amber-600" /> Sodík (Na)
+            </label>
+          </div>
+          <button id="btnCheckNebula" type="button"
+            class="w-full py-1.5 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition-all">
+            Ověřit složení mlhoviny
+          </button>
+          <div id="nebulaFeedback" class="hidden p-2 rounded-lg font-semibold"></div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span>Bohrovy postuláty a spektrální série (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Energie stacionárních hladin vodíku:</strong> $E_n = -\dfrac{13{,}60\text{ eV}}{n^2}$ ($n = 1, 2, 3, \dots$)</div>
+            <div>• <strong>Frekvenční podmínka (emise / absorpce):</strong> $\Delta E = |E_i - E_f| = h f = \dfrac{h c}{\lambda}$</div>
+            <div>• <strong>Rydbergův vzorec:</strong> $\dfrac{1}{\lambda} = R_H \left(\dfrac{1}{n_f^2} - \dfrac{1}{n_i^2}\right)$, $R_H = 1{,}097\cdot 10^7\text{ m}^{-1}$</div>
+            <div>• <strong>Série:</strong> Lymanova ($n_f = 1$, UV), Balmerova ($n_f = 2$, viditelná), Paschenova ($n_f = 3$, IR)</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): PLÁTNO S BOHROVÝM MODELEM + SPEKTRÁLNÍM PÁSEM, GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (BOHRŮV MODEL + DIAGRAM HLADIN + ČÁROVÉ SPEKTRUM) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span id="transitionStatusBanner" class="px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-950 font-bold">
+                Přechod n = 4 → n = 2 • Balmerova série (čára Hβ • 486,1 nm)
+              </span>
+            </div>
+
+            <!-- Přepínač Emisní vs. Absorpční (Fraunhoferovo) spektrum na pásu dole -->
+            <div class="bg-slate-200/80 p-0.5 rounded-lg border border-slate-300 flex items-center text-xs">
+              <button id="btnSpecEmission" type="button" class="px-2.5 py-1 rounded-md font-bold bg-slate-900 text-white shadow-2xs">
+                Emisní spektrum
+              </button>
+              <button id="btnSpecAbsorption" type="button" class="px-2.5 py-1 rounded-md font-semibold text-slate-700 hover:text-slate-950">
+                Absorpční (Fraunhoferovo)
+              </button>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas (60 FPS, HiDPI) -->
+          <div class="canvas-wrap bg-slate-950">
+            <canvas id="atomCanvas" class="block w-full h-[465px] sm:h-[515px] lg:h-[540px]"></canvas>
+          </div>
+
+          <!-- ŽIVÝ TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Přechod hladin</div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5" id="telTransition">n = 4 → 2</div>
+            </div>
+            <div class="p-2.5 text-center bg-indigo-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-800 font-sans font-bold">Rozdíl energií &Delta;E</div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-950 mt-0.5"><span id="telDeltaEv">2,55</span> <span class="text-xs font-normal text-indigo-700">eV</span></div>
+              <div class="text-[10px] text-slate-500">(<span id="telDeltaJ">4,09·10⁻¹⁹</span> J)</div>
+            </div>
+            <div class="p-2.5 text-center bg-sky-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-sky-800 font-sans font-bold">Vlnová délka &lambda;</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-950 mt-0.5"><span id="telLambdaNm">486,1</span> <span class="text-xs font-normal text-sky-700">nm</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-purple-700 font-sans font-bold">Frekvence f</div>
+              <div class="text-xs sm:text-sm font-bold text-purple-900 mt-0.5"><span id="telFreqThz">616,7</span> <span class="text-xs font-normal text-slate-500">THz</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Oblast spektra</div>
+              <div class="text-xs font-extrabold text-amber-950 mt-0.5 font-sans" id="telRegion">Viditelná (modrozelená)</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-emerald-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Poloměr dráhy r<sub>n</sub></div>
+              <div class="text-xs font-bold text-emerald-950 mt-0.5"><span id="telRadiusPm">846</span> → <span id="telRadiusFinalPm">212</span> pm</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Energetické hladiny atomu vodíku Eₙ = −13,6 / n² a uvolněná energie ΔE
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Srovnání energií fotonů uvolněných při kvantových přechodech Lymanovy (UV) a Balmerovy (viditelné) série
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="levels" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition-all">
+                Energetické hladiny &amp; ΔE
+              </button>
+              <button type="button" data-chart="spectrumProfile" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Intenzitní profil spektra I(&lambda;)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="atomChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. KALKULAČKA BOHROVA MODELU (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- KALKULAČKA BOHROVA MODELU VODÍKU (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kalkulačka Bohrova modelu vodíku</h2>
+                  <p class="text-[11px] text-slate-400">Energie hladin Eₙ, rozdíl ΔE, Rydbergův vzorec pro λ a frekvence f</p>
+                </div>
+              </div>
+
+              <button id="btnSyncCalc" type="button"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-indigo-200">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                <div>
+                  <label class="block text-[11px] font-semibold text-indigo-900 mb-1">Počáteční hladina n<sub>i</sub></label>
+                  <input id="calcNi" type="number" step="1" min="1" max="10" value="4"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-emerald-900 mb-1">Konečná hladina n<sub>f</sub></label>
+                  <input id="calcNf" type="number" step="1" min="1" max="10" value="2"
+                    class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-white border border-emerald-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div id="calcBohrOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+
+              <button id="btnApplyCalcToSim" type="button"
+                class="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                Přenést přechod do simulace →
+              </button>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL PRO ŽÁKY ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-950 border border-cyan-300 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Přechod n = 4 → n = 2 (čára Hβ)</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-indigo-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Vypočítejte <strong>energii fotonu $\Delta E$ v elektronvoltech</strong> a jeho <strong>vlnovou délku $\lambda$ v nanometrech</strong> při přechodu elektronu v atomu vodíku z hladiny $n = 4$ na hladinu $n = 2$ (čára $\text{H}_\beta$) a určete, do jaké oblasti spektra záření spadá.
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-cyan-50/85 border border-cyan-200 rounded-xl p-2.5 text-xs text-cyan-950 space-y-1">
+              <div>• Energie hladin: $E_4 = -\dfrac{13{,}60}{4^2} = -0{,}85\text{ eV}$, &nbsp; $E_2 = -\dfrac{13{,}60}{2^2} = -3{,}40\text{ eV}$</div>
+              <div>• Energie fotonu: $\Delta E = E_4 - E_2 = -0{,}85 - (-3{,}40) = \mathbf{2{,}55\text{ eV}}$</div>
+              <div>• Vlnová délka: $\lambda = \dfrac{h c}{\Delta E} \approx \dfrac{1\,240}{2{,}55} = \mathbf{486{,}1\text{ nm}}$ (viditelná oblast spektra)</div>
+            </div>
+
+            <div class="space-y-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="ansDeltaEv" class="block font-bold text-indigo-900 mb-1">Energie &Delta;E [eV]</label>
+                  <input id="ansDeltaEv" type="number" step="0.01" placeholder="např. 2,55"
+                    class="w-full px-2 py-1 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+                </div>
+                <div>
+                  <label for="ansLambdaNm" class="block font-bold text-sky-900 mb-1">Vlnová délka &lambda; [nm]</label>
+                  <input id="ansLambdaNm" type="number" step="0.1" placeholder="např. 486,1"
+                    class="w-full px-2 py-1 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-bold text-slate-800">Oblast spektra:</span>
+                <select id="ansBand" class="px-2 py-1 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                  <option value="">— vyber oblast —</option>
+                  <option value="uv">Ultrafialová (UV)</option>
+                  <option value="vis">Viditelné světlo (modrozelená)</option>
+                  <option value="ir">Infračervená (IR)</option>
+                </select>
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-all">
+                Zkontrolovat řešení úkolu
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Stavba atomu, Bohrův model a spektrální čáry – Astronomická spektroskopie a sodíkové výbojky
+  </footer>
+
+  <!-- JAVASCRIPT KVANTOVÝ ENGINE BOHROVA MODELU VODÍKU, ABSORPCE/EMISE FOTONŮ, SPEKTER A GRAFŮ -->
+  <script>
+    const H_PLANCK = 6.62607015e-34;   // Planckova konstanta [J·s]
+    const C_LIGHT = 2.99792458e8;     // Rychlost světla [m/s]
+    const E_CHARGE = 1.602176634e-19; // Elementární náboj [C]
+    const R_BOHR_PM = 52.9177;        // Bohrův poloměr a0 [pm]
+
+    // Spektrální čáry prvků a astronomických objektů (380..750 nm)
+    const ELEMENT_SPECTRA = {
+      H: {
+        name: 'Vodík (H – Balmerova série)',
+        lines: [
+          { wl: 410.2, label: 'Hδ', relI: 0.35 },
+          { wl: 434.0, label: 'Hγ', relI: 0.50 },
+          { wl: 486.1, label: 'Hβ', relI: 0.78 },
+          { wl: 656.3, label: 'Hα', relI: 1.00 },
+        ],
+      },
+      He: {
+        name: 'Helium (He – výbojka)',
+        lines: [
+          { wl: 447.1, label: 'He 447', relI: 0.55 },
+          { wl: 471.3, label: 'He 471', relI: 0.30 },
+          { wl: 501.6, label: 'He 502', relI: 0.65 },
+          { wl: 587.6, label: 'D₃ 588', relI: 1.00 },
+          { wl: 667.8, label: 'He 668', relI: 0.70 },
+          { wl: 706.5, label: 'He 707', relI: 0.45 },
+        ],
+      },
+      Na: {
+        name: 'Sodík (Na – sodíková výbojka)',
+        lines: [
+          { wl: 568.8, label: 'Na 569', relI: 0.25 },
+          { wl: 589.0, label: 'D₂ 589,0', relI: 1.00 },
+          { wl: 589.6, label: 'D₁ 589,6', relI: 0.92 },
+        ],
+      },
+      nebula: {
+        name: 'Neznámý vzorek z mlhoviny Orion (H + He)',
+        lines: [
+          { wl: 410.2, label: '410,2', relI: 0.32 },
+          { wl: 434.0, label: '434,0', relI: 0.48 },
+          { wl: 447.1, label: '447,1', relI: 0.45 },
+          { wl: 486.1, label: '486,1', relI: 0.80 },
+          { wl: 501.6, label: '501,6', relI: 0.55 },
+          { wl: 587.6, label: '587,6', relI: 0.85 },
+          { wl: 656.3, label: '656,3', relI: 1.00 },
+          { wl: 667.8, label: '667,8', relI: 0.50 },
+        ],
+      },
+    };
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function fmtSci(val) {
+      if (!isFinite(val) || Math.abs(val) < 1e-30) return '0,00';
+      const exp = Math.floor(Math.log10(Math.abs(val)));
+      const mant = val / Math.pow(10, exp);
+      return `${fmt(mant, 2)}·10^${exp}`;
+    }
+
+    /**
+     * Převod vlnové délky [nm] na barvu RGB a český název oblasti spektra
+     */
+    function getSpectralAppearance(nm) {
+      if (nm < 380) {
+        return { r: 168, g: 85, b: 247, css: '#a855f7', region: 'Ultrafialová (UV)', isVisible: false };
+      }
+      if (nm > 750) {
+        return { r: 225, g: 29, b: 72, css: '#e11d48', region: 'Infračervená (IR)', isVisible: false };
+      }
+      let r = 0, g = 0, b = 0;
+      let colorName = 'viditelná';
+      if (nm < 440) { r = -(nm - 440) / 60; b = 1; colorName = 'fialová'; }
+      else if (nm < 490) { g = (nm - 440) / 50; b = 1; colorName = nm > 475 ? 'modrozelená' : 'modrá'; }
+      else if (nm < 510) { g = 1; b = -(nm - 510) / 20; colorName = 'azurová'; }
+      else if (nm < 580) { r = (nm - 510) / 70; g = 1; colorName = nm > 560 ? 'žlutozelená' : 'zelená'; }
+      else if (nm < 645) { r = 1; g = -(nm - 645) / 65; colorName = nm < 610 ? 'oranžová' : 'červená'; }
+      else { r = 1; colorName = 'červená'; }
+
+      return {
+        r: Math.round(r * 255),
+        g: Math.round(g * 255),
+        b: Math.round(b * 255),
+        css: `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`,
+        region: `Viditelná (${colorName})`,
+        isVisible: true,
+      };
+    }
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      topMode: 'bohr',           // 'bohr' | 'astro'
+      selectedElement: 'H',      // 'H' | 'He' | 'Na' | 'nebula'
+      interactionMode: 'emission',// 'emission' | 'absorption'
+      spectrumMode: 'emission',  // 'emission' | 'absorption' (Fraunhoferovo)
+
+      // Hladiny v režimu emise
+      ni: 4,
+      nf: 2,
+
+      // Parametry v režimu absorpce
+      absStartN: 1,
+      absPhotonWlNm: 121.6,
+
+      // Animace elektronu a fotonů
+      speedMult: 1.0,
+      orbitAngleRad: 0.0,
+      currentDisplayN: 4.0,
+      targetN: 2.0,
+      jumpAnimTimer: 0.0,
+
+      // Letící foton na plátně (emise nebo absorpce)
+      activePhoton: null, // { type: 'emit'|'absorb', progress: 0..1, wlNm, absorbed: bool, targetN }
+
+      // Grafy
+      chartTab: 'levels', // 'levels' | 'spectrumProfile'
+    };
+
+    const dom = {
+      atomCanvas: document.getElementById('atomCanvas'),
+      atomChart: document.getElementById('atomChart'),
+
+      btnModeBohr: document.getElementById('btnModeBohr'),
+      btnModeAstro: document.getElementById('btnModeAstro'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      seriesPill: document.getElementById('seriesPill'),
+      selectElement: document.getElementById('selectElement'),
+      btnIntEmission: document.getElementById('btnIntEmission'),
+      btnIntAbsorption: document.getElementById('btnIntAbsorption'),
+
+      emissionControlsBox: document.getElementById('emissionControlsBox'),
+      lblNi: document.getElementById('lblNi'),
+      lblEi: document.getElementById('lblEi'),
+      lblNf: document.getElementById('lblNf'),
+      lblEf: document.getElementById('lblEf'),
+
+      absorptionControlsBox: document.getElementById('absorptionControlsBox'),
+      sliderAbsWl: document.getElementById('sliderAbsWl'),
+      inputAbsWl: document.getElementById('inputAbsWl'),
+      lblAbsPhotonEv: document.getElementById('lblAbsPhotonEv'),
+
+      btnTriggerJump: document.getElementById('btnTriggerJump'),
+      btnTriggerJumpText: document.getElementById('btnTriggerJumpText'),
+      btnToggleSpeed: document.getElementById('btnToggleSpeed'),
+      lblAnimSpeed: document.getElementById('lblAnimSpeed'),
+
+      nebulaQuizCard: document.getElementById('nebulaQuizCard'),
+      transitionStatusBanner: document.getElementById('transitionStatusBanner'),
+      btnSpecEmission: document.getElementById('btnSpecEmission'),
+      btnSpecAbsorption: document.getElementById('btnSpecAbsorption'),
+
+      telTransition: document.getElementById('telTransition'),
+      telDeltaEv: document.getElementById('telDeltaEv'),
+      telDeltaJ: document.getElementById('telDeltaJ'),
+      telLambdaNm: document.getElementById('telLambdaNm'),
+      telFreqThz: document.getElementById('telFreqThz'),
+      telRegion: document.getElementById('telRegion'),
+      telRadiusPm: document.getElementById('telRadiusPm'),
+      telRadiusFinalPm: document.getElementById('telRadiusFinalPm'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Výpočet přechodu elektronu v Bohrově modelu vodíku
+     */
+    function computeHydrogenLevelEnergy(n) {
+      return -13.6 / (n * n);
+    }
+
+    function computeTransitionMetrics(ni = state.ni, nf = state.nf) {
+      const ei = computeHydrogenLevelEnergy(ni);
+      const ef = computeHydrogenLevelEnergy(nf);
+      const deltaEv = Math.abs(ei - ef);
+      const deltaJ = deltaEv * E_CHARGE;
+      const freqHz = deltaJ / H_PLANCK;
+      const freqThz = freqHz / 1e12;
+      const lambdaNm = deltaJ > 0 ? ((H_PLANCK * C_LIGHT) / deltaJ) * 1e9 : Infinity;
+      const spec = getSpectralAppearance(lambdaNm);
+
+      const lowerN = Math.min(ni, nf);
+      const upperN = Math.max(ni, nf);
+      let seriesName = 'Paschenova série (IR)';
+      let lineTag = '';
+      if (lowerN === 1) {
+        seriesName = 'Lymanova série (UV)';
+        if (upperN === 2) lineTag = 'Lyman-α';
+        else if (upperN === 3) lineTag = 'Lyman-β';
+        else if (upperN === 4) lineTag = 'Lyman-γ';
+      } else if (lowerN === 2) {
+        seriesName = 'Balmerova série';
+        if (upperN === 3) lineTag = 'čára Hα';
+        else if (upperN === 4) lineTag = 'čára Hβ';
+        else if (upperN === 5) lineTag = 'čára Hγ';
+        else if (upperN === 6) lineTag = 'čára Hδ';
+      } else if (lowerN >= 4) {
+        seriesName = 'Brackettova / Pfundova (IR)';
+      }
+
+      const rInitPm = Math.round(R_BOHR_PM * ni * ni);
+      const rFinalPm = Math.round(R_BOHR_PM * nf * nf);
+
+      return {
+        ni,
+        nf,
+        ei,
+        ef,
+        deltaEv,
+        deltaJ,
+        freqThz,
+        lambdaNm,
+        spec,
+        seriesName,
+        lineTag,
+        rInitPm,
+        rFinalPm,
+      };
+    }
+
+    /**
+     * Kontrola rezonance při dopadu fotonu o vlnové délce wlNm na atom vodíku v hladině startN
+     */
+    function checkPhotonAbsorptionMatch(startN, wlNm) {
+      const photonEv = ((H_PLANCK * C_LIGHT) / (wlNm * 1e-9)) / E_CHARGE;
+      const eStart = computeHydrogenLevelEnergy(startN);
+
+      let matchedTargetN = null;
+      let exactDeltaEv = 0;
+
+      for (let m = startN + 1; m <= 6; m++) {
+        const diffEv = computeHydrogenLevelEnergy(m) - eStart;
+        if (Math.abs(photonEv - diffEv) <= 0.12) {
+          matchedTargetN = m;
+          exactDeltaEv = diffEv;
+          break;
+        }
+      }
+
+      return {
+        photonEv,
+        isAbsorbed: matchedTargetN !== null,
+        matchedTargetN,
+        exactDeltaEv,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateBohrCalculator();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindControls() {
+      dom.btnModeBohr.addEventListener('click', () => setTopMode('bohr'));
+      dom.btnModeAstro.addEventListener('click', () => setTopMode('astro'));
+
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      dom.selectElement.addEventListener('change', () => {
+        state.selectedElement = dom.selectElement.value;
+        dom.nebulaQuizCard.classList.toggle('hidden', state.selectedElement !== 'nebula');
+        refreshAll();
+      });
+
+      dom.btnIntEmission.addEventListener('click', () => setInteractionMode('emission'));
+      dom.btnIntAbsorption.addEventListener('click', () => setInteractionMode('absorption'));
+
+      // Výběr hladin ni a nf
+      document.querySelectorAll('.ni-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = parseInt(btn.dataset.ni, 10);
+          if (val > state.nf) {
+            state.ni = val;
+            syncLevelButtons();
+            triggerQuantumTransition();
+            refreshAll();
+          }
+        });
+      });
+
+      document.querySelectorAll('.nf-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = parseInt(btn.dataset.nf, 10);
+          if (val < state.ni) {
+            state.nf = val;
+            syncLevelButtons();
+            triggerQuantumTransition();
+            refreshAll();
+          }
+        });
+      });
+
+      // Absorpční režim
+      document.querySelectorAll('.abs-n-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.absStartN = parseInt(btn.dataset.absN, 10);
+          state.currentDisplayN = state.absStartN;
+          state.targetN = state.absStartN;
+          document.querySelectorAll('.abs-n-btn').forEach((b) => {
+            b.className =
+              parseInt(b.dataset.absN, 10) === state.absStartN
+                ? 'abs-n-btn px-2.5 py-0.5 rounded bg-purple-600 text-white font-bold'
+                : 'abs-n-btn px-2.5 py-0.5 rounded bg-white border border-purple-300 text-purple-900 font-bold';
+          });
+          refreshAll();
+        });
+      });
+
+      dom.sliderAbsWl.addEventListener('input', () => {
+        state.absPhotonWlNm = parseFloat(dom.sliderAbsWl.value);
+        dom.inputAbsWl.value = state.absPhotonWlNm.toFixed(1);
+        refreshAll();
+      });
+      dom.inputAbsWl.addEventListener('change', () => {
+        let v = parseFloat(dom.inputAbsWl.value) || 121.6;
+        v = Math.max(90, Math.min(700, v));
+        state.absPhotonWlNm = Number(v.toFixed(1));
+        dom.inputAbsWl.value = state.absPhotonWlNm.toFixed(1);
+        dom.sliderAbsWl.value = state.absPhotonWlNm;
+        refreshAll();
+      });
+
+      document.querySelectorAll('.res-wl-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.absStartN = parseInt(btn.dataset.resN, 10);
+          state.absPhotonWlNm = parseFloat(btn.dataset.resWl);
+          state.currentDisplayN = state.absStartN;
+          state.targetN = state.absStartN;
+          dom.sliderAbsWl.value = state.absPhotonWlNm;
+          dom.inputAbsWl.value = state.absPhotonWlNm.toFixed(1);
+          document.querySelectorAll('.abs-n-btn').forEach((b) => {
+            b.className =
+              parseInt(b.dataset.absN, 10) === state.absStartN
+                ? 'abs-n-btn px-2.5 py-0.5 rounded bg-purple-600 text-white font-bold'
+                : 'abs-n-btn px-2.5 py-0.5 rounded bg-white border border-purple-300 text-purple-900 font-bold';
+          });
+          refreshAll();
+          triggerQuantumTransition();
+        });
+      });
+
+      dom.btnTriggerJump.addEventListener('click', triggerQuantumTransition);
+
+      dom.btnToggleSpeed.addEventListener('click', () => {
+        state.speedMult = state.speedMult === 1.0 ? 0.35 : 1.0;
+        dom.lblAnimSpeed.textContent = state.speedMult === 1.0 ? '1×' : '0,35×';
+      });
+
+      // Přepínač emisní vs. absorpční spektrální pás
+      dom.btnSpecEmission.addEventListener('click', () => {
+        state.spectrumMode = 'emission';
+        dom.btnSpecEmission.className = 'px-2.5 py-1 rounded-md font-bold bg-slate-900 text-white shadow-2xs';
+        dom.btnSpecAbsorption.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-700 hover:text-slate-950';
+      });
+      dom.btnSpecAbsorption.addEventListener('click', () => {
+        state.spectrumMode = 'absorption';
+        dom.btnSpecAbsorption.className = 'px-2.5 py-1 rounded-md font-bold bg-amber-500 text-slate-950 shadow-2xs';
+        dom.btnSpecEmission.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-700 hover:text-slate-950';
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      setupCalculatorListeners();
+      setupNebulaQuiz();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setTopMode(mode) {
+      state.topMode = mode;
+      if (mode === 'bohr') {
+        dom.btnModeBohr.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs';
+        dom.btnModeAstro.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+      } else {
+        dom.btnModeAstro.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-2xs';
+        dom.btnModeBohr.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+      }
+      refreshAll();
+    }
+
+    function setInteractionMode(mode) {
+      state.interactionMode = mode;
+      state.activePhoton = null;
+      if (mode === 'emission') {
+        dom.btnIntEmission.className = 'py-2 px-2 rounded-lg font-bold bg-indigo-600 text-white shadow-2xs text-center transition-all';
+        dom.btnIntAbsorption.className = 'py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center transition-all';
+        dom.emissionControlsBox.classList.remove('hidden');
+        dom.absorptionControlsBox.classList.add('hidden');
+        dom.btnTriggerJumpText.textContent = '⚡ Spustit kvantový skok';
+        triggerQuantumTransition();
+      } else {
+        dom.btnIntAbsorption.className = 'py-2 px-2 rounded-lg font-bold bg-purple-600 text-white shadow-2xs text-center transition-all';
+        dom.btnIntEmission.className = 'py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center transition-all';
+        dom.absorptionControlsBox.classList.remove('hidden');
+        dom.emissionControlsBox.classList.add('hidden');
+        dom.btnTriggerJumpText.textContent = '🎯 Vyslat foton na atom';
+        state.currentDisplayN = state.absStartN;
+        state.targetN = state.absStartN;
+      }
+      refreshAll();
+    }
+
+    function syncLevelButtons() {
+      document.querySelectorAll('.ni-btn').forEach((btn) => {
+        const val = parseInt(btn.dataset.ni, 10);
+        btn.disabled = val <= state.nf;
+        if (val === state.ni) {
+          btn.className = 'ni-btn py-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-600 text-white font-extrabold';
+        } else if (btn.disabled) {
+          btn.className = 'ni-btn py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-300 font-bold cursor-not-allowed';
+        } else {
+          btn.className = 'ni-btn py-1.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 text-slate-700 font-bold';
+        }
+      });
+
+      document.querySelectorAll('.nf-btn').forEach((btn) => {
+        const val = parseInt(btn.dataset.nf, 10);
+        btn.disabled = val >= state.ni;
+        if (val === state.nf) {
+          btn.className = 'nf-btn py-1.5 rounded-lg border-2 border-emerald-600 bg-emerald-600 text-white font-extrabold';
+        } else if (btn.disabled) {
+          btn.className = 'nf-btn py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-300 font-bold cursor-not-allowed';
+        } else {
+          btn.className = 'nf-btn py-1.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 text-slate-700 font-bold';
+        }
+      });
+    }
+
+    function triggerQuantumTransition() {
+      if (state.interactionMode === 'emission') {
+        const tr = computeTransitionMetrics();
+        state.currentDisplayN = state.ni;
+        state.targetN = state.nf;
+        state.jumpAnimTimer = 1.0;
+        state.activePhoton = {
+          type: 'emit',
+          progress: 0.0,
+          wlNm: tr.lambdaNm,
+        };
+      } else {
+        const absCheck = checkPhotonAbsorptionMatch(state.absStartN, state.absPhotonWlNm);
+        state.currentDisplayN = state.absStartN;
+        state.targetN = absCheck.isAbsorbed ? absCheck.matchedTargetN : state.absStartN;
+        state.activePhoton = {
+          type: 'absorb',
+          progress: 0.0,
+          wlNm: state.absPhotonWlNm,
+          absorbed: absCheck.isAbsorbed,
+          targetN: absCheck.matchedTargetN,
+        };
+      }
+    }
+
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs';
+        state.selectedElement = 'H';
+        state.ni = 4;
+        state.nf = 2;
+        state.spectrumMode = 'emission';
+        setTopMode('bohr');
+        setInteractionMode('emission');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-purple-600 bg-purple-50/70 transition-all shadow-2xs';
+        state.selectedElement = 'H';
+        state.absStartN = 1;
+        state.absPhotonWlNm = 121.6;
+        dom.sliderAbsWl.value = 121.6;
+        dom.inputAbsWl.value = '121.6';
+        setTopMode('bohr');
+        setInteractionMode('absorption');
+        triggerQuantumTransition();
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-amber-600 bg-amber-50/70 transition-all shadow-2xs';
+        state.selectedElement = 'nebula';
+        state.spectrumMode = 'emission';
+        setTopMode('astro');
+      }
+
+      dom.selectElement.value = state.selectedElement;
+      dom.nebulaQuizCard.classList.toggle('hidden', state.selectedElement !== 'nebula');
+      syncLevelButtons();
+      refreshAll();
+    }
+
+    function refreshAll() {
+      const tr = computeTransitionMetrics();
+      const absEv = ((H_PLANCK * C_LIGHT) / (state.absPhotonWlNm * 1e-9)) / E_CHARGE;
+
+      dom.lblNi.textContent = state.ni;
+      dom.lblEi.textContent = fmt(tr.ei, 2);
+      dom.lblNf.textContent = state.nf;
+      dom.lblEf.textContent = fmt(tr.ef, 2);
+      dom.lblAbsPhotonEv.textContent = fmt(absEv, 2);
+
+      if (state.interactionMode === 'emission') {
+        dom.seriesPill.textContent = tr.lineTag ? `${tr.seriesName} (${tr.lineTag})` : tr.seriesName;
+        dom.transitionStatusBanner.textContent = `Přechod n = ${state.ni} → n = ${state.nf} • ${tr.seriesName} (${fmt(tr.lambdaNm, 1)} nm)`;
+
+        dom.telTransition.textContent = `n = ${state.ni} → ${state.nf}`;
+        dom.telDeltaEv.textContent = fmt(tr.deltaEv, 2);
+        dom.telDeltaJ.textContent = fmtSci(tr.deltaJ);
+        dom.telLambdaNm.textContent = fmt(tr.lambdaNm, 1);
+        dom.telFreqThz.textContent = fmt(tr.freqThz, 1);
+        dom.telRegion.textContent = tr.spec.region;
+        dom.telRadiusPm.textContent = tr.rInitPm;
+        dom.telRadiusFinalPm.textContent = tr.rFinalPm;
+      } else {
+        const absCheck = checkPhotonAbsorptionMatch(state.absStartN, state.absPhotonWlNm);
+        const absSpec = getSpectralAppearance(state.absPhotonWlNm);
+        dom.seriesPill.textContent = absCheck.isAbsorbed ? `REZONANCE (n=${state.absStartN} → ${absCheck.matchedTargetN}) ✓` : 'BEZ ABSORPCE';
+        dom.transitionStatusBanner.textContent = absCheck.isAbsorbed
+          ? `Absorpce fotonu ${fmt(state.absPhotonWlNm, 1)} nm (${fmt(absEv, 2)} eV) → Excitace n = ${state.absStartN} → n = ${absCheck.matchedTargetN}`
+          : `Foton ${fmt(state.absPhotonWlNm, 1)} nm (${fmt(absEv, 2)} eV) neodpovídá žádné hladině – projde atomem bez pohlcení`;
+
+        dom.telTransition.textContent = absCheck.isAbsorbed ? `n = ${state.absStartN} → ${absCheck.matchedTargetN}` : `n = ${state.absStartN} (klid)`;
+        dom.telDeltaEv.textContent = fmt(absEv, 2);
+        dom.telDeltaJ.textContent = fmtSci(absEv * E_CHARGE);
+        dom.telLambdaNm.textContent = fmt(state.absPhotonWlNm, 1);
+        dom.telFreqThz.textContent = fmt((C_LIGHT / (state.absPhotonWlNm * 1e-9)) / 1e12, 1);
+        dom.telRegion.textContent = absSpec.region;
+        dom.telRadiusPm.textContent = Math.round(R_BOHR_PM * state.absStartN * state.absStartN);
+        dom.telRadiusFinalPm.textContent = absCheck.isAbsorbed
+          ? Math.round(R_BOHR_PM * absCheck.matchedTargetN * absCheck.matchedTargetN)
+          : Math.round(R_BOHR_PM * state.absStartN * state.absStartN);
+      }
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka elektronu a fotonů
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      // Rychlost oběhu elektronu podle Bohrova modelu v_n ~ 1/n
+      const omegaOrbit = (2.8 / Math.max(1, state.currentDisplayN)) * state.speedMult;
+      state.orbitAngleRad += omegaOrbit * dt;
+
+      // Plynulý přechod poloměru dráhy elektronu při kvantovém skoku
+      state.currentDisplayN += (state.targetN - state.currentDisplayN) * Math.min(1, dt * 7);
+
+      if (state.activePhoton) {
+        state.activePhoton.progress += dt * 0.95 * state.speedMult;
+        if (state.activePhoton.type === 'absorb') {
+          if (state.activePhoton.absorbed && state.activePhoton.progress >= 0.5) {
+            state.targetN = state.activePhoton.targetN;
+            state.activePhoton = null;
+          } else if (!state.activePhoton.absorbed && state.activePhoton.progress >= 1.0) {
+            state.activePhoton = null;
+          }
+        } else if (state.activePhoton.progress >= 1.0) {
+          state.activePhoton = null;
+        }
+      }
+
+      renderAtomAndSpectrumCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * VYKRESLENÍ BOHROVA MODELU (VLEVO), DIAGRAMU HLADIN (VPRAVO) A SPEKTRÁLNÍHO PÁSU (DOLE)
+     */
+    function renderAtomAndSpectrumCanvas() {
+      const canvas = dom.atomCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      const topAreaH = height - 108;
+      const leftW = width * 0.54;
+
+      // 1. Vlevo nahoře: Bohrův planetární model atomu (n = 1..6)
+      drawBohrAtomModel(ctx, leftW * 0.5, topAreaH * 0.52, Math.min(leftW * 0.44, topAreaH * 0.43));
+
+      // 2. Vpravo nahoře: Diagram energetických hladin E_n (-13,60 eV až 0 eV)
+      drawEnergyLevelDiagram(ctx, leftW + 14, 18, width - leftW - 28, topAreaH - 28);
+
+      // 3. Dole přes celou šířku: Čárové spektrum (emisní nebo absorpční Fraunhoferovo)
+      drawSpectrumStripBottom(ctx, 20, topAreaH + 8, width - 40, 82);
+    }
+
+    function drawBohrAtomModel(ctx, cx, cy, maxR) {
+      ctx.save();
+      drawTag(ctx, cx, 18, 'BOHRŮV MODEL ATOMU VODÍKU (n = 1..6)', '#1e293b', '#a5b4fc');
+
+      // Kruhové stacionární dráhy n = 1..6
+      for (let n = 1; n <= 6; n++) {
+        const r = (n / 6) * maxR;
+        const isHi = n === state.ni || n === state.nf || (state.interactionMode === 'absorption' && n === state.absStartN);
+        ctx.strokeStyle = isHi ? 'rgba(99, 102, 241, 0.75)' : 'rgba(148, 163, 184, 0.24)';
+        ctx.lineWidth = isHi ? 1.8 : 1.1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = isHi ? '#c7d2fe' : '#64748b';
+        ctx.font = '700 9px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`n=${n}`, cx, cy - r - 3);
+      }
+
+      // Kladné jádro atomu (proton p+) uprostřed
+      ctx.fillStyle = '#ef4444';
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Obíhající elektron e- na aktuální dráze
+      const elR = (state.currentDisplayN / 6) * maxR;
+      const ex = cx + Math.cos(state.orbitAngleRad) * elR;
+      const ey = cy + Math.sin(state.orbitAngleRad) * elR;
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Vlnovka fotonu při emisi (vylétá z atomu) nebo při absorpci (přilétá zleva)
+      if (state.activePhoton) {
+        const ph = state.activePhoton;
+        const phCol = getSpectralAppearance(ph.wlNm).css;
+
+        if (ph.type === 'emit') {
+          const px = ex + ph.progress * (maxR * 0.95);
+          const py = ey - ph.progress * (maxR * 0.55);
+          drawPhotonWavelet(ctx, px, py, phCol, `λ = ${fmt(ph.wlNm, 1)} nm`);
+        } else {
+          const startX = cx - maxR * 1.15;
+          const endX = ph.absorbed ? ex : cx + maxR * 1.15;
+          const px = startX + ph.progress * (endX - startX);
+          const py = ey;
+          drawPhotonWavelet(ctx, px, py, phCol, `${fmt(ph.wlNm, 1)} nm`);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawPhotonWavelet(ctx, cx, cy, color, label) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let dx = -16; dx <= 16; dx += 2) {
+        const wy = cy + Math.sin(dx * 0.45) * 5;
+        if (dx === -16) ctx.moveTo(cx + dx, wy);
+        else ctx.lineTo(cx + dx, wy);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      drawTag(ctx, cx, cy - 15, label, '#0f172a', color);
+      ctx.restore();
+    }
+
+    function drawEnergyLevelDiagram(ctx, left, top, w, h) {
+      ctx.save();
+      drawTag(ctx, left + w * 0.5, top, 'ENERGETICKÉ HLADINY Eₙ [eV]', '#1e293b', '#fde047');
+
+      const yIon = top + 24;
+      const yBase = top + h - 14;
+      const spanY = yBase - yIon;
+
+      // Mapování energie E in [-13.6, 0] na svislou souřadnici (nelineární, aby byly vidět i vyšší hladiny)
+      const energyToY = (eVal) => {
+        const norm = Math.sqrt(Math.abs(eVal) / 13.6);
+        return yIon + norm * spanY;
+      };
+
+      // Ionizační hranice 0 eV
+      ctx.strokeStyle = '#64748b';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(left + 12, yIon);
+      ctx.lineTo(left + w - 12, yIon);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 9px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('0,00 eV (ionizace)', left + w - 12, yIon - 4);
+
+      const levelYs = {};
+      for (let n = 1; n <= 6; n++) {
+        const eVal = computeHydrogenLevelEnergy(n);
+        const y = energyToY(eVal);
+        levelYs[n] = y;
+        const isSel =
+          (state.interactionMode === 'emission' && (n === state.ni || n === state.nf)) ||
+          (state.interactionMode === 'absorption' && (n === state.absStartN || n === state.targetN));
+
+        ctx.strokeStyle = isSel ? '#f59e0b' : '#475569';
+        ctx.lineWidth = isSel ? 2.4 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(left + 26, y);
+        ctx.lineTo(left + w - 68, y);
+        ctx.stroke();
+
+        ctx.fillStyle = isSel ? '#fde047' : '#cbd5e1';
+        ctx.textAlign = 'left';
+        ctx.fillText(`n=${n}`, left + 4, y + 3);
+        ctx.textAlign = 'right';
+        ctx.fillText(`${fmt(eVal, 2)} eV`, left + w - 6, y + 3);
+      }
+
+      // Šipka kvantového přechodu mezi hladinami
+      const tr = computeTransitionMetrics();
+      const arrowX = left + (w - 42) * 0.5;
+      if (state.interactionMode === 'emission') {
+        const y1 = levelYs[state.ni];
+        const y2 = levelYs[state.nf];
+        const col = tr.spec.css;
+        drawVerticalArrow(ctx, arrowX, y1, y2, col);
+        drawTag(ctx, arrowX + 46, (y1 + y2) * 0.5, `ΔE = ${fmt(tr.deltaEv, 2)} eV`, '#0f172a', col);
+      } else if (state.targetN > state.absStartN) {
+        const y1 = levelYs[state.absStartN];
+        const y2 = levelYs[state.targetN];
+        const col = getSpectralAppearance(state.absPhotonWlNm).css;
+        drawVerticalArrow(ctx, arrowX, y1, y2, col);
+      }
+
+      ctx.restore();
+    }
+
+    function drawVerticalArrow(ctx, x, y1, y2, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x, y1);
+      ctx.lineTo(x, y2);
+      ctx.stroke();
+
+      const dir = y2 > y1 ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(x, y2);
+      ctx.lineTo(x - 5, y2 - dir * 8);
+      ctx.lineTo(x + 5, y2 - dir * 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /**
+     * Spodní spektrální pásek (380–750 nm) s přepínačem Emisní vs. Absorpční Fraunhoferovo spektrum
+     */
+    function drawSpectrumStripBottom(ctx, left, top, w, h) {
+      ctx.save();
+      const stripTop = top + 16;
+      const stripH = 44;
+
+      const elObj = ELEMENT_SPECTRA[state.selectedElement] || ELEMENT_SPECTRA.H;
+      drawTag(
+        ctx,
+        left + w * 0.5,
+        top + 4,
+        `${state.spectrumMode === 'emission' ? 'EMISNÍ' : 'ABSORPČNÍ'} SPEKTRUM: ${elObj.name}`,
+        '#1e293b',
+        '#fde047'
+      );
+
+      // Pozadí spektrálního pásu
+      if (state.spectrumMode === 'emission') {
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(left, stripTop, w, stripH);
+      } else {
+        // Spojité duhové pozadí pro absorpční Fraunhoferovo spektrum
+        for (let i = 0; i < w; i += 2) {
+          const wl = 380 + (i / w) * 370;
+          ctx.fillStyle = getSpectralAppearance(wl).css;
+          ctx.fillRect(left + i, stripTop, 2.5, stripH);
+        }
+      }
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(left, stripTop, w, stripH);
+
+      // Vykreslení spektrálních čar prvku
+      elObj.lines.forEach((ln) => {
+        if (ln.wl >= 380 && ln.wl <= 750) {
+          const lx = left + ((ln.wl - 380) / 370) * w;
+          const col = state.spectrumMode === 'emission' ? getSpectralAppearance(ln.wl).css : '#020617';
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(lx, stripTop + 1);
+          ctx.lineTo(lx, stripTop + stripH - 1);
+          ctx.stroke();
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '700 9px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(ln.label, lx, stripTop + stripH + 12);
+        }
+      });
+
+      // Zvýraznění aktuální čáry z Bohrova modelu vodíku (pokud spadá do 380–750 nm)
+      if (state.selectedElement === 'H' && state.interactionMode === 'emission') {
+        const tr = computeTransitionMetrics();
+        if (tr.lambdaNm >= 380 && tr.lambdaNm <= 750) {
+          const lx = left + ((tr.lambdaNm - 380) / 370) * w;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(lx - 4, stripTop - 2, 8, stripH + 4);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.atomChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+
+      if (state.chartTab === 'levels') {
+        dom.chartMainTitle.textContent = 'Záložka 1: Porovnání energie fotonů ΔE [eV] pro přechody Balmerovy a Lymanovy série';
+        dom.chartMainSubtitle.textContent =
+          'Srovnání uvolněných energií ΔE při jednotlivých kvantových přechodech v atomu vodíku';
+
+        const transitions = [
+          { lbl: 'Hα (3→2)', de: 1.89, col: '#ef4444' },
+          { lbl: 'Hβ (4→2)', de: 2.55, col: '#06b6d4' },
+          { lbl: 'Hγ (5→2)', de: 2.86, col: '#3b82f6' },
+          { lbl: 'Hδ (6→2)', de: 3.02, col: '#8b5cf6' },
+          { lbl: 'Lyman-α (2→1)', de: 10.20, col: '#a855f7' },
+          { lbl: 'Lyman-β (3→1)', de: 12.09, col: '#7e22ce' },
+        ];
+
+        chartInstance.config.type = 'bar';
+        chartInstance.data.labels = transitions.map((t) => t.lbl);
+        chartInstance.options.scales = {
+          x: {
+            type: 'category',
+            ticks: { font: { size: 10.5, weight: '700' } },
+            grid: { display: false },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            title: { display: true, text: 'Energie fotonu ΔE [eV]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Energie uvolněného fotonu ΔE [eV]',
+            data: transitions.map((t) => t.de),
+            backgroundColor: transitions.map((t) => t.col),
+            borderRadius: 8,
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Intenzitní profil spektrálních čar I(lambda) vybraného prvku / mlhoviny
+        const elObj = ELEMENT_SPECTRA[state.selectedElement] || ELEMENT_SPECTRA.H;
+        dom.chartMainTitle.textContent = `Záložka 2: Intenzitní profil spektrálních čar I(λ) – ${elObj.name}`;
+        dom.chartMainSubtitle.textContent =
+          'Relativní intenzita emisních čar v rozsahu viditelného světla 380–750 nm';
+
+        const pts = [];
+        for (let wl = 380; wl <= 750; wl += 2) {
+          let intensity = 2;
+          elObj.lines.forEach((ln) => {
+            const d = wl - ln.wl;
+            intensity += ln.relI * 98 * Math.exp(-(d * d) / 14);
+          });
+          pts.push({ x: wl, y: Number(Math.min(100, intensity).toFixed(1)) });
+        }
+
+        chartInstance.config.type = 'line';
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 380,
+            max: 750,
+            title: { display: true, text: 'Vlnová délka λ [nm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 50, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 105,
+            title: { display: true, text: 'Relativní intenzita I(λ) [%]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Intenzitní profil spektra: ${elObj.name}`,
+            data: pts,
+            borderColor: '#4f46e5',
+            backgroundColor: 'rgba(79, 70, 229, 0.14)',
+            borderWidth: 2.4,
+            pointRadius: 0,
+            fill: true,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. KALKULAČKA BOHROVA MODELU, KVÍZ MLHOVINY A BADATELSKÝ ÚKOL ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      document.getElementById('btnSyncCalc').addEventListener('click', () => {
+        document.getElementById('calcNi').value = state.ni;
+        document.getElementById('calcNf').value = state.nf;
+        updateBohrCalculator();
+      });
+
+      ['calcNi', 'calcNf'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateBohrCalculator);
+      });
+
+      document.getElementById('btnApplyCalcToSim').addEventListener('click', () => {
+        let ni = Math.max(2, Math.min(6, Math.round(parseFloat(document.getElementById('calcNi').value) || 4)));
+        let nf = Math.max(1, Math.min(5, Math.round(parseFloat(document.getElementById('calcNf').value) || 2)));
+        if (ni <= nf) ni = nf + 1;
+
+        state.ni = ni;
+        state.nf = nf;
+        state.selectedElement = 'H';
+        dom.selectElement.value = 'H';
+        setInteractionMode('emission');
+        syncLevelButtons();
+        refreshAll();
+        dom.atomCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateBohrCalculator() {
+      const ni = Math.max(1, Math.round(parseFloat(document.getElementById('calcNi').value) || 4));
+      const nf = Math.max(1, Math.round(parseFloat(document.getElementById('calcNf').value) || 2));
+      const out = document.getElementById('calcBohrOutput');
+
+      if (ni === nf) {
+        out.innerHTML = `<div class="text-rose-700 font-semibold">Zadej dvě různé energetické hladiny ($n_i \\neq n_f$).</div>`;
+        return;
+      }
+
+      const tr = computeTransitionMetrics(ni, nf);
+      out.innerHTML = `
+        <div>• Energie hladin: $E_{${ni}} = \\mathbf{${fmt(tr.ei, 2)}\\text{ eV}}$, &nbsp; $E_{${nf}} = \\mathbf{${fmt(tr.ef, 2)}\\text{ eV}} \\implies \\Delta E = \\mathbf{${fmt(tr.deltaEv, 2)}\\text{ eV}}$</div>
+        <div>• Vlnová délka a frekvence: $\\lambda = \\dfrac{h c}{\\Delta E} = \\mathbf{${fmt(tr.lambdaNm, 1)}\\text{ nm}}$, &nbsp; $f = \\mathbf{${fmt(tr.freqThz, 1)}\\text{ THz}}$ (${tr.spec.region})</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupNebulaQuiz() {
+      document.getElementById('btnCheckNebula').addEventListener('click', () => {
+        const hasH = document.getElementById('chkNebH').checked;
+        const hasHe = document.getElementById('chkNebHe').checked;
+        const hasNa = document.getElementById('chkNebNa').checked;
+        const fb = document.getElementById('nebulaFeedback');
+        fb.classList.remove('hidden');
+
+        if (hasH && hasHe && !hasNa) {
+          fb.className = 'p-2 rounded-lg font-semibold bg-emerald-100 text-emerald-950 border border-emerald-300';
+          fb.textContent = '✓ Správně! Spektrum mlhoviny Orion obsahuje charakteristické čáry vodíku (Hα 656,3 nm, Hβ 486,1 nm) i helia (587,6 nm), nikoliv sodíku.';
+        } else {
+          fb.className = 'p-2 rounded-lg font-semibold bg-rose-100 text-rose-950 border border-rose-300';
+          fb.textContent = '✕ Porovnej vlnové délky čar na pásu (486,1 nm, 587,6 nm, 656,3 nm) se spektry jednotlivých prvků — mlhovina je tvořena vodíkem a heliem.';
+        }
+      });
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const deUser = parseFloat(document.getElementById('ansDeltaEv').value.replace(',', '.'));
+        const wlUser = parseFloat(document.getElementById('ansLambdaNm').value.replace(',', '.'));
+        const bandUser = document.getElementById('ansBand').value;
+
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(deUser) || isNaN(wlUser) || !bandUser) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím energii ΔE v eV, vlnovou délku λ v nm a vyber oblast spektra.';
+          return;
+        }
+
+        const okDe = Math.abs(deUser - 2.55) <= 0.05;
+        const okWl = Math.abs(wlUser - 486.1) <= 2.0;
+        const okBand = bandUser === 'vis';
+
+        if (okDe && okWl && okBand) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Při přechodu elektronu v atomu vodíku z hladiny n = 4 na n = 2 se uvolní foton o energii ΔE = 2,55 eV a vlnové délce λ = 486,1 nm, který spadá do viditelného světla (modrozelená čára Hβ)!';
+          applyMission(1);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): ΔE = −0,85 − (−3,40) = 2,55 eV, λ = h·c / ΔE = 486,1 nm a spadá do viditelného spektra.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

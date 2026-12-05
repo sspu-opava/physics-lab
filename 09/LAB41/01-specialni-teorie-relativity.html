@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Speciální teorie relativity – Kosmické miony, dilatace času a kontrakce délky</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX (s bezpečným textovým fallbackem) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A LIŠTA 3 BADATELSKÝCH MISÍ -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-100 via-sky-50 to-teal-100 border border-indigo-200 flex items-center justify-center shrink-0 text-indigo-700 shadow-2xs">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M4 15l6-9 4 6 6-8" class="text-indigo-600" stroke="currentColor" />
+              <circle cx="12" cy="12" r="9" class="text-sky-500" stroke="currentColor" stroke-dasharray="3 2" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+                Astrofyzika a relativita • Experiment #1 (Část 9.1)
+              </span>
+              <span class="text-xs text-slate-500 font-mono">γ = 1 / √(1 − v²/c²) • Δt = γ·Δt₀ • l = l₀ / γ • E = γ·m₀·c²</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Speciální teorie relativity – Kosmické miony, dilatace času a kontrakce délky
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Mezihvězdný let kosmické lodi ze dvou vztažných soustav a průlet relativistických mionů atmosférou Země
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač dvou režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group">
+          <button id="btnModeRocket" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs">
+            1. Mezihvězdná raketa – dilatace času a kontrakce délky
+          </button>
+          <button id="btnModeMuon" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            2. Kosmické miony v atmosféře Země
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběh -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-extrabold shrink-0">
+            RELATIVISTICKÁ FYZIKA
+          </span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Nestabilní kosmické částice <strong>miony</strong> vznikají ve výšce <strong>15 km</strong> v atmosféře se střední dobou života v klidu <strong>τ₀ = 2,2 μs</strong>. Podle klasické fyziky by se rozpadly po pouhých ~657 m, ale díky rychlosti <strong>v = 0,995 c</strong> dopadají až na povrch Země: z pohledu pozorovatele na Zemi jim čas plyne <strong>γ-krát pomaleji</strong> (dilatace času) a z pohledu mionu je atmosféra <strong>γ-krát tenčí</strong> (kontrakce délky).
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>Lorentzův γ: <strong id="headerGamma" class="text-indigo-700">1,667</strong></div>
+          <div>Kontrakce l/l₀: <strong id="headerContraction" class="text-teal-700">60,0 %</strong></div>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-indigo-950">Mise 1 (Úkol): Mezihvězdný let v = 0,80 c (8,0 ly)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold">γ = 1,667</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Let rychlostí 0,80 c ke hvězdě ve vzdálenosti 8,0 ly. Pozorovatel na Zemi naměří <strong>10,0 let</strong>, posádka na palubě jen <strong>6,0 let</strong>!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-teal-900">Mise 2: Kosmický mion v atmosféře (v = 0,995 c)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 font-bold">γ ≈ 10,01</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Mion vzniká ve výšce 15 km rychlostí 0,995 c. Porovnej klasický dosah (657 m) s relativistickou dráhou (~6,58 km na střední dobu života)!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-purple-900">Mise 3: Extrémní rychlost v = 0,99 c a energie</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 font-bold">γ ≈ 7,09</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Při v = 0,99 c se loď zkrátí na 14,1 % původní délky a její celková energie E = γ m₀ c² vzroste více než 7× oproti klidové!
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ DVOUSLOUPCOVÁ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PRVKY + TEORETICKÝ TAHÁK -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              <span>Ovládací prvky simulace</span>
+            </h2>
+            <span id="gammaPill" class="text-xs font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-950">
+              γ = 1,667
+            </span>
+          </div>
+
+          <!-- 1. Rychlost v v zlomcích rychlosti světla c (nelineární posuvník + přímý vstup 0,000..0,999 c) -->
+          <div class="bg-indigo-50/75 border border-indigo-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="inputBeta" class="font-bold text-indigo-950">Rychlost v / c</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputBeta" type="number" min="0" max="0.999" step="0.001" value="0.800"
+                  class="w-22 px-2 py-0.5 text-right font-bold border border-indigo-300 bg-white rounded-lg text-indigo-950" />
+                <span class="text-xs text-slate-600 font-bold">c</span>
+              </div>
+            </div>
+            <!-- Nelineární posuvník (0..1000) pro jemné rozlišení u 0,90..0,999 c -->
+            <input id="sliderBetaNonlin" type="range" min="0" max="1000" step="1" value="535" class="w-full" />
+
+            <!-- 5 tlačítek předvoleb rychlosti -->
+            <div class="grid grid-cols-5 gap-1 pt-0.5 text-[10px] font-mono">
+              <button type="button" data-beta="0.10" class="beta-btn py-1 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 font-bold text-slate-700">0,10 c</button>
+              <button type="button" data-beta="0.60" class="beta-btn py-1 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 font-bold text-slate-700">0,60 c</button>
+              <button type="button" data-beta="0.80" class="beta-btn py-1 rounded-lg border-2 border-indigo-600 bg-white font-extrabold text-indigo-950">0,80 c</button>
+              <button type="button" data-beta="0.95" class="beta-btn py-1 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 font-bold text-slate-700">0,95 c</button>
+              <button type="button" data-beta="0.995" class="beta-btn py-1 rounded-lg border border-teal-300 bg-teal-50 hover:bg-teal-100 font-bold text-teal-950">0,995 c</button>
+            </div>
+
+            <div class="text-right text-[11px] font-mono text-indigo-900">
+              Rychlost v = <strong><span id="lblSpeedKms">239 834</span> km/s</strong>
+            </div>
+          </div>
+
+          <!-- 2. Vzdálenost cílové hvězdy L0 [ly] (1 až 20 ly, výchozí 8,0 ly) -->
+          <div id="starDistBox" class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderL0" class="font-semibold text-slate-700">Vzdálenost cílové hvězdy L₀</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputL0" type="number" min="1" max="20" step="0.5" value="8.0"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-5">ly</span>
+              </div>
+            </div>
+            <input id="sliderL0" type="range" min="1" max="20" step="0.5" value="8.0" class="w-full" />
+          </div>
+
+          <!-- 3. Klidová délka rakety l0 [m] (50 až 300 m, výchozí 100 m) -->
+          <div id="rocketLenBox" class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderRocketL0" class="font-semibold text-slate-700">Klidová délka rakety l₀</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputRocketL0" type="number" min="50" max="300" step="10" value="100"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-5">m</span>
+              </div>
+            </div>
+            <input id="sliderRocketL0" type="range" min="50" max="300" step="10" value="100" class="w-full" />
+          </div>
+
+          <!-- 4. Klidová hmotnost tělesa m0 [kg] -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="inputMassM0" class="font-semibold text-slate-700">Klidová hmotnost m₀</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputMassM0" type="number" min="0.001" max="100000" step="1" value="1000"
+                  class="w-24 px-2 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-5">kg</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Přepínač pohledu v režimu Mion (Soustava Země vs. Soustava mionu) -->
+          <div id="muonFrameBox" class="hidden bg-teal-50/75 border border-teal-200 rounded-xl p-3 space-y-1.5">
+            <span class="block text-xs font-extrabold text-teal-950">Vztažná soustava v režimu mionů:</span>
+            <div class="grid grid-cols-2 gap-1.5 text-xs">
+              <button id="btnMuonFrameEarth" type="button" class="py-1.5 px-2 rounded-lg font-bold bg-teal-600 text-white shadow-2xs text-center">
+                🌍 Pohled ze Země<br/><span class="font-mono text-[10px]">dilatace τ = γ·τ₀</span>
+              </button>
+              <button id="btnMuonFrameMuon" type="button" class="py-1.5 px-2 rounded-lg font-semibold bg-white border border-teal-300 text-teal-950 text-center">
+                ⚡ Pohled mionu<br/><span class="font-mono text-[10px]">kontrakce h = h₀ / γ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 6. Tlačítka Start / Pauza a Reset letu -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btnStartPause" type="button"
+              class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition-all">
+              <span id="btnStartPauseText">⏸ Pauza</span>
+            </button>
+            <button id="btnResetFlight" type="button"
+              class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition-all">
+              ↺ Reset letu
+            </button>
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span>Základní vztahy speciální teorie relativity (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Lorentzův faktor:</strong> $\gamma = \dfrac{1}{\sqrt{1 - v^2/c^2}} \ge 1$</div>
+            <div>• <strong>Dilatace času a kontrakce délky:</strong> $\Delta t = \gamma \Delta t_0, \quad l = \dfrac{l_0}{\gamma}$</div>
+            <div>• <strong>Relativistická hmotnost a hybnost:</strong> $m = \gamma m_0, \quad p = \gamma m_0 v$</div>
+            <div>• <strong>Celková a kinetická energie:</strong> $E = \gamma m_0 c^2, \quad E_k = (\gamma - 1) m_0 c^2$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): PLÁTNO DVOU SOUSTAV / ATMOSFÉRY, TELEMETRIE, GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRIE -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span id="canvasModeBadge" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-950 font-bold">
+                Srovnání dvou vztažných soustav: Pozorovatel na Zemi vs. Posádka na palubě rakety
+              </span>
+            </div>
+
+            <span id="flightProgressPill" class="text-xs font-mono font-bold text-indigo-800 bg-indigo-50 px-2.5 py-0.5 rounded-lg border border-indigo-200">
+              Let: 0 % dráhy
+            </span>
+          </div>
+
+          <div class="canvas-wrap bg-slate-950">
+            <canvas id="relativityCanvas" class="block w-full h-[430px] sm:h-[480px] lg:h-[505px]"></canvas>
+          </div>
+
+          <!-- ŽIVÝ TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center bg-indigo-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-800 font-sans font-bold">Lorentzův &gamma;</div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-950 mt-0.5"><span id="telGamma">1,667</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-teal-800 font-sans font-bold">Zkrácení délky l</div>
+              <div class="text-xs sm:text-sm font-extrabold text-teal-950 mt-0.5"><span id="telRocketLen">60,0</span> <span class="text-xs font-normal">m</span></div>
+              <div class="text-[10px] text-teal-700">(&minus;<span id="telShrinkPct">40,0</span> %)</div>
+            </div>
+            <div class="p-2.5 text-center bg-sky-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-sky-800 font-sans font-bold">Doba letu (Země)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-950 mt-0.5"><span id="telTimeEarth">10,00</span> <span class="text-xs font-normal">let</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Doba letu (Posádka)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telTimeShip">6,00</span> <span class="text-xs font-normal">let</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-purple-700 font-sans font-bold">Kinetická E<sub>k,rel</sub></div>
+              <div class="text-xs font-bold text-purple-950 mt-0.5"><span id="telEkRel">5,99·10¹⁹</span> <span class="text-[10px] font-normal">J</span></div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Relativistická m</div>
+              <div class="text-xs font-extrabold text-slate-900 mt-0.5"><span id="telRelMass">1 667</span> <span class="text-xs font-normal">kg</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Závislost Lorentzova faktoru γ(v/c) a relativní délky l/l₀ na rychlosti v/c
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Stoupající křivka dilatace času γ(v/c) a klesající křivka kontrakce délky l/l₀ = 1/γ [%] se zvýrazněným pracovním bodem
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="gammaCurve" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition-all">
+                Lorentzův faktor &gamma;(v/c)
+              </button>
+              <button type="button" data-chart="energyCompare" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Relativistická vs. klasická E<sub>k</sub>
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="relativityChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. INTERAKTIVNÍ RELATIVISTICKÁ KALKULAČKA (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- KALKULAČKA SPECIÁLNÍ TEORIE RELATIVITY (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Relativistická kalkulačka</h2>
+                  <p class="text-[11px] text-slate-400">Lorentzův faktor γ, dilatace času Δt, kontrakce délky l a relativistická energie</p>
+                </div>
+              </div>
+
+              <button id="btnSyncCalc" type="button"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-indigo-200">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                <div>
+                  <label class="block text-[11px] font-semibold text-indigo-900 mb-1">Rychlost v/c [-]</label>
+                  <input id="crBeta" type="number" step="0.001" min="0" max="0.9999" value="0.800"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Vlastní čas &Delta;t₀ [let]</label>
+                  <input id="crDt0" type="number" step="0.5" min="0.001" value="6.0"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Klidová délka l₀ [m]</label>
+                  <input id="crL0" type="number" step="10" min="1" value="100"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hmotnost m₀ [kg]</label>
+                  <input id="crM0" type="number" step="1" min="0.001" value="1000"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div id="calcRelOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+
+              <button id="btnApplyCalcToSim" type="button"
+                class="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                Přenést hodnoty do simulace →
+              </button>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Mezihvězdný let při v = 0,80 c</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-indigo-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Kosmická loď letí rychlostí $v = 0{,}80\,c$ ke hvězdě vzdálené $8{,}0\text{ světelných let}$ od Země. Vypočítejte <strong>Lorentzův faktor $\gamma$</strong>, <strong>dobu letu $\Delta t$ z pohledu pozorovatele na Zemi</strong> a <strong>dobu letu $\Delta t_0$, kterou naměří astronauti na palubě lodi</strong>.
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-indigo-50/85 border border-indigo-200 rounded-xl p-2.5 text-xs text-indigo-950 space-y-1">
+              <div>• Lorentzův faktor: $\gamma = \dfrac{1}{\sqrt{1 - 0{,}80^2}} = \dfrac{1}{\sqrt{0{,}36}} = \dfrac{1}{0{,}60} \approx \mathbf{1{,}67}$</div>
+              <div>• Doba letu pro pozorovatele na Zemi: $\Delta t = \dfrac{L_0}{v} = \dfrac{8{,}0\text{ ly}}{0{,}80\,c} = \mathbf{10{,}0\text{ let}}$</div>
+              <div>• Vlastní doba letu pro posádku lodi: $\Delta t_0 = \dfrac{\Delta t}{\gamma} = 10{,}0 \cdot 0{,}60 = \mathbf{6{,}0\text{ let}}$</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansGamma" class="block font-bold text-indigo-900 mb-1">Faktor &gamma; [-]</label>
+                <input id="ansGamma" type="number" step="0.01" placeholder="1,67"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansTimeEarth" class="block font-bold text-sky-900 mb-1">Čas Země [let]</label>
+                <input id="ansTimeEarth" type="number" step="0.1" placeholder="10,0"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansTimeShip" class="block font-bold text-amber-900 mb-1">Čas loď [let]</label>
+                <input id="ansTimeShip" type="number" step="0.1" placeholder="6,0"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="col-span-3 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-all">
+                Zkontrolovat výsledek a spustit let v = 0,80 c v simulaci
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Speciální teorie relativity – Kosmické miony, dilatace času a kontrakce délky
+  </footer>
+
+  <!-- JAVASCRIPT RELATIVISTICKÝ ENGINE (LORENTZŮV FAKTOR, DVĚ VZTAŽNÉ SOUSTAVY, MIONY V ATMOSFÉŘE, GRAFY A KALKULAČKA) -->
+  <script>
+    const C_VACUUM = 299792458; // Rychlost světla ve vakuu [m/s]
+    const MUON_TAU0_US = 2.2;   // Střední doba života mionu v klidu [us]
+    const ATMOS_H0_KM = 15.0;   // Výška vzniku mionů v atmosféře [km]
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function fmtSci(val) {
+      if (!isFinite(val) || Math.abs(val) < 1e-25) return '0,00';
+      const exp = Math.floor(Math.log10(Math.abs(val)));
+      const mant = val / Math.pow(10, exp);
+      return `${fmt(mant, 2)}·10^${exp}`;
+    }
+
+    /**
+     * Nelineární mapování posuvníku (0..1000) na beta = v / c (0..0,999),
+     * aby bylo možné jemně ovládat ultrarelativistické rychlosti 0,90..0,999 c
+     */
+    function sliderToBeta(sVal) {
+      const u = Math.max(0, Math.min(1000, sVal)) / 1000;
+      if (u <= 0.6) {
+        return Number(((u / 0.6) * 0.90).toFixed(3));
+      }
+      const uHigh = (u - 0.6) / 0.4;
+      return Number((0.90 + uHigh * 0.099).toFixed(3));
+    }
+
+    function betaToSlider(beta) {
+      const b = Math.max(0, Math.min(0.999, beta));
+      if (b <= 0.90) {
+        return Math.round((b / 0.90) * 600);
+      }
+      return Math.round(600 + ((b - 0.90) / 0.099) * 400);
+    }
+
+    /**
+     * Centrální stav simulace speciální teorie relativity
+     */
+    const state = {
+      labMode: 'rocket',     // 'rocket' | 'muon'
+      beta: 0.800,           // v / c (0..0,999)
+      starDistL0Ly: 8.0,     // vzdálenost cílové hvězdy L0 [ly] (1..20)
+      rocketL0M: 100,        // klidová délka rakety l0 [m] (50..300)
+      massM0Kg: 1000,        // klidová hmotnost m0 [kg]
+      muonFrame: 'earth',    // 'earth' (dilatace času) | 'muon' (kontrakce atmosféry)
+
+      // Animace
+      isRunning: true,
+      flightProgress: 0.0,   // 0..1 podél dráhy letu
+      muonBurstParticles: [],
+
+      // Grafy
+      chartTab: 'gammaCurve', // 'gammaCurve' | 'energyCompare'
+    };
+
+    const dom = {
+      relativityCanvas: document.getElementById('relativityCanvas'),
+      relativityChart: document.getElementById('relativityChart'),
+
+      btnModeRocket: document.getElementById('btnModeRocket'),
+      btnModeMuon: document.getElementById('btnModeMuon'),
+
+      headerGamma: document.getElementById('headerGamma'),
+      headerContraction: document.getElementById('headerContraction'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      gammaPill: document.getElementById('gammaPill'),
+      inputBeta: document.getElementById('inputBeta'),
+      sliderBetaNonlin: document.getElementById('sliderBetaNonlin'),
+      lblSpeedKms: document.getElementById('lblSpeedKms'),
+
+      starDistBox: document.getElementById('starDistBox'),
+      sliderL0: document.getElementById('sliderL0'),
+      inputL0: document.getElementById('inputL0'),
+
+      rocketLenBox: document.getElementById('rocketLenBox'),
+      sliderRocketL0: document.getElementById('sliderRocketL0'),
+      inputRocketL0: document.getElementById('inputRocketL0'),
+
+      inputMassM0: document.getElementById('inputMassM0'),
+
+      muonFrameBox: document.getElementById('muonFrameBox'),
+      btnMuonFrameEarth: document.getElementById('btnMuonFrameEarth'),
+      btnMuonFrameMuon: document.getElementById('btnMuonFrameMuon'),
+
+      btnStartPause: document.getElementById('btnStartPause'),
+      btnStartPauseText: document.getElementById('btnStartPauseText'),
+      btnResetFlight: document.getElementById('btnResetFlight'),
+
+      canvasModeBadge: document.getElementById('canvasModeBadge'),
+      flightProgressPill: document.getElementById('flightProgressPill'),
+
+      telGamma: document.getElementById('telGamma'),
+      telRocketLen: document.getElementById('telRocketLen'),
+      telShrinkPct: document.getElementById('telShrinkPct'),
+      telTimeEarth: document.getElementById('telTimeEarth'),
+      telTimeShip: document.getElementById('telTimeShip'),
+      telEkRel: document.getElementById('telEkRel'),
+      telRelMass: document.getElementById('telRelMass'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný relativistický výpočet pro zadané beta = v/c
+     */
+    function computeRelativityMetrics(
+      beta = state.beta,
+      l0Ly = state.starDistL0Ly,
+      rocketL0 = state.rocketL0M,
+      m0 = state.massM0Kg
+    ) {
+      const b = Math.max(0, Math.min(0.9999, beta));
+      const gamma = 1 / Math.sqrt(Math.max(1e-8, 1 - b * b));
+      const speedMs = b * C_VACUUM;
+      const speedKms = speedMs / 1000;
+
+      // Raketa a mezihvězdná vzdálenost
+      const contractedRocketM = rocketL0 / gamma;
+      const shrinkPct = (1 - 1 / gamma) * 100;
+      const contractedDistLy = l0Ly / gamma;
+
+      const timeEarthYears = b > 1e-5 ? l0Ly / b : Infinity;
+      const timeShipYears = isFinite(timeEarthYears) ? timeEarthYears / gamma : Infinity;
+
+      // Relativistická hmotnost a energie
+      const relMassKg = gamma * m0;
+      const eRestJ = m0 * C_VACUUM * C_VACUUM;
+      const eTotalJ = gamma * eRestJ;
+      const ekRelJ = (gamma - 1) * eRestJ;
+      const ekClassJ = 0.5 * m0 * speedMs * speedMs;
+
+      // Kosmické miony v atmosféře (tau0 = 2,2 us)
+      const tauDilatedUs = gamma * MUON_TAU0_US;
+      const classMeanRangeKm = (speedMs * (MUON_TAU0_US * 1e-6)) / 1000;
+      const relMeanRangeKm = (speedMs * (tauDilatedUs * 1e-6)) / 1000;
+      const contractedAtmosKm = ATMOS_H0_KM / gamma;
+      const survivalProbPct = b > 1e-4 ? 100 * Math.exp(-ATMOS_H0_KM / Math.max(0.001, relMeanRangeKm)) : 0;
+
+      return {
+        beta: b,
+        gamma,
+        speedKms,
+        contractedRocketM,
+        shrinkPct,
+        contractedDistLy,
+        timeEarthYears,
+        timeShipYears,
+        relMassKg,
+        eRestJ,
+        eTotalJ,
+        ekRelJ,
+        ekClassJ,
+        tauDilatedUs,
+        classMeanRangeKm,
+        relMeanRangeKm,
+        contractedAtmosKm,
+        survivalProbPct,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateRelativityCalc();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val.toFixed(digits);
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val.toFixed(digits);
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      dom.btnModeRocket.addEventListener('click', () => setLabMode('rocket'));
+      dom.btnModeMuon.addEventListener('click', () => setLabMode('muon'));
+
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Rychlost v / c
+      dom.sliderBetaNonlin.addEventListener('input', () => {
+        state.beta = sliderToBeta(parseFloat(dom.sliderBetaNonlin.value));
+        dom.inputBeta.value = state.beta.toFixed(3);
+        highlightBetaPreset(state.beta);
+        refreshAll();
+      });
+
+      dom.inputBeta.addEventListener('change', () => {
+        let v = parseFloat(dom.inputBeta.value);
+        if (isNaN(v)) v = 0.8;
+        v = Math.max(0, Math.min(0.999, v));
+        state.beta = Number(v.toFixed(3));
+        dom.inputBeta.value = state.beta.toFixed(3);
+        dom.sliderBetaNonlin.value = betaToSlider(state.beta);
+        highlightBetaPreset(state.beta);
+        refreshAll();
+      });
+
+      document.querySelectorAll('.beta-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.beta = parseFloat(btn.dataset.beta);
+          dom.inputBeta.value = state.beta.toFixed(3);
+          dom.sliderBetaNonlin.value = betaToSlider(state.beta);
+          highlightBetaPreset(state.beta);
+          refreshAll();
+        });
+      });
+
+      // Vzdálenost hvězdy L0 a délka rakety l0
+      bindSliderPair(dom.sliderL0, dom.inputL0, 1, 20, 1, (v) => {
+        state.starDistL0Ly = v;
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderRocketL0, dom.inputRocketL0, 50, 300, 0, (v) => {
+        state.rocketL0M = v;
+        refreshAll();
+      });
+
+      dom.inputMassM0.addEventListener('input', () => {
+        state.massM0Kg = Math.max(0.001, parseFloat(dom.inputMassM0.value) || 1000);
+        refreshAll();
+      });
+
+      // Přepínač vztažné soustavy v režimu mionů
+      dom.btnMuonFrameEarth.addEventListener('click', () => {
+        state.muonFrame = 'earth';
+        dom.btnMuonFrameEarth.className = 'py-1.5 px-2 rounded-lg font-bold bg-teal-600 text-white shadow-2xs text-center';
+        dom.btnMuonFrameMuon.className = 'py-1.5 px-2 rounded-lg font-semibold bg-white border border-teal-300 text-teal-950 text-center';
+        refreshAll();
+      });
+      dom.btnMuonFrameMuon.addEventListener('click', () => {
+        state.muonFrame = 'muon';
+        dom.btnMuonFrameMuon.className = 'py-1.5 px-2 rounded-lg font-bold bg-teal-600 text-white shadow-2xs text-center';
+        dom.btnMuonFrameEarth.className = 'py-1.5 px-2 rounded-lg font-semibold bg-white border border-teal-300 text-teal-950 text-center';
+        refreshAll();
+      });
+
+      // Start / Pauza a Reset letu
+      dom.btnStartPause.addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        dom.btnStartPauseText.textContent = state.isRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+
+      dom.btnResetFlight.addEventListener('click', () => {
+        state.flightProgress = 0.0;
+        state.isRunning = true;
+        dom.btnStartPauseText.textContent = '⏸ Pauza';
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setLabMode(mode) {
+      state.labMode = mode;
+      state.flightProgress = 0.0;
+      if (mode === 'rocket') {
+        dom.btnModeRocket.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs';
+        dom.btnModeMuon.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.starDistBox.classList.remove('hidden');
+        dom.rocketLenBox.classList.remove('hidden');
+        dom.muonFrameBox.classList.add('hidden');
+        dom.canvasModeBadge.textContent = 'Srovnání dvou vztažných soustav: Pozorovatel na Zemi vs. Posádka na palubě rakety';
+      } else {
+        dom.btnModeMuon.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-teal-600 text-white shadow-2xs';
+        dom.btnModeRocket.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.muonFrameBox.classList.remove('hidden');
+        dom.starDistBox.classList.add('hidden');
+        dom.rocketLenBox.classList.add('hidden');
+        dom.canvasModeBadge.textContent = 'Průlet kosmických mionů atmosférou Země (výška h₀ = 15 km, τ₀ = 2,2 μs)';
+      }
+      refreshAll();
+    }
+
+    function highlightBetaPreset(bVal) {
+      document.querySelectorAll('.beta-btn').forEach((btn) => {
+        const b = parseFloat(btn.dataset.beta);
+        btn.className =
+          Math.abs(b - bVal) < 0.002
+            ? 'beta-btn py-1 rounded-lg border-2 border-indigo-600 bg-white font-extrabold text-indigo-950'
+            : 'beta-btn py-1 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-100 font-bold text-slate-700';
+      });
+    }
+
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      state.flightProgress = 0.0;
+      state.isRunning = true;
+      dom.btnStartPauseText.textContent = '⏸ Pauza';
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs';
+        state.beta = 0.800;
+        state.starDistL0Ly = 8.0;
+        state.rocketL0M = 100;
+        state.massM0Kg = 1000;
+        setLabMode('rocket');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-teal-600 bg-teal-50/70 transition-all shadow-2xs';
+        state.beta = 0.995;
+        state.muonFrame = 'earth';
+        setLabMode('muon');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-purple-600 bg-purple-50/70 transition-all shadow-2xs';
+        state.beta = 0.990;
+        state.starDistL0Ly = 10.0;
+        state.rocketL0M = 150;
+        state.massM0Kg = 1000;
+        setLabMode('rocket');
+      }
+
+      dom.inputBeta.value = state.beta.toFixed(3);
+      dom.sliderBetaNonlin.value = betaToSlider(state.beta);
+      highlightBetaPreset(state.beta);
+      dom.sliderL0.value = state.starDistL0Ly.toFixed(1);
+      dom.inputL0.value = state.starDistL0Ly.toFixed(1);
+      dom.sliderRocketL0.value = state.rocketL0M;
+      dom.inputRocketL0.value = state.rocketL0M;
+      dom.inputMassM0.value = state.massM0Kg;
+
+      refreshAll();
+    }
+
+    function refreshAll() {
+      const m = computeRelativityMetrics();
+
+      dom.headerGamma.textContent = fmt(m.gamma, 3);
+      dom.headerContraction.textContent = `${fmt((1 / m.gamma) * 100, 1)} %`;
+      dom.gammaPill.textContent = `γ = ${fmt(m.gamma, 3)}`;
+      dom.lblSpeedKms.textContent = Math.round(m.speedKms).toLocaleString('cs-CZ');
+
+      // Telemetrické karty pod plátnem
+      dom.telGamma.textContent = fmt(m.gamma, 3);
+      dom.telRocketLen.textContent = fmt(m.contractedRocketM, 1);
+      dom.telShrinkPct.textContent = fmt(m.shrinkPct, 1);
+      dom.telTimeEarth.textContent = isFinite(m.timeEarthYears) ? fmt(m.timeEarthYears, 2) : '∞';
+      dom.telTimeShip.textContent = isFinite(m.timeShipYears) ? fmt(m.timeShipYears, 2) : '∞';
+      dom.telEkRel.textContent = fmtSci(m.ekRelJ);
+      dom.telRelMass.textContent = Math.round(m.relMassKg).toLocaleString('cs-CZ');
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isRunning && state.beta > 0.001) {
+        const visSpeed = 0.06 + state.beta * 0.22;
+        state.flightProgress += visSpeed * dt;
+        if (state.flightProgress > 1.0) {
+          state.flightProgress = 0.0;
+        }
+      }
+
+      const pct = Math.round(state.flightProgress * 100);
+      dom.flightProgressPill.textContent = state.labMode === 'rocket' ? `Let: ${pct} % dráhy` : `Průlet atmosférou: ${pct} %`;
+
+      renderRelativityCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ HLAVNÍHO PLÁTNA (DVĚ VZTAŽNÉ SOUSTAVY RAKETY NEBO PRŮLET MIONU ATMOSFÉROU)
+     */
+    function renderRelativityCanvas() {
+      const canvas = dom.relativityCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      if (state.labMode === 'rocket') {
+        renderTwoFramesRocketScene(ctx, width, height);
+      } else {
+        renderCosmicMuonAtmosphereScene(ctx, width, height);
+      }
+    }
+
+    /**
+     * Režim 1: Rozdělené plátno dvou vztažných soustav (Nahoře: Soustava Země | Dole: Soustava posádky rakety)
+     */
+    function renderTwoFramesRocketScene(ctx, width, height) {
+      const m = computeRelativityMetrics();
+      const halfH = height * 0.5;
+
+      // Dělicí čára mezi horní a dolní vztažnou soustavou
+      ctx.save();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, halfH);
+      ctx.lineTo(width, halfH);
+      ctx.stroke();
+
+      const earthX = 64;
+      const maxSpanPx = width - 150;
+      const starEarthX = earthX + maxSpanPx;
+
+      // =========================================================================
+      // HORNÍ POLOVINA: VZTAŽNÁ SOUSTAVA POZOROVATELE NA ZEMI (klidová vzdálenost L0)
+      // =========================================================================
+      const topCenterY = halfH * 0.54;
+      drawTag(ctx, 146, 18, `SOUSTAVA ZEMĚ: Vzdálenost hvězdy L₀ = ${fmt(state.starDistL0Ly, 1)} ly`, '#1e293b', '#38bdf8');
+
+      // Měřítko vzdálenosti L0
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(earthX, topCenterY);
+      ctx.lineTo(starEarthX, topCenterY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Planeta Země vlevo
+      drawPlanetCircle(ctx, earthX, topCenterY, 16, '#0284c7', 'Země');
+      // Cílová hvězda vpravo
+      drawStarCircle(ctx, starEarthX, topCenterY, 15, '#facc15', `Hvězda (${fmt(state.starDistL0Ly, 1)} ly)`);
+
+      // Zkrácená raketa letící zleva doprava: l = l0 / gamma
+      const baseShipPx = 68;
+      const contractedShipPx = Math.max(8, baseShipPx / m.gamma);
+      const shipX = earthX + 24 + state.flightProgress * (maxSpanPx - 48);
+      drawSpaceshipSprite(ctx, shipX, topCenterY, contractedShipPx, 20, '#6366f1');
+
+      // Hodiny Země vs. zpomalené palubní hodiny (dilatace času)
+      const elapsedEarth = isFinite(m.timeEarthYears) ? state.flightProgress * m.timeEarthYears : 0;
+      const elapsedShip = isFinite(m.timeShipYears) ? state.flightProgress * m.timeShipYears : 0;
+
+      drawClockBox(ctx, width - 224, 10, 'Hodiny Země', `${fmt(elapsedEarth, 2)} let`, '#0284c7');
+      drawClockBox(ctx, width - 114, 10, 'Hodiny lodi (1/γ)', `${fmt(elapsedShip, 2)} let`, '#f59e0b');
+
+      // =========================================================================
+      // DOLNÍ POLOVINA: VZTAŽNÁ SOUSTAVA POSÁDKY RAKETY (kontrakce vzdálenosti L = L0 / gamma)
+      // =========================================================================
+      const botCenterY = halfH + halfH * 0.54;
+      drawTag(
+        ctx,
+        178,
+        halfH + 18,
+        `SOUSTAVA POSÁDKY LODI: Zkrácená vzdálenost L = L₀/γ = ${fmt(m.contractedDistLy, 2)} ly`,
+        '#1e293b',
+        '#5eead4'
+      );
+
+      // Raketa stojí v klidu v plné klidové délce l0
+      const fixedShipX = earthX + 46;
+      drawSpaceshipSprite(ctx, fixedShipX, botCenterY, baseShipPx, 20, '#10b981');
+      drawTag(ctx, fixedShipX, botCenterY + 24, `Klidová délka l₀ = ${state.rocketL0M} m`, '#064e3b', '#6ee7b7');
+
+      // Hvězda se přibližuje k raketě ze zkrácené vzdálenosti L = L0 / gamma
+      const contractedSpanPx = maxSpanPx / m.gamma;
+      const movingStarX = fixedShipX + (1 - state.flightProgress) * contractedSpanPx;
+      const movingEarthX = fixedShipX - state.flightProgress * contractedSpanPx;
+
+      if (movingEarthX > 10) {
+        drawPlanetCircle(ctx, movingEarthX, botCenterY, Math.max(5, 16 / m.gamma), '#0284c7', '');
+      }
+      drawStarCircle(ctx, movingStarX, botCenterY, 15, '#facc15', `Hvězda (L = ${fmt(m.contractedDistLy, 2)} ly)`);
+
+      drawClockBox(ctx, width - 114, halfH + 10, 'Vlastní čas lodi', `${fmt(elapsedShip, 2)} let`, '#10b981');
+
+      ctx.restore();
+    }
+
+    function drawPlanetCircle(ctx, x, y, r, color, label) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (label) drawTag(ctx, x, y + 26, label, '#0f172a', '#7dd3fc');
+      ctx.restore();
+    }
+
+    function drawStarCircle(ctx, x, y, r, color, label) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      if (label) drawTag(ctx, x, y + 26, label, '#0f172a', '#fde047');
+      ctx.restore();
+    }
+
+    function drawSpaceshipSprite(ctx, cx, cy, lenPx, hPx, accent) {
+      ctx.save();
+      const halfL = lenPx * 0.5;
+      const halfH = hPx * 0.5;
+
+      // Plamen trysky vlevo
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(cx - halfL, cy - halfH * 0.5);
+      ctx.lineTo(cx - halfL - Math.min(18, lenPx * 0.35), cy);
+      ctx.lineTo(cx - halfL, cy + halfH * 0.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Trup rakety (šířka lenPx odráží Lorentzovu kontrakci l = l0 / gamma!)
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - halfL, cy - halfH);
+      ctx.lineTo(cx + halfL * 0.45, cy - halfH);
+      ctx.lineTo(cx + halfL, cy);
+      ctx.lineTo(cx + halfL * 0.45, cy + halfH);
+      ctx.lineTo(cx - halfL, cy + halfH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawClockBox(ctx, x, y, title, timeStr, borderCol) {
+      ctx.save();
+      const w = 102;
+      const h = 38;
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 8.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, x + w * 0.5, y + 13);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 11px JetBrains Mono, monospace';
+      ctx.fillText(timeStr, x + w * 0.5, y + 29);
+      ctx.restore();
+    }
+
+    /**
+     * Režim 2: Průlet kosmického mionu atmosférou Země (výška 15 km -> detektor na povrchu)
+     */
+    function renderCosmicMuonAtmosphereScene(ctx, width, height) {
+      const m = computeRelativityMetrics();
+      const isEarthView = state.muonFrame === 'earth';
+
+      const topY = 44;
+      const groundY = height - 44;
+      const fullAtmosPx = groundY - topY;
+      const effAtmosPx = isEarthView ? fullAtmosPx : Math.max(26, fullAtmosPx / m.gamma);
+      const effectiveTopY = groundY - effAtmosPx;
+
+      ctx.save();
+      // Vrstva atmosféry Země (modrý gradient)
+      const atmGrad = ctx.createLinearGradient(0, effectiveTopY, 0, groundY);
+      atmGrad.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+      atmGrad.addColorStop(1, 'rgba(2, 132, 199, 0.35)');
+      ctx.fillStyle = atmGrad;
+      ctx.fillRect(40, effectiveTopY, width - 80, effAtmosPx);
+
+      // Zemský povrch a detektor mionů dole
+      ctx.fillStyle = '#065f46';
+      ctx.fillRect(0, groundY, width, height - groundY);
+
+      const muonX = width * 0.42;
+      // Detektor mionů na Zemi
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2;
+      ctx.fillRect(muonX - 38, groundY - 14, 76, 14);
+      drawTag(ctx, muonX, groundY + 18, 'DETEKTOR MIONŮ NA POVRCHU ZEMĚ (0 km)', '#0f172a', '#fde047');
+
+      // 1. Kde by se mion rozpadl podle KLASICKÉ FYZIKY (~ 657 m pod místem vzniku!)
+      const classDropPx = Math.min(effAtmosPx, (m.classMeanRangeKm / ATMOS_H0_KM) * effAtmosPx);
+      const classDecayY = effectiveTopY + classDropPx;
+
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(muonX - 110, classDecayY);
+      ctx.lineTo(muonX + 110, classDecayY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      drawTag(
+        ctx,
+        muonX + 165,
+        classDecayY,
+        `Klasický rozpad: jen ${fmt(m.classMeanRangeKm, 2)} km`,
+        '#991b1b',
+        '#fecaca'
+      );
+
+      // 2. Relativistická dráha mionu díky dilataci času (dopadá až k povrchu Země!)
+      const relEndY = Math.min(groundY - 14, effectiveTopY + (m.relMeanRangeKm / (isEarthView ? ATMOS_H0_KM : m.contractedAtmosKm)) * effAtmosPx);
+      const currMuonY = effectiveTopY + state.flightProgress * (relEndY - effectiveTopY);
+
+      ctx.strokeStyle = '#14b8a6';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(muonX, effectiveTopY);
+      ctx.lineTo(muonX, currMuonY);
+      ctx.stroke();
+
+      // Samotná částice mion μ⁻
+      ctx.fillStyle = '#2dd4bf';
+      ctx.shadowColor = '#2dd4bf';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(muonX, currMuonY, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      drawTag(ctx, muonX - 54, currMuonY, `Mion μ⁻ (${fmt(state.beta, 3)} c)`, '#0f172a', '#5eead4');
+
+      // Informační rámeček srovnání obou soustav
+      drawTag(
+        ctx,
+        width * 0.5,
+        22,
+        isEarthView
+          ? `SOUSTAVA ZEMĚ: Výška h₀ = 15,0 km | Dilatace doby života mionu: τ = γ·τ₀ = ${fmt(m.tauDilatedUs, 1)} μs`
+          : `SOUSTAVA MIONU: Vlastní doba života τ₀ = 2,2 μs | Kontrakce tloušťky atmosféry: h = h₀/γ = ${fmt(m.contractedAtmosKm, 2)} km`,
+        '#0f172a',
+        '#7dd3fc'
+      );
+
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.relativityChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const m = computeRelativityMetrics();
+
+      if (state.chartTab === 'gammaCurve') {
+        dom.chartMainTitle.textContent =
+          'Záložka 1: Závislost Lorentzova faktoru γ(v/c) a relativní délky l/l₀ na rychlosti v/c';
+        dom.chartMainSubtitle.textContent =
+          'Stoupající křivka dilatace času γ(v/c) a klesající křivka kontrakce délky l/l₀ = 1/γ [%] se zvýrazněným pracovním bodem';
+
+        const gammaPts = [];
+        const lenPctPts = [];
+        for (let b = 0; b <= 0.991; b += 0.01) {
+          const g = 1 / Math.sqrt(1 - b * b);
+          gammaPts.push({ x: Number(b.toFixed(2)), y: Number(Math.min(12, g).toFixed(2)) });
+          lenPctPts.push({ x: Number(b.toFixed(2)), y: Number(((1 / g) * 100).toFixed(1)) });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 1.0,
+            title: { display: true, text: 'Poměrná rychlost v / c [-]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 0.1, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            position: 'left',
+            min: 1,
+            max: 12,
+            title: { display: true, text: 'Lorentzův faktor γ [-]', color: '#4f46e5', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            min: 0,
+            max: 105,
+            grid: { drawOnChartArea: false },
+            title: { display: true, text: 'Relativní délka l / l₀ [%]', color: '#14b8a6', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální rychlost (v = ${fmt(state.beta, 3)} c, γ = ${fmt(m.gamma, 2)})`,
+            data: [{ x: state.beta, y: Number(Math.min(12, m.gamma).toFixed(2)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Lorentzův faktor γ(v/c) (dilatace času)',
+            data: gammaPts,
+            borderColor: '#4f46e5',
+            borderWidth: 2.8,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Zkrácení délky l / l₀ = 1/γ [%]',
+            data: lenPctPts,
+            borderColor: '#14b8a6',
+            borderWidth: 2.4,
+            borderDash: [5, 4],
+            pointRadius: 0,
+            yAxisID: 'y1',
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Porovnání klasické kinetické energie 1/2 m0 v^2 a relativistické (gamma - 1) m0 c^2 (v násobcích m0*c^2)
+        dom.chartMainTitle.textContent =
+          'Záložka 2: Relativistická Ek,rel = (γ − 1)·m₀c² vs. klasická Ek,klas = ½ m₀v² (v násobcích m₀c²)';
+        dom.chartMainSubtitle.textContent =
+          'Při vysokých rychlostech relativistická kinetická energie roste nade všechny meze, zatímco klasický vzorec selhává';
+
+        const relPts = [];
+        const classPts = [];
+        for (let b = 0; b <= 0.985; b += 0.015) {
+          const g = 1 / Math.sqrt(1 - b * b);
+          relPts.push({ x: Number(b.toFixed(3)), y: Number((g - 1).toFixed(2)) });
+          classPts.push({ x: Number(b.toFixed(3)), y: Number((0.5 * b * b).toFixed(2)) });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 1.0,
+            title: { display: true, text: 'Poměrná rychlost v / c [-]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 0.1, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 6,
+            title: { display: true, text: 'Kinetická energie v násobcích klidové m₀c²', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální stav (Ek,rel = ${fmt(m.gamma - 1, 2)} m₀c²)`,
+            data: [{ x: state.beta, y: Number(Math.min(6, m.gamma - 1).toFixed(2)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: 'Relativistická Ek,rel = (γ − 1)·m₀c²',
+            data: relPts,
+            borderColor: '#9333ea',
+            borderWidth: 2.8,
+            pointRadius: 0,
+          },
+          {
+            label: 'Klasická Newtonova Ek,klas = ½ m₀v²',
+            data: classPts,
+            borderColor: '#94a3b8',
+            borderWidth: 2.2,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. RELATIVISTICKÁ KALKULAČKA (KaTeX) A BADATELSKÝ ÚKOL ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      document.getElementById('btnSyncCalc').addEventListener('click', () => {
+        const m = computeRelativityMetrics();
+        document.getElementById('crBeta').value = state.beta.toFixed(3);
+        document.getElementById('crDt0').value = isFinite(m.timeShipYears) ? m.timeShipYears.toFixed(2) : '6.0';
+        document.getElementById('crL0').value = state.rocketL0M;
+        document.getElementById('crM0').value = state.massM0Kg;
+        updateRelativityCalc();
+      });
+
+      ['crBeta', 'crDt0', 'crL0', 'crM0'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateRelativityCalc);
+      });
+
+      document.getElementById('btnApplyCalcToSim').addEventListener('click', () => {
+        const b = Math.max(0, Math.min(0.999, Number((parseFloat(document.getElementById('crBeta').value) || 0.8).toFixed(3))));
+        const dt0 = Math.max(0.1, parseFloat(document.getElementById('crDt0').value) || 6.0);
+        const l0 = Math.max(50, Math.min(300, Math.round(parseFloat(document.getElementById('crL0').value) || 100)));
+        const m0 = Math.max(0.001, parseFloat(document.getElementById('crM0').value) || 1000);
+
+        const m = computeRelativityMetrics(b, 8.0, l0, m0);
+        state.beta = b;
+        state.rocketL0M = l0;
+        state.massM0Kg = m0;
+        if (b > 0.01) {
+          state.starDistL0Ly = Math.max(1, Math.min(20, Number((dt0 * m.gamma * b).toFixed(1))));
+        }
+
+        dom.inputBeta.value = state.beta.toFixed(3);
+        dom.sliderBetaNonlin.value = betaToSlider(state.beta);
+        highlightBetaPreset(state.beta);
+        dom.sliderL0.value = state.starDistL0Ly.toFixed(1);
+        dom.inputL0.value = state.starDistL0Ly.toFixed(1);
+        dom.sliderRocketL0.value = state.rocketL0M;
+        dom.inputRocketL0.value = state.rocketL0M;
+        dom.inputMassM0.value = state.massM0Kg;
+
+        setLabMode('rocket');
+        refreshAll();
+        dom.relativityCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateRelativityCalc() {
+      const b = Math.max(0, Math.min(0.9999, parseFloat(document.getElementById('crBeta').value) || 0.8));
+      const dt0 = Math.max(0, parseFloat(document.getElementById('crDt0').value) || 6.0);
+      const l0 = Math.max(0.1, parseFloat(document.getElementById('crL0').value) || 100);
+      const m0 = Math.max(0.0001, parseFloat(document.getElementById('crM0').value) || 1000);
+
+      const m = computeRelativityMetrics(b, 8.0, l0, m0);
+      const dtEarth = m.gamma * dt0;
+
+      const out = document.getElementById('calcRelOutput');
+      out.innerHTML = `
+        <div>• Lorentzův faktor a čas: $\\gamma = \\dfrac{1}{\\sqrt{1 - ${fmt(b, 3)}^2}} = \\mathbf{${fmt(m.gamma, 3)}}$, &nbsp; $\\Delta t = \\gamma \\Delta t_0 = \\mathbf{${fmt(dtEarth, 2)}\\text{ let}}$</div>
+        <div>• Kontrakce a energie: $l = \\dfrac{l_0}{\\gamma} = \\mathbf{${fmt(m.contractedRocketM, 1)}\\text{ m}}$, &nbsp; $E_k = (\\gamma - 1) m_0 c^2 = \\mathbf{${fmtSci(m.ekRelJ)}\\text{ J}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const gUser = parseFloat(document.getElementById('ansGamma').value.replace(',', '.'));
+        const teUser = parseFloat(document.getElementById('ansTimeEarth').value.replace(',', '.'));
+        const tsUser = parseFloat(document.getElementById('ansTimeShip').value.replace(',', '.'));
+
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if ([gUser, teUser, tsUser].some((v) => isNaN(v))) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím všechny tři hodnoty (Lorentzův faktor γ, dobu letu pro Zemi i dobu letu pro posádku).';
+          return;
+        }
+
+        const okG = Math.abs(gUser - 1.667) <= 0.03;
+        const okTe = Math.abs(teUser - 10.0) <= 0.15;
+        const okTs = Math.abs(tsUser - 6.0) <= 0.15;
+
+        if (okG && okTe && okTs) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Lorentzův faktor při v = 0,80 c je γ = 1,67 (5/3). Pozorovatel na Zemi naměří dobu letu 10,0 let, zatímco astronauti na palubě naměří jen 6,0 let!';
+          applyMission(1);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): γ = 1 / √(1 − 0,80²) = 1,67, Δt(Země) = 8,0 / 0,80 = 10,0 let a Δt₀(loď) = 10,0 / 1,67 = 6,0 let.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

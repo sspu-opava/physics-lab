@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Disperze světla a vlnová optika (interference a ohyb) – Duha, mýdlová bublina a laserová mřížka</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- KaTeX pro matematickou sazbu vzorců (s bezpečným fallbackem) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Jemné stylování posuvníků pro desktop i dotykové obrazovky */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #4338ca;
+    }
+    input[type="range"]:disabled::-webkit-slider-thumb {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A LIŠTA 3 BADATELSKÝCH MISÍ -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-100 via-emerald-50 to-rose-100 border border-indigo-200 flex items-center justify-center shrink-0 text-indigo-700 shadow-2xs">
+            <!-- SVG ikona disperzního hranolu a spektra -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12,4 4,19 20,19" class="text-slate-700" stroke="currentColor" />
+              <path stroke-linecap="round" d="M2 13l7-1" class="text-slate-400" stroke="currentColor" />
+              <path stroke-linecap="round" d="M15 11l7-2" class="text-rose-500" stroke="currentColor" />
+              <path stroke-linecap="round" d="M15.5 13l6.5 0" class="text-emerald-500" stroke="currentColor" />
+              <path stroke-linecap="round" d="M16 15l6 2" class="text-violet-600" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Vlnová a disperzní optika • Experiment #3
+              </span>
+              <span class="text-xs text-slate-500 font-mono">d·sin(αₖ) = k·λ • Δ = 2·n·h·cos(β) ± λ/2 • n(λ)</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Disperze světla a vlnová optika (interference a ohyb)
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Duha, mýdlová bublina a laserová difrakční mřížka
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač tří experimentálních režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Režim vlnové optiky">
+          <button id="btnModeGrating" type="button"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs">
+            1. Difrakční mřížka a laser
+          </button>
+          <button id="btnModeThinFilm" type="button"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            2. Interference na tenké vrstvě (mýdlová bublina / olej)
+          </button>
+          <button id="btnModePrism" type="button"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            3. Disperze bílého světla na hranolu
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-violet-100 text-violet-900 border border-violet-200 text-xs font-extrabold shrink-0">
+            OPTICKÁ LABORATOŘ
+          </span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Optický fyzik měří vlnovou délku červeného a zeleného laseru pomocí <strong>difrakční mřížky</strong> a sleduje interferenční proužky na stínítku. Ve druhé misi zkoumá, proč mají tenké <strong>olejové filmy na vodě či mýdlové bubliny</strong> proměnlivé duhové zbarvení (interference na tenké vrstvě s fázovým skokem &pi; při odrazu), a ve třetí misi pozoruje <strong>normální disperzi n(&lambda;)</strong> bílého světla na optickém hranolu.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>Viditelné spektrum: <strong class="text-indigo-700">400–700 nm</strong></div>
+          <div>Mřížka: <strong id="headerGratingConst" class="text-rose-700">d = 2,00 μm</strong></div>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-indigo-950">Mise 1: Měření červeného He-Ne laseru (Úkol)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">632,8 nm • 500 mm⁻¹</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Laser λ = 632,8 nm, mřížka 500 vrypů/mm (d = 2,00 μm), stínítko L = 1,50 m. Ověř úhly 1. a 2. řádu (<strong>18,44°</strong> a <strong>39,26°</strong>)!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-900">Mise 2: Duhové interference na olejovém filmu</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Olej n = 1,47</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Tenký olejový film (n = 1,47, h = 280 nm) na vodní hladině (n = 1,33). Změnou tloušťky pozoruj posun duhové barvy v odraženém světle!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-violet-900">Mise 3: Rozklad bílého světla na hranolu</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 font-bold">BK7 vs. SF11</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Svazek bílého světla prochází trojbokým hranolem (ω = 60°). Porovnej úhlovou šířku spektra v korunovém skle BK7 a těžkém flintovém skle SF11!
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL + TEORETICKÝ TAHÁK -->
+      <aside class="xl:col-span-4 space-y-4">
+
+        <!-- OVLÁDÁNÍ REŽIMU 1: DIFRAKČNÍ MŘÍŽKA A LASER -->
+        <div id="controlsGrating" class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              <span>Parametry laseru a mřížky</span>
+            </h2>
+            <span id="laserColorPill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900">
+              632,8 nm
+            </span>
+          </div>
+
+          <!-- 1. Vlnová délka lambda (400–700 nm) + předvolby + přepínač Bílé světlo -->
+          <div class="bg-slate-50 border border-[#e2e8f0] rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderLambda" class="font-bold text-slate-800">Vlnová délka &lambda;</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputLambda" type="number" min="400" max="700" step="0.1" value="632.8"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 bg-white rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">nm</span>
+              </div>
+            </div>
+            <input id="sliderLambda" type="range" min="400" max="700" step="0.5" value="632.8" class="w-full" />
+
+            <!-- 4 předvolby zdroje -->
+            <div class="grid grid-cols-4 gap-1 pt-0.5 text-[10px] font-mono">
+              <button type="button" data-wl="405" class="wl-btn py-1 px-1 rounded-lg border border-violet-300 bg-violet-50 hover:bg-violet-100 font-bold text-violet-900 text-center">Fialový<br/>405 nm</button>
+              <button type="button" data-wl="532" class="wl-btn py-1 px-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 font-bold text-emerald-900 text-center">Zelený<br/>532 nm</button>
+              <button type="button" data-wl="632.8" class="wl-btn py-1 px-1 rounded-lg border-2 border-rose-600 bg-rose-50 font-extrabold text-rose-950 text-center">He-Ne<br/>632,8 nm</button>
+              <button type="button" data-wl="white" class="wl-btn py-1 px-1 rounded-lg border border-slate-300 bg-gradient-to-r from-violet-100 via-emerald-100 to-rose-100 hover:opacity-90 font-extrabold text-slate-900 text-center">Bílé<br/>spektrum</button>
+            </div>
+          </div>
+
+          <!-- 2. Hustota vrypů N (100 až 1000 vrypů/mm) -> mřížková konstanta d = 1/N -->
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderGratingN" class="font-bold text-indigo-950">Počet vrypů mřížky N</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputGratingN" type="number" min="100" max="1000" step="10" value="500"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-indigo-300 bg-white rounded-lg text-indigo-950" />
+                <span class="text-xs text-slate-600 w-9">mm⁻¹</span>
+              </div>
+            </div>
+            <input id="sliderGratingN" type="range" min="100" max="1000" step="10" value="500" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-indigo-900">
+              <span>Mřížková konstanta d = 1/N:</span>
+              <strong><span id="lblGratingD">2,00</span> μm (<span id="lblGratingDNm">2 000</span> nm)</strong>
+            </div>
+          </div>
+
+          <!-- 3. Vzdálenost stínítka L (0,5 až 3,0 m) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderScreenL" class="font-semibold text-slate-700">Vzdálenost stínítka L</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputScreenL" type="number" min="0.5" max="3.0" step="0.1" value="1.50"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-5">m</span>
+              </div>
+            </div>
+            <input id="sliderScreenL" type="range" min="0.5" max="3.0" step="0.1" value="1.50" class="w-full" />
+          </div>
+        </div>
+
+        <!-- OVLÁDÁNÍ REŽIMU 2: INTERFERENCE NA TENKÉ VRSTVĚ (MÝDLOVÁ BUBLINA / OLEJ) -->
+        <div id="controlsThinFilm" class="hidden bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              <span>Parametry tenké vrstvy</span>
+            </h2>
+            <span id="filmColorSwatch" class="w-7 h-5 rounded-md border border-slate-300 shadow-inner" style="background-color: #10b981;"></span>
+          </div>
+
+          <!-- 1. Typ tenké vrstvy -->
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+            <button id="btnFilmSoap" type="button" class="py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center">
+              🫧 Mýdlová bublina<br/><span class="font-mono text-[10px]">1,00 | 1,33 | 1,00</span>
+            </button>
+            <button id="btnFilmOil" type="button" class="py-2 px-2 rounded-lg font-bold bg-emerald-600 text-white shadow-2xs text-center">
+              💧 Olej na vodě<br/><span class="font-mono text-[10px]">1,00 | 1,47 | 1,33</span>
+            </button>
+          </div>
+
+          <!-- 2. Tloušťka vrstvy h (50 až 1000 nm) -->
+          <div class="bg-emerald-50/75 border border-emerald-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderFilmH" class="font-bold text-emerald-950">Tloušťka tenké vrstvy h</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputFilmH" type="number" min="50" max="1000" step="5" value="280"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-emerald-300 bg-white rounded-lg text-emerald-950" />
+                <span class="text-xs text-slate-600 w-6">nm</span>
+              </div>
+            </div>
+            <input id="sliderFilmH" type="range" min="50" max="1000" step="5" value="280" class="w-full" />
+            <div class="text-[11px] text-emerald-900 leading-snug pt-0.5">
+              Pozn.: Při odrazu na opticky hustším prostředí ($n_1 &lt; n_{\text{vrstva}}$) nastává fázový skok o $\pi$ (posun o $\lambda/2$).
+            </div>
+          </div>
+
+          <!-- 3. Úhel dopadu světla alpha (0° až 75°) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderFilmAlpha" class="font-semibold text-slate-700">Úhel dopadu &alpha;</label>
+              <span class="font-mono text-xs font-bold text-slate-800"><span id="lblFilmAlpha">20</span>°</span>
+            </div>
+            <input id="sliderFilmAlpha" type="range" min="0" max="75" step="1" value="20" class="w-full" />
+          </div>
+        </div>
+
+        <!-- OVLÁDÁNÍ REŽIMU 3: DISPERZE SVĚTLA NA OPTICKÉM HRANOLU -->
+        <div id="controlsPrism" class="hidden bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-violet-600"></span>
+              <span>Parametry optického hranolu</span>
+            </h2>
+            <span id="prismGlassPill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-900">
+              BK7 • n = 1,52
+            </span>
+          </div>
+
+          <!-- 1. Materiál hranolu: Korunové sklo BK7 vs. Těžké flintové sklo SF11 -->
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+            <button id="btnGlassBK7" type="button" class="py-2 px-2 rounded-lg font-bold bg-violet-600 text-white shadow-2xs text-center">
+              Korunové sklo BK7<br/><span class="font-mono text-[10px]">n ≈ 1,51–1,53</span>
+            </button>
+            <button id="btnGlassSF11" type="button" class="py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center">
+              Flintové sklo SF11<br/><span class="font-mono text-[10px]">n ≈ 1,77–1,85</span>
+            </button>
+          </div>
+
+          <!-- 2. Úhel dopadu na hranol alpha1 (20° až 75°) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderPrismAlpha" class="font-semibold text-slate-700">Úhel dopadu na hranol &alpha;₁</label>
+              <span class="font-mono text-xs font-bold text-slate-800"><span id="lblPrismAlpha">48</span>°</span>
+            </div>
+            <input id="sliderPrismAlpha" type="range" min="20" max="75" step="1" value="48" class="w-full" />
+          </div>
+
+          <!-- 3. Lámavý úhel hranolu omega (30° až 70°) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderPrismOmega" class="font-semibold text-slate-700">Lámavý úhel hranolu &omega;</label>
+              <span class="font-mono text-xs font-bold text-violet-900"><span id="lblPrismOmega">60</span>°</span>
+            </div>
+            <input id="sliderPrismOmega" type="range" min="30" max="70" step="1" value="60" class="w-full" />
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span>Teoretický tahák vlnové optiky (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Difrakční mřížka (maximum $k$-tého řádu):</strong> $d \sin\alpha_k = k\lambda, \quad d = \dfrac{1}{N}$</div>
+            <div>• <strong>Poloha na stínítku a max. řád:</strong> $y_k = L \tan\alpha_k, \quad k_{\max} = \left\lfloor \dfrac{d}{\lambda} \right\rfloor$</div>
+            <div>• <strong>Interference na tenké vrstvě:</strong> $\Delta = 2 n h \cos\beta \pm \dfrac{\lambda}{2}$ (zesílení $\Delta = k\lambda$)</div>
+            <div>• <strong>Normální disperze světla:</strong> $n(\lambda_1) &gt; n(\lambda_2)$ pro $\lambda_1 &lt; \lambda_2$ (fialová se láme nejvíce)</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): PLÁTNO EXPERIMENTU, TELEMETRIE, ŽIVÉ GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRIE -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span id="canvasModeBadge" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-bold">
+                Difrakční mřížka, postupující Huygensovy vlnoplochy a stínítko s interferenčními maximy
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btnPlayPause" type="button"
+                class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all">
+                <span id="btnPlayPauseText">⏸ Pauza</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas (60 FPS, HiDPI) -->
+          <div class="canvas-container bg-slate-950">
+            <canvas id="waveOpticsCanvas" class="block w-full h-[420px] sm:h-[470px] lg:h-[495px]"></canvas>
+          </div>
+
+          <!-- TELEMETRIE PRO REŽIM 1: DIFRAKČNÍ MŘÍŽKA -->
+          <div id="telGratingGrid" class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Mřížková konst. d</div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-950 mt-0.5"><span id="telD">2,00</span> <span class="text-xs font-normal text-slate-500">μm</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-sky-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-sky-800 font-sans font-bold">1. řád: úhel &alpha;₁</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-950 mt-0.5"><span id="telAlpha1">18,44°</span></div>
+              <div class="text-[10px] text-sky-700">y₁ = <span id="telY1">50,0</span> cm</div>
+            </div>
+            <div class="p-2.5 text-center bg-emerald-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">2. řád: úhel &alpha;₂</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5"><span id="telAlpha2">39,26°</span></div>
+              <div class="text-[10px] text-emerald-700">y₂ = <span id="telY2">122,6</span> cm</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-amber-700 font-sans font-bold">3. řád: úhel &alpha;₃</div>
+              <div class="text-xs sm:text-sm font-bold text-amber-900 mt-0.5"><span id="telAlpha3">71,66°</span></div>
+              <div class="text-[10px] text-slate-500">y₃ = <span id="telY3">452,5</span> cm</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Max. řád k<sub>max</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-900 mt-0.5"><span id="telKmax">3</span></div>
+              <div class="text-[10px] text-slate-400">⌊d / λ⌋</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-slate-50">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Stínítko L</div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5"><span id="telL">1,50</span> <span class="text-xs font-normal">m</span></div>
+            </div>
+          </div>
+
+          <!-- TELEMETRIE PRO REŽIM 2: TENKÁ VRSTVA -->
+          <div id="telThinFilmGrid" class="hidden grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-700 font-sans font-bold">Tloušťka vrstvy h</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5"><span id="tfH">280</span> <span class="text-xs font-normal">nm</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Optický dráhový rozdíl</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-900 mt-0.5"><span id="tfOptPath">804</span> <span class="text-xs font-normal">nm</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Zesílené spektrum</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="tfPeakWl">536 nm (Zelená)</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Fázový skok při odrazu</div>
+              <div class="text-xs sm:text-sm font-bold text-rose-900 mt-0.5"><span id="tfPhaseShift">π rad (1× λ/2)</span></div>
+            </div>
+          </div>
+
+          <!-- TELEMETRIE PRO REŽIM 3: HRANOL -->
+          <div id="telPrismGrid" class="hidden grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Červená (700 nm)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-800 mt-0.5">n = <span id="prNRed">1,513</span> | δ = <span id="prDevRed">38,2°</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-700 font-sans font-bold">Zelená (532 nm)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-800 mt-0.5">n = <span id="prNGreen">1,519</span> | δ = <span id="prDevGreen">38,8°</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-violet-700 font-sans font-bold">Fialová (400 nm)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-violet-900 mt-0.5">n = <span id="prNViolet">1,531</span> | δ = <span id="prDevViolet">40,0°</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-indigo-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-800 font-sans font-bold">Úhlové rozpětí spektra</div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-950 mt-0.5"><span id="prSpread">1,80°</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Rozložení relativní intenzity světla I(α) na stínítku
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Ostrá interferenční maxima různých řádů k = 0, ±1, ±2, ±3 podle vztahu d·sin(αₖ) = k·λ
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="primary" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition-all">
+                Intenzita I(&alpha;) / Odrazivost / n(&lambda;)
+              </button>
+              <button type="button" data-chart="angleVsLambda" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Úhel ohybu &alpha;<sub>k</sub>(&lambda;) (červený vs. zelený)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="waveOpticsChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. KALKULAČKA (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- KALKULAČKA DIFRAKČNÍ MŘÍŽKY A TENKÉ VRSTVY (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kalkulačka vlnové optiky</h2>
+                  <p class="text-[11px] text-slate-400">Difrakční mřížka (přímý i inverzní výpočet λ) nebo interference na tenké vrstvě</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+                <button id="tabCalcGrating" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all">
+                  Difrakční mřížka
+                </button>
+                <button id="tabCalcFilm" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                  Tenká vrstva
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <!-- KALKULAČKA DIFRAKČNÍ MŘÍŽKY -->
+              <div id="panelCalcGrating" class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px]">
+                    <button id="btnSolveAngles" type="button" class="px-2 py-1 rounded font-bold bg-indigo-600 text-white">Hledám úhly αₖ a yₖ</button>
+                    <button id="btnSolveLambda" type="button" class="px-2 py-1 rounded font-semibold text-slate-600">Hledám λ z yₖ</button>
+                  </div>
+                  <button id="btnSyncCalcGrating" type="button"
+                    class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-xs font-semibold text-indigo-800">
+                    ↓ Načíst ze simulace
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Vrypy N [mm⁻¹]</label>
+                    <input id="cgN" type="number" step="10" min="50" value="500"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div id="cgWlWrap">
+                    <label class="block text-[11px] font-semibold text-rose-900 mb-1">Vlnová délka &lambda; [nm]</label>
+                    <input id="cgWl" type="number" step="0.1" min="200" value="632.8"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-rose-300 rounded-lg" />
+                  </div>
+                  <div id="cgYkWrap" class="hidden">
+                    <label class="block text-[11px] font-semibold text-emerald-900 mb-1">Poloha y₁ [cm]</label>
+                    <input id="cgY1" type="number" step="0.5" min="1" value="50.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-emerald-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Stínítko L [m]</label>
+                    <input id="cgL" type="number" step="0.1" min="0.2" value="1.5"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Řád k [-]</label>
+                    <input id="cgK" type="number" step="1" min="1" max="5" value="1"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcGratingOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyGratingCalcToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést do simulace mřížky →
+                </button>
+              </div>
+
+              <!-- KALKULAČKA TENKÉ VRSTVY -->
+              <div id="panelCalcFilm" class="hidden space-y-3">
+                <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-emerald-900 mb-1">Index vrstvy n</label>
+                    <input id="cfN" type="number" step="0.01" min="1.1" max="2.5" value="1.47"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-emerald-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tloušťka h [nm]</label>
+                    <input id="cfH" type="number" step="5" min="20" value="280"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Podklad n₃</label>
+                    <input id="cfN3" type="number" step="0.01" min="1.0" max="2.0" value="1.33"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcFilmOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyFilmCalcToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést do simulace tenké vrstvy →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 border border-rose-300 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">He-Ne laser na difrakční mřížce</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-indigo-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Laser o vlnové délce $\lambda = 632{,}8\text{ nm}$ dopadá kolmo na difrakční mřížku s $500\text{ vrypy na milimetr}$ ($d = 2{,}0\,\mu\text{m}$). Vypočítejte <strong>úhel odchylky pro interferenční maximum 1. řádu ($\alpha_1$) a 2. řádu ($\alpha_2$)</strong>.
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-indigo-50/85 border border-indigo-200 rounded-xl p-2.5 text-xs text-indigo-950 space-y-1">
+              <div>• 1. řád ($k = 1$): $\sin\alpha_1 = \dfrac{1 \cdot 632{,}8\cdot 10^{-9}}{2{,}0\cdot 10^{-6}} = 0{,}3164 \implies \alpha_1 = \arcsin(0{,}3164) = \mathbf{18{,}45^\circ}$</div>
+              <div>• 2. řád ($k = 2$): $\sin\alpha_2 = \dfrac{2 \cdot 632{,}8\cdot 10^{-9}}{2{,}0\cdot 10^{-6}} = 0{,}6328 \implies \alpha_2 = \arcsin(0{,}6328) = \mathbf{39{,}26^\circ}$</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansAlpha1" class="block font-bold text-sky-900 mb-1">Úhel 1. řádu &alpha;₁ [°]</label>
+                <input id="ansAlpha1" type="number" step="0.05" placeholder="např. 18,45"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansAlpha2" class="block font-bold text-emerald-900 mb-1">Úhel 2. řádu &alpha;₂ [°]</label>
+                <input id="ansAlpha2" type="number" step="0.05" placeholder="např. 39,26"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-emerald-300 rounded-lg" />
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="col-span-2 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-all">
+                Zkontrolovat výsledek a zobrazit v simulaci
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Disperze světla a vlnová optika (interference a ohyb) – Duha, mýdlová bublina a laserová mřížka
+  </footer>
+
+  <!-- JAVASCRIPT ENGINE VLNOVÉ OPTIKY, INTERFERENCE NA TENKÉ VRSTVĚ, DISPERZE HRANOLU A GRAFŮ -->
+  <script>
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Převod vlnové délky viditelného světla (400–700 nm) na sytou spektrální barvu RGB
+     */
+    function wavelengthToRgb(nm) {
+      let r = 0, g = 0, b = 0;
+      if (nm >= 380 && nm < 440) {
+        r = -(nm - 440) / (440 - 380);
+        g = 0;
+        b = 1;
+      } else if (nm >= 440 && nm < 490) {
+        r = 0;
+        g = (nm - 440) / (490 - 440);
+        b = 1;
+      } else if (nm >= 490 && nm < 510) {
+        r = 0;
+        g = 1;
+        b = -(nm - 510) / (510 - 490);
+      } else if (nm >= 510 && nm < 580) {
+        r = (nm - 510) / (580 - 510);
+        g = 1;
+        b = 0;
+      } else if (nm >= 580 && nm < 645) {
+        r = 1;
+        g = -(nm - 645) / (645 - 580);
+        b = 0;
+      } else if (nm >= 645 && nm <= 750) {
+        r = 1;
+        g = 0;
+        b = 0;
+      }
+      return {
+        r: Math.round(r * 255),
+        g: Math.round(g * 255),
+        b: Math.round(b * 255),
+        css: `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`,
+      };
+    }
+
+    /**
+     * Cauchyho disperzní vztah n(lambda) pro korunové sklo BK7 a těžké flintové sklo SF11
+     */
+    function getPrismRefractiveIndex(glassKey, lambdaNm) {
+      const lamUm = lambdaNm / 1000;
+      if (glassKey === 'BK7') {
+        return 1.5046 + 0.0042 / (lamUm * lamUm); // ~ 1,513 (700 nm) až 1,531 (400 nm)
+      }
+      return 1.737 + 0.0138 / (lamUm * lamUm);   // ~ 1,765 (700 nm) až 1,823 (400 nm)
+    }
+
+    /**
+     * Centrální stav simulace vlnové optiky
+     */
+    const state = {
+      mainMode: 'grating',   // 'grating' | 'thinfilm' | 'prism'
+
+      // Režim 1: Difrakční mřížka
+      isWhiteLight: false,
+      lambdaNm: 632.8,       // vlnová délka [nm] (400..700)
+      gratingNPerMm: 500,    // počet vrypů N [mm^-1] (100..1000)
+      screenLM: 1.50,        // vzdálenost stínítka L [m] (0,5..3,0)
+
+      // Režim 2: Tenká vrstva
+      filmType: 'oil',       // 'soap' (1,00 | 1,33 | 1,00) | 'oil' (1,00 | 1,47 | 1,33)
+      filmThicknessNm: 280,  // tloušťka tenké vrstvy h [nm] (50..1000)
+      filmAlphaDeg: 20,      // úhel dopadu alpha [°] (0..75)
+
+      // Režim 3: Optický hranol
+      prismGlass: 'BK7',     // 'BK7' | 'SF11'
+      prismAlpha1Deg: 48,    // úhel dopadu na hranol [°] (20..75)
+      prismOmegaDeg: 60,     // lámavý úhel hranolu [°] (30..70)
+
+      // Animace
+      isRunning: true,
+      wavePhase: 0.0,
+
+      // Grafy a kalkulačka
+      chartTab: 'primary',   // 'primary' | 'angleVsLambda'
+      calcGratingSolve: 'angles', // 'angles' | 'lambda'
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      waveOpticsCanvas: document.getElementById('waveOpticsCanvas'),
+      waveOpticsChart: document.getElementById('waveOpticsChart'),
+
+      btnModeGrating: document.getElementById('btnModeGrating'),
+      btnModeThinFilm: document.getElementById('btnModeThinFilm'),
+      btnModePrism: document.getElementById('btnModePrism'),
+
+      headerGratingConst: document.getElementById('headerGratingConst'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      controlsGrating: document.getElementById('controlsGrating'),
+      laserColorPill: document.getElementById('laserColorPill'),
+      sliderLambda: document.getElementById('sliderLambda'),
+      inputLambda: document.getElementById('inputLambda'),
+      sliderGratingN: document.getElementById('sliderGratingN'),
+      inputGratingN: document.getElementById('inputGratingN'),
+      lblGratingD: document.getElementById('lblGratingD'),
+      lblGratingDNm: document.getElementById('lblGratingDNm'),
+      sliderScreenL: document.getElementById('sliderScreenL'),
+      inputScreenL: document.getElementById('inputScreenL'),
+
+      controlsThinFilm: document.getElementById('controlsThinFilm'),
+      filmColorSwatch: document.getElementById('filmColorSwatch'),
+      btnFilmSoap: document.getElementById('btnFilmSoap'),
+      btnFilmOil: document.getElementById('btnFilmOil'),
+      sliderFilmH: document.getElementById('sliderFilmH'),
+      inputFilmH: document.getElementById('inputFilmH'),
+      sliderFilmAlpha: document.getElementById('sliderFilmAlpha'),
+      lblFilmAlpha: document.getElementById('lblFilmAlpha'),
+
+      controlsPrism: document.getElementById('controlsPrism'),
+      prismGlassPill: document.getElementById('prismGlassPill'),
+      btnGlassBK7: document.getElementById('btnGlassBK7'),
+      btnGlassSF11: document.getElementById('btnGlassSF11'),
+      sliderPrismAlpha: document.getElementById('sliderPrismAlpha'),
+      lblPrismAlpha: document.getElementById('lblPrismAlpha'),
+      sliderPrismOmega: document.getElementById('sliderPrismOmega'),
+      lblPrismOmega: document.getElementById('lblPrismOmega'),
+
+      canvasModeBadge: document.getElementById('canvasModeBadge'),
+      btnPlayPause: document.getElementById('btnPlayPause'),
+      btnPlayPauseText: document.getElementById('btnPlayPauseText'),
+
+      telGratingGrid: document.getElementById('telGratingGrid'),
+      telD: document.getElementById('telD'),
+      telAlpha1: document.getElementById('telAlpha1'),
+      telY1: document.getElementById('telY1'),
+      telAlpha2: document.getElementById('telAlpha2'),
+      telY2: document.getElementById('telY2'),
+      telAlpha3: document.getElementById('telAlpha3'),
+      telY3: document.getElementById('telY3'),
+      telKmax: document.getElementById('telKmax'),
+      telL: document.getElementById('telL'),
+
+      telThinFilmGrid: document.getElementById('telThinFilmGrid'),
+      tfH: document.getElementById('tfH'),
+      tfOptPath: document.getElementById('tfOptPath'),
+      tfPeakWl: document.getElementById('tfPeakWl'),
+      tfPhaseShift: document.getElementById('tfPhaseShift'),
+
+      telPrismGrid: document.getElementById('telPrismGrid'),
+      prNRed: document.getElementById('prNRed'),
+      prDevRed: document.getElementById('prDevRed'),
+      prNGreen: document.getElementById('prNGreen'),
+      prDevGreen: document.getElementById('prDevGreen'),
+      prNViolet: document.getElementById('prNViolet'),
+      prDevViolet: document.getElementById('prDevViolet'),
+      prSpread: document.getElementById('prSpread'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Výpočet difrakčních maxim mřížky d * sin(alpha_k) = k * lambda
+     */
+    function computeGratingMetrics(
+      lambdaNm = state.lambdaNm,
+      nPerMm = state.gratingNPerMm,
+      screenLM = state.screenLM
+    ) {
+      const dMm = 1 / nPerMm;
+      const dUm = dMm * 1000;
+      const dNm = dUm * 1000;
+      const kMax = Math.floor(dNm / lambdaNm);
+
+      const orders = [];
+      for (let k = 1; k <= Math.min(5, kMax); k++) {
+        const sinA = (k * lambdaNm) / dNm;
+        const alphaRad = Math.asin(sinA);
+        const alphaDeg = (alphaRad * 180) / Math.PI;
+        const yCm = screenLM * Math.tan(alphaRad) * 100;
+        orders.push({ k, alphaDeg, yCm });
+      }
+
+      return { dUm, dNm, kMax, orders };
+    }
+
+    /**
+     * Výpočet interference na tenké vrstvě (mýdlová bublina vs. olejový film na vodě)
+     */
+    function computeThinFilmMetrics() {
+      const n1 = 1.00;
+      const nFilm = state.filmType === 'soap' ? 1.33 : 1.47;
+      const n3 = state.filmType === 'soap' ? 1.00 : 1.33;
+      const hNm = state.filmThicknessNm;
+
+      const alphaRad = (state.filmAlphaDeg * Math.PI) / 180;
+      const sinBeta = (n1 / nFilm) * Math.sin(alphaRad);
+      const cosBeta = Math.sqrt(Math.max(0.01, 1 - sinBeta * sinBeta));
+
+      // Geometrická dráha uvnitř vrstvy 2*n*h*cos(beta)
+      const geomOptPathNm = 2 * nFilm * hNm * cosBeta;
+
+      // V obou případech (1,00 -> 1,33 -> 1,00 i 1,00 -> 1,47 -> 1,33) nastává fázový skok o pi pouze na horním rozhraní!
+      const extraHalfWave = true;
+
+      // Spektrální odrazivost R(lambda) pro 400..700 nm a výsledná RGB barva
+      let sumR = 0, sumG = 0, sumB = 0, sumNorm = 0;
+      let peakWl = 550;
+      let maxRefl = -1;
+
+      const spectrum = [];
+      for (let wl = 400; wl <= 700; wl += 5) {
+        const totalDeltaNm = geomOptPathNm + (extraHalfWave ? wl * 0.5 : 0);
+        const phaseRad = (2 * Math.PI * totalDeltaNm) / wl;
+        // Intenzita odraženého světla ~ cos^2(phase / 2)
+        const refl = Math.pow(Math.cos(phaseRad * 0.5), 2);
+        spectrum.push({ x: wl, y: Number((refl * 100).toFixed(1)) });
+
+        if (refl > maxRefl) {
+          maxRefl = refl;
+          peakWl = wl;
+        }
+
+        const rgb = wavelengthToRgb(wl);
+        sumR += rgb.r * refl;
+        sumG += rgb.g * refl;
+        sumB += rgb.b * refl;
+        sumNorm += refl;
+      }
+
+      const normDiv = Math.max(1, sumNorm * 0.65);
+      const avgRgb = `rgb(${Math.min(255, Math.round(sumR / normDiv))}, ${Math.min(255, Math.round(sumG / normDiv))}, ${Math.min(255, Math.round(sumB / normDiv))})`;
+
+      return {
+        n1,
+        nFilm,
+        n3,
+        hNm,
+        geomOptPathNm,
+        peakWl,
+        avgRgb,
+        spectrum,
+      };
+    }
+
+    /**
+     * Výpočet odchylky paprsku na trojbokém optickém hranolu (lámavý úhel omega)
+     */
+    function computePrismRay(glassKey, alpha1Deg, omegaDeg, lambdaNm) {
+      const n = getPrismRefractiveIndex(glassKey, lambdaNm);
+      const a1 = (alpha1Deg * Math.PI) / 180;
+      const om = (omegaDeg * Math.PI) / 180;
+
+      const b1 = Math.asin(Math.sin(a1) / n);
+      const b2 = om - b1;
+      const sinA2 = n * Math.sin(b2);
+      const isTirInside = sinA2 >= 1.0;
+      const a2 = isTirInside ? Math.PI / 2 : Math.asin(sinA2);
+      const devDeg = ((a1 + a2 - om) * 180) / Math.PI;
+
+      return { n, b1, b2, a2, devDeg, isTirInside };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateGratingCalculator();
+      updateThinFilmCalculator();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val.toFixed(digits);
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val.toFixed(digits);
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Hlavní přepínač tří režimů
+      dom.btnModeGrating.addEventListener('click', () => setMainMode('grating'));
+      dom.btnModeThinFilm.addEventListener('click', () => setMainMode('thinfilm'));
+      dom.btnModePrism.addEventListener('click', () => setMainMode('prism'));
+
+      // 3 badatelské mise
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Ovládání Režimu 1: Vlnová délka lambda a předvolby
+      bindSliderPair(dom.sliderLambda, dom.inputLambda, 400, 700, 1, (v) => {
+        state.isWhiteLight = false;
+        state.lambdaNm = v;
+        refreshAll();
+      });
+
+      document.querySelectorAll('.wl-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.wl;
+          if (val === 'white') {
+            state.isWhiteLight = true;
+          } else {
+            state.isWhiteLight = false;
+            state.lambdaNm = parseFloat(val);
+            dom.sliderLambda.value = state.lambdaNm;
+            dom.inputLambda.value = state.lambdaNm.toFixed(1);
+          }
+          refreshAll();
+        });
+      });
+
+      bindSliderPair(dom.sliderGratingN, dom.inputGratingN, 100, 1000, 0, (v) => {
+        state.gratingNPerMm = v;
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderScreenL, dom.inputScreenL, 0.5, 3.0, 2, (v) => {
+        state.screenLM = v;
+        refreshAll();
+      });
+
+      // Ovládání Režimu 2: Tenká vrstva
+      dom.btnFilmSoap.addEventListener('click', () => {
+        state.filmType = 'soap';
+        dom.btnFilmSoap.className = 'py-2 px-2 rounded-lg font-bold bg-sky-600 text-white shadow-2xs text-center';
+        dom.btnFilmOil.className = 'py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center';
+        refreshAll();
+      });
+      dom.btnFilmOil.addEventListener('click', () => {
+        state.filmType = 'oil';
+        dom.btnFilmOil.className = 'py-2 px-2 rounded-lg font-bold bg-emerald-600 text-white shadow-2xs text-center';
+        dom.btnFilmSoap.className = 'py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center';
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderFilmH, dom.inputFilmH, 50, 1000, 0, (v) => {
+        state.filmThicknessNm = v;
+        refreshAll();
+      });
+      dom.sliderFilmAlpha.addEventListener('input', () => {
+        state.filmAlphaDeg = parseInt(dom.sliderFilmAlpha.value, 10);
+        refreshAll();
+      });
+
+      // Ovládání Režimu 3: Optický hranol
+      dom.btnGlassBK7.addEventListener('click', () => {
+        state.prismGlass = 'BK7';
+        dom.btnGlassBK7.className = 'py-2 px-2 rounded-lg font-bold bg-violet-600 text-white shadow-2xs text-center';
+        dom.btnGlassSF11.className = 'py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center';
+        refreshAll();
+      });
+      dom.btnGlassSF11.addEventListener('click', () => {
+        state.prismGlass = 'SF11';
+        dom.btnGlassSF11.className = 'py-2 px-2 rounded-lg font-bold bg-indigo-600 text-white shadow-2xs text-center';
+        dom.btnGlassBK7.className = 'py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center';
+        refreshAll();
+      });
+      dom.sliderPrismAlpha.addEventListener('input', () => {
+        state.prismAlpha1Deg = parseInt(dom.sliderPrismAlpha.value, 10);
+        refreshAll();
+      });
+      dom.sliderPrismOmega.addEventListener('input', () => {
+        state.prismOmegaDeg = parseInt(dom.sliderPrismOmega.value, 10);
+        refreshAll();
+      });
+
+      // Pauza / Spustit animaci
+      dom.btnPlayPause.addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        dom.btnPlayPauseText.textContent = state.isRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setMainMode(mode) {
+      state.mainMode = mode;
+      const mapBtn = {
+        grating: dom.btnModeGrating,
+        thinfilm: dom.btnModeThinFilm,
+        prism: dom.btnModePrism,
+      };
+      [dom.btnModeGrating, dom.btnModeThinFilm, dom.btnModePrism].forEach((b) => {
+        b.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+      });
+      mapBtn[mode].className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs';
+
+      dom.controlsGrating.classList.toggle('hidden', mode !== 'grating');
+      dom.controlsThinFilm.classList.toggle('hidden', mode !== 'thinfilm');
+      dom.controlsPrism.classList.toggle('hidden', mode !== 'prism');
+
+      dom.telGratingGrid.classList.toggle('hidden', mode !== 'grating');
+      dom.telThinFilmGrid.classList.toggle('hidden', mode !== 'thinfilm');
+      dom.telPrismGrid.classList.toggle('hidden', mode !== 'prism');
+
+      if (mode === 'grating') {
+        dom.canvasModeBadge.textContent = 'Difrakční mřížka, postupující vlnoplochy a stínítko s interferenčními maximy';
+      } else if (mode === 'thinfilm') {
+        dom.canvasModeBadge.textContent = 'Interference světla na tenké vrstvě (fázový skok π při odrazu a duhové barvy)';
+      } else {
+        dom.canvasModeBadge.textContent = 'Normální disperze bílého světla na trojbokém optickém hranolu';
+      }
+
+      refreshAll();
+    }
+
+    /**
+     * Aplikace 3 klikacích badatelských misí
+     */
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs';
+        state.isWhiteLight = false;
+        state.lambdaNm = 632.8;
+        state.gratingNPerMm = 500;
+        state.screenLM = 1.50;
+        setMainMode('grating');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 transition-all shadow-2xs';
+        state.filmType = 'oil';
+        state.filmThicknessNm = 280;
+        state.filmAlphaDeg = 20;
+        setMainMode('thinfilm');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-violet-600 bg-violet-50/70 transition-all shadow-2xs';
+        state.prismGlass = 'SF11';
+        state.prismAlpha1Deg = 52;
+        state.prismOmegaDeg = 60;
+        setMainMode('prism');
+      }
+
+      syncInputsFromState();
+      refreshAll();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderLambda.value = state.lambdaNm;
+      dom.inputLambda.value = state.lambdaNm.toFixed(1);
+      dom.sliderGratingN.value = state.gratingNPerMm;
+      dom.inputGratingN.value = state.gratingNPerMm;
+      dom.sliderScreenL.value = state.screenLM.toFixed(2);
+      dom.inputScreenL.value = state.screenLM.toFixed(2);
+
+      dom.sliderFilmH.value = state.filmThicknessNm;
+      dom.inputFilmH.value = state.filmThicknessNm;
+      dom.sliderFilmAlpha.value = state.filmAlphaDeg;
+
+      dom.sliderPrismAlpha.value = state.prismAlpha1Deg;
+      dom.sliderPrismOmega.value = state.prismOmegaDeg;
+    }
+
+    /**
+     * Aktualizace všech textů, odznaků, telemetrických karet a grafů
+     */
+    function refreshAll() {
+      const gm = computeGratingMetrics();
+      const tf = computeThinFilmMetrics();
+
+      dom.headerGratingConst.textContent = `d = ${fmt(gm.dUm, 2)} μm`;
+      dom.lblGratingD.textContent = fmt(gm.dUm, 2);
+      dom.lblGratingDNm.textContent = Math.round(gm.dNm).toLocaleString('cs-CZ');
+
+      if (state.isWhiteLight) {
+        dom.laserColorPill.className = 'text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-gradient-to-r from-violet-100 via-emerald-100 to-rose-100 text-slate-900';
+        dom.laserColorPill.textContent = 'Bílé (400–700 nm)';
+      } else {
+        const rgb = wavelengthToRgb(state.lambdaNm);
+        dom.laserColorPill.style.backgroundColor = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.16)`;
+        dom.laserColorPill.style.color = '#0f172a';
+        dom.laserColorPill.textContent = `${fmt(state.lambdaNm, 1)} nm`;
+      }
+
+      // Telemetrie Režimu 1 (Difrakční mřížka)
+      dom.telD.textContent = fmt(gm.dUm, 2);
+      const o1 = gm.orders[0];
+      const o2 = gm.orders[1];
+      const o3 = gm.orders[2];
+      dom.telAlpha1.textContent = o1 ? `${fmt(o1.alphaDeg, 2)}°` : '—';
+      dom.telY1.textContent = o1 ? fmt(o1.yCm, 1) : '—';
+      dom.telAlpha2.textContent = o2 ? `${fmt(o2.alphaDeg, 2)}°` : '—';
+      dom.telY2.textContent = o2 ? fmt(o2.yCm, 1) : '—';
+      dom.telAlpha3.textContent = o3 ? `${fmt(o3.alphaDeg, 2)}°` : '—';
+      dom.telY3.textContent = o3 ? fmt(o3.yCm, 1) : '—';
+      dom.telKmax.textContent = gm.kMax;
+      dom.telL.textContent = fmt(state.screenLM, 2);
+
+      // Telemetrie Režimu 2 (Tenká vrstva)
+      dom.lblFilmAlpha.textContent = state.filmAlphaDeg;
+      dom.filmColorSwatch.style.backgroundColor = tf.avgRgb;
+      dom.tfH.textContent = state.filmThicknessNm;
+      dom.tfOptPath.textContent = Math.round(tf.geomOptPathNm);
+      dom.tfPeakWl.textContent = `${tf.peakWl} nm`;
+      dom.tfPhaseShift.textContent = 'π rad (1× λ/2)';
+
+      // Telemetrie Režimu 3 (Optický hranol)
+      dom.lblPrismAlpha.textContent = state.prismAlpha1Deg;
+      dom.lblPrismOmega.textContent = state.prismOmegaDeg;
+      const rRed = computePrismRay(state.prismGlass, state.prismAlpha1Deg, state.prismOmegaDeg, 700);
+      const rGreen = computePrismRay(state.prismGlass, state.prismAlpha1Deg, state.prismOmegaDeg, 532);
+      const rViolet = computePrismRay(state.prismGlass, state.prismAlpha1Deg, state.prismOmegaDeg, 400);
+
+      dom.prismGlassPill.textContent = `${state.prismGlass} • n = ${fmt(rGreen.n, 2)}`;
+      dom.prNRed.textContent = fmt(rRed.n, 3);
+      dom.prDevRed.textContent = `${fmt(rRed.devDeg, 1)}°`;
+      dom.prNGreen.textContent = fmt(rGreen.n, 3);
+      dom.prDevGreen.textContent = `${fmt(rGreen.devDeg, 1)}°`;
+      dom.prNViolet.textContent = fmt(rViolet.n, 3);
+      dom.prDevViolet.textContent = `${fmt(rViolet.devDeg, 1)}°`;
+      dom.prSpread.textContent = `${fmt(Math.max(0, rViolet.devDeg - rRed.devDeg), 2)}°`;
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka postupujících vlnoploch
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isRunning) {
+        state.wavePhase += dt * 3.5;
+      }
+
+      renderWaveOpticsCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ HLAVNÍHO PLÁTNA PRO VŠECHNY TŘI EXPERIMENTY
+     */
+    function renderWaveOpticsCanvas() {
+      const canvas = dom.waveOpticsCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      if (state.mainMode === 'grating') {
+        renderDiffractionGratingScene(ctx, width, height);
+      } else if (state.mainMode === 'thinfilm') {
+        renderThinFilmInterferenceScene(ctx, width, height);
+      } else {
+        renderPrismDispersionScene(ctx, width, height);
+      }
+    }
+
+    /**
+     * Experiment 1: Difrakční mřížka, Huygensovy vlnoplochy, difrakční svazky k = 0, ±1, ±2... a stínítko s pravítkem
+     */
+    function renderDiffractionGratingScene(ctx, width, height) {
+      const gm = computeGratingMetrics();
+      const centerY = height * 0.50;
+
+      const laserX = 48;
+      const gratingX = width * 0.28;
+      const screenX = width - 92;
+      const distPx = screenX - gratingX;
+
+      const beamColor = state.isWhiteLight ? '#f8fafc' : wavelengthToRgb(state.lambdaNm).css;
+
+      // 1. Vstupní laserový paprsek zleva do difrakční mřížky
+      ctx.save();
+      ctx.strokeStyle = beamColor;
+      ctx.shadowColor = beamColor;
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(laserX, centerY);
+      ctx.lineTo(gratingX, centerY);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Tělo laserového zdroje
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(12, centerY - 16, 46, 32, 6);
+      ctx.fill();
+      ctx.stroke();
+      drawTag(ctx, 35, centerY + 26, 'LASER', '#0f172a', '#fde047');
+
+      // 2. Optická difrakční mřížka se štěrbinami
+      const slitCount = 7;
+      const gratingHalfH = 88;
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 4;
+      for (let s = 0; s <= slitCount; s++) {
+        const y1 = centerY - gratingHalfH + (s * gratingHalfH * 2) / slitCount;
+        const y2 = y1 + (gratingHalfH * 2) / (slitCount * 2.3);
+        ctx.beginPath();
+        ctx.moveTo(gratingX, y1);
+        ctx.lineTo(gratingX, Math.min(centerY + gratingHalfH, y2));
+        ctx.stroke();
+      }
+      drawTag(ctx, gratingX, centerY - gratingHalfH - 14, `Mřížka N=${state.gratingNPerMm}/mm`, '#0f172a', '#a5b4fc');
+
+      // 3. Animované Huygensovy půlkruhové vlnoplochy za mřížkou
+      const maxWaveR = Math.min(distPx * 0.65, 190);
+      const spacing = 26;
+      const offset = (state.wavePhase * 18) % spacing;
+      ctx.strokeStyle = state.isWhiteLight ? 'rgba(248, 250, 252, 0.22)' : `rgba(${wavelengthToRgb(state.lambdaNm).r}, ${wavelengthToRgb(state.lambdaNm).g}, ${wavelengthToRgb(state.lambdaNm).b}, 0.28)`;
+      ctx.lineWidth = 1.4;
+      for (let r = offset; r < maxWaveR; r += spacing) {
+        ctx.beginPath();
+        ctx.arc(gratingX, centerY, r, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
+      }
+
+      // 4. Stínítko vpravo se svislou stupnicí polohy y_k
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.fillRect(screenX, 22, 16, height - 44);
+      ctx.strokeRect(screenX, 22, 16, height - 44);
+
+      // Vykreslení jednotlivých difrakčních svazků a proužků na stínítku
+      const wavelengthsToDraw = state.isWhiteLight
+        ? [420, 480, 535, 590, 660]
+        : [state.lambdaNm];
+
+      wavelengthsToDraw.forEach((wl) => {
+        const col = wavelengthToRgb(wl).css;
+        const mInfo = computeGratingMetrics(wl, state.gratingNPerMm, state.screenLM);
+
+        // Nultý řád k = 0 (přímý paprsek uprostřed)
+        ctx.strokeStyle = state.isWhiteLight ? '#ffffff' : col;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(gratingX, centerY);
+        ctx.lineTo(screenX, centerY);
+        ctx.stroke();
+
+        ctx.fillStyle = state.isWhiteLight ? '#ffffff' : col;
+        ctx.beginPath();
+        ctx.arc(screenX + 8, centerY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Vyšší řády k = ±1, ±2, ±3...
+        mInfo.orders.forEach((ord) => {
+          const rad = (ord.alphaDeg * Math.PI) / 180;
+          const dyPx = Math.tan(rad) * distPx;
+
+          [-1, 1].forEach((sign) => {
+            const hitY = centerY + sign * dyPx;
+            if (hitY >= 26 && hitY <= height - 26) {
+              ctx.strokeStyle = col;
+              ctx.lineWidth = state.isWhiteLight ? 2.2 : 2.6;
+              ctx.beginPath();
+              ctx.moveTo(gratingX, centerY);
+              ctx.lineTo(screenX, hitY);
+              ctx.stroke();
+
+              // Svítící interferenční proužek na stínítku
+              ctx.fillStyle = col;
+              ctx.shadowColor = col;
+              ctx.shadowBlur = 10;
+              ctx.beginPath();
+              ctx.arc(screenX + 8, hitY, 4.8, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.shadowBlur = 0;
+
+              if (!state.isWhiteLight) {
+                drawTag(
+                  ctx,
+                  screenX + 46,
+                  hitY,
+                  `k=${sign > 0 ? '-' : '+'}${ord.k} (${fmt(ord.alphaDeg, 1)}°)`,
+                  '#0f172a',
+                  col
+                );
+              }
+            }
+          });
+        });
+      });
+
+      drawTag(ctx, screenX + 46, centerY, 'k = 0', '#0f172a', '#ffffff');
+      drawTag(ctx, (gratingX + screenX) * 0.5, height - 20, `Vzdálenost stínítka L = ${fmt(state.screenLM, 2)} m`, '#0f172a', '#7dd3fc');
+      ctx.restore();
+    }
+
+    /**
+     * Experiment 2: Řez tenkou vrstvou (mýdlová bublina / olej na vodě), dva interferující paprsky a duhový přechod
+     */
+    function renderThinFilmInterferenceScene(ctx, width, height) {
+      const tf = computeThinFilmMetrics();
+      ctx.save();
+
+      const topSurfaceY = height * 0.36;
+      const filmPxH = 44 + ((state.filmThicknessNm - 50) / 950) * 68;
+      const botSurfaceY = topSurfaceY + filmPxH;
+
+      // 1. Horní vzduch (n1 = 1,00), tenký film (n_vrstva) a spodní prostředí (vzduch nebo voda)
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, width, topSurfaceY);
+
+      ctx.fillStyle = tf.avgRgb;
+      ctx.globalAlpha = 0.42;
+      ctx.fillRect(0, topSurfaceY, width, filmPxH);
+      ctx.globalAlpha = 1.0;
+
+      ctx.fillStyle = state.filmType === 'oil' ? '#0369a1' : '#0f172a';
+      ctx.fillRect(0, botSurfaceY, width, height - botSurfaceY);
+
+      // Rozhraní vrstvy
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, topSurfaceY);
+      ctx.lineTo(width, topSurfaceY);
+      ctx.moveTo(0, botSurfaceY);
+      ctx.lineTo(width, botSurfaceY);
+      ctx.stroke();
+
+      // 2. Dopadající paprsek, odražený paprsek 1 (s fázovým skokem pi) a lomený-odražený paprsek 2
+      const hit1X = width * 0.34;
+      const alphaRad = (state.filmAlphaDeg * Math.PI) / 180;
+      const incLen = 115;
+      const srcX = hit1X - incLen * Math.sin(alphaRad);
+      const srcY = topSurfaceY - incLen * Math.cos(alphaRad);
+
+      // Dopadající bílý paprsek
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(srcX, srcY);
+      ctx.lineTo(hit1X, topSurfaceY);
+      ctx.stroke();
+
+      // Odražený paprsek 1 z horního rozhraní (fázový skok pi)
+      const ref1X = hit1X + incLen * Math.sin(alphaRad);
+      const ref1Y = topSurfaceY - incLen * Math.cos(alphaRad);
+      ctx.strokeStyle = tf.avgRgb;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(hit1X, topSurfaceY);
+      ctx.lineTo(ref1X, ref1Y);
+      ctx.stroke();
+
+      // Lomený paprsek dovnitř vrstvy -> odraz od spodního rozhraní -> výstup ven jako paprsek 2
+      const betaRad = Math.asin(Math.sin(alphaRad) / tf.nFilm);
+      const botHitX = hit1X + filmPxH * Math.tan(betaRad);
+      const exitX = botHitX + filmPxH * Math.tan(betaRad);
+      const ref2X = exitX + incLen * Math.sin(alphaRad);
+      const ref2Y = topSurfaceY - incLen * Math.cos(alphaRad);
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(hit1X, topSurfaceY);
+      ctx.lineTo(botHitX, botSurfaceY);
+      ctx.lineTo(exitX, topSurfaceY);
+      ctx.stroke();
+
+      ctx.strokeStyle = tf.avgRgb;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(exitX, topSurfaceY);
+      ctx.lineTo(ref2X, ref2Y);
+      ctx.stroke();
+
+      // 3. Náhled výsledné duhové barvy odražené od bubliny / olejového filmu vpravo
+      const previewX = width - 135;
+      const previewY = 66;
+      ctx.fillStyle = tf.avgRgb;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(previewX, previewY, 36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      drawTag(ctx, previewX, previewY + 48, `Výsledná barva (${tf.peakWl} nm)`, '#0f172a', '#ffffff');
+
+      // Popisky vrstev vlevo
+      drawTag(ctx, 108, 24, 'Vzduch (n₁ = 1,00)', '#1e293b', '#e2e8f0');
+      drawTag(
+        ctx,
+        125,
+        (topSurfaceY + botSurfaceY) * 0.5,
+        `${state.filmType === 'oil' ? 'Olejový film' : 'Mýdlová blána'} (n = ${fmt(tf.nFilm, 2)}, h = ${state.filmThicknessNm} nm)`,
+        '#0f172a',
+        '#fde047'
+      );
+      drawTag(
+        ctx,
+        118,
+        botSurfaceY + 26,
+        state.filmType === 'oil' ? 'Vodní hladina (n₃ = 1,33)' : 'Vzduch uvnitř bubliny (n₃ = 1,00)',
+        '#0f172a',
+        '#7dd3fc'
+      );
+
+      ctx.restore();
+    }
+
+    /**
+     * Experiment 3: Rozklad bílého světla na trojbokém optickém hranolu (normální disperze n(lambda))
+     */
+    function renderPrismDispersionScene(ctx, width, height) {
+      ctx.save();
+      const cx = width * 0.44;
+      const apexY = height * 0.22;
+      const baseY = height * 0.78;
+      const prismH = baseY - apexY;
+      const omRad = (state.prismOmegaDeg * Math.PI) / 180;
+      const halfBaseW = prismH * Math.tan(omRad * 0.5);
+
+      const topPt = { x: cx, y: apexY };
+      const leftPt = { x: cx - halfBaseW, y: baseY };
+      const rightPt = { x: cx + halfBaseW, y: baseY };
+
+      // 1. Skleněný trojboký hranol
+      ctx.fillStyle = state.prismGlass === 'BK7' ? 'rgba(56, 189, 248, 0.18)' : 'rgba(139, 92, 246, 0.24)';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(topPt.x, topPt.y);
+      ctx.lineTo(leftPt.x, leftPt.y);
+      ctx.lineTo(rightPt.x, rightPt.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Bod dopadu na levou stěnu hranolu (v 45 % výšky od vrcholu)
+      const hitLeftX = topPt.x - halfBaseW * 0.45;
+      const hitLeftY = topPt.y + prismH * 0.45;
+
+      // Vstupní bílý paprsek zleva
+      const sideAngle = Math.atan2(halfBaseW, prismH); // sklon levé stěny od svislice
+      const normalLeftAng = -sideAngle; // normála míří vlevo nahoru
+      const a1Rad = (state.prismAlpha1Deg * Math.PI) / 180;
+      const incDirAng = normalLeftAng - a1Rad;
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(hitLeftX - Math.cos(incDirAng) * 160, hitLeftY - Math.sin(incDirAng) * 160);
+      ctx.lineTo(hitLeftX, hitLeftY);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // 2. Rozklad na 7 barev duhy uvnitř hranolu a výstup na pravé stěně (fialová se láme nejvíce dolů)
+      const screenX = width - 64;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(screenX, 24, 14, height - 48);
+
+      const spectrumWls = [700, 640, 595, 545, 495, 450, 405];
+      spectrumWls.forEach((wl) => {
+        const ray = computePrismRay(state.prismGlass, state.prismAlpha1Deg, state.prismOmegaDeg, wl);
+        const col = wavelengthToRgb(wl).css;
+
+        // Směr paprsku uvnitř hranolu
+        const innerDirAng = sideAngle - ray.b1;
+        // Průsečík s pravou stěnou hranolu (symetricky)
+        const tCross = (2 * (cx - hitLeftX)) / Math.max(0.2, Math.cos(innerDirAng));
+        const exitX = hitLeftX + Math.cos(innerDirAng) * tCross;
+        const exitY = hitLeftY + Math.sin(innerDirAng) * tCross;
+
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(hitLeftX, hitLeftY);
+        ctx.lineTo(exitX, exitY);
+
+        if (!ray.isTirInside) {
+          const outDirAng = -sideAngle + ray.a2;
+          const tScr = (screenX - exitX) / Math.max(0.15, Math.cos(outDirAng));
+          const scrY = exitY + Math.sin(outDirAng) * tScr;
+          ctx.lineTo(screenX, scrY);
+        }
+        ctx.stroke();
+      });
+
+      drawTag(
+        ctx,
+        cx,
+        baseY + 22,
+        `Hranol ${state.prismGlass} (ω = ${state.prismOmegaDeg}°) • Červená (700 nm) nahoře, Fialová (400 nm) dole`,
+        '#0f172a',
+        '#fde047'
+      );
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.waveOpticsChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+
+      if (state.chartTab === 'primary') {
+        if (state.mainMode === 'grating') {
+          dom.chartMainTitle.textContent = 'Záložka 1: Rozložení relativní intenzity světla I(α) na stínítku';
+          dom.chartMainSubtitle.textContent =
+            'Ostrá interferenční maxima různých řádů k = 0, ±1, ±2, ±3 podle vztahu d·sin(αₖ) = k·λ';
+
+          const gm = computeGratingMetrics();
+          const nSlits = 8;
+          const pts = [];
+          for (let a = -75; a <= 75; a += 0.5) {
+            const rad = (a * Math.PI) / 180;
+            const phi = (Math.PI * gm.dNm * Math.sin(rad)) / state.lambdaNm;
+            let relI;
+            if (Math.abs(Math.sin(phi)) < 1e-5) {
+              relI = 1.0;
+            } else {
+              relI = Math.pow(Math.sin(nSlits * phi) / (nSlits * Math.sin(phi)), 2);
+            }
+            pts.push({ x: a, y: Number((relI * 100).toFixed(1)) });
+          }
+
+          const beamCol = state.isWhiteLight ? '#4f46e5' : wavelengthToRgb(state.lambdaNm).css;
+          chartInstance.options.scales = {
+            x: {
+              type: 'linear',
+              min: -75,
+              max: 75,
+              title: { display: true, text: 'Úhel ohybu α [°]', font: { size: 10.5, weight: 'bold' } },
+              ticks: { stepSize: 15, font: { size: 10 } },
+            },
+            y: {
+              type: 'linear',
+              min: 0,
+              max: 105,
+              title: { display: true, text: 'Relativní intenzita I(α) [%]', font: { size: 10.5, weight: 'bold' } },
+              ticks: { font: { size: 10 } },
+            },
+          };
+          chartInstance.data.datasets = [
+            {
+              label: `Interferenční obrazec mřížky (d = ${fmt(gm.dUm, 2)} μm, λ = ${fmt(state.lambdaNm, 1)} nm)`,
+              data: pts,
+              borderColor: beamCol,
+              backgroundColor: 'rgba(79, 70, 229, 0.12)',
+              borderWidth: 2.2,
+              pointRadius: 0,
+              fill: true,
+            },
+          ];
+        } else if (state.mainMode === 'thinfilm') {
+          dom.chartMainTitle.textContent = 'Záložka 1: Spektrální odrazivost R(λ) tenké vrstvy pro viditelné světlo (400–700 nm)';
+          dom.chartMainSubtitle.textContent =
+            'Vlnové délky se zesílenou konstruktivní interferencí určují výslednou duhovou barvu odraženého světla';
+
+          const tf = computeThinFilmMetrics();
+          chartInstance.options.scales = {
+            x: {
+              type: 'linear',
+              min: 400,
+              max: 700,
+              title: { display: true, text: 'Vlnová délka λ [nm]', font: { size: 10.5, weight: 'bold' } },
+              ticks: { stepSize: 50, font: { size: 10 } },
+            },
+            y: {
+              type: 'linear',
+              min: 0,
+              max: 105,
+              title: { display: true, text: 'Relativní odrazivost R(λ) [%]', font: { size: 10.5, weight: 'bold' } },
+              ticks: { font: { size: 10 } },
+            },
+          };
+          chartInstance.data.datasets = [
+            {
+              label: `Spektrální odrazivost tenké vrstvy (h = ${state.filmThicknessNm} nm)`,
+              data: tf.spectrum,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
+              borderWidth: 2.6,
+              pointRadius: 0,
+              fill: true,
+            },
+          ];
+        } else {
+          dom.chartMainTitle.textContent = 'Záložka 1: Disperzní křivka indexu lomu n(λ) pro sklo BK7 a SF11';
+          dom.chartMainSubtitle.textContent =
+            'Normální disperze: kratší vlnové délky (fialová 400 nm) mají vyšší index lomu n než delší (červená 700 nm)';
+
+          const bk7Pts = [];
+          const sf11Pts = [];
+          for (let wl = 400; wl <= 700; wl += 15) {
+            bk7Pts.push({ x: wl, y: Number(getPrismRefractiveIndex('BK7', wl).toFixed(4)) });
+            sf11Pts.push({ x: wl, y: Number(getPrismRefractiveIndex('SF11', wl).toFixed(4)) });
+          }
+
+          chartInstance.options.scales = {
+            x: {
+              type: 'linear',
+              min: 400,
+              max: 700,
+              title: { display: true, text: 'Vlnová délka λ [nm]', font: { size: 10.5, weight: 'bold' } },
+              ticks: { stepSize: 50, font: { size: 10 } },
+            },
+            y: {
+              type: 'linear',
+              min: 1.48,
+              max: 1.85,
+              title: { display: true, text: 'Index lomu n(λ)', font: { size: 10.5, weight: 'bold' } },
+              ticks: { font: { size: 10 } },
+            },
+          };
+          chartInstance.data.datasets = [
+            {
+              label: 'Těžké flintové sklo SF11 (vysoká disperze)',
+              data: sf11Pts,
+              borderColor: '#7c3aed',
+              borderWidth: 2.8,
+              pointRadius: 0,
+            },
+            {
+              label: 'Korunové sklo BK7 (nižší disperze)',
+              data: bk7Pts,
+              borderColor: '#0284c7',
+              borderWidth: 2.6,
+              pointRadius: 0,
+            },
+          ];
+        }
+        chartInstance.update();
+      } else {
+        // Záložka 2: Závislost úhlu ohybu alpha_k(lambda) pro řády k = 1, 2, 3
+        dom.chartMainTitle.innerHTML = 'Záložka 2: Závislost úhlu ohybu &alpha;<sub>k</sub>(&lambda;) pro řády k = 1, 2, 3';
+        dom.chartMainSubtitle.textContent =
+          'Srovnání úhlů ohybu pro různé vlnové délky (červený 632,8 nm vs. zelený 532 nm) na aktuální mřížce';
+
+        const gm = computeGratingMetrics();
+        const k1Pts = [], k2Pts = [], k3Pts = [];
+
+        for (let wl = 400; wl <= 700; wl += 10) {
+          if (wl <= gm.dNm) {
+            k1Pts.push({ x: wl, y: Number(((Math.asin(wl / gm.dNm) * 180) / Math.PI).toFixed(2)) });
+          }
+          if (2 * wl <= gm.dNm) {
+            k2Pts.push({ x: wl, y: Number(((Math.asin((2 * wl) / gm.dNm) * 180) / Math.PI).toFixed(2)) });
+          }
+          if (3 * wl <= gm.dNm) {
+            k3Pts.push({ x: wl, y: Number(((Math.asin((3 * wl) / gm.dNm) * 180) / Math.PI).toFixed(2)) });
+          }
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 400,
+            max: 700,
+            title: { display: true, text: 'Vlnová délka λ [nm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 50, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 90,
+            title: { display: true, text: 'Úhel ohybu αₖ [°]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 15, font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: '1. řád k = 1: α₁(λ) [°]',
+            data: k1Pts,
+            borderColor: '#0284c7',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+          {
+            label: '2. řád k = 2: α₂(λ) [°]',
+            data: k2Pts,
+            borderColor: '#10b981',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+          {
+            label: '3. řád k = 3: α₃(λ) [°]',
+            data: k3Pts,
+            borderColor: '#e11d48',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. KALKULAČKA (KaTeX) A KONTROLA BADATELSKÉHO ÚKOLU ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      const tabGr = document.getElementById('tabCalcGrating');
+      const tabFl = document.getElementById('tabCalcFilm');
+      const panelGr = document.getElementById('panelCalcGrating');
+      const panelFl = document.getElementById('panelCalcFilm');
+
+      tabGr.addEventListener('click', () => {
+        tabGr.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all';
+        tabFl.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelGr.classList.remove('hidden');
+        panelFl.classList.add('hidden');
+        updateGratingCalculator();
+      });
+
+      tabFl.addEventListener('click', () => {
+        tabFl.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabGr.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelFl.classList.remove('hidden');
+        panelGr.classList.add('hidden');
+        updateThinFilmCalculator();
+      });
+
+      const btnAng = document.getElementById('btnSolveAngles');
+      const btnLam = document.getElementById('btnSolveLambda');
+      btnAng.addEventListener('click', () => {
+        state.calcGratingSolve = 'angles';
+        btnAng.className = 'px-2 py-1 rounded font-bold bg-indigo-600 text-white';
+        btnLam.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('cgWlWrap').classList.remove('hidden');
+        document.getElementById('cgYkWrap').classList.add('hidden');
+        updateGratingCalculator();
+      });
+      btnLam.addEventListener('click', () => {
+        state.calcGratingSolve = 'lambda';
+        btnLam.className = 'px-2 py-1 rounded font-bold bg-indigo-600 text-white';
+        btnAng.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('cgYkWrap').classList.remove('hidden');
+        document.getElementById('cgWlWrap').classList.add('hidden');
+        updateGratingCalculator();
+      });
+
+      document.getElementById('btnSyncCalcGrating').addEventListener('click', () => {
+        document.getElementById('cgN').value = state.gratingNPerMm;
+        document.getElementById('cgWl').value = state.lambdaNm.toFixed(1);
+        document.getElementById('cgL').value = state.screenLM.toFixed(2);
+        updateGratingCalculator();
+      });
+
+      ['cgN', 'cgWl', 'cgY1', 'cgL', 'cgK'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateGratingCalculator);
+      });
+
+      document.getElementById('btnApplyGratingCalcToSim').addEventListener('click', () => {
+        const nVal = Math.max(100, Math.min(1000, Math.round(parseFloat(document.getElementById('cgN').value) || 500)));
+        const lVal = Math.max(0.5, Math.min(3.0, Number((parseFloat(document.getElementById('cgL').value) || 1.5).toFixed(2))));
+
+        state.gratingNPerMm = nVal;
+        state.screenLM = lVal;
+        state.isWhiteLight = false;
+
+        if (state.calcGratingSolve === 'angles') {
+          state.lambdaNm = Math.max(400, Math.min(700, Number((parseFloat(document.getElementById('cgWl').value) || 632.8).toFixed(1))));
+        } else {
+          const y1Cm = Math.max(1, parseFloat(document.getElementById('cgY1').value) || 50);
+          const k = Math.max(1, Math.round(parseFloat(document.getElementById('cgK').value) || 1));
+          const dNm = (1 / nVal) * 1e6;
+          const alphaRad = Math.atan((y1Cm / 100) / lVal);
+          const wlCalc = (dNm * Math.sin(alphaRad)) / k;
+          state.lambdaNm = Math.max(400, Math.min(700, Number(wlCalc.toFixed(1))));
+        }
+
+        setMainMode('grating');
+        syncInputsFromState();
+        refreshAll();
+        dom.waveOpticsCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      ['cfN', 'cfH', 'cfN3'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateThinFilmCalculator);
+      });
+
+      document.getElementById('btnApplyFilmCalcToSim').addEventListener('click', () => {
+        const n3 = parseFloat(document.getElementById('cfN3').value) || 1.33;
+        state.filmType = n3 > 1.15 ? 'oil' : 'soap';
+        state.filmThicknessNm = Math.max(50, Math.min(1000, Math.round(parseFloat(document.getElementById('cfH').value) || 280)));
+
+        setMainMode('thinfilm');
+        syncInputsFromState();
+        refreshAll();
+        dom.waveOpticsCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateGratingCalculator() {
+      const nPerMm = Math.max(10, parseFloat(document.getElementById('cgN').value) || 500);
+      const lM = Math.max(0.1, parseFloat(document.getElementById('cgL').value) || 1.5);
+      const k = Math.max(1, Math.round(parseFloat(document.getElementById('cgK').value) || 1));
+      const dUm = 1000 / nPerMm;
+      const dNm = dUm * 1000;
+
+      const out = document.getElementById('calcGratingOutput');
+      if (state.calcGratingSolve === 'angles') {
+        const wl = Math.max(100, parseFloat(document.getElementById('cgWl').value) || 632.8);
+        const sinA = (k * wl) / dNm;
+        const kMax = Math.floor(dNm / wl);
+        if (sinA > 1) {
+          out.innerHTML = `<div class="text-rose-700 font-semibold">Řád $k = ${k}$ nelze pozorovat ($k_{\\max} = ${kMax}$).</div>`;
+        } else {
+          const alphaDeg = (Math.asin(sinA) * 180) / Math.PI;
+          const yCm = lM * Math.tan((alphaDeg * Math.PI) / 180) * 100;
+          out.innerHTML = `
+            <div>• Konstanta mřížky: $d = \\dfrac{1}{${nPerMm}\\text{ mm}^{-1}} = \\mathbf{${fmt(dUm, 2)}\\,\\mu\\text{m}}$, &nbsp; $k_{\\max} = \\mathbf{${kMax}}$</div>
+            <div>• Maximum ${k}. řádu: $\\sin\\alpha_${k} = \\dfrac{${k} \\cdot ${fmt(wl, 1)}}{${Math.round(dNm)}} = ${fmt(sinA, 4)} \\implies \\alpha_${k} = \\mathbf{${fmt(alphaDeg, 2)}^\\circ}$, &nbsp; $y_${k} = \\mathbf{${fmt(yCm, 1)}\\text{ cm}}$</div>
+          `;
+        }
+      } else {
+        const yCm = Math.max(0.1, parseFloat(document.getElementById('cgY1').value) || 50);
+        const alphaRad = Math.atan((yCm / 100) / lM);
+        const alphaDeg = (alphaRad * 180) / Math.PI;
+        const wlCalc = (dNm * Math.sin(alphaRad)) / k;
+        out.innerHTML = `
+          <div>• Úhel ohybu: $\\tan\\alpha_${k} = \\dfrac{${fmt(yCm / 100, 3)}}{${fmt(lM, 2)}} \\implies \\alpha_${k} = \\mathbf{${fmt(alphaDeg, 2)}^\\circ}$</div>
+          <div>• Vypočtená vlnová délka: $\\lambda = \\dfrac{d \\sin\\alpha_${k}}{${k}} = \\mathbf{${fmt(wlCalc, 1)}\\text{ nm}}$</div>
+        `;
+      }
+      renderMathIn(out);
+    }
+
+    function updateThinFilmCalculator() {
+      const n = Math.max(1.05, parseFloat(document.getElementById('cfN').value) || 1.47);
+      const h = Math.max(10, parseFloat(document.getElementById('cfH').value) || 280);
+      const optDelta = 2 * n * h;
+      const wl1 = (2 * optDelta) / 1;
+      const wl2 = (2 * optDelta) / 3;
+
+      const out = document.getElementById('calcFilmOutput');
+      out.innerHTML = `
+        <div>• Optický dráhový rozdíl (při kolmém dopadu): $\\Delta_{\\text{opt}} = 2 n h = 2 \\cdot ${fmt(n, 2)} \\cdot ${h} = \\mathbf{${Math.round(optDelta)}\\text{ nm}}$</div>
+        <div>• Zesílené vlnové délky ($2nh = (k + \\frac{1}{2})\\lambda$): $\\lambda_0 = \\mathbf{${Math.round(wl1)}\\text{ nm}}$, &nbsp; $\\lambda_1 = \\mathbf{${Math.round(wl2)}\\text{ nm}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const a1User = parseFloat(document.getElementById('ansAlpha1').value.replace(',', '.'));
+        const a2User = parseFloat(document.getElementById('ansAlpha2').value.replace(',', '.'));
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(a1User) || isNaN(a2User)) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím oba úhly odchylky (α₁ pro 1. řád a α₂ pro 2. řád ve stupních).';
+          return;
+        }
+
+        const ok1 = Math.abs(a1User - 18.45) <= 0.2;
+        const ok2 = Math.abs(a2User - 39.26) <= 0.25;
+
+        if (ok1 && ok2) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Pro mřížku s 500 vrypy/mm (d = 2,0 μm) a laser λ = 632,8 nm je úhel 1. maxima α₁ = 18,45° a úhel 2. maxima α₂ = 39,26°. Zobrazuji v simulaci!';
+          applyMission(1);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): sin(α₁) = 632,8 / 2000 = 0,3164 ⇒ α₁ = 18,45° a sin(α₂) = 2·632,8 / 2000 = 0,6328 ⇒ α₂ = 39,26°.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

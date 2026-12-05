@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Stavba podmořské laboratoře a přehrady – Hydrostatický tlak a hydrostatické paradoxon</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX pro matematickou sazbu vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none; /* Umožňuje plynulé tažení batyskafu a sondy prstem */
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HLAVIČKA A MOTIVAČNÍ PŘÍBĚH + TEORETICKÝ PŘEHLED -->
+  <header class="bg-gradient-to-r from-slate-950 via-slate-900 to-sky-950 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Název laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0 text-sky-300 shadow-inner">
+            <!-- SVG ikona batyskafu a tlakové vlny -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M3 5c2.5 0 2.5 1.5 5 1.5s2.5-1.5 5-1.5 2.5 1.5 5 1.5 2.5-1.5 3-1.5" class="text-sky-400" stroke="currentColor" />
+              <ellipse cx="12" cy="14.5" rx="7" ry="4.5" class="text-amber-400" stroke="currentColor" />
+              <circle cx="14.5" cy="14.5" r="2" />
+              <path stroke-linecap="round" d="M9 10v-1.5h6V10" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                Mechanika tekutin a plynů • Experiment #1
+              </span>
+              <span class="text-xs text-slate-400">Hydrostatický tlak • Hydrostatické paradoxon • Tlaková síla (g = 9,81 m/s²)</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+              Stavba podmořské laboratoře a přehrady
+            </h1>
+            <p class="text-xs sm:text-sm text-sky-200/90 font-medium">Hydrostatický tlak, pevnost průzoru batyskafu a hydrostatické paradoxon</p>
+          </div>
+        </div>
+
+        <!-- Tlačítko Teorie a vzorce -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnToggleTheory" type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Teoretický přehled a vzorce</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Přepínač 3 přednastavených badatelských misí -->
+      <div class="mt-3.5 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-400 mr-1">Badatelské mise:</span>
+        <button type="button" data-mission="m1"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow">
+          Mise 1: Bezpečný ponor batyskafu
+        </button>
+        <button type="button" data-mission="m2"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Mise 2: Hydrostatické paradoxon v skalní průrvě
+        </button>
+        <button type="button" data-mission="m3"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Mise 3: Zatížení betonové přehrady
+        </button>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="mt-3 bg-slate-800/85 border border-slate-700/80 rounded-xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span id="missionTag" class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold shrink-0">
+            MISE 1 • BATYSKAF
+          </span>
+          <p id="missionStoryText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Oceánografický tým navrhuje hlubinnou podmořskou stanici a betonovou přehradní hráz. Musí určit maximální bezpečnou hloubku ponoru batyskafu s kruhovým průzorem o průměru <strong>d = 40 cm</strong> (limit pevnosti <strong>F<sub>max</sub> = 650 kN</strong>), porovnat ponor ve sladké vodě (<strong>1 000 kg/m³</strong>) a ve slaném Mrtvém moři (<strong>1 240 kg/m³</strong>) a ověřit hydrostatické paradoxon.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0 text-xs font-mono bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-700">
+          <span class="text-slate-400">p<sub>a</sub> =</span>
+          <span class="text-sky-300 font-bold">101,325 kPa</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">g =</span>
+          <span class="text-emerald-300 font-bold">9,81 m/s²</span>
+        </div>
+      </div>
+
+      <!-- Teoretický přehled vzorců vysázený pomocí KaTeX -->
+      <div id="theoryDrawer" class="hidden mt-3 bg-slate-900/95 border border-slate-700 rounded-xl p-4 text-xs sm:text-sm text-slate-200">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3">
+          <h2 class="font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Přehled vzorců hydrostatiky (g = 9,81 m/s², p<sub>a</sub> = 101,325 kPa)</span>
+          </h2>
+          <button id="btnCloseTheory" type="button" class="text-slate-400 hover:text-white font-bold px-2 py-0.5 rounded">✕ Zavřít</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-sky-300">1. Hydrostatický a celkový tlak</div>
+            <p class="text-xs text-slate-300">Tlak v klidné kapalině závisí pouze na hloubce $h$, hustotě kapaliny $\rho$ a tíhovém zrychlení $g$:</p>
+            <div class="text-xs space-y-1 text-slate-100 pt-1">
+              <div>• Hydrostatický tlak: $p_h = h \cdot \rho \cdot g$</div>
+              <div>• Celkový tlak v hloubce $h$: $p = p_a + h \cdot \rho \cdot g$</div>
+              <div>• Hydrostatické paradoxon: $p_h$ nezávisí na tvaru ani objemu nádoby!</div>
+            </div>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-amber-300">2. Tlaková síla na kruhový průzor</div>
+            <p class="text-xs text-slate-300">Na kruhový průzor o průměru $d$ a ploše $S = \pi \left(\frac{d}{2}\right)^2$ působí tlaková síla kolmo na stěnu:</p>
+            <div class="text-xs space-y-1 text-slate-100 pt-1">
+              <div>• Čistá tlaková síla (uvnitř $p_a$): $F = p_h \cdot S$</div>
+              <div>• Celková vnější tlaková síla: $F_{\text{celk}} = p \cdot S$</div>
+              <div>• Mezní bezpečná hloubka: $h_{\max} = \dfrac{F_{\max}}{S \cdot \rho \cdot g}$</div>
+            </div>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-emerald-300">3. Zatížení svislé stěny přehradní hráze</div>
+            <p class="text-xs text-slate-300">Tlak roste lineárně od nuly u hladiny k maximu $p_{h,\text{dno}} = h\rho g$ u dna (trojúhelníkový profil):</p>
+            <div class="text-xs space-y-1 text-slate-100 pt-1">
+              <div>• Průměrný tlak na stěnu: $\bar{p}_h = \frac{1}{2} h \cdot \rho \cdot g$</div>
+              <div>• Celková síla na blok šířky $b$: $F_{\text{hráz}} = \frac{1}{2} \rho \cdot g \cdot h^2 \cdot b$</div>
+              <div>• Působiště výslednice: ve výšce $y_P = \frac{h}{3}$ ode dna</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- 2. HLAVNÍ INTERAKTIVNÍ SIMULACE (CANVAS + TELEMETRIE + OVLÁDACÍ PANEL) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ ČÁST (8 sloupců): PŘEPÍNAČ SCÉN, CANVAS, TELEMETRIE A ŽIVÉ GRAFY -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta s přepínačem Scény A / Scény B a vrstvami zobrazení -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Přepínač dvou vizuálních scén přímo nad plátnem -->
+            <div class="bg-slate-200/80 p-1 rounded-xl border border-slate-300/80 flex flex-wrap items-center gap-1" role="group" aria-label="Přepínač vizuální scény">
+              <button id="btnSceneOcean" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-sm">
+                Scéna A: Hlubinný ponor a přehradní hráz
+              </button>
+              <button id="btnSceneParadox" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+                Scéna B: Hydrostatické paradoxon (3 nádoby)
+              </button>
+            </div>
+
+            <!-- Přepínače zobrazení -->
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkIncludePa" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4" />
+                <span>Zahrnout tlak p<sub>a</sub></span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowVectors" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4" />
+                <span>Vektory tlakových sil</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Podlišta Scény A: Přepínač profilu kaňonu (Otevřený oceán vs. Úzká skalní průrva) -->
+          <div id="canyonModeBar" class="px-4 py-2 bg-sky-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-700">Profil kaňonu u batyskafu:</span>
+              <button id="btnCanyonOpen" type="button" class="px-2.5 py-1 rounded-lg font-bold bg-sky-600 text-white">
+                Otevřený oceán
+              </button>
+              <button id="btnCanyonNarrow" type="button" class="px-2.5 py-1 rounded-lg font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">
+                Úzká skalní průrva
+              </button>
+            </div>
+            <span class="text-slate-500 font-medium hidden sm:inline">
+              Tip: Uchop batyskaf (nebo hloubkovou sondu) myší či prstem přímo na plátně a táhni svisle
+            </span>
+          </div>
+
+          <!-- HTML5 Canvas -->
+          <div class="canvas-container bg-slate-900">
+            <canvas id="hydroCanvas" class="block w-full h-[400px] sm:h-[455px] lg:h-[490px] cursor-ns-resize"></canvas>
+
+            <!-- Plovoucí varování při překročení pevnosti průzoru F > F_max -->
+            <div id="overloadAlertBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-lg rounded-2xl shadow-2xl border-2 border-rose-500 bg-rose-950/95 text-rose-100 px-4 py-3 backdrop-blur-md z-10">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-extrabold text-xl animate-pulse">
+                  ⚠
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h3 class="font-extrabold text-xs sm:text-sm uppercase tracking-wide text-rose-200">
+                    KRITICKÉ PŘETÍŽENÍ PRŮZORU! F &gt; F<sub>max</sub>
+                  </h3>
+                  <p id="overloadAlertText" class="text-xs mt-0.5 leading-snug text-rose-100">
+                    Čistá tlaková síla na průzor překročila mez pevnosti! Na skle vznikají trhliny — okamžitě vystoupej do menší hloubky.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL OKAMŽITÉ TELEMETRIE POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200">
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Hloubka h</div>
+              <div class="font-mono font-extrabold text-sm sm:text-base text-slate-900"><span id="telH">40</span> <span class="text-xs font-normal text-slate-500">m</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-sky-700 font-semibold">Hydrostatický p<sub>h</sub></div>
+              <div class="font-mono font-bold text-sm text-sky-800"><span id="telPhKpa">392,4</span> <span class="text-xs font-normal text-slate-500">kPa</span></div>
+              <div class="font-mono text-[10px] text-slate-400">(<span id="telPhMpa">0,392</span> MPa)</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-indigo-700 font-semibold">Celkový tlak p</div>
+              <div class="font-mono font-bold text-sm text-indigo-800"><span id="telPtotKpa">493,7</span> <span class="text-xs font-normal text-slate-500">kPa</span></div>
+              <div class="font-mono text-[10px] text-slate-400">(<span id="telPtotMpa">0,494</span> MPa)</div>
+            </div>
+            <div class="p-2.5 text-center" id="telViewportBox">
+              <div class="text-[11px] uppercase tracking-wider font-semibold opacity-80">Síla na průzor F</div>
+              <div class="font-mono font-extrabold text-sm"><span id="telFnet">49,3</span> <span class="text-xs font-normal">kN</span></div>
+              <div class="font-mono text-[10px] font-bold" id="telLoadPct">Vytížení: 7,6 %</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Vnější síla F<sub>celk</sub></div>
+              <div class="font-mono font-bold text-sm text-slate-800"><span id="telFtot">62,0</span> <span class="text-xs font-normal text-slate-500">kN</span></div>
+              <div class="font-mono text-[10px] text-slate-400">p · S</div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/50">
+              <div class="text-[11px] uppercase tracking-wider text-amber-800 font-semibold">Síla na hráz (10 m)</div>
+              <div class="font-mono font-extrabold text-sm text-amber-900"><span id="telFdam">78,48</span> <span class="text-xs font-normal text-amber-700">MN</span></div>
+              <div class="font-mono text-[10px] text-amber-700/80">působiště <span id="telDamArm">13,3</span> m</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (CHART.JS) SE DVĚMA ZÁLOŽKAMI A POROVNÁNÍM KŘIVEK -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Závislost tlaku na hloubce p(h)
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Lineární nárůst hydrostatického tlaku p<sub>h</sub>(h) = h·&rho;·g a celkového tlaku p(h) = p<sub>a</sub> + h·&rho;·g
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center">
+                <button type="button" data-chart="pressure" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm">
+                  Tlak p(h)
+                </button>
+                <button type="button" data-chart="force" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">
+                  Síla na průzor F(h)
+                </button>
+              </div>
+
+              <button id="btnSaveGhostCurve" type="button"
+                class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-semibold text-xs transition-all">
+                + Uložit křivku pro porovnání
+              </button>
+
+              <button id="btnClearGhostCurve" type="button"
+                class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-semibold text-xs">
+                Smazat uloženou
+              </button>
+            </div>
+          </div>
+
+          <!-- Lišta uložené křivky -->
+          <div id="ghostLegendBanner" class="hidden mb-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span>Uložená srovnávací křivka (čárkovaně): <strong id="ghostCurveDesc" class="font-mono text-indigo-700"></strong></span>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="hydroChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRAVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL SIMULACE -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <svg class="w-5 h-5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span>Parametry prostředí a batyskafu</span>
+            </h2>
+            <span id="safetyStatusPill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              BEZPEČNÁ HLOUBKA ✓
+            </span>
+          </div>
+
+          <!-- 1. Hloubka ponoru / sondy h (0 až 600 m) + tlačítka jemného kroku -1 m / +1 m -->
+          <div class="space-y-1.5 bg-sky-50/70 border border-sky-200/80 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderDepth" class="font-bold text-sky-950">Hloubka ponoru / sondy h</label>
+              <div class="flex items-center gap-1">
+                <button id="btnDepthMinus" type="button" class="px-2 py-0.5 rounded-lg bg-white hover:bg-sky-100 border border-sky-300 font-mono text-xs font-bold text-sky-900" title="Snížit hloubku o 1 m">−1 m</button>
+                <input id="inputDepth" type="number" min="0" max="600" step="1" value="40"
+                  class="w-18 px-1.5 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-sky-300 bg-white rounded-lg" />
+                <button id="btnDepthPlus" type="button" class="px-2 py-0.5 rounded-lg bg-white hover:bg-sky-100 border border-sky-300 font-mono text-xs font-bold text-sky-900" title="Zvýšit hloubku o 1 m">+1 m</button>
+              </div>
+            </div>
+            <input id="sliderDepth" type="range" min="0" max="600" step="1" value="40" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+              <span>0 m (hladina)</span>
+              <span>Max. bezpečná h<sub>max</sub>: <strong id="lblMaxSafeDepth" class="text-emerald-700">527,3 m</strong></span>
+            </div>
+          </div>
+
+          <!-- 2. Výběr kapaliny (předvolby) + posuvník vlastní hustoty rho (700 až 13600 kg/m^3) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="selectLiquid" class="font-semibold text-slate-700">Druh kapaliny a hustota &rho;</label>
+              <span class="font-mono text-xs font-bold text-slate-800"><span id="lblRhoDisplay">1 000</span> kg/m³</span>
+            </div>
+
+            <select id="selectLiquid"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-sky-500">
+              <option value="1000" selected>Sladká voda (ρ = 1 000 kg/m³)</option>
+              <option value="1025">Mořská voda (ρ = 1 025 kg/m³)</option>
+              <option value="1240">Slané Mrtvé moře (ρ = 1 240 kg/m³)</option>
+              <option value="850">Ropa (ρ = 850 kg/m³)</option>
+              <option value="13600">Rtuť (ρ = 13 600 kg/m³)</option>
+              <option value="custom">Vlastní hustota kapaliny</option>
+            </select>
+
+            <div class="flex items-center gap-2">
+              <input id="sliderRho" type="range" min="700" max="13600" step="5" value="1000" class="flex-1" />
+              <input id="inputRho" type="number" min="700" max="13600" step="5" value="1000"
+                class="w-24 px-2 py-0.5 text-right font-mono text-xs font-bold border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 3. Průměr kruhového průzoru d (10 až 120 cm) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderDiameter" class="font-semibold text-slate-700">Průměr kruhového průzoru d</label>
+              <div class="flex items-center gap-1">
+                <input id="inputDiameter" type="number" min="10" max="120" step="1" value="40"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">cm</span>
+              </div>
+            </div>
+            <input id="sliderDiameter" type="range" min="10" max="120" step="1" value="40" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+              <span>Plocha průzoru S = &pi;(d/2)²:</span>
+              <span class="font-bold text-slate-700"><span id="lblAreaM2">0,1257</span> m² (<span id="lblAreaCm2">1 257</span> cm²)</span>
+            </div>
+          </div>
+
+          <!-- 4. Mezní pevnost průzoru F_max (100 až 2000 kN) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderFmax" class="font-semibold text-slate-700">Mezní pevnost průzoru F<sub>max</sub></label>
+              <div class="flex items-center gap-1">
+                <input id="inputFmax" type="number" min="100" max="2000" step="10" value="650"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">kN</span>
+              </div>
+            </div>
+            <input id="sliderFmax" type="range" min="100" max="2000" step="10" value="650" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Rychlá bilance přehrady a průzoru -->
+        <div id="liveSummaryBox" class="rounded-2xl shadow-sm border p-4 transition-all bg-emerald-50 border-emerald-200 text-emerald-950">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-75">Inženýrské posouzení konstrukce</div>
+          <div id="liveSummaryText" class="text-xs sm:text-sm font-bold mt-1 leading-snug">
+            Průzor batyskafu je vytížen na 7,6 % (rezerva do kritické hloubky je 487,3 m).
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 4. DVOUREŽIMOVÁ FYZIKÁLNÍ KALKULAČKA S KATEX VZORCI A PŘENOSEM DO SIMULACE -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="8" y2="10.01" />
+              <line x1="12" y1="10" x2="12" y2="10.01" />
+              <line x1="16" y1="10" x2="16" y2="10.01" />
+              <line x1="8" y1="14" x2="8" y2="14.01" />
+              <line x1="12" y1="14" x2="12" y2="14.01" />
+              <line x1="16" y1="14" x2="16" y2="14.01" />
+              <line x1="8" y1="18" x2="12" y2="18" />
+              <line x1="16" y1="18" x2="16" y2="18.01" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">Fyzikální kalkulačka hydrostatiky</h2>
+            <p class="text-xs text-slate-400">Vypočítej tlak, sílu na průzor a zatížení hráze nebo navrhni maximální bezpečnou hloubku ponoru h<sub>max</sub></p>
+          </div>
+        </div>
+
+        <!-- Přepínač Režimu A / Režimu B -->
+        <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+          <button id="tabCalcA" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+            Režim A: Výpočet tlaku a síly v hloubce h
+          </button>
+          <button id="tabCalcB" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+            Režim B: Návrh maximální bezpečné hloubky h<sub>max</sub>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6">
+        <!-- REŽIM A: VÝPOČET TLAKU A SÍLY V HLOUBCE h -->
+        <div id="panelCalcA" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Vstupní parametry ponoru a hráze</h3>
+              <button id="btnSyncToCalcA" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg">
+                ↓ Načíst aktuální ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hloubka h [m]</label>
+                <input id="caH" type="number" step="1" min="0" value="40" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hustota &rho; [kg/m³]</label>
+                <input id="caRho" type="number" step="5" min="500" value="1000" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Průměr průzoru d [cm]</label>
+                <input id="caD" type="number" step="1" min="5" value="40" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Šířka bloku hráze b [m]</label>
+                <input id="caB" type="number" step="1" min="1" value="10" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalcAToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+              <span>Přenést parametry do simulace</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-800">Výsledky a dosazené vzorce krok za krokem</h3>
+            <div id="calcAOutput" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+              <!-- Vyplní JS + KaTeX -->
+            </div>
+          </div>
+        </div>
+
+        <!-- REŽIM B: NÁVRH MAXIMÁLNÍ BEZPEČNÉ HLOUBKY h_max -->
+        <div id="panelCalcB" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Konstrukční limity batyskafu</h3>
+              <button id="btnSyncToCalcB" type="button" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                ↓ Načíst aktuální ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-amber-800 mb-1">Mezní síla F<sub>max</sub> [kN]</label>
+                <input id="cbFmax" type="number" step="10" min="50" value="650" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Průměr d [cm]</label>
+                <input id="cbD" type="number" step="1" min="5" value="40" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hustota &rho; [kg/m³]</label>
+                <input id="cbRho" type="number" step="5" min="500" value="1000" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalcBToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+              <span>Otestovat mezní hloubku v simulaci</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-800">Výpočet maximální bezpečné hloubky ponoru h<sub>max</sub></h3>
+            <div id="calcBOutput" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+              <!-- Vyplní JS + KaTeX -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální fyzikální laboratoř • Mechanika tekutin a plynů: Stavba podmořské laboratoře a přehrady • Vytvořeno pro interaktivní výuku fyziky
+  </footer>
+
+  <!-- JAVASCRIPT LOGIKA HYDROSTATIKY, VYKRESLOVÁNÍ OBĚMA SCÉNAMI, GRAFY A KALKULAČKOU -->
+  <script>
+    const G = 9.81;             // Tíhové zrychlení [m/s^2]
+    const PA_PA = 101325.0;     // Normální atmosférický tlak [Pa] (= 101,325 kPa)
+    const MAX_DEPTH = 600.0;    // Maximální hloubka scény [m]
+    const DAM_WIDTH_B = 10.0;   // Referenční šířka bloku přehradní hráze [m]
+
+    // České formátování čísel s desetinnou čárkou
+    function fmt(num, digits = 2) {
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      mission: 'm1',
+      scene: 'ocean',     // 'ocean' (Scéna A: Hlubinný ponor a přehrada) | 'paradox' (Scéna B: 3 nádoby)
+      canyonMode: 'open', // 'open' (Otevřený oceán) | 'narrow' (Úzká skalní průrva)
+
+      depth: 40,          // hloubka ponoru / sondy h [m] (0..600 m)
+      rho: 1000,          // hustota kapaliny [kg/m^3] (700..13600)
+      diameterCm: 40,     // průměr kruhového průzoru d [cm] (10..120 cm)
+      fMaxKn: 650,        // mezní pevnost průzoru F_max [kN] (100..2000 kN)
+
+      includePa: true,    // zahrnout atmosférický tlak p_a do celkového tlaku
+      showVectors: true,  // zobrazit vektory tlakových sil na hráz a průzor
+
+      // Přetahování batyskafu / sondy na plátně myší nebo prstem
+      isDragging: false,
+      isHoveringHandle: false,
+
+      // Grafy
+      chartTab: 'pressure', // 'pressure' | 'force'
+      ghostCurve: null,
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      hydroCanvas: document.getElementById('hydroCanvas'),
+      hydroChart: document.getElementById('hydroChart'),
+
+      btnToggleTheory: document.getElementById('btnToggleTheory'),
+      btnCloseTheory: document.getElementById('btnCloseTheory'),
+      theoryDrawer: document.getElementById('theoryDrawer'),
+
+      missionTag: document.getElementById('missionTag'),
+      missionStoryText: document.getElementById('missionStoryText'),
+
+      btnSceneOcean: document.getElementById('btnSceneOcean'),
+      btnSceneParadox: document.getElementById('btnSceneParadox'),
+      canyonModeBar: document.getElementById('canyonModeBar'),
+      btnCanyonOpen: document.getElementById('btnCanyonOpen'),
+      btnCanyonNarrow: document.getElementById('btnCanyonNarrow'),
+
+      chkIncludePa: document.getElementById('chkIncludePa'),
+      chkShowVectors: document.getElementById('chkShowVectors'),
+
+      overloadAlertBanner: document.getElementById('overloadAlertBanner'),
+      overloadAlertText: document.getElementById('overloadAlertText'),
+
+      safetyStatusPill: document.getElementById('safetyStatusPill'),
+      btnDepthMinus: document.getElementById('btnDepthMinus'),
+      btnDepthPlus: document.getElementById('btnDepthPlus'),
+      sliderDepth: document.getElementById('sliderDepth'),
+      inputDepth: document.getElementById('inputDepth'),
+      lblMaxSafeDepth: document.getElementById('lblMaxSafeDepth'),
+
+      selectLiquid: document.getElementById('selectLiquid'),
+      sliderRho: document.getElementById('sliderRho'),
+      inputRho: document.getElementById('inputRho'),
+      lblRhoDisplay: document.getElementById('lblRhoDisplay'),
+
+      sliderDiameter: document.getElementById('sliderDiameter'),
+      inputDiameter: document.getElementById('inputDiameter'),
+      lblAreaM2: document.getElementById('lblAreaM2'),
+      lblAreaCm2: document.getElementById('lblAreaCm2'),
+
+      sliderFmax: document.getElementById('sliderFmax'),
+      inputFmax: document.getElementById('inputFmax'),
+
+      liveSummaryBox: document.getElementById('liveSummaryBox'),
+      liveSummaryText: document.getElementById('liveSummaryText'),
+
+      telH: document.getElementById('telH'),
+      telPhKpa: document.getElementById('telPhKpa'),
+      telPhMpa: document.getElementById('telPhMpa'),
+      telPtotKpa: document.getElementById('telPtotKpa'),
+      telPtotMpa: document.getElementById('telPtotMpa'),
+      telViewportBox: document.getElementById('telViewportBox'),
+      telFnet: document.getElementById('telFnet'),
+      telLoadPct: document.getElementById('telLoadPct'),
+      telFtot: document.getElementById('telFtot'),
+      telFdam: document.getElementById('telFdam'),
+      telDamArm: document.getElementById('telDamArm'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+      btnSaveGhostCurve: document.getElementById('btnSaveGhostCurve'),
+      btnClearGhostCurve: document.getElementById('btnClearGhostCurve'),
+      ghostLegendBanner: document.getElementById('ghostLegendBanner'),
+      ghostCurveDesc: document.getElementById('ghostCurveDesc'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný fyzikální výpočet hydrostatického tlaku, síly na průzor a zatížení hráze
+     */
+    function computeHydroPhysics(
+      h = state.depth,
+      rho = state.rho,
+      dCm = state.diameterCm,
+      fMaxKn = state.fMaxKn,
+      includePa = state.includePa,
+      damB = DAM_WIDTH_B
+    ) {
+      const paActivePa = includePa ? PA_PA : 0;
+      const phPa = h * rho * G;
+      const pTotPa = paActivePa + phPa;
+
+      const phKpa = phPa / 1000;
+      const phMpa = phPa / 1e6;
+      const pTotKpa = pTotPa / 1000;
+      const pTotMpa = pTotPa / 1e6;
+
+      // Kruhový průzor
+      const radiusM = (dCm / 100) * 0.5;
+      const areaM2 = Math.PI * radiusM * radiusM;
+      const areaCm2 = areaM2 * 10000;
+
+      // Čistá tlaková síla na průzor (F = p_h * S) a celková vnější tlaková síla (F_celk = p * S)
+      const fNetKn = (phPa * areaM2) / 1000;
+      const fTotKn = (pTotPa * areaM2) / 1000;
+
+      const loadPct = fMaxKn > 0 ? (fNetKn / fMaxKn) * 100 : 0;
+      const isOverloaded = fNetKn > fMaxKn + 1e-6;
+
+      // Maximální bezpečná hloubka ponoru h_max = F_max / (S * rho * g)
+      const hMaxSafe = (fMaxKn * 1000) / (areaM2 * rho * G);
+
+      // Zatížení svislé stěny přehradní hráze (šířka b = 10 m, sloupec vody výšky h)
+      const fDamN = 0.5 * rho * G * h * h * damB;
+      const fDamMn = fDamN / 1e6;
+      const damArmM = h / 3;
+
+      return {
+        phKpa,
+        phMpa,
+        pTotKpa,
+        pTotMpa,
+        areaM2,
+        areaCm2,
+        fNetKn,
+        fTotKn,
+        loadPct,
+        isOverloaded,
+        hMaxSafe,
+        fDamMn,
+        damArmM,
+      };
+    }
+
+    function renderKatexIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderKatexIn(document.body);
+      bindControls();
+      setupCanvasDrag();
+      initChart();
+      applyMission('m1');
+      updateCalcA();
+      updateCalcB();
+    });
+
+    function bindSliderPair(slider, input, min, max, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Teorie
+      dom.btnToggleTheory.addEventListener('click', () => {
+        dom.theoryDrawer.classList.toggle('hidden');
+        renderKatexIn(dom.theoryDrawer);
+      });
+      dom.btnCloseTheory.addEventListener('click', () => dom.theoryDrawer.classList.add('hidden'));
+
+      // Badatelské mise
+      document.querySelectorAll('.mission-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyMission(btn.dataset.mission));
+      });
+
+      // Přepínač Scény A / Scény B
+      dom.btnSceneOcean.addEventListener('click', () => setScene('ocean'));
+      dom.btnSceneParadox.addEventListener('click', () => setScene('paradox'));
+
+      // Profil kaňonu ve Scéně A
+      dom.btnCanyonOpen.addEventListener('click', () => setCanyonMode('open'));
+      dom.btnCanyonNarrow.addEventListener('click', () => setCanyonMode('narrow'));
+
+      // Přepínače p_a a vektorů
+      dom.chkIncludePa.addEventListener('change', () => {
+        state.includePa = dom.chkIncludePa.checked;
+        refreshAll();
+      });
+      dom.chkShowVectors.addEventListener('change', () => {
+        state.showVectors = dom.chkShowVectors.checked;
+        renderCanvas();
+      });
+
+      // Hloubka ponoru h + kroková tlačítka -1 m / +1 m
+      bindSliderPair(dom.sliderDepth, dom.inputDepth, 0, MAX_DEPTH, (val) => {
+        state.depth = val;
+        refreshAll();
+      });
+      dom.btnDepthMinus.addEventListener('click', () => {
+        state.depth = Math.max(0, Math.round(state.depth - 1));
+        syncInputsFromState();
+        refreshAll();
+      });
+      dom.btnDepthPlus.addEventListener('click', () => {
+        state.depth = Math.min(MAX_DEPTH, Math.round(state.depth + 1));
+        syncInputsFromState();
+        refreshAll();
+      });
+
+      // Výběr kapaliny a hustota rho
+      dom.selectLiquid.addEventListener('change', () => {
+        const val = dom.selectLiquid.value;
+        if (val !== 'custom') {
+          state.rho = parseFloat(val);
+          dom.sliderRho.value = state.rho;
+          dom.inputRho.value = state.rho;
+          refreshAll();
+        }
+      });
+
+      bindSliderPair(dom.sliderRho, dom.inputRho, 700, 13600, (val) => {
+        state.rho = val;
+        const options = Array.from(dom.selectLiquid.options);
+        const match = options.find((o) => o.value !== 'custom' && Math.abs(parseFloat(o.value) - val) < 1);
+        dom.selectLiquid.value = match ? match.value : 'custom';
+        refreshAll();
+      });
+
+      // Průměr průzoru d
+      bindSliderPair(dom.sliderDiameter, dom.inputDiameter, 10, 120, (val) => {
+        state.diameterCm = val;
+        refreshAll();
+      });
+
+      // Mezní pevnost F_max
+      bindSliderPair(dom.sliderFmax, dom.inputFmax, 100, 2000, (val) => {
+        state.fMaxKn = val;
+        refreshAll();
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Uložení křivky pro porovnání
+      dom.btnSaveGhostCurve.addEventListener('click', saveCurrentCurveAsGhost);
+      dom.btnClearGhostCurve.addEventListener('click', () => {
+        state.ghostCurve = null;
+        dom.ghostLegendBanner.classList.add('hidden');
+        dom.btnClearGhostCurve.classList.add('hidden');
+        updateChart();
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        renderCanvas();
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setScene(sceneName) {
+      state.scene = sceneName;
+      if (sceneName === 'ocean') {
+        dom.btnSceneOcean.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-sm';
+        dom.btnSceneParadox.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.canyonModeBar.classList.remove('hidden');
+      } else {
+        dom.btnSceneParadox.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-sm';
+        dom.btnSceneOcean.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.canyonModeBar.classList.add('hidden');
+      }
+      renderCanvas();
+    }
+
+    function setCanyonMode(mode) {
+      state.canyonMode = mode;
+      if (mode === 'open') {
+        dom.btnCanyonOpen.className = 'px-2.5 py-1 rounded-lg font-bold bg-sky-600 text-white';
+        dom.btnCanyonNarrow.className = 'px-2.5 py-1 rounded-lg font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+      } else {
+        dom.btnCanyonNarrow.className = 'px-2.5 py-1 rounded-lg font-bold bg-sky-600 text-white';
+        dom.btnCanyonOpen.className = 'px-2.5 py-1 rounded-lg font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+      }
+      renderCanvas();
+    }
+
+    /**
+     * Aplikace 3 přednastavených badatelských misí
+     */
+    function applyMission(missionId) {
+      state.mission = missionId;
+      document.querySelectorAll('.mission-btn').forEach((btn) => {
+        if (btn.dataset.mission === missionId) {
+          btn.className = 'mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow';
+        } else {
+          btn.className = 'mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700';
+        }
+      });
+
+      if (missionId === 'm1') {
+        state.depth = 450;
+        state.rho = 1000;
+        state.diameterCm = 40;
+        state.fMaxKn = 650;
+        setCanyonMode('open');
+        setScene('ocean');
+        dom.missionTag.textContent = 'MISE 1 • BATYSKAF';
+        dom.missionStoryText.innerHTML =
+          '<strong>Mise 1 (Bezpečný ponor batyskafu):</strong> Kruhový průzor batyskafu má průměr <strong>d = 40 cm</strong> a mez pevnosti <strong>F<sub>max</sub> = 650 kN</strong>. Vypočítej v kalkulačce (Režim B) maximální bezpečnou hloubku ponoru nejprve ve sladké vodě (<strong>1 000 kg/m³</strong>) a poté ve slaném Mrtvém moři (<strong>1 240 kg/m³</strong>). Křivku si můžeš uložit do grafu pro porovnání!';
+      } else if (missionId === 'm2') {
+        state.depth = 50;
+        state.rho = 1000;
+        state.diameterCm = 40;
+        state.fMaxKn = 650;
+        setScene('paradox');
+        dom.missionTag.textContent = 'MISE 2 • PARADOXON';
+        dom.missionStoryText.innerHTML =
+          '<strong>Mise 2 (Hydrostatické paradoxon):</strong> Sleduj tři nádoby různého tvaru a objemu (úzká trubice, široká nádrž, rozšiřující se trychtýř) se stejnou plochou dna <strong>S<sub>dno</sub> = 1,0 m²</strong>. Posouvej svislou hloubkovou sondu v hloubce <strong>h = 50 m</strong> a ověř, že hydrostatický tlak <strong>p<sub>h</sub></strong> i tlaková síla na dno <strong>F<sub>dno</sub></strong> jsou ve všech třech nádobách naprosto shodné!';
+      } else if (missionId === 'm3') {
+        state.depth = 80;
+        state.rho = 1000;
+        state.diameterCm = 40;
+        state.fMaxKn = 650;
+        setCanyonMode('open');
+        setScene('ocean');
+        dom.missionTag.textContent = 'MISE 3 • PŘEHRADNÍ HRÁZ';
+        dom.missionStoryText.innerHTML =
+          '<strong>Mise 3 (Zatížení betonové přehrady):</strong> Hladina vody u svislé stěny přehradní hráze dosahuje výšky <strong>h = 80 m</strong>. Pozoruj na levé straně scény trojúhelníkový nárůst tlakových sil od hladiny ke dnu a urči výslednou tlakovou sílu na 10metrový blok hráze (<strong>F<sub>hráz</sub> = 313,92 MN</strong>) i její působiště ve výšce <strong>h/3 = 26,7 m</strong> ode dna.';
+      }
+
+      syncInputsFromState();
+      refreshAll();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderDepth.value = state.depth;
+      dom.inputDepth.value = state.depth;
+
+      dom.sliderRho.value = state.rho;
+      dom.inputRho.value = state.rho;
+      const options = Array.from(dom.selectLiquid.options);
+      const match = options.find((o) => o.value !== 'custom' && Math.abs(parseFloat(o.value) - state.rho) < 1);
+      dom.selectLiquid.value = match ? match.value : 'custom';
+
+      dom.sliderDiameter.value = state.diameterCm;
+      dom.inputDiameter.value = state.diameterCm;
+      dom.sliderFmax.value = state.fMaxKn;
+      dom.inputFmax.value = state.fMaxKn;
+    }
+
+    /**
+     * Aktualizace všech textů, telemetrie, grafů a plátna
+     */
+    function refreshAll() {
+      const phys = computeHydroPhysics();
+
+      dom.lblRhoDisplay.textContent = state.rho.toLocaleString('cs-CZ');
+      dom.lblAreaM2.textContent = fmt(phys.areaM2, 4);
+      dom.lblAreaCm2.textContent = Math.round(phys.areaCm2).toLocaleString('cs-CZ');
+      dom.lblMaxSafeDepth.textContent = `${fmt(phys.hMaxSafe, 1)} m`;
+
+      // Telemetrie pod plátnem
+      dom.telH.textContent = Math.round(state.depth);
+      dom.telPhKpa.textContent = fmt(phys.phKpa, 1);
+      dom.telPhMpa.textContent = fmt(phys.phMpa, 3);
+      dom.telPtotKpa.textContent = fmt(phys.pTotKpa, 1);
+      dom.telPtotMpa.textContent = fmt(phys.pTotMpa, 3);
+
+      dom.telFnet.textContent = fmt(phys.fNetKn, 1);
+      dom.telLoadPct.textContent = `Vytížení: ${fmt(phys.loadPct, 1)} %`;
+      dom.telFtot.textContent = fmt(phys.fTotKn, 1);
+
+      dom.telFdam.textContent = fmt(phys.fDamMn, 2);
+      dom.telDamArm.textContent = fmt(phys.damArmM, 1);
+
+      // Stav pevnosti průzoru
+      if (phys.isOverloaded) {
+        dom.overloadAlertBanner.classList.remove('hidden');
+        dom.overloadAlertText.textContent = `Čistá tlaková síla na průzor F = ${fmt(phys.fNetKn, 1)} kN překročila mez pevnosti ${state.fMaxKn} kN (${fmt(phys.loadPct, 0)} %)! Na skle vznikají trhliny — okamžitě vystoupej nad ${fmt(phys.hMaxSafe, 1)} m!`;
+
+        dom.safetyStatusPill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 animate-pulse';
+        dom.safetyStatusPill.textContent = 'PRŮZOR PŘETÍŽEN ✕';
+
+        dom.telViewportBox.className = 'p-2.5 text-center bg-rose-50 text-rose-900';
+        dom.liveSummaryBox.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-rose-50 border-rose-300 text-rose-950';
+        dom.liveSummaryText.textContent = `KRITICKÉ PŘETÍŽENÍ: V hloubce ${state.depth} m působí na průzor síla ${fmt(phys.fNetKn, 1)} kN (limit je ${state.fMaxKn} kN). Maximální bezpečná hloubka je ${fmt(phys.hMaxSafe, 1)} m!`;
+      } else {
+        dom.overloadAlertBanner.classList.add('hidden');
+
+        dom.safetyStatusPill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        dom.safetyStatusPill.textContent = 'BEZPEČNÁ HLOUBKA ✓';
+
+        dom.telViewportBox.className = 'p-2.5 text-center bg-emerald-50/60 text-emerald-900';
+        dom.liveSummaryBox.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-emerald-50 border-emerald-200 text-emerald-950';
+        const reserveM = phys.hMaxSafe - state.depth;
+        dom.liveSummaryText.textContent = `Průzor batyskafu je vytížen na ${fmt(phys.loadPct, 1)} % (rezerva do kritické hloubky ${fmt(phys.hMaxSafe, 1)} m činí ${fmt(reserveM, 1)} m).`;
+      }
+
+      renderCanvas();
+      updateChart();
+    }
+
+    /**
+     * PŘETAHOVÁNÍ BATYSKAFU NEBO SONDY MYŠÍ / PRSTEM PŘÍMO NA PLÁTNĚ
+     */
+    function getWaterVerticalLayout(height) {
+      const topY = 58;       // hladina kapaliny (h = 0 m)
+      const bottomY = height - 42; // dno (h = 600 m)
+      return { topY, bottomY, spanPx: Math.max(100, bottomY - topY) };
+    }
+
+    function setupCanvasDrag() {
+      const canvas = dom.hydroCanvas;
+
+      const updateDepthFromClientY = (clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        const y = clientY - rect.top;
+        const { topY, bottomY, spanPx } = getWaterVerticalLayout(rect.height);
+        const clampedY = Math.max(topY, Math.min(bottomY, y));
+        const newDepth = Math.round(((clampedY - topY) / spanPx) * MAX_DEPTH);
+        state.depth = newDepth;
+        syncInputsFromState();
+        refreshAll();
+      };
+
+      canvas.addEventListener('mousedown', (e) => {
+        state.isDragging = true;
+        updateDepthFromClientY(e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (state.isDragging) {
+          updateDepthFromClientY(e.clientY);
+        }
+      });
+      window.addEventListener('mouseup', () => {
+        state.isDragging = false;
+      });
+
+      canvas.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length > 0) {
+            state.isDragging = true;
+            updateDepthFromClientY(e.touches[0].clientY);
+            e.preventDefault();
+          }
+        },
+        { passive: false }
+      );
+      window.addEventListener(
+        'touchmove',
+        (e) => {
+          if (state.isDragging && e.touches.length > 0) {
+            updateDepthFromClientY(e.touches[0].clientY);
+            e.preventDefault();
+          }
+        },
+        { passive: false }
+      );
+      window.addEventListener('touchend', () => {
+        state.isDragging = false;
+      });
+    }
+
+    /**
+     * VYKRESLENÍ PLÁTNA PODLE ZVOLENÉ SCÉNY (A: PŘEHRADA A BATYSKAF | B: HYDROSTATICKÉ PARADOXON)
+     */
+    function renderCanvas() {
+      const canvas = dom.hydroCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      if (state.scene === 'ocean') {
+        renderOceanAndDamScene(ctx, width, height);
+      } else {
+        renderParadoxVesselsScene(ctx, width, height);
+      }
+    }
+
+    /**
+     * SCÉNA A: Hlubinný ponor batyskafu a betonová přehradní hráz (0–600 m)
+     */
+    function renderOceanAndDamScene(ctx, width, height) {
+      const phys = computeHydroPhysics();
+      const { topY, bottomY, spanPx } = getWaterVerticalLayout(height);
+      const depthToPxY = (h) => topY + (h / MAX_DEPTH) * spanPx;
+      const currPxY = depthToPxY(state.depth);
+
+      // 1. Obloha nad hladinou
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, topY);
+      skyGrad.addColorStop(0, '#bae6fd');
+      skyGrad.addColorStop(1, '#e0f2fe');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, topY);
+
+      // 2. Vodní sloupec (odstín podle hustoty kapaliny a hloubky)
+      const waterGrad = ctx.createLinearGradient(0, topY, 0, bottomY);
+      if (state.rho >= 12000) {
+        // Rtuť (stříbřitě kovový odstín)
+        waterGrad.addColorStop(0, '#94a3b8');
+        waterGrad.addColorStop(1, '#334155');
+      } else if (state.rho < 920) {
+        // Ropa (tmavě jantarová/hnědá)
+        waterGrad.addColorStop(0, '#78350f');
+        waterGrad.addColorStop(1, '#1c1917');
+      } else if (state.rho >= 1200) {
+        // Mrtvé moře (tyrkysově sytá)
+        waterGrad.addColorStop(0, '#0d9488');
+        waterGrad.addColorStop(0.5, '#115e59');
+        waterGrad.addColorStop(1, '#042f2e');
+      } else {
+        // Sladká / mořská voda
+        waterGrad.addColorStop(0, '#0284c7');
+        waterGrad.addColorStop(0.45, '#0369a1');
+        waterGrad.addColorStop(1, '#082f49');
+      }
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, topY, width, height - topY);
+
+      // 3. Skalní dno v hloubce 600 m
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, bottomY, width, height - bottomY);
+
+      // 4. Betonová přehradní hráz vlevo + trojúhelníkový profil tlakových sil
+      const damBaseRightX = Math.max(125, width * 0.22);
+      const damCrestLeftX = 16;
+      const damCrestRightX = Math.max(54, damBaseRightX - 58);
+
+      drawConcreteDam(
+        ctx,
+        damCrestLeftX,
+        damCrestRightX,
+        damBaseRightX,
+        topY,
+        bottomY,
+        currPxY,
+        state.depth,
+        phys.fDamMn,
+        state.showVectors
+      );
+
+      // 5. Svislá metrická stupnice hloubky (0 až 600 m po 100 m)
+      const rulerX = damBaseRightX + 34;
+      drawDepthScale(ctx, rulerX, topY, bottomY, currPxY, state.depth);
+
+      // 6. Podmořský kaňon vpravo (Otevřený oceán vs. Úzká skalní průrva)
+      const canyonCenterX = Math.max(rulerX + 135, width * 0.64);
+      drawSubmarineCanyon(ctx, canyonCenterX, width, topY, bottomY, state.canyonMode === 'narrow');
+
+      // 7. Vodorovná hloubková hladina batyskafu (čárkovaná ryska)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(rulerX, currPxY);
+      ctx.lineTo(canyonCenterX + 85, currPxY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 8. Batyskaf s kruhovým průzorem, světlomety, prasklinami při přetížení a vektory sil
+      drawBathyscaphe(
+        ctx,
+        canyonCenterX,
+        currPxY,
+        state.diameterCm,
+        phys,
+        state.showVectors
+      );
+    }
+
+    /**
+     * Betonová přehradní hráz s trojúhelníkovým rozložením tlaku a působištěm ve výšce h/3
+     */
+    function drawConcreteDam(ctx, xTopL, xTopR, xBotR, waterTopY, bottomY, currWaterY, depthH, fDamMn, showVectors) {
+      ctx.save();
+      // Lichoběžníkový profil betonové hráze
+      ctx.fillStyle = '#64748b';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, waterTopY - 18);
+      ctx.lineTo(xTopR, waterTopY - 18);
+      ctx.lineTo(xBotR, bottomY);
+      ctx.lineTo(0, bottomY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Dilatační spáry betonových bloků
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.lineWidth = 1;
+      for (let by = waterTopY + 12; by < bottomY; by += 26) {
+        const frac = (by - (waterTopY - 18)) / (bottomY - (waterTopY - 18));
+        const rx = xTopR + frac * (xBotR - xTopR);
+        ctx.beginPath();
+        ctx.moveTo(0, by);
+        ctx.lineTo(rx, by);
+        ctx.stroke();
+      }
+
+      drawCanvasTag(ctx, xTopR * 0.55, waterTopY - 28, 'BETONOVÁ HRÁZ', '#1e293b', '#f8fafc');
+
+      // Trojúhelníkové šipky hydrostatického tlaku na návodní stěnu hráze (od hladiny po hloubku h)
+      if (showVectors && depthH > 5) {
+        const arrowCount = 7;
+        for (let i = 1; i <= arrowCount; i++) {
+          const frac = i / arrowCount;
+          const ay = waterTopY + frac * (currWaterY - waterTopY);
+          const wallFrac = (ay - (waterTopY - 18)) / (bottomY - (waterTopY - 18));
+          const wallX = xTopR + wallFrac * (xBotR - xTopR);
+          const arrowLen = 10 + frac * 42;
+
+          drawArrow(ctx, wallX + arrowLen, ay, wallX + 2, ay, '#38bdf8', 2.0);
+        }
+
+        // Vyznačení působiště výsledné tlakové síly F_hráz (ve třetině výšky sloupce nad hloubkou h)
+        const armY = currWaterY - (currWaterY - waterTopY) / 3;
+        const armWallFrac = (armY - (waterTopY - 18)) / (bottomY - (waterTopY - 18));
+        const armWallX = xTopR + armWallFrac * (xBotR - xTopR);
+
+        drawArrow(ctx, armWallX + 64, armY, armWallX + 2, armY, '#f59e0b', 3.4);
+        drawCanvasTag(
+          ctx,
+          armWallX + 46,
+          armY - 13,
+          `Fhráz=${fmt(fDamMn, 1)}MN (h/3)`,
+          '#fef3c7',
+          '#92400e'
+        );
+      }
+
+      ctx.restore();
+    }
+
+    function drawDepthScale(ctx, x, topY, bottomY, currY, currH) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x, topY);
+      ctx.lineTo(x, bottomY);
+      ctx.stroke();
+
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      for (let h = 0; h <= MAX_DEPTH; h += 100) {
+        const py = topY + (h / MAX_DEPTH) * (bottomY - topY);
+        ctx.beginPath();
+        ctx.moveTo(x - 5, py);
+        ctx.lineTo(x + 5, py);
+        ctx.stroke();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(`${h}m`, x + 8, py + 3.5);
+      }
+
+      // Aktuální ukazatel hloubky na stupnici
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(x, currY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSubmarineCanyon(ctx, centerX, width, topY, bottomY, isNarrow) {
+      ctx.save();
+      const gapHalf = isNarrow ? 64 : 185;
+      const leftRockX = centerX - gapHalf;
+      const rightRockX = centerX + gapHalf;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+
+      if (isNarrow) {
+        // Levá skalní stěna průrvy
+        ctx.beginPath();
+        ctx.moveTo(leftRockX - 38, bottomY);
+        ctx.lineTo(leftRockX - 18, topY + 35);
+        ctx.lineTo(leftRockX, topY + 60);
+        ctx.lineTo(leftRockX + 4, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Pravá skalní stěna průrvy
+        ctx.beginPath();
+        ctx.moveTo(rightRockX - 4, bottomY);
+        ctx.lineTo(rightRockX, topY + 55);
+        ctx.lineTo(rightRockX + 26, topY + 25);
+        ctx.lineTo(width, topY + 45);
+        ctx.lineTo(width, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        drawCanvasTag(ctx, centerX, topY + 18, 'ÚZKÁ SKALNÍ PRŮRVA (stejný tlak ph!)', '#0f172a', '#fde047');
+      } else {
+        // Pouze vzdálený pravý skalní útes v otevřeném oceánu
+        const cliffX = Math.min(width - 28, centerX + 165);
+        ctx.beginPath();
+        ctx.moveTo(cliffX, bottomY);
+        ctx.lineTo(cliffX + 14, topY + 80);
+        ctx.lineTo(width, topY + 60);
+        ctx.lineTo(width, bottomY);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    /**
+     * Kresba batyskafu s kruhovým průzorem, světlomety, prasklinami při přetížení a vektory tlakových sil
+     */
+    function drawBathyscaphe(ctx, cx, cy, diameterCm, phys, showVectors) {
+      ctx.save();
+      // Nosné ocelové lano shora z výzkumné lodi
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, 0);
+      ctx.lineTo(cx, cy - 26);
+      ctx.stroke();
+
+      // Kužel podmořských reflektorů doleva
+      const beamGrad = ctx.createLinearGradient(cx - 42, cy, cx - 125, cy);
+      beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0.35)');
+      beamGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - 42, cy - 4);
+      ctx.lineTo(cx - 125, cy - 28);
+      ctx.lineTo(cx - 125, cy + 28);
+      ctx.lineTo(cx - 42, cy + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Trup hlubinného batyskafu (žluto-oranžová ponorka)
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 46, 25, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Věžička a zadní kormidlo
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(cx - 12, cy - 33, 24, 10);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(cx + 42, cy - 11, 10, 22);
+
+      // Kruhový pozorovací průzor (vizuální velikost podle průměru d = 10..120 cm)
+      const portR = 9 + ((diameterCm - 10) / 110) * 11;
+      const portX = cx - 14;
+      const portY = cy + 1;
+
+      ctx.fillStyle = phys.isOverloaded ? '#fecdd3' : '#bae6fd';
+      ctx.strokeStyle = phys.isOverloaded ? '#dc2626' : '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(portX, portY, portR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Animace prasklin na průzoru při překročení pevnosti F > F_max
+      if (phys.isOverloaded) {
+        ctx.strokeStyle = '#b91c1c';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(portX - portR * 0.7, portY - portR * 0.4);
+        ctx.lineTo(portX, portY);
+        ctx.lineTo(portX + portR * 0.6, portY - portR * 0.5);
+        ctx.moveTo(portX, portY);
+        ctx.lineTo(portX - portR * 0.2, portY + portR * 0.8);
+        ctx.moveTo(portX, portY);
+        ctx.lineTo(portX + portR * 0.75, portY + portR * 0.3);
+        ctx.stroke();
+      }
+
+      // Štítek tlakoměru přímo nad batyskafem
+      drawCanvasTag(
+        ctx,
+        cx,
+        cy - 44,
+        `h=${state.depth}m | ph=${fmt(phys.phKpa, 0)} kPa`,
+        phys.isOverloaded ? '#dc2626' : 'rgba(15, 23, 42, 0.9)',
+        '#ffffff'
+      );
+
+      // Vektory tlakové síly kolmé na průzor a plášť batyskafu
+      if (showVectors && state.depth > 0) {
+        const vecLen = Math.min(48, 12 + (phys.fNetKn / Math.max(200, state.fMaxKn)) * 32);
+        const vColor = phys.isOverloaded ? '#fb7185' : '#38bdf8';
+
+        // Vektor síly působící kolmo na kruhový průzor
+        drawArrow(ctx, portX - portR - vecLen, portY, portX - portR - 2, portY, vColor, 3.0);
+        // Okolní hydrostatické tlakové síly působící kolmo na trup ze všech stran
+        drawArrow(ctx, cx, cy - 26 - vecLen * 0.7, cx, cy - 27, vColor, 2.0);
+        drawArrow(ctx, cx, cy + 26 + vecLen * 0.7, cx, cy + 27, vColor, 2.0);
+        drawArrow(ctx, cx + 48 + vecLen * 0.8, cy, cx + 48, cy, vColor, 2.0);
+
+        drawCanvasTag(
+          ctx,
+          portX - portR - 14,
+          portY + portR + 14,
+          `F=${fmt(phys.fNetKn, 0)} kN`,
+          phys.isOverloaded ? '#fee2e2' : '#e0f2fe',
+          phys.isOverloaded ? '#991b1b' : '#075985'
+        );
+      }
+
+      ctx.restore();
+    }
+
+    /**
+     * SCÉNA B: Hydrostatické paradoxon (3 nádoby různého tvaru a objemu se stejným dnem S_dno = 1,0 m²)
+     */
+    function renderParadoxVesselsScene(ctx, width, height) {
+      const phys = computeHydroPhysics();
+      const { topY, bottomY, spanPx } = getWaterVerticalLayout(height);
+      const currProbeY = topY + (state.depth / MAX_DEPTH) * spanPx;
+
+      // 1. Pozadí laboratoře
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, width, height);
+
+      // Stolní deska pod nádobami
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(20, bottomY, width - 40, height - bottomY);
+
+      // Tři nádoby se shodnou plochou dna S_dno = 1,0 m² a shodnou výškou hladiny
+      const vessels = [
+        {
+          name: '1. Úzká trubice',
+          cx: width * 0.20,
+          botHalfW: 34,
+          topHalfW: 16,
+          volMult: 0.42,
+        },
+        {
+          name: '2. Široká nádrž',
+          cx: width * 0.50,
+          botHalfW: 34,
+          topHalfW: 34,
+          volMult: 1.0,
+        },
+        {
+          name: '3. Rozšiřující se trychtýř',
+          cx: width * 0.80,
+          botHalfW: 34,
+          topHalfW: 66,
+          volMult: 1.58,
+        },
+      ];
+
+      const liquidColor =
+        state.rho >= 12000
+          ? 'rgba(148, 163, 184, 0.78)'
+          : state.rho < 920
+          ? 'rgba(146, 64, 14, 0.78)'
+          : 'rgba(2, 132, 199, 0.75)';
+
+      vessels.forEach((v) => {
+        ctx.save();
+        // Výplň kapaliny v nádobě
+        ctx.fillStyle = liquidColor;
+        ctx.beginPath();
+        ctx.moveTo(v.cx - v.topHalfW, topY);
+        ctx.lineTo(v.cx + v.topHalfW, topY);
+        ctx.lineTo(v.cx + v.botHalfW, bottomY);
+        ctx.lineTo(v.cx - v.botHalfW, bottomY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Skleněné stěny nádoby
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(v.cx - v.topHalfW, topY - 12);
+        ctx.lineTo(v.cx - v.botHalfW, bottomY);
+        ctx.lineTo(v.cx + v.botHalfW, bottomY);
+        ctx.lineTo(v.cx + v.topHalfW, topY - 12);
+        ctx.stroke();
+
+        // Název nádoby nad hladinou
+        drawCanvasTag(ctx, v.cx, topY - 26, v.name, '#1e293b', '#f8fafc');
+
+        // Výpočet objemu vody v nádobě (pro S_dno = 1,0 m² a aktuální hloubku h)
+        const volM3 = Math.max(0.1, state.depth * 1.0 * v.volMult);
+        const fBottomKn = phys.phKpa * 1.0; // F_dno = p_h * S_dno (S_dno = 1,0 m²)
+
+        // Manometrická sonda v hloubce h v každé nádobě
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(v.cx, currProbeY, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        drawCanvasTag(ctx, v.cx, currProbeY - 17, `ph = ${fmt(phys.phKpa, 1)} kPa`, '#fef08a', '#0f172a');
+
+        // Údaje pod dnem každé nádoby (porovnání objemu V vs. stejné síly na dno F_dno)
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Objem V = ${fmt(volM3, 1)} m³`, v.cx, bottomY + 15);
+        ctx.fillStyle = '#34d399';
+        ctx.font = '700 10.5px "JetBrains Mono", monospace';
+        ctx.fillText(`Fdno = ${fmt(fBottomKn, 1)} kN`, v.cx, bottomY + 30);
+
+        ctx.restore();
+      });
+
+      // Vodorovná vodící ryska hloubky sondy h přes všechny 3 nádoby
+      ctx.save();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(28, currProbeY);
+      ctx.lineTo(width - 28, currProbeY);
+      ctx.stroke();
+      ctx.restore();
+
+      drawCanvasTag(ctx, width * 0.5, 18, `HYDROSTATICKÉ PARADOXON: Ve hloubce h = ${state.depth} m je ph = ${fmt(phys.phKpa, 1)} kPa ve všech nádobách!`, '#0369a1', '#ffffff');
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 4) return;
+      const headLen = 7.5;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCanvasTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS (animation: false)
+     */
+    function initChart() {
+      const ctx = dom.hydroChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { family: 'Inter', size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: {
+              type: 'linear',
+              min: 0,
+              max: MAX_DEPTH,
+              title: { display: true, text: 'Hloubka ponoru h [m]', font: { size: 10.5, weight: 'bold' } },
+              ticks: { stepSize: 50, font: { family: 'JetBrains Mono', size: 10 } },
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+            },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function saveCurrentCurveAsGhost() {
+      state.ghostCurve = {
+        rho: state.rho,
+        diameterCm: state.diameterCm,
+        label: `ρ = ${state.rho} kg/m³, d = ${state.diameterCm} cm`,
+      };
+      dom.ghostCurveDesc.textContent = state.ghostCurve.label;
+      dom.ghostLegendBanner.classList.remove('hidden');
+      dom.btnClearGhostCurve.classList.remove('hidden');
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+
+      const depths = [];
+      for (let h = 0; h <= MAX_DEPTH; h += 20) {
+        depths.push(h);
+      }
+
+      if (state.chartTab === 'pressure') {
+        dom.chartMainTitle.innerHTML = 'Záložka 1: Závislost tlaku na hloubce p(h)';
+        dom.chartMainSubtitle.innerHTML = 'Lineární nárůst hydrostatického tlaku p<sub>h</sub>(h) = h·&rho;·g a celkového tlaku p(h) = p<sub>a</sub> + h·&rho;·g v kPa';
+
+        const phPoints = depths.map((h) => ({
+          x: h,
+          y: Number(((h * state.rho * G) / 1000).toFixed(1)),
+        }));
+        const pTotPoints = depths.map((h) => ({
+          x: h,
+          y: Number((((state.includePa ? PA_PA : 0) + h * state.rho * G) / 1000).toFixed(1)),
+        }));
+
+        const currPhys = computeHydroPhysics();
+        const currMarker = [{ x: state.depth, y: Number(currPhys.phKpa.toFixed(1)) }];
+
+        const datasets = [
+          {
+            label: 'Aktuální poloha batyskafu (ph)',
+            data: currMarker,
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: `Hydrostatický tlak ph(h) [kPa] (ρ=${state.rho})`,
+            data: phPoints,
+            borderColor: '#0284c7',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+          {
+            label: 'Celkový tlak p(h) = pa + ph [kPa]',
+            data: pTotPoints,
+            borderColor: '#4f46e5',
+            borderWidth: 2.2,
+            pointRadius: 0,
+          },
+        ];
+
+        if (state.ghostCurve) {
+          datasets.push({
+            label: `Uloženo ph(h) (${state.ghostCurve.label})`,
+            data: depths.map((h) => ({
+              x: h,
+              y: Number(((h * state.ghostCurve.rho * G) / 1000).toFixed(1)),
+            })),
+            borderColor: '#64748b',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+          });
+        }
+
+        chartInstance.options.scales.y.title = {
+          display: true,
+          text: 'Tlak p [kPa]',
+          font: { size: 10.5, weight: 'bold' },
+        };
+        chartInstance.options.scales.y.max = undefined;
+        chartInstance.data.datasets = datasets;
+        chartInstance.update();
+      } else {
+        // Záložka 2: Tlaková síla na průzor F(h) a limit pevnosti F_max
+        dom.chartMainTitle.innerHTML = 'Záložka 2: Tlaková síla na průzor F(h) a limit pevnosti';
+        dom.chartMainSubtitle.innerHTML = 'Průsečík křivky F(h) s červenou hranicí F<sub>max</sub> určuje maximální bezpečnou hloubku ponoru h<sub>max</sub>';
+
+        const currPhys = computeHydroPhysics();
+        const forcePoints = depths.map((h) => ({
+          x: h,
+          y: Number(((h * state.rho * G * currPhys.areaM2) / 1000).toFixed(1)),
+        }));
+        const limitPoints = depths.map((h) => ({
+          x: h,
+          y: state.fMaxKn,
+        }));
+        const currMarker = [{ x: state.depth, y: Number(currPhys.fNetKn.toFixed(1)) }];
+
+        const datasets = [
+          {
+            label: 'Aktuální zatížení průzoru F [kN]',
+            data: currMarker,
+            borderColor: currPhys.isOverloaded ? '#dc2626' : '#10b981',
+            backgroundColor: currPhys.isOverloaded ? '#dc2626' : '#10b981',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: `Čistá tlaková síla F(h) [kN] (d=${state.diameterCm} cm, ρ=${state.rho})`,
+            data: forcePoints,
+            borderColor: '#0284c7',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+          {
+            label: `Mez pevnosti průzoru Fmax = ${state.fMaxKn} kN`,
+            data: limitPoints,
+            borderColor: '#dc2626',
+            borderWidth: 2.2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+          },
+        ];
+
+        if (state.ghostCurve) {
+          const gRadius = (state.ghostCurve.diameterCm / 100) * 0.5;
+          const gArea = Math.PI * gRadius * gRadius;
+          datasets.push({
+            label: `Uloženo F(h) (${state.ghostCurve.label})`,
+            data: depths.map((h) => ({
+              x: h,
+              y: Number(((h * state.ghostCurve.rho * G * gArea) / 1000).toFixed(1)),
+            })),
+            borderColor: '#64748b',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+          });
+        }
+
+        chartInstance.options.scales.y.title = {
+          display: true,
+          text: 'Tlaková síla F [kN]',
+          font: { size: 10.5, weight: 'bold' },
+        };
+        chartInstance.options.scales.y.max = Math.max(state.fMaxKn * 1.4, currPhys.fNetKn * 1.2);
+        chartInstance.data.datasets = datasets;
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. DVOUREŽIMOVÁ FYZIKÁLNÍ KALKULAČKA S KATEX VZORCI A PŘENOSEM DO SIMULACE
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+      });
+
+      // Režim A: Načtení ze simulace a přenos do simulace
+      document.getElementById('btnSyncToCalcA').addEventListener('click', () => {
+        document.getElementById('caH').value = state.depth;
+        document.getElementById('caRho').value = state.rho;
+        document.getElementById('caD').value = state.diameterCm;
+        document.getElementById('caB').value = 10;
+        updateCalcA();
+      });
+
+      ['caH', 'caRho', 'caD', 'caB'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      document.getElementById('btnApplyCalcAToSim').addEventListener('click', () => {
+        state.depth = Math.max(0, Math.min(MAX_DEPTH, Math.round(parseFloat(document.getElementById('caH').value) || 40)));
+        state.rho = Math.max(700, Math.min(13600, Math.round(parseFloat(document.getElementById('caRho').value) || 1000)));
+        state.diameterCm = Math.max(10, Math.min(120, Math.round(parseFloat(document.getElementById('caD').value) || 40)));
+
+        syncInputsFromState();
+        refreshAll();
+        dom.hydroCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Režim B: Načtení ze simulace a přenos mezní hloubky h_max do simulace
+      document.getElementById('btnSyncToCalcB').addEventListener('click', () => {
+        document.getElementById('cbFmax').value = state.fMaxKn;
+        document.getElementById('cbD').value = state.diameterCm;
+        document.getElementById('cbRho').value = state.rho;
+        updateCalcB();
+      });
+
+      ['cbFmax', 'cbD', 'cbRho'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+
+      document.getElementById('btnApplyCalcBToSim').addEventListener('click', () => {
+        const fMaxKn = Math.max(100, Math.min(2000, Math.round(parseFloat(document.getElementById('cbFmax').value) || 650)));
+        const dCm = Math.max(10, Math.min(120, Math.round(parseFloat(document.getElementById('cbD').value) || 40)));
+        const rho = Math.max(700, Math.min(13600, Math.round(parseFloat(document.getElementById('cbRho').value) || 1000)));
+
+        const res = computeHydroPhysics(0, rho, dCm, fMaxKn, true, 10);
+        state.fMaxKn = fMaxKn;
+        state.diameterCm = dCm;
+        state.rho = rho;
+        state.depth = Math.max(0, Math.min(MAX_DEPTH, Math.round(res.hMaxSafe)));
+
+        setScene('ocean');
+        syncInputsFromState();
+        refreshAll();
+        dom.hydroCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcA() {
+      const h = Math.max(0, parseFloat(document.getElementById('caH').value) || 0);
+      const rho = Math.max(100, parseFloat(document.getElementById('caRho').value) || 1000);
+      const dCm = Math.max(1, parseFloat(document.getElementById('caD').value) || 40);
+      const b = Math.max(0.5, parseFloat(document.getElementById('caB').value) || 10);
+
+      const res = computeHydroPhysics(h, rho, dCm, state.fMaxKn, true, b);
+      const out = document.getElementById('calcAOutput');
+
+      out.innerHTML = `
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-1">
+          <div><strong>1. Plocha průzoru:</strong> $S = \\pi \\left(\\frac{d}{2}\\right)^2 = \\pi \\cdot (${fmt(dCm / 200, 3)}\\text{ m})^2 = \\mathbf{${fmt(res.areaM2, 4)}\\text{ m}^2}$</div>
+          <div><strong>2. Hydrostatický tlak:</strong> $p_h = h \\cdot \\rho \\cdot g = ${fmt(h, 1)} \\cdot ${rho} \\cdot 9{,}81 = \\mathbf{${fmt(res.phKpa, 2)}\\text{ kPa}}$ (${fmt(res.phMpa, 3)} MPa)</div>
+          <div><strong>3. Celkový tlak:</strong> $p = p_a + p_h = 101{,}325 + ${fmt(res.phKpa, 2)} = \\mathbf{${fmt(res.pTotKpa, 2)}\\text{ kPa}}$ (${fmt(res.pTotMpa, 3)} MPa)</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200 text-sky-950">
+            <div class="text-xs font-semibold">4. Čistá tlaková síla na průzor ($F = p_h \\cdot S$):</div>
+            <div class="font-mono font-extrabold text-base mt-0.5">${fmt(res.fNetKn, 2)} kN</div>
+            <div class="text-[11px] opacity-80">Vnější síla $F_{\\text{celk}} = p \\cdot S = ${fmt(res.fTotKn, 2)}\\text{ kN}$</div>
+          </div>
+          <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200 text-amber-950">
+            <div class="text-xs font-semibold">5. Síla na hráz ($F_{\\text{hráz}} = \\frac{1}{2}\\rho g h^2 b$, šířka ${b} m):</div>
+            <div class="font-mono font-extrabold text-base mt-0.5">${fmt(res.fDamMn, 2)} MN</div>
+            <div class="text-[11px] opacity-80">Působiště ve výšce $y_P = \\frac{h}{3} = ${fmt(res.damArmM, 1)}\\text{ m}$ ode dna</div>
+          </div>
+        </div>
+      `;
+      renderKatexIn(out);
+    }
+
+    function updateCalcB() {
+      const fMaxKn = Math.max(10, parseFloat(document.getElementById('cbFmax').value) || 650);
+      const dCm = Math.max(1, parseFloat(document.getElementById('cbD').value) || 40);
+      const rho = Math.max(100, parseFloat(document.getElementById('cbRho').value) || 1000);
+
+      const res = computeHydroPhysics(0, rho, dCm, fMaxKn, true, 10);
+      const pMaxKpa = (fMaxKn * 1000) / res.areaM2 / 1000;
+      const pMaxMpa = pMaxKpa / 1000;
+      const out = document.getElementById('calcBOutput');
+
+      out.innerHTML = `
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-1">
+          <div><strong>1. Plocha kruhového průzoru:</strong> $S = \\pi \\left(\\frac{${fmt(dCm / 100, 2)}}{2}\\right)^2 = \\mathbf{${fmt(res.areaM2, 4)}\\text{ m}^2}$</div>
+          <div><strong>2. Maximální dovolený hydrostatický tlak:</strong> $p_{h,\\max} = \\dfrac{F_{\\max}}{S} = \\dfrac{${fMaxKn}\\text{ kN}}{${fmt(res.areaM2, 4)}\\text{ m}^2} = \\mathbf{${fmt(pMaxKpa, 1)}\\text{ kPa}}$ (${fmt(pMaxMpa, 2)} MPa)</div>
+        </div>
+
+        <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-emerald-950">
+          <div class="text-xs font-bold uppercase opacity-80">3. Maximální bezpečná hloubka ponoru:</div>
+          <div class="font-mono text-base font-extrabold mt-0.5">
+            $h_{\\max} = \\dfrac{F_{\\max}}{S \\cdot \\rho \\cdot g} = \\dfrac{${fMaxKn * 1000}}{${fmt(res.areaM2, 4)} \\cdot ${rho} \\cdot 9{,}81} = \\mathbf{${fmt(res.hMaxSafe, 1)}\\text{ m}}$
+          </div>
+        </div>
+      `;
+      renderKatexIn(out);
+    }
+  </script>
+</body>
+</html>

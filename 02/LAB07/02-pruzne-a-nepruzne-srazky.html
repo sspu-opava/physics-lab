@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Pružné a nepružné srážky (Seřaďovací nádraží a crashtesty)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js pro živé grafy hybnosti a energie -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Jemné stylování posuvníků pro plynulé ovládání myší i dotykem */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- HORNÍ HLAVIČKA A PŘÍBĚHOVÝ KONTEXT -->
+  <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-cyan-950 text-white shadow-lg border-b border-slate-700">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Název a zařazení laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center shrink-0 text-cyan-300 shadow-inner">
+            <!-- SVG ikona železničních nárazníků a srážky -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="7" width="8" height="8" rx="1.5" class="text-amber-400" stroke="currentColor" />
+              <rect x="14" y="7" width="8" height="8" rx="1.5" class="text-cyan-300" stroke="currentColor" />
+              <path stroke-linecap="round" d="M10 11h4M12 8v6M3 18h18" />
+              <circle cx="5" cy="16" r="1.3" fill="currentColor" />
+              <circle cx="8" cy="16" r="1.3" fill="currentColor" />
+              <circle cx="16" cy="16" r="1.3" fill="currentColor" />
+              <circle cx="19" cy="16" r="1.3" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+                Mechanická práce, energie a hybnost • Experiment #2
+              </span>
+              <span class="text-xs text-slate-400">Zákon zachování hybnosti • Součinitel restituce e • Deformační energie</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+              Virtuální laboratoř fyziky: Pružné a nepružné srážky
+            </h1>
+            <p class="text-xs sm:text-sm text-cyan-200/90 font-medium">Seřaďovací nádraží a crashtesty</p>
+          </div>
+        </div>
+
+        <!-- Tlačítko Teoretický přehled -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnToggleTheory" type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Teorie a fyzikální vzorce</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Výběr 3 přednastavených badatelských misí -->
+      <div class="mt-3.5 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-400 mr-1">Badatelské mise:</span>
+        <button type="button" data-mission="m1"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow">
+          Mise 1: Bezpečné spřažení na nádraží (e = 0)
+        </button>
+        <button type="button" data-mission="m2"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Mise 2: Test pružných nárazníků (e = 1)
+        </button>
+        <button type="button" data-mission="m3"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Mise 3: Čelní střet s nulovou hybností (e = 0,5)
+        </button>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="mt-3 bg-slate-800/85 border border-slate-700/80 rounded-xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span id="missionTag" class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold shrink-0">
+            SEŘAĎOVACÍ NÁDRAŽÍ
+          </span>
+          <p id="missionStoryText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Na automatizovaném železničním seřaďovacím nádraží se připojují nákladní vagony pomocí spřáhel (dokonale nepružná srážka, <strong>e = 0</strong>), zatímco na zkušebním polygonu se testují pružné kolejové nárazníky (<strong>e = 1</strong>) a čelní střety (<strong>0 &lt; e &lt; 1</strong>). Pokud lokomotiva najede do vagonu příliš rychle, prudký ráz poškodí citlivý náklad!
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0 text-xs font-mono bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-700">
+          <span class="text-slate-400">Limit nárazu:</span>
+          <span class="text-amber-300 font-bold">v<sub>2</sub>' &le; <span id="badgeSafetyLimit">1,50</span> m/s</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">Kolejiště:</span>
+          <span class="text-cyan-300 font-bold">&minus;20 až +20 m</span>
+        </div>
+      </div>
+
+      <!-- Sbalitelný teoretický tahák -->
+      <div id="theoryDrawer" class="hidden mt-3 bg-slate-900/95 border border-slate-700 rounded-xl p-4 text-xs sm:text-sm text-slate-200">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3">
+          <h2 class="font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Teoretický přehled – Zákon zachování hybnosti, restituce a energie</span>
+          </h2>
+          <button id="btnCloseTheory" type="button" class="text-slate-400 hover:text-white font-bold px-2 py-0.5 rounded">✕ Zavřít</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-sky-300">1. Hybnost a zákon zachování hybnosti</div>
+            <p class="text-xs text-slate-300">Hybnost tělesa je vektorová veličina <span class="font-mono text-white">p = m · v</span> (jednotka <span class="font-mono text-white">kg·m/s = N·s</span>; pro tuny <span class="font-mono text-white">1 t·m/s = 1 kN·s</span>):</p>
+            <ul class="font-mono text-xs space-y-1 text-slate-100 pt-1">
+              <li>• Celková hybnost: <span class="text-cyan-300">p<sub>celk</sub> = m<sub>1</sub>v<sub>1</sub> + m<sub>2</sub>v<sub>2</sub></span></li>
+              <li>• Platí vždy: <span class="text-emerald-300">m<sub>1</sub>v<sub>1</sub> + m<sub>2</sub>v<sub>2</sub> = m<sub>1</sub>v<sub>1</sub>' + m<sub>2</sub>v<sub>2</sub>'</span></li>
+            </ul>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-amber-300">2. Součinitel restituce e a rychlosti po srážce</div>
+            <p class="text-xs text-slate-300">Poměr vzájemné rychlosti vzdalování po srážce a přibližování před srážkou (<span class="font-mono text-white">0 &le; e &le; 1</span>):</p>
+            <ul class="font-mono text-xs space-y-1 text-slate-100 pt-1">
+              <li>• Definice: <span class="text-amber-300">e = (v<sub>2</sub>' &minus; v<sub>1</sub>') / (v<sub>1</sub> &minus; v<sub>2</sub>)</span></li>
+              <li>• Rychlost 1: <span class="text-sky-300">v<sub>1</sub>' = [m<sub>1</sub>v<sub>1</sub> + m<sub>2</sub>v<sub>2</sub> &minus; m<sub>2</sub>e(v<sub>1</sub>&minus;v<sub>2</sub>)] / (m<sub>1</sub>+m<sub>2</sub>)</span></li>
+              <li>• Rychlost 2: <span class="text-cyan-300">v<sub>2</sub>' = [m<sub>1</sub>v<sub>1</sub> + m<sub>2</sub>v<sub>2</sub> + m<sub>1</sub>e(v<sub>1</sub>&minus;v<sub>2</sub>)] / (m<sub>1</sub>+m<sub>2</sub>)</span></li>
+            </ul>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-rose-300">3. Kinetická energie a deformační ztráta &Delta;E<sub>k</sub></div>
+            <p class="text-xs text-slate-300">Při pružné srážce (<span class="font-mono text-white">e = 1</span>) se kinetická energie zachová. Při <span class="font-mono text-white">e &lt; 1</span> se část přemění v teplo a deformaci:</p>
+            <ul class="font-mono text-xs space-y-1 text-slate-100 pt-1">
+              <li>• Kinetická energie: <span class="text-emerald-300">E<sub>k</sub> = &frac12; · m · v&sup2;</span> [kJ pro m v tunách]</li>
+              <li>• Energetická ztráta: <span class="text-rose-300">&Delta;E<sub>k</sub> = E<sub>k,před</sub> &minus; E<sub>k,po</sub> &ge; 0</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- HORNÍ SEKCE: 1D SIMULAČNÍ KOLEJIŠTĚ (8 sloupců) + OVLÁDACÍ PANEL (4 sloupce) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ / HLAVNÍ ČÁST: CANVAS KOLEJIŠTĚ, OVLÁDÁNÍ, TELEMETRIE A ŽIVÉ GRAFY -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta plátna s legendou a přepínači vektorů -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-amber-700">
+                <span class="w-3.5 h-1 rounded bg-amber-500 inline-block"></span> Hybnost p<sub>1</sub>, p<sub>2</sub> [kN·s]
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-cyan-700">
+                <span class="w-3.5 h-1 rounded bg-cyan-600 inline-block"></span> Rychlost v<sub>1</sub>, v<sub>2</sub> [m/s]
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-slate-600">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Těžiště soustavy
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowMomentum" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4" />
+                <span>Vektory hybnosti p</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowVelocity" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4" />
+                <span>Vektory rychlosti v</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas s železničním kolejištěm -->
+          <div class="canvas-container bg-sky-100">
+            <canvas id="railCanvas" class="block w-full h-[330px] sm:h-[380px] lg:h-[410px]"></canvas>
+
+            <!-- Plovoucí informační hláška (pokud se vozy nepřibližují nebo dojedou na zarážedlo) -->
+            <div id="infoToast" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-lg rounded-2xl shadow-lg border border-amber-300 bg-amber-50/95 text-amber-950 px-4 py-2.5 backdrop-blur-md text-xs sm:text-sm font-bold text-center z-10">
+            </div>
+
+            <!-- Vyhodnocovací odznak po srážce -->
+            <div id="collisionVerdictBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-xl rounded-2xl shadow-xl border-2 px-4 py-3 backdrop-blur-md transition-all z-10">
+              <div class="flex items-start gap-3">
+                <div id="verdictBadgeIcon" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-lg"></div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 id="verdictBadgeTitle" class="font-extrabold text-xs sm:text-sm uppercase tracking-wide"></h3>
+                    <button id="btnCloseVerdict" type="button" class="text-slate-500 hover:text-slate-800 text-xs font-bold px-1.5 py-0.5 rounded">✕</button>
+                  </div>
+                  <p id="verdictBadgeDesc" class="text-xs sm:text-sm mt-0.5 leading-snug"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ovládací lišta přehrávání -->
+          <div class="p-3 sm:px-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnStartPause" type="button"
+                class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm shadow-lg shadow-sky-500/20 transition-all flex items-center gap-2">
+                <svg id="playIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span id="btnStartPauseText">Spustit jízdu</span>
+              </button>
+
+              <button id="btnReset" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm transition-all flex items-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5" />
+                </svg>
+                <span>Resetovat</span>
+              </button>
+
+              <button id="btnStepToImpact" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5"
+                title="Přesune vozidla těsně před okamžik srážky">
+                <span>Skočit těsně před srážku ⏭</span>
+              </button>
+            </div>
+
+            <!-- Přepínač zpomaleného pohybu (0,25×) -->
+            <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
+              <span class="text-xs text-slate-400 px-2 hidden sm:inline">Čas:</span>
+              <button type="button" data-speed="1" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-sky-600 text-white">1×</button>
+              <button type="button" data-speed="0.25" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white">0,25×</button>
+            </div>
+          </div>
+
+          <!-- TELEMETRICKÁ TABULKA: PŘED SRÁŽKOU VS. PO SRÁŽCE -->
+          <div class="p-3 sm:p-4 bg-white border-t border-slate-200">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                Telemetrie srážky (Před nárazem vs. Po nárazu)
+              </h3>
+              <span class="text-xs font-mono text-slate-500">Čas t = <strong id="telSimTime" class="text-slate-800">0,00</strong> s</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-y border-slate-200">
+                    <th class="py-2 px-2.5 text-left font-bold">Fyzikální veličina</th>
+                    <th class="py-2 px-2.5 text-right font-bold text-sky-800">Lokomotiva (1)</th>
+                    <th class="py-2 px-2.5 text-right font-bold text-cyan-800">Vagon (2)</th>
+                    <th class="py-2 px-2.5 text-right font-bold text-slate-900">Celkem / Bilance</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-mono">
+                  <tr>
+                    <td class="py-1.5 px-2.5 font-sans font-semibold text-slate-700">Rychlost před srážkou v</td>
+                    <td class="py-1.5 px-2.5 text-right text-sky-700 font-bold" id="tblV1Pre">+3,00 m/s</td>
+                    <td class="py-1.5 px-2.5 text-right text-cyan-700 font-bold" id="tblV2Pre">0,00 m/s</td>
+                    <td class="py-1.5 px-2.5 text-right text-slate-500 font-sans text-xs">vzájemná: <span id="tblVrelPre" class="font-mono font-bold text-slate-700">3,00</span> m/s</td>
+                  </tr>
+                  <tr class="bg-sky-50/40">
+                    <td class="py-1.5 px-2.5 font-sans font-bold text-slate-900">Rychlost po srážce v'</td>
+                    <td class="py-1.5 px-2.5 text-right text-sky-900 font-extrabold" id="tblV1Post">+2,00 m/s</td>
+                    <td class="py-1.5 px-2.5 text-right text-cyan-900 font-extrabold" id="tblV2Post">+2,00 m/s</td>
+                    <td class="py-1.5 px-2.5 text-right text-slate-500 font-sans text-xs">vzájemná: <span id="tblVrelPost" class="font-mono font-bold text-slate-700">0,00</span> m/s</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 px-2.5 font-sans font-semibold text-slate-700">Hybnost před / po srážce p</td>
+                    <td class="py-1.5 px-2.5 text-right text-amber-700" id="tblP1">120,0 &rarr; 80,0 kN·s</td>
+                    <td class="py-1.5 px-2.5 text-right text-amber-700" id="tblP2">0,0 &rarr; 40,0 kN·s</td>
+                    <td class="py-1.5 px-2.5 text-right font-extrabold text-emerald-700" id="tblPtot">120,0 kN·s (stálá)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 px-2.5 font-sans font-semibold text-slate-700">Kinetická energie před / po E<sub>k</sub></td>
+                    <td class="py-1.5 px-2.5 text-right text-slate-700" id="tblEk1">180,0 &rarr; 80,0 kJ</td>
+                    <td class="py-1.5 px-2.5 text-right text-slate-700" id="tblEk2">0,0 &rarr; 40,0 kJ</td>
+                    <td class="py-1.5 px-2.5 text-right font-bold text-slate-900" id="tblEktot">180,0 &rarr; 120,0 kJ</td>
+                  </tr>
+                  <tr class="bg-rose-50/50">
+                    <td class="py-1.5 px-2.5 font-sans font-bold text-rose-900">Deformační ztráta energie &Delta;E<sub>k</sub></td>
+                    <td colspan="2" class="py-1.5 px-2.5 text-right font-sans text-xs text-rose-700">přeměněno v teplo, zvuk a deformaci nárazníků:</td>
+                    <td class="py-1.5 px-2.5 text-right font-extrabold text-rose-700" id="tblDeltaEk">60,0 kJ (33,3 %)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ŽIVÉ GRAFY HYBNOSTI A ENERGIE (Chart.js, 2 záložky) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Zákon zachování hybnosti a bilance kinetické energie (Před vs. Po srážce)
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Porovnání hybnosti soustavy (vlevo) a rozdělení mechanické energie na pohyb a deformaci (vpravo)
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center shrink-0">
+              <button type="button" data-chart="bars" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm">
+                Před vs. Po srážce (Sloupce)
+              </button>
+              <button type="button" data-chart="time" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">
+                Časový průběh v(t) a p(t)
+              </button>
+            </div>
+          </div>
+
+          <!-- Záložka 1: Dva sloupcové grafy vedle sebe -->
+          <div id="chartsBarGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-50/70 rounded-xl border border-slate-200/80 p-3">
+              <div class="text-xs font-bold text-slate-700 mb-1.5 text-center">Zákon zachování hybnosti [kN·s]</div>
+              <div class="h-52 relative">
+                <canvas id="momentumBarChart"></canvas>
+              </div>
+            </div>
+            <div class="bg-slate-50/70 rounded-xl border border-slate-200/80 p-3">
+              <div class="text-xs font-bold text-slate-700 mb-1.5 text-center">Bilance kinetické energie [kJ]</div>
+              <div class="h-52 relative">
+                <canvas id="energyBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Záložka 2: Živý časový průběh v(t) a p_celk(t) -->
+          <div id="chartTimeWrapper" class="hidden h-56 relative">
+            <canvas id="timeSeriesChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRAVÝ SLOUPEC (4 sloupce): PARAMETRY LOKOMOTIVY, VAGONU A SRÁŽKY -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <svg class="w-5 h-5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span>Parametry kolejových vozidel</span>
+            </h2>
+            <span id="collisionTypeBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+              Nepružná (e = 0)
+            </span>
+          </div>
+
+          <!-- LOKOMOTIVA (Vozidlo 1) -->
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Lokomotiva (Vozidlo 1)
+              </span>
+              <span class="text-[11px] font-mono text-amber-800">p<sub>1</sub> = <strong id="lblP1Pre">120,0</strong> kN·s</span>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderM1" class="font-semibold text-slate-700">Hmotnost m<sub>1</sub></label>
+                <div class="flex items-center gap-1">
+                  <input id="inputM1" type="number" min="5" max="80" step="1" value="40"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-amber-300 bg-white rounded-lg" />
+                  <span class="text-slate-500 w-4">t</span>
+                </div>
+              </div>
+              <input id="sliderM1" type="range" min="5" max="80" step="1" value="40" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderV1" class="font-semibold text-slate-700">Počáteční rychlost v<sub>1</sub></label>
+                <div class="flex items-center gap-1">
+                  <input id="inputV1" type="number" min="-8" max="8" step="0.1" value="3.0"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-amber-300 bg-white rounded-lg" />
+                  <span class="text-slate-500 w-7">m/s</span>
+                </div>
+              </div>
+              <input id="sliderV1" type="range" min="-8" max="8" step="0.1" value="3.0" class="w-full" />
+              <div class="text-right text-[11px] font-mono text-slate-500">
+                Přepočet: <strong id="lblV1Kmh" class="text-slate-700">+10,8 km/h</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- NÁKLADNÍ VAGON (Vozidlo 2) -->
+          <div class="bg-cyan-50/70 border border-cyan-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-900 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-600"></span> Nákladní vagon (Vozidlo 2)
+              </span>
+              <span class="text-[11px] font-mono text-cyan-800">p<sub>2</sub> = <strong id="lblP2Pre">0,0</strong> kN·s</span>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderM2" class="font-semibold text-slate-700">Hmotnost m<sub>2</sub></label>
+                <div class="flex items-center gap-1">
+                  <input id="inputM2" type="number" min="5" max="80" step="1" value="20"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-cyan-300 bg-white rounded-lg" />
+                  <span class="text-slate-500 w-4">t</span>
+                </div>
+              </div>
+              <input id="sliderM2" type="range" min="5" max="80" step="1" value="20" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderV2" class="font-semibold text-slate-700">Počáteční rychlost v<sub>2</sub></label>
+                <div class="flex items-center gap-1">
+                  <input id="inputV2" type="number" min="-8" max="8" step="0.1" value="0.0"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-cyan-300 bg-white rounded-lg" />
+                  <span class="text-slate-500 w-7">m/s</span>
+                </div>
+              </div>
+              <input id="sliderV2" type="range" min="-8" max="8" step="0.1" value="0.0" class="w-full" />
+              <div class="text-right text-[11px] font-mono text-slate-500">
+                Přepočet: <strong id="lblV2Kmh" class="text-slate-700">0,0 km/h</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- SOUČINITEL RESTITUCE e -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="sliderE" class="font-bold text-slate-800">Součinitel restituce e (pružnost)</label>
+              <input id="inputE" type="number" min="0" max="1" step="0.05" value="0.00"
+                class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-slate-300 bg-white rounded-lg" />
+            </div>
+
+            <!-- 3 rychlá tlačítka pro e -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-e="0" class="e-preset-btn py-1.5 px-1 rounded-lg border-2 border-sky-600 bg-sky-50 text-sky-900 text-[11px] font-bold text-center">
+                e = 0 (Nepružná)
+              </button>
+              <button type="button" data-e="0.5" class="e-preset-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold text-center">
+                e = 0,5 (Částečná)
+              </button>
+              <button type="button" data-e="1" class="e-preset-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold text-center">
+                e = 1 (Pružná)
+              </button>
+            </div>
+
+            <input id="sliderE" type="range" min="0" max="1" step="0.05" value="0.00" class="w-full" />
+          </div>
+
+          <!-- BEZPEČNOSTNÍ LIMIT RYCHLOSTI VAGONU PO NÁRAZU -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <label for="sliderLimit" class="font-semibold text-slate-700">Bezpečnostní limit vagonu |v<sub>2</sub>'|<sub>max</sub></label>
+              <div class="flex items-center gap-1">
+                <input id="inputLimit" type="number" min="0.5" max="5.0" step="0.1" value="1.5"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-slate-300 rounded-lg" />
+                <span class="text-slate-500 w-7">m/s</span>
+              </div>
+            </div>
+            <input id="sliderLimit" type="range" min="0.5" max="5.0" step="0.1" value="1.5" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Předběžné vyhodnocení nárazu -->
+        <div id="liveSafetyCard" class="rounded-2xl shadow-sm border p-4 transition-all bg-rose-50 border-rose-200 text-rose-950">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-75">Předběžná kontrola bezpečnosti</div>
+          <div id="liveSafetyText" class="text-xs sm:text-sm font-bold mt-1 leading-snug">
+            VAROVÁNÍ: Po srážce pojede vagon rychlostí 2,00 m/s (limit je 1,50 m/s).
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- SPODNÍ SEKCE: DVOUREŽIMOVÁ INTERAKTIVNÍ KALKULAČKA + TAHÁK -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="8" y2="10.01" />
+              <line x1="12" y1="10" x2="12" y2="10.01" />
+              <line x1="16" y1="10" x2="16" y2="10.01" />
+              <line x1="8" y1="14" x2="8" y2="14.01" />
+              <line x1="12" y1="14" x2="12" y2="14.01" />
+              <line x1="16" y1="14" x2="16" y2="14.01" />
+              <line x1="8" y1="18" x2="12" y2="18" />
+              <line x1="16" y1="18" x2="16" y2="18.01" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">Fyzikální kalkulačka srážek</h2>
+            <p class="text-xs text-slate-400">Vypočítej rychlosti a energetické ztráty po srážce nebo urči bezpečnou nájezdovou rychlost lokomotivy</p>
+          </div>
+        </div>
+
+        <!-- Přepínač Režimu A / Režimu B -->
+        <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+          <button id="tabCalcA" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+            Režim A: Výpočet výsledku srážky
+          </button>
+          <button id="tabCalcB" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+            Režim B: Návrh bezpečné rychlosti v<sub>1</sub>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6">
+        <!-- REŽIM A: PŘÍMÁ ÚLOHA (VÝPOČET VÝSLEDKU SRÁŽKY) -->
+        <div id="panelCalcA" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Vstupní údaje srážky</h3>
+              <button id="btnSyncToCalcA" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg">
+                ↓ Načíst aktuální ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hmotnost m<sub>1</sub> [t]</label>
+                <input id="caM1" type="number" step="1" min="1" value="40" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Rychlost v<sub>1</sub> [m/s]</label>
+                <input id="caV1" type="number" step="0.1" value="3.0" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Restituce e [-]</label>
+                <input id="caE" type="number" step="0.05" min="0" max="1" value="0.00" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hmotnost m<sub>2</sub> [t]</label>
+                <input id="caM2" type="number" step="1" min="1" value="20" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Rychlost v<sub>2</sub> [m/s]</label>
+                <input id="caV2" type="number" step="0.1" value="0.0" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalcAToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+              <span>Přenést hodnoty do simulace</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-800">Rozepsaný postup výpočtu</h3>
+            <div id="calcAOutput" class="space-y-2.5 text-xs sm:text-sm font-mono text-slate-700">
+              <!-- Dynamicky vyplní JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- REŽIM B: INVERZNÍ ÚLOHA (NÁVRH BEZPEČNÉ NÁJEZDOVÉ RYCHLOSTI) -->
+        <div id="panelCalcB" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Zadání pro bezpečné posunování</h3>
+              <button id="btnSyncToCalcB" type="button" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Lokomotiva m<sub>1</sub> [t]</label>
+                <input id="cbM1" type="number" step="1" min="1" value="40" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Vagon m<sub>2</sub> [t]</label>
+                <input id="cbM2" type="number" step="1" min="1" value="20" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Rychlost v<sub>2</sub> [m/s]</label>
+                <input id="cbV2" type="number" step="0.1" value="0.0" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Restituce e [-]</label>
+                <input id="cbE" type="number" step="0.05" min="0" max="1" value="0.00" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs font-semibold text-amber-800 mb-1">Max. rychlost vagonu v<sub>2</sub>'<sub>max</sub> [m/s]</label>
+                <input id="cbV2Max" type="number" step="0.1" min="0.1" value="1.5" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalcBToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+              <span>Otestovat vypočtenou rychlost v simulaci</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-800">Výpočet maximální bezpečné nájezdové rychlosti v<sub>1,max</sub></h3>
+            <div id="calcBOutput" class="space-y-2.5 text-xs sm:text-sm font-mono text-slate-700">
+              <!-- Dynamicky vyplní JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální fyzikální laboratoř • Mechanická práce, energie a hybnost: Pružné a nepružné srážky • Vytvořeno pro interaktivní výuku fyziky
+  </footer>
+
+  <!-- JAVASCRIPT LOGIKA 1D SRÁŽEK, VYKRESLOVÁNÍ KOLEJIŠTĚ, GRAFŮ A KALKULAČKY -->
+  <script>
+    // České formátování čísel s desetinnou čárkou
+    function fmt(num, digits = 2) {
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function fmtSigned(num, digits = 2) {
+      const sign = num > 0.0005 ? '+' : '';
+      return sign + fmt(num, digits);
+    }
+
+    // Konstanty 1D železniční tratě (-20 m až +20 m)
+    const TRACK_MIN_X = -20.0;
+    const TRACK_MAX_X = 20.0;
+    const LOCO_HALF_LEN = 2.4;  // poloviční délka lokomotivy [m]
+    const WAGON_HALF_LEN = 2.1; // poloviční délka vagonu [m]
+    const INIT_X1 = -8.0;       // výchozí střed lokomotivy [m]
+    const INIT_X2 = 3.0;        // výchozí střed vagonu [m]
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      mission: 'm1',
+      m1: 40,          // hmotnost lokomotivy [t]
+      v1: 3.0,         // počáteční rychlost lokomotivy [m/s]
+      m2: 20,          // hmotnost vagonu [t]
+      v2: 0.0,         // počáteční rychlost vagonu [m/s]
+      e: 0.00,         // součinitel restituce [0..1]
+      safetyLimit: 1.5,// bezpečnostní limit rychlosti vagonu po nárazu [m/s]
+
+      // Dynamický stav běhu simulace
+      status: 'idle',  // 'idle' | 'running' | 'paused' | 'finished'
+      timeScale: 1.0,
+      simTime: 0.0,
+      x1: INIT_X1,
+      x2: INIT_X2,
+      currV1: 3.0,
+      currV2: 0.0,
+
+      hasCollided: false,
+      collisionTime: null,
+      collisionX: null,
+      impactFlashTimer: 0, // pro animaci stlačení nárazníků a rázového efektu
+
+      // Zobrazení vektorů na plátně
+      showMomentum: true,
+      showVelocity: true,
+
+      // Grafy
+      chartTab: 'bars', // 'bars' | 'time'
+      timeHistory: [],
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      railCanvas: document.getElementById('railCanvas'),
+      momentumBarChart: document.getElementById('momentumBarChart'),
+      energyBarChart: document.getElementById('energyBarChart'),
+      timeSeriesChart: document.getElementById('timeSeriesChart'),
+
+      btnToggleTheory: document.getElementById('btnToggleTheory'),
+      btnCloseTheory: document.getElementById('btnCloseTheory'),
+      theoryDrawer: document.getElementById('theoryDrawer'),
+
+      missionTag: document.getElementById('missionTag'),
+      missionStoryText: document.getElementById('missionStoryText'),
+      badgeSafetyLimit: document.getElementById('badgeSafetyLimit'),
+      collisionTypeBadge: document.getElementById('collisionTypeBadge'),
+
+      chkShowMomentum: document.getElementById('chkShowMomentum'),
+      chkShowVelocity: document.getElementById('chkShowVelocity'),
+
+      infoToast: document.getElementById('infoToast'),
+      collisionVerdictBanner: document.getElementById('collisionVerdictBanner'),
+      verdictBadgeIcon: document.getElementById('verdictBadgeIcon'),
+      verdictBadgeTitle: document.getElementById('verdictBadgeTitle'),
+      verdictBadgeDesc: document.getElementById('verdictBadgeDesc'),
+      btnCloseVerdict: document.getElementById('btnCloseVerdict'),
+
+      btnStartPause: document.getElementById('btnStartPause'),
+      btnStartPauseText: document.getElementById('btnStartPauseText'),
+      btnReset: document.getElementById('btnReset'),
+      btnStepToImpact: document.getElementById('btnStepToImpact'),
+
+      sliderM1: document.getElementById('sliderM1'),
+      inputM1: document.getElementById('inputM1'),
+      sliderV1: document.getElementById('sliderV1'),
+      inputV1: document.getElementById('inputV1'),
+      lblV1Kmh: document.getElementById('lblV1Kmh'),
+      lblP1Pre: document.getElementById('lblP1Pre'),
+
+      sliderM2: document.getElementById('sliderM2'),
+      inputM2: document.getElementById('inputM2'),
+      sliderV2: document.getElementById('sliderV2'),
+      inputV2: document.getElementById('inputV2'),
+      lblV2Kmh: document.getElementById('lblV2Kmh'),
+      lblP2Pre: document.getElementById('lblP2Pre'),
+
+      sliderE: document.getElementById('sliderE'),
+      inputE: document.getElementById('inputE'),
+      sliderLimit: document.getElementById('sliderLimit'),
+      inputLimit: document.getElementById('inputLimit'),
+
+      liveSafetyCard: document.getElementById('liveSafetyCard'),
+      liveSafetyText: document.getElementById('liveSafetyText'),
+
+      telSimTime: document.getElementById('telSimTime'),
+      tblV1Pre: document.getElementById('tblV1Pre'),
+      tblV2Pre: document.getElementById('tblV2Pre'),
+      tblVrelPre: document.getElementById('tblVrelPre'),
+      tblV1Post: document.getElementById('tblV1Post'),
+      tblV2Post: document.getElementById('tblV2Post'),
+      tblVrelPost: document.getElementById('tblVrelPost'),
+      tblP1: document.getElementById('tblP1'),
+      tblP2: document.getElementById('tblP2'),
+      tblPtot: document.getElementById('tblPtot'),
+      tblEk1: document.getElementById('tblEk1'),
+      tblEk2: document.getElementById('tblEk2'),
+      tblEktot: document.getElementById('tblEktot'),
+      tblDeltaEk: document.getElementById('tblDeltaEk'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+      chartsBarGrid: document.getElementById('chartsBarGrid'),
+      chartTimeWrapper: document.getElementById('chartTimeWrapper'),
+    };
+
+    let momentumChart = null;
+    let energyChart = null;
+    let timeChart = null;
+
+    /**
+     * Přesný fyzikální výpočet 1D srážky se součinitelem restituce e
+     */
+    function computeCollisionPhysics(m1 = state.m1, v1 = state.v1, m2 = state.m2, v2 = state.v2, e = state.e) {
+      const willCollide = v1 > v2 + 1e-6;
+
+      // Hybnosti před srážkou [kN·s = t·m/s]
+      const p1Pre = m1 * v1;
+      const p2Pre = m2 * v2;
+      const pTot = p1Pre + p2Pre;
+
+      // Kinetické energie před srážkou [kJ = 0.5 * t * (m/s)^2]
+      const ek1Pre = 0.5 * m1 * v1 * v1;
+      const ek2Pre = 0.5 * m2 * v2 * v2;
+      const ekTotPre = ek1Pre + ek2Pre;
+
+      // Rychlosti po srážce
+      let v1Post = v1;
+      let v2Post = v2;
+      if (willCollide) {
+        v1Post = (m1 * v1 + m2 * v2 - m2 * e * (v1 - v2)) / (m1 + m2);
+        v2Post = (m1 * v1 + m2 * v2 + m1 * e * (v1 - v2)) / (m1 + m2);
+      }
+
+      const p1Post = m1 * v1Post;
+      const p2Post = m2 * v2Post;
+
+      const ek1Post = 0.5 * m1 * v1Post * v1Post;
+      const ek2Post = 0.5 * m2 * v2Post * v2Post;
+      const ekTotPost = ek1Post + ek2Post;
+
+      const deltaEk = Math.max(0, ekTotPre - ekTotPost);
+      const lossPct = ekTotPre > 1e-6 ? (deltaEk / ekTotPre) * 100 : 0;
+
+      // Čas do srážky ze startovních pozic
+      const gap = INIT_X2 - WAGON_HALF_LEN - (INIT_X1 + LOCO_HALF_LEN); // 6,5 m
+      const timeToImpact = willCollide ? gap / (v1 - v2) : Infinity;
+
+      return {
+        willCollide,
+        p1Pre,
+        p2Pre,
+        pTot,
+        ek1Pre,
+        ek2Pre,
+        ekTotPre,
+        v1Post,
+        v2Post,
+        p1Post,
+        p2Post,
+        ek1Post,
+        ek2Post,
+        ekTotPost,
+        deltaEk,
+        lossPct,
+        timeToImpact,
+      };
+    }
+
+    /**
+     * Inicializace aplikace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initCharts();
+      applyMission('m1');
+      updateCalcA();
+      updateCalcB();
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Teorie
+      dom.btnToggleTheory.addEventListener('click', () => dom.theoryDrawer.classList.toggle('hidden'));
+      dom.btnCloseTheory.addEventListener('click', () => dom.theoryDrawer.classList.add('hidden'));
+
+      // Badatelské mise
+      document.querySelectorAll('.mission-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyMission(btn.dataset.mission));
+      });
+
+      // Posuvníky parametrů
+      bindSliderPair(dom.sliderM1, dom.inputM1, 5, 80, (val) => {
+        state.m1 = val;
+        resetSimulation();
+      });
+      bindSliderPair(dom.sliderV1, dom.inputV1, -8, 8, (val) => {
+        state.v1 = val;
+        resetSimulation();
+      });
+      bindSliderPair(dom.sliderM2, dom.inputM2, 5, 80, (val) => {
+        state.m2 = val;
+        resetSimulation();
+      });
+      bindSliderPair(dom.sliderV2, dom.inputV2, -8, 8, (val) => {
+        state.v2 = val;
+        resetSimulation();
+      });
+      bindSliderPair(dom.sliderE, dom.inputE, 0, 1, (val) => {
+        state.e = val;
+        highlightEPreset(val);
+        resetSimulation();
+      });
+      bindSliderPair(dom.sliderLimit, dom.inputLimit, 0.5, 5.0, (val) => {
+        state.safetyLimit = val;
+        updateAllDisplays();
+      });
+
+      // Předvolby součinitele restituce e
+      document.querySelectorAll('.e-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const eVal = parseFloat(btn.dataset.e);
+          state.e = eVal;
+          dom.sliderE.value = eVal;
+          dom.inputE.value = eVal.toFixed(2);
+          highlightEPreset(eVal);
+          resetSimulation();
+        });
+      });
+
+      // Přepínače vektorů
+      dom.chkShowMomentum.addEventListener('change', () => {
+        state.showMomentum = dom.chkShowMomentum.checked;
+        renderRailScene();
+      });
+      dom.chkShowVelocity.addEventListener('change', () => {
+        state.showVelocity = dom.chkShowVelocity.checked;
+        renderRailScene();
+      });
+
+      // Ovládací tlačítka simulace
+      dom.btnStartPause.addEventListener('click', toggleStartPause);
+      dom.btnReset.addEventListener('click', resetSimulation);
+      dom.btnStepToImpact.addEventListener('click', jumpJustBeforeImpact);
+      dom.btnCloseVerdict.addEventListener('click', () => dom.collisionVerdictBanner.classList.add('hidden'));
+
+      // Rychlost přehrávání (1x / 0,25x)
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            b.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white';
+          });
+          btn.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-sky-600 text-white';
+          state.timeScale = parseFloat(btn.dataset.speed);
+        });
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm';
+          state.chartTab = btn.dataset.chart;
+
+          if (state.chartTab === 'bars') {
+            dom.chartsBarGrid.classList.remove('hidden');
+            dom.chartTimeWrapper.classList.add('hidden');
+            dom.chartMainTitle.textContent = 'Zákon zachování hybnosti a bilance kinetické energie (Před vs. Po srážce)';
+            dom.chartMainSubtitle.textContent = 'Porovnání hybnosti soustavy (vlevo) a rozdělení mechanické energie na pohyb a deformaci (vpravo)';
+          } else {
+            dom.chartsBarGrid.classList.add('hidden');
+            dom.chartTimeWrapper.classList.remove('hidden');
+            dom.chartMainTitle.textContent = 'Časový průběh rychlostí v₁(t), v₂(t) a celkové hybnosti p_celk(t)';
+            dom.chartMainSubtitle.textContent = 'Sleduj skokovou změnu rychlostí v okamžiku nárazu a neměnnost celkové hybnosti';
+          }
+          updateCharts();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        renderRailScene();
+        if (momentumChart) momentumChart.resize();
+        if (energyChart) energyChart.resize();
+        if (timeChart) timeChart.resize();
+      });
+    }
+
+    function highlightEPreset(eVal) {
+      document.querySelectorAll('.e-preset-btn').forEach((btn) => {
+        const val = parseFloat(btn.dataset.e);
+        if (Math.abs(val - eVal) < 0.01) {
+          btn.className = 'e-preset-btn py-1.5 px-1 rounded-lg border-2 border-sky-600 bg-sky-50 text-sky-900 text-[11px] font-bold text-center';
+        } else {
+          btn.className = 'e-preset-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold text-center';
+        }
+      });
+    }
+
+    /**
+     * Aplikace 3 přednastavených badatelských misí
+     */
+    function applyMission(missionId) {
+      state.mission = missionId;
+      document.querySelectorAll('.mission-btn').forEach((btn) => {
+        if (btn.dataset.mission === missionId) {
+          btn.className = 'mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow';
+        } else {
+          btn.className = 'mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700';
+        }
+      });
+
+      if (missionId === 'm1') {
+        state.m1 = 40;
+        state.v1 = 3.0;
+        state.m2 = 20;
+        state.v2 = 0.0;
+        state.e = 0.00;
+        state.safetyLimit = 1.5;
+        dom.missionTag.textContent = 'MISE 1 • SPŘAŽENÍ (e = 0)';
+        dom.missionStoryText.innerHTML =
+          '<strong>Úkol 1:</strong> Lokomotiva (<strong>40 t</strong>) najíždí rychlostí <strong>3,0 m/s</strong> na stojící nákladní vagon (<strong>20 t</strong>) se spřáhlem (<strong>e = 0</strong>). Po spojení jede souprava rychlostí <strong>2,00 m/s</strong>, což překračuje bezpečnostní limit <strong>1,50 m/s</strong>! Spočítej v kalkulačce (Režim B) bezpečnou nájezdovou rychlost <strong>v<sub>1</sub> = 2,25 m/s</strong> a ověř ji.';
+      } else if (missionId === 'm2') {
+        state.m1 = 15;
+        state.v1 = 4.0;
+        state.m2 = 45;
+        state.v2 = 0.0;
+        state.e = 1.00;
+        state.safetyLimit = 2.5;
+        dom.missionTag.textContent = 'MISE 2 • PRUŽNÝ ODRAZ (e = 1)';
+        dom.missionStoryText.innerHTML =
+          '<strong>Úkol 2:</strong> Lehčí lokomotiva (<strong>15 t</strong>, <strong>v<sub>1</sub> = 4,0 m/s</strong>) narazí do těžkého stojícího vagonu (<strong>45 t</strong>) vybaveného dokonale pružnými nárazníky (<strong>e = 1,00</strong>). Sleduj zpětný odraz lokomotivy (<strong>v<sub>1</sub>\' = &minus;2,00 m/s</strong>) i zachování 100 % kinetické energie.';
+      } else if (missionId === 'm3') {
+        state.m1 = 30;
+        state.v1 = 3.0;
+        state.m2 = 20;
+        state.v2 = -4.5;
+        state.e = 0.50;
+        state.safetyLimit = 2.5;
+        dom.missionTag.textContent = 'MISE 3 • NULOVÁ HYBNOST';
+        dom.missionStoryText.innerHTML =
+          '<strong>Úkol 3:</strong> Dva vozy jedou přímo proti sobě: <strong>m<sub>1</sub> = 30 t</strong> (<strong>v<sub>1</sub> = +3,0 m/s</strong>) a <strong>m<sub>2</sub> = 20 t</strong> (<strong>v<sub>2</sub> = &minus;4,5 m/s</strong>) se součinitelem restituce <strong>e = 0,50</strong>. Jejich celková hybnost je <strong>0 kN·s</strong>! Sleduj odraz obou vozů a přeměnu 75 % kinetické energie v deformaci.';
+      }
+
+      syncInputsFromState();
+      resetSimulation();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderM1.value = state.m1;
+      dom.inputM1.value = state.m1;
+      dom.sliderV1.value = state.v1;
+      dom.inputV1.value = state.v1;
+
+      dom.sliderM2.value = state.m2;
+      dom.inputM2.value = state.m2;
+      dom.sliderV2.value = state.v2;
+      dom.inputV2.value = state.v2;
+
+      dom.sliderE.value = state.e;
+      dom.inputE.value = state.e.toFixed(2);
+      highlightEPreset(state.e);
+
+      dom.sliderLimit.value = state.safetyLimit;
+      dom.inputLimit.value = state.safetyLimit;
+    }
+
+    /**
+     * Reset simulace do výchozích poloh před nárazem
+     */
+    function resetSimulation() {
+      state.status = 'idle';
+      state.simTime = 0;
+      state.x1 = INIT_X1;
+      state.x2 = INIT_X2;
+      state.currV1 = state.v1;
+      state.currV2 = state.v2;
+      state.hasCollided = false;
+      state.collisionTime = null;
+      state.collisionX = null;
+      state.impactFlashTimer = 0;
+
+      dom.btnStartPauseText.textContent = 'Spustit jízdu';
+      dom.collisionVerdictBanner.classList.add('hidden');
+
+      const phys = computeCollisionPhysics();
+      if (!phys.willCollide) {
+        dom.infoToast.classList.remove('hidden');
+        dom.infoToast.textContent = 'Vozidla se k sobě nepřibližují (v₁ ≤ v₂) – ke srážce nedojde!';
+      } else {
+        dom.infoToast.classList.add('hidden');
+      }
+
+      state.timeHistory = [
+        {
+          t: 0,
+          v1: state.v1,
+          v2: state.v2,
+          ptot: phys.pTot,
+        },
+      ];
+
+      updateAllDisplays();
+      renderRailScene();
+      updateCharts();
+    }
+
+    /**
+     * Skok těsně před okamžik dotyku nárazníků (0,15 s před nárazem)
+     */
+    function jumpJustBeforeImpact() {
+      const phys = computeCollisionPhysics();
+      if (!phys.willCollide) {
+        dom.infoToast.classList.remove('hidden');
+        dom.infoToast.textContent = 'Vozidla se k sobě nepřibližují – nelze skočit před srážku!';
+        return;
+      }
+
+      resetSimulation();
+      const leadTime = Math.min(0.18, phys.timeToImpact * 0.8);
+      const tJump = Math.max(0, phys.timeToImpact - leadTime);
+      state.simTime = tJump;
+      state.x1 = INIT_X1 + state.v1 * tJump;
+      state.x2 = INIT_X2 + state.v2 * tJump;
+      state.timeHistory.push({
+        t: Number(tJump.toFixed(2)),
+        v1: state.v1,
+        v2: state.v2,
+        ptot: phys.pTot,
+      });
+
+      state.status = 'running';
+      dom.btnStartPauseText.textContent = 'Pozastavit';
+      updateAllDisplays();
+      renderRailScene();
+      updateCharts();
+    }
+
+    function toggleStartPause() {
+      if (state.status === 'finished') {
+        resetSimulation();
+      }
+      if (state.status === 'idle' || state.status === 'paused') {
+        state.status = 'running';
+        dom.btnStartPauseText.textContent = 'Pozastavit';
+      } else if (state.status === 'running') {
+        state.status = 'paused';
+        dom.btnStartPauseText.textContent = 'Pokračovat';
+      }
+    }
+
+    /**
+     * Aktualizace všech textů, telemetrické tabulky a odznaků
+     */
+    function updateAllDisplays() {
+      const phys = computeCollisionPhysics();
+
+      dom.badgeSafetyLimit.textContent = fmt(state.safetyLimit, 2);
+      dom.telSimTime.textContent = fmt(state.simTime, 2);
+
+      // Odznak typu srážky podle e
+      if (state.e === 0) {
+        dom.collisionTypeBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        dom.collisionTypeBadge.textContent = 'Nepružná (e = 0)';
+      } else if (state.e === 1) {
+        dom.collisionTypeBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        dom.collisionTypeBadge.textContent = 'Pružná (e = 1)';
+      } else {
+        dom.collisionTypeBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800';
+        dom.collisionTypeBadge.textContent = `Částečná (e = ${fmt(state.e, 2)})`;
+      }
+
+      // Přepočty rychlostí na km/h a hybností v ovládacím panelu
+      dom.lblV1Kmh.textContent = `${fmtSigned(state.v1 * 3.6, 1)} km/h`;
+      dom.lblV2Kmh.textContent = `${fmtSigned(state.v2 * 3.6, 1)} km/h`;
+      dom.lblP1Pre.textContent = fmt(phys.p1Pre, 1);
+      dom.lblP2Pre.textContent = fmt(phys.p2Pre, 1);
+
+      // Telemetrická tabulka Před vs. Po srážce
+      dom.tblV1Pre.textContent = `${fmtSigned(state.v1, 2)} m/s`;
+      dom.tblV2Pre.textContent = `${fmtSigned(state.v2, 2)} m/s`;
+      dom.tblVrelPre.textContent = fmt(Math.abs(state.v1 - state.v2), 2);
+
+      dom.tblV1Post.textContent = `${fmtSigned(phys.v1Post, 2)} m/s`;
+      dom.tblV2Post.textContent = `${fmtSigned(phys.v2Post, 2)} m/s`;
+      dom.tblVrelPost.textContent = fmt(Math.abs(phys.v2Post - phys.v1Post), 2);
+
+      dom.tblP1.textContent = `${fmt(phys.p1Pre, 1)} → ${fmt(phys.p1Post, 1)} kN·s`;
+      dom.tblP2.textContent = `${fmt(phys.p2Pre, 1)} → ${fmt(phys.p2Post, 1)} kN·s`;
+      dom.tblPtot.textContent = `${fmt(phys.pTot, 1)} kN·s (stálá)`;
+
+      dom.tblEk1.textContent = `${fmt(phys.ek1Pre, 1)} → ${fmt(phys.ek1Post, 1)} kJ`;
+      dom.tblEk2.textContent = `${fmt(phys.ek2Pre, 1)} → ${fmt(phys.ek2Post, 1)} kJ`;
+      dom.tblEktot.textContent = `${fmt(phys.ekTotPre, 1)} → ${fmt(phys.ekTotPost, 1)} kJ`;
+      dom.tblDeltaEk.textContent = `${fmt(phys.deltaEk, 1)} kJ (${fmt(phys.lossPct, 1)} %)`;
+
+      // Karta předběžného posouzení bezpečnosti
+      if (!phys.willCollide) {
+        dom.liveSafetyCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-slate-50 border-slate-200 text-slate-700';
+        dom.liveSafetyText.textContent = 'Vozidla se k sobě nepřibližují – ke srážce nedojde.';
+      } else if (Math.abs(phys.v2Post) <= state.safetyLimit + 1e-6) {
+        dom.liveSafetyCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-emerald-50 border-emerald-200 text-emerald-950';
+        dom.liveSafetyText.textContent = `BEZPEČNÉ: Po srážce bude rychlost vagonu ${fmt(Math.abs(phys.v2Post), 2)} m/s (v limitu ≤ ${fmt(state.safetyLimit, 2)} m/s).`;
+      } else {
+        dom.liveSafetyCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-rose-50 border-rose-200 text-rose-950';
+        dom.liveSafetyText.textContent = `VAROVÁNÍ: Po srážce pojede vagon rychlostí ${fmt(Math.abs(phys.v2Post), 2)} m/s (překročen limit ${fmt(state.safetyLimit, 2)} m/s)!`;
+      }
+    }
+
+    /**
+     * Krok fyzikální simulace s přesnou detekcí okamžiku srážky
+     */
+    function stepSimulation(dt) {
+      const phys = computeCollisionPhysics();
+
+      if (state.impactFlashTimer > 0) {
+        state.impactFlashTimer = Math.max(0, state.impactFlashTimer - dt);
+      }
+
+      if (!state.hasCollided && phys.willCollide) {
+        // Vzdálenost mezi pravým nárazníkem lokomotivy a levým nárazníkem vagonu
+        const distBetweenBuffers = (state.x2 - WAGON_HALF_LEN) - (state.x1 + LOCO_HALF_LEN);
+        const relSpeed = state.currV1 - state.currV2;
+        const timeToHit = distBetweenBuffers / relSpeed;
+
+        if (timeToHit <= dt) {
+          // Přesný okamžik nárazu uvnitř kroku dt
+          const tHit = Math.max(0, timeToHit);
+          state.x1 += state.currV1 * tHit;
+          state.x2 += state.currV2 * tHit;
+          state.simTime += tHit;
+
+          // Uložení bodu těsně před skokem rychlosti do časového grafu
+          state.timeHistory.push({
+            t: Number(state.simTime.toFixed(3)),
+            v1: state.currV1,
+            v2: state.currV2,
+            ptot: phys.pTot,
+          });
+
+          // Aplikace srážkových rovnic
+          state.hasCollided = true;
+          state.collisionTime = state.simTime;
+          state.collisionX = state.x1 + LOCO_HALF_LEN;
+          state.currV1 = phys.v1Post;
+          state.currV2 = phys.v2Post;
+          state.impactFlashTimer = 0.65;
+
+          // Zbytek kroku po nárazu
+          const remDt = dt - tHit;
+          state.x1 += state.currV1 * remDt;
+          state.x2 += state.currV2 * remDt;
+          state.simTime += remDt;
+
+          showCollisionOutcomeBadge(phys);
+        } else {
+          state.x1 += state.currV1 * dt;
+          state.x2 += state.currV2 * dt;
+          state.simTime += dt;
+        }
+      } else {
+        state.x1 += state.currV1 * dt;
+        state.x2 += state.currV2 * dt;
+        state.simTime += dt;
+      }
+
+      // Záznam bodu do časového grafu
+      state.timeHistory.push({
+        t: Number(state.simTime.toFixed(2)),
+        v1: Number(state.currV1.toFixed(2)),
+        v2: Number(state.currV2.toFixed(2)),
+        ptot: Number(phys.pTot.toFixed(1)),
+      });
+
+      // Kontrola dojezdu na zarážedla na koncích kolejiště (-20 m nebo +20 m)
+      const hitLeftBuffer = state.x1 - LOCO_HALF_LEN <= TRACK_MIN_X + 0.5;
+      const hitRightBuffer = state.x2 + WAGON_HALF_LEN >= TRACK_MAX_X - 0.5;
+      if (hitLeftBuffer || hitRightBuffer || state.simTime >= 15.0) {
+        if (hitLeftBuffer) {
+          const shift = (TRACK_MIN_X + 0.5) - (state.x1 - LOCO_HALF_LEN);
+          state.x1 += shift;
+          if (state.hasCollided && state.e === 0) state.x2 += shift;
+        }
+        if (hitRightBuffer) {
+          const shift = (TRACK_MAX_X - 0.5) - (state.x2 + WAGON_HALF_LEN);
+          state.x2 += shift;
+          if (state.hasCollided && state.e === 0) state.x1 += shift;
+        }
+        state.status = 'finished';
+        dom.btnStartPauseText.textContent = 'Spustit znovu';
+      }
+
+      dom.telSimTime.textContent = fmt(state.simTime, 2);
+    }
+
+    /**
+     * Zobrazení vyhodnocovacího odznaku v okamžiku srážky
+     */
+    function showCollisionOutcomeBadge(phys) {
+      dom.collisionVerdictBanner.classList.remove('hidden');
+      const v2Abs = Math.abs(phys.v2Post);
+      const isSafe = v2Abs <= state.safetyLimit + 1e-6;
+
+      if (isSafe) {
+        dom.collisionVerdictBanner.className =
+          'absolute top-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-xl rounded-2xl shadow-xl border-2 border-emerald-400 bg-emerald-50/95 text-emerald-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+        dom.verdictBadgeIcon.className = 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-lg bg-emerald-600 text-white';
+        dom.verdictBadgeIcon.textContent = '✓';
+        dom.verdictBadgeTitle.textContent = state.e === 0
+          ? 'BEZPEČNÉ SPOJENÍ: Rychlost soupravy je v limitu'
+          : 'BEZPEČNÝ NÁRAZ: Rychlost vagonu je v limitu';
+        dom.verdictBadgeDesc.textContent = `Rychlost vagonu po nárazu je ${fmt(v2Abs, 2)} m/s (≤ ${fmt(state.safetyLimit, 2)} m/s). Deformační ztráta ΔEk = ${fmt(phys.deltaEk, 1)} kJ (${fmt(phys.lossPct, 1)} %).`;
+      } else {
+        dom.collisionVerdictBanner.className =
+          'absolute top-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-xl rounded-2xl shadow-xl border-2 border-rose-500 bg-rose-50/95 text-rose-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+        dom.verdictBadgeIcon.className = 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-lg bg-rose-600 text-white';
+        dom.verdictBadgeIcon.textContent = '!';
+        dom.verdictBadgeTitle.textContent = `VAROVÁNÍ: Překročen limit ${fmt(state.safetyLimit, 2)} m/s – riziko poškození nákladu!`;
+        dom.verdictBadgeDesc.textContent = `Vagon získal rychlost ${fmt(v2Abs, 2)} m/s (${fmt(v2Abs * 3.6, 1)} km/h). Ztráta kinetické energie při rázu: ΔEk = ${fmt(phys.deltaEk, 1)} kJ (${fmt(phys.lossPct, 1)} %).`;
+      }
+    }
+
+    /**
+     * Hlavní animační smyčka (60 FPS)
+     */
+    let lastTimestamp = null;
+    function animationLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const rawDt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      if (state.status === 'running') {
+        stepSimulation(rawDt * state.timeScale);
+        renderRailScene();
+        if (state.chartTab === 'time') updateCharts();
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * VYKRESLENÍ ŽELEZNIČNÍHO KOLEJIŠTĚ, LOKOMOTIVY, VAGONU A VEKTORŮ NA HTML5 CANVAS
+     */
+    function renderRailScene() {
+      const canvas = dom.railCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      const padL = 26;
+      const padR = 26;
+      const trackPxW = width - padL - padR;
+      const worldSpan = TRACK_MAX_X - TRACK_MIN_X; // 40 m
+
+      // Převodní funkce ze souřadnice tratě x [m] na pixely plátna
+      const toPxX = (xMeters) => padL + ((xMeters - TRACK_MIN_X) / worldSpan) * trackPxW;
+      const pxPerMeter = trackPxW / worldSpan;
+
+      const railY = height * 0.72;
+      const rulerY = height * 0.82;
+
+      // 1. Obloha a panorama seřaďovacího nádraží v pozadí
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, railY);
+      skyGrad.addColorStop(0, '#e0f2fe');
+      skyGrad.addColorStop(0.7, '#f0f9ff');
+      skyGrad.addColorStop(1, '#f8fafc');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, railY);
+
+      // Siluety portálových jeřábů a skladových hal v pozadí
+      drawYardBackground(ctx, width, railY);
+
+      // 2. Štěrkové lože, pražce a ocelová kolejnice
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, railY, width, height - railY);
+
+      // Štěrkový násep
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.moveTo(0, railY + 12);
+      ctx.lineTo(width, railY + 12);
+      ctx.lineTo(width, railY + 2);
+      ctx.lineTo(0, railY + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Dřevěné pražce po každém 0,8 m
+      ctx.fillStyle = '#475569';
+      for (let xm = TRACK_MIN_X; xm <= TRACK_MAX_X; xm += 0.8) {
+        const px = toPxX(xm);
+        ctx.fillRect(px - 3, railY + 1, 6, 7);
+      }
+
+      // Lesklá ocelová kolejnice
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, railY - 3, width, 4);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(0, railY - 3, width, 1.5);
+
+      // 3. Zarážedla (šturcy) na obou koncích koleje (-20 m a +20 m)
+      drawBufferStop(ctx, toPxX(TRACK_MIN_X), railY, 1);
+      drawBufferStop(ctx, toPxX(TRACK_MAX_X), railY, -1);
+
+      // 4. Metrické pravítko (-20 m až +20 m)
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, rulerY, width, height - rulerY);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, rulerY);
+      ctx.lineTo(width, rulerY);
+      ctx.stroke();
+
+      ctx.font = '600 10.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      for (let xm = TRACK_MIN_X; xm <= TRACK_MAX_X; xm += 2) {
+        const px = toPxX(xm);
+        const isMajor = xm % 5 === 0;
+        ctx.strokeStyle = isMajor ? '#475569' : '#94a3b8';
+        ctx.lineWidth = isMajor ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(px, rulerY);
+        ctx.lineTo(px, rulerY + (isMajor ? 10 : 5));
+        ctx.stroke();
+
+        if (isMajor) {
+          ctx.fillStyle = xm === 0 ? '#0284c7' : '#334155';
+          ctx.fillText(`${xm > 0 ? '+' : ''}${xm}m`, px, rulerY + 23);
+        }
+      }
+
+      // 5. Výpočet stlačení nárazníků při srážce
+      const compressionPx = state.impactFlashTimer > 0
+        ? Math.sin((state.impactFlashTimer / 0.65) * Math.PI) * 5
+        : 0;
+
+      const locoCenterPx = toPxX(state.x1);
+      const wagonCenterPx = toPxX(state.x2);
+      const locoHalfPx = LOCO_HALF_LEN * pxPerMeter;
+      const wagonHalfPx = WAGON_HALF_LEN * pxPerMeter;
+
+      // 6. Vykreslení lokomotivy (vlevo) a nákladního vagonu (vpravo)
+      const isCoupled = state.hasCollided && state.e === 0;
+      drawLocomotive(ctx, locoCenterPx, railY - 3, locoHalfPx, state.m1, compressionPx, isCoupled);
+      drawFreightWagon(ctx, wagonCenterPx, railY - 3, wagonHalfPx, state.m2, compressionPx, isCoupled);
+
+      // 7. Rázový efekt při nárazu (blesk a hodnota ztracené energie ΔEk)
+      if (state.impactFlashTimer > 0 && state.collisionX !== null) {
+        const phys = computeCollisionPhysics();
+        const hitPx = toPxX(state.collisionX);
+        drawImpactEffect(ctx, hitPx, railY - 24, state.impactFlashTimer / 0.65, phys.deltaEk);
+      }
+
+      // 8. Značka těžiště celé soustavy (zelený bod na kolejnici)
+      const comX = (state.m1 * state.x1 + state.m2 * state.x2) / (state.m1 + state.m2);
+      const comPx = toPxX(comX);
+      ctx.save();
+      ctx.fillStyle = '#10b981';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(comPx, railY - 1, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 9. Vektory hybnosti p1, p2 (nad vozidly) a vektory rychlosti v1, v2
+      if (state.showMomentum) {
+        const p1Now = state.m1 * state.currV1;
+        const p2Now = state.m2 * state.currV2;
+        const pScale = 0.42; // pixely na 1 kN·s
+
+        drawVectorWithTag(
+          ctx,
+          locoCenterPx,
+          railY - 78,
+          p1Now * pScale,
+          '#d97706',
+          `p1 = ${fmtSigned(p1Now, 1)} kN·s`,
+          '#fef3c7',
+          '#92400e'
+        );
+        drawVectorWithTag(
+          ctx,
+          wagonCenterPx,
+          railY - 78,
+          p2Now * pScale,
+          '#d97706',
+          `p2 = ${fmtSigned(p2Now, 1)} kN·s`,
+          '#fef3c7',
+          '#92400e'
+        );
+      }
+
+      if (state.showVelocity) {
+        const vScale = 14.0; // pixely na 1 m/s
+        drawVectorWithTag(
+          ctx,
+          locoCenterPx,
+          railY - 104,
+          state.currV1 * vScale,
+          '#0284c7',
+          `v1 = ${fmtSigned(state.currV1, 2)} m/s`,
+          '#e0f2fe',
+          '#075985'
+        );
+        drawVectorWithTag(
+          ctx,
+          wagonCenterPx,
+          railY - 104,
+          state.currV2 * vScale,
+          '#0891b2',
+          `v2 = ${fmtSigned(state.currV2, 2)} m/s`,
+          '#cffafe',
+          '#155e75'
+        );
+      }
+    }
+
+    /**
+     * Pomocné kreslicí funkce pro železniční scénu
+     */
+    function drawYardBackground(ctx, width, railY) {
+      ctx.save();
+      // Vzdálené skladové haly a návěstidla
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.fillRect(width * 0.08, railY - 85, width * 0.22, 85);
+      ctx.fillRect(width * 0.68, railY - 95, width * 0.24, 95);
+
+      // Sloupy trakčního vedení
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+      ctx.lineWidth = 2;
+      for (let sx = width * 0.15; sx < width; sx += width * 0.35) {
+        ctx.beginPath();
+        ctx.moveTo(sx, railY);
+        ctx.lineTo(sx, railY - 135);
+        ctx.lineTo(sx + 24, railY - 125);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawBufferStop(ctx, x, railY, dir) {
+      ctx.save();
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(x, railY);
+      ctx.lineTo(x + dir * 12, railY - 22);
+      ctx.lineTo(x, railY - 22);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(x + (dir > 0 ? 8 : -14), railY - 20, 6, 8);
+      ctx.restore();
+    }
+
+    function drawLocomotive(ctx, cx, railTopY, halfW, mass, compPx, isCoupled) {
+      const wheelR = 7;
+      const bodyBotY = railTopY - wheelR * 1.6;
+      const bodyH = 34;
+      const bodyTopY = bodyBotY - bodyH;
+      const leftX = cx - halfW + 4;
+      const bodyW = halfW * 2 - 10;
+
+      ctx.save();
+      // Rám podvozku
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(leftX, bodyBotY - 4, bodyW, 6);
+
+      // 4 ocelová kola
+      const wheelOffsets = [-halfW * 0.62, -halfW * 0.32, halfW * 0.32, halfW * 0.62];
+      wheelOffsets.forEach((wo) => {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(cx + wo, railTopY - wheelR, wheelR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(cx + wo, railTopY - wheelR, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Kapota motoru (červeno-žlutá posunovací lokomotiva)
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#991b1b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(leftX + bodyW * 0.34, bodyTopY + 8, bodyW * 0.66, bodyH - 11, [2, 6, 2, 2]);
+      ctx.fill();
+      ctx.stroke();
+
+      // Žlutý bezpečnostní pruh na kapotě
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(leftX + bodyW * 0.35, bodyTopY + 18, bodyW * 0.64, 5);
+
+      // Kabina strojvedoucího vlevo
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.roundRect(leftX, bodyTopY, bodyW * 0.38, bodyH - 3, [5, 5, 1, 1]);
+      ctx.fill();
+      ctx.stroke();
+
+      // Okno kabiny
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath();
+      ctx.roundRect(leftX + 5, bodyTopY + 5, bodyW * 0.26, 12, 2);
+      ctx.fill();
+
+      // Pravý nárazník (reaguje na stlačení compPx)
+      const bufX = cx + halfW - 6 - compPx;
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(bufX, bodyBotY - 12, 6, 4);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(bufX + 5, bodyBotY - 15, 3, 10);
+
+      // Spřáhlo při nepružném spojení (e = 0)
+      if (isCoupled) {
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(cx + halfW - 2, bodyBotY - 11, 10, 4);
+      }
+
+      // Štítek s hmotností m1 na boku lokomotivy
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 10.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`m1 = ${mass} t`, cx + bodyW * 0.16, bodyBotY - 7);
+      ctx.restore();
+    }
+
+    function drawFreightWagon(ctx, cx, railTopY, halfW, mass, compPx, isCoupled) {
+      const wheelR = 7;
+      const bodyBotY = railTopY - wheelR * 1.6;
+      const bodyH = 32;
+      const bodyTopY = bodyBotY - bodyH;
+      const leftX = cx - halfW + 6;
+      const bodyW = halfW * 2 - 10;
+
+      ctx.save();
+      // Rám podvozku
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(leftX, bodyBotY - 4, bodyW, 6);
+
+      // Kola vagonu
+      const wheelOffsets = [-halfW * 0.55, halfW * 0.55];
+      wheelOffsets.forEach((wo) => {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(cx + wo, railTopY - wheelR, wheelR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(cx + wo, railTopY - wheelR, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Skříň nákladního vagonu (modro-šedá)
+      ctx.fillStyle = '#0284c7';
+      ctx.strokeStyle = '#0369a1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(leftX, bodyTopY, bodyW, bodyH - 3, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Svislá žebra na bočnici vagonu
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = 1.5;
+      for (let rx = leftX + 10; rx < leftX + bodyW - 8; rx += 12) {
+        ctx.beginPath();
+        ctx.moveTo(rx, bodyTopY + 4);
+        ctx.lineTo(rx, bodyBotY - 6);
+        ctx.stroke();
+      }
+
+      // Levý nárazník (reaguje na stlačení compPx)
+      const bufX = cx - halfW + compPx;
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(bufX, bodyBotY - 12, 6, 4);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(bufX - 2, bodyBotY - 15, 3, 10);
+
+      // Štítek s hmotností m2
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.beginPath();
+      ctx.roundRect(cx - 28, bodyTopY + 8, 56, 16, 4);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 10.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`m2 = ${mass} t`, cx, bodyTopY + 19);
+      ctx.restore();
+    }
+
+    function drawImpactEffect(ctx, x, y, alpha, deltaEk) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, alpha * 1.3);
+      // Rázová hvězdice
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(ang) * 6, y + Math.sin(ang) * 6);
+        ctx.lineTo(x + Math.cos(ang) * 18, y + Math.sin(ang) * 18);
+        ctx.stroke();
+      }
+
+      // Štítek se ztrátou energie ΔEk
+      const label = deltaEk > 0.05 ? `Ráz! ΔEk = −${fmt(deltaEk, 1)} kJ` : 'Pružný ráz (ΔEk = 0 kJ)';
+      ctx.font = '800 11px "JetBrains Mono", monospace';
+      const w = ctx.measureText(label).width + 12;
+      ctx.fillStyle = deltaEk > 0.05 ? '#be123c' : '#047857';
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - 34, w, 18, 5);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, y - 21);
+      ctx.restore();
+    }
+
+    function drawVectorWithTag(ctx, startX, y, dxPx, color, text, bg, fg) {
+      ctx.save();
+      // Textový štítek nad šipkou
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      const w = ctx.measureText(text).width + 10;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(startX - w / 2, y - 18, w, 14, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, startX, y - 8);
+
+      // Samotná šipka vektoru
+      const clampedDx = Math.max(-110, Math.min(110, dxPx));
+      if (Math.abs(clampedDx) > 4) {
+        const endX = startX + clampedDx;
+        const dir = clampedDx > 0 ? 1 : -1;
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(startX, y);
+        ctx.lineTo(endX, y);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(endX, y);
+        ctx.lineTo(endX - dir * 7, y - 4);
+        ctx.lineTo(endX - dir * 7, y + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    /**
+     * ŽIVÉ GRAFY POMOCÍ CHART.JS (animation: false)
+     */
+    function initCharts() {
+      // 1. Sloupcový graf zákona zachování hybnosti
+      momentumChart = new Chart(dom.momentumBarChart.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['Před srážkou', 'Po srážce'],
+          datasets: [],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 10.5, weight: '600' }, boxWidth: 12 } },
+          },
+          scales: {
+            y: {
+              title: { display: true, text: 'Hybnost [kN·s]', font: { size: 10 } },
+              ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+            },
+            x: { ticks: { font: { family: 'Inter', size: 11, weight: '700' } } },
+          },
+        },
+      });
+
+      // 2. Skládaný sloupcový graf kinetické energie a deformačních ztrát
+      energyChart = new Chart(dom.energyBarChart.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['Před srážkou', 'Po srážce'],
+          datasets: [],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 10.5, weight: '600' }, boxWidth: 12 } },
+          },
+          scales: {
+            x: { stacked: true, ticks: { font: { family: 'Inter', size: 11, weight: '700' } } },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              title: { display: true, text: 'Energie [kJ]', font: { size: 10 } },
+              ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+            },
+          },
+        },
+      });
+
+      // 3. Živý časový průběh v1(t), v2(t) a p_celk(t)
+      timeChart = new Chart(dom.timeSeriesChart.getContext('2d'), {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: 'Inter', size: 11, weight: '600' }, boxWidth: 12 } },
+          },
+          scales: {
+            x: {
+              type: 'linear',
+              min: 0,
+              suggestedMax: 6,
+              title: { display: true, text: 'Čas t [s]', font: { size: 10 } },
+              ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+            },
+            y: {
+              type: 'linear',
+              position: 'left',
+              title: { display: true, text: 'Rychlost v [m/s]', color: '#0284c7', font: { size: 10, weight: 'bold' } },
+              ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'Celková hybnost [kN·s]', color: '#d97706', font: { size: 10, weight: 'bold' } },
+              ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+            },
+          },
+        },
+      });
+
+      updateCharts();
+    }
+
+    function updateCharts() {
+      const phys = computeCollisionPhysics();
+
+      if (momentumChart) {
+        momentumChart.data.datasets = [
+          {
+            label: 'Lokomotiva p1',
+            data: [Number(phys.p1Pre.toFixed(1)), Number(phys.p1Post.toFixed(1))],
+            backgroundColor: '#dc2626',
+            borderRadius: 6,
+          },
+          {
+            label: 'Vagon p2',
+            data: [Number(phys.p2Pre.toFixed(1)), Number(phys.p2Post.toFixed(1))],
+            backgroundColor: '#0284c7',
+            borderRadius: 6,
+          },
+          {
+            label: 'Celková p_celk',
+            data: [Number(phys.pTot.toFixed(1)), Number(phys.pTot.toFixed(1))],
+            backgroundColor: '#10b981',
+            borderRadius: 6,
+          },
+        ];
+        momentumChart.update();
+      }
+
+      if (energyChart) {
+        energyChart.data.datasets = [
+          {
+            label: 'Ek1 (Lokomotiva)',
+            data: [Number(phys.ek1Pre.toFixed(1)), Number(phys.ek1Post.toFixed(1))],
+            backgroundColor: '#0284c7',
+          },
+          {
+            label: 'Ek2 (Vagon)',
+            data: [Number(phys.ek2Pre.toFixed(1)), Number(phys.ek2Post.toFixed(1))],
+            backgroundColor: '#06b6d4',
+          },
+          {
+            label: 'Ztráta ΔEk (Deformace/teplo)',
+            data: [0, Number(phys.deltaEk.toFixed(1))],
+            backgroundColor: '#e11d48',
+          },
+        ];
+        energyChart.update();
+      }
+
+      if (timeChart) {
+        timeChart.data.datasets = [
+          {
+            label: 'Rychlost lokomotivy v1(t) [m/s]',
+            data: state.timeHistory.map((p) => ({ x: p.t, y: p.v1 })),
+            borderColor: '#dc2626',
+            borderWidth: 2.4,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Rychlost vagonu v2(t) [m/s]',
+            data: state.timeHistory.map((p) => ({ x: p.t, y: p.v2 })),
+            borderColor: '#0284c7',
+            borderWidth: 2.4,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Celková hybnost p_celk(t) [kN·s]',
+            data: state.timeHistory.map((p) => ({ x: p.t, y: p.ptot })),
+            borderColor: '#d97706',
+            borderWidth: 2,
+            borderDash: [5, 4],
+            pointRadius: 0,
+            yAxisID: 'y1',
+          },
+        ];
+        timeChart.update();
+      }
+    }
+
+    /**
+     * DVOUREŽIMOVÁ INTERAKTIVNÍ KALKULAČKA (Režim A: Přímá úloha | Režim B: Inverzní úloha)
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+      });
+
+      // Režim A: Načtení ze simulace a přenos do simulace
+      document.getElementById('btnSyncToCalcA').addEventListener('click', () => {
+        document.getElementById('caM1').value = state.m1;
+        document.getElementById('caV1').value = state.v1;
+        document.getElementById('caM2').value = state.m2;
+        document.getElementById('caV2').value = state.v2;
+        document.getElementById('caE').value = state.e;
+        updateCalcA();
+      });
+
+      ['caM1', 'caV1', 'caM2', 'caV2', 'caE'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      document.getElementById('btnApplyCalcAToSim').addEventListener('click', () => {
+        state.m1 = Math.max(5, Math.min(80, Math.round(parseFloat(document.getElementById('caM1').value) || 40)));
+        state.v1 = Math.max(-8, Math.min(8, Number((parseFloat(document.getElementById('caV1').value) || 0).toFixed(1))));
+        state.m2 = Math.max(5, Math.min(80, Math.round(parseFloat(document.getElementById('caM2').value) || 20)));
+        state.v2 = Math.max(-8, Math.min(8, Number((parseFloat(document.getElementById('caV2').value) || 0).toFixed(1))));
+        state.e = Math.max(0, Math.min(1, Number((parseFloat(document.getElementById('caE').value) || 0).toFixed(2))));
+
+        syncInputsFromState();
+        resetSimulation();
+        dom.railCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Režim B: Načtení ze simulace a přenos vypočteného v1 do simulace
+      document.getElementById('btnSyncToCalcB').addEventListener('click', () => {
+        document.getElementById('cbM1').value = state.m1;
+        document.getElementById('cbM2').value = state.m2;
+        document.getElementById('cbV2').value = state.v2;
+        document.getElementById('cbE').value = state.e;
+        document.getElementById('cbV2Max').value = state.safetyLimit;
+        updateCalcB();
+      });
+
+      ['cbM1', 'cbM2', 'cbV2', 'cbE', 'cbV2Max'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+
+      document.getElementById('btnApplyCalcBToSim').addEventListener('click', () => {
+        const m1 = Math.max(5, Math.min(80, Math.round(parseFloat(document.getElementById('cbM1').value) || 40)));
+        const m2 = Math.max(5, Math.min(80, Math.round(parseFloat(document.getElementById('cbM2').value) || 20)));
+        const v2 = Math.max(-8, Math.min(8, parseFloat(document.getElementById('cbV2').value) || 0));
+        const e = Math.max(0, Math.min(1, parseFloat(document.getElementById('cbE').value) || 0));
+        const v2Max = Math.max(0.5, Math.min(5.0, parseFloat(document.getElementById('cbV2Max').value) || 1.5));
+
+        const v1Max = (v2Max * (m1 + m2) - m2 * v2 * (1 - e)) / (m1 * (1 + e));
+        const clampedV1 = Math.max(-8, Math.min(8, Number(v1Max.toFixed(2))));
+
+        state.m1 = m1;
+        state.m2 = m2;
+        state.v2 = v2;
+        state.e = e;
+        state.safetyLimit = v2Max;
+        state.v1 = clampedV1;
+
+        syncInputsFromState();
+        resetSimulation();
+        dom.railCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcA() {
+      const m1 = Math.max(0.1, parseFloat(document.getElementById('caM1').value) || 40);
+      const v1 = parseFloat(document.getElementById('caV1').value) || 0;
+      const m2 = Math.max(0.1, parseFloat(document.getElementById('caM2').value) || 20);
+      const v2 = parseFloat(document.getElementById('caV2').value) || 0;
+      const e = Math.max(0, Math.min(1, parseFloat(document.getElementById('caE').value) || 0));
+
+      const res = computeCollisionPhysics(m1, v1, m2, v2, e);
+      const out = document.getElementById('calcAOutput');
+
+      if (!res.willCollide) {
+        out.innerHTML = `
+          <div class="bg-amber-50 p-3 rounded-lg border border-amber-200 text-amber-950">
+            <strong>Ke srážce nedojde:</strong> Počáteční rychlost v<sub>1</sub> = ${fmt(v1, 2)} m/s není větší než v<sub>2</sub> = ${fmt(v2, 2)} m/s, vozidla se k sobě nepřibližují.
+          </div>
+        `;
+        return;
+      }
+
+      out.innerHTML = `
+        <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+          <strong>1. Celková hybnost před i po srážce:</strong><br/>
+          p<sub>celk</sub> = ${m1} · (${fmtSigned(v1, 2)}) + ${m2} · (${fmtSigned(v2, 2)}) = <strong class="text-emerald-700">${fmtSigned(res.pTot, 2)} kN·s</strong>
+        </div>
+        <div class="bg-white p-2.5 rounded-lg border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <strong>2. Rychlost lokomotivy po nárazu:</strong><br/>
+            v<sub>1</sub>' = <span class="text-sky-700 font-bold text-base">${fmtSigned(res.v1Post, 2)} m/s</span> (${fmtSigned(res.v1Post * 3.6, 1)} km/h)
+          </div>
+          <div>
+            <strong>3. Rychlost vagonu po nárazu:</strong><br/>
+            v<sub>2</sub>' = <span class="text-cyan-700 font-bold text-base">${fmtSigned(res.v2Post, 2)} m/s</span> (${fmtSigned(res.v2Post * 3.6, 1)} km/h)
+          </div>
+        </div>
+        <div class="bg-rose-50/70 p-2.5 rounded-lg border border-rose-200 text-rose-950">
+          <strong>4. Bilance kinetické energie:</strong> E<sub>k,před</sub> = ${fmt(res.ekTotPre, 2)} kJ &rarr; E<sub>k,po</sub> = ${fmt(res.ekTotPost, 2)} kJ<br/>
+          Deformační ztráta: <strong>&Delta;E<sub>k</sub> = ${fmt(res.deltaEk, 2)} kJ (${fmt(res.lossPct, 1)} %)</strong>
+        </div>
+      `;
+    }
+
+    function updateCalcB() {
+      const m1 = Math.max(0.1, parseFloat(document.getElementById('cbM1').value) || 40);
+      const m2 = Math.max(0.1, parseFloat(document.getElementById('cbM2').value) || 20);
+      const v2 = parseFloat(document.getElementById('cbV2').value) || 0;
+      const e = Math.max(0, Math.min(1, parseFloat(document.getElementById('cbE').value) || 0));
+      const v2Max = Math.max(0.1, parseFloat(document.getElementById('cbV2Max').value) || 1.5);
+
+      const v1Max = (v2Max * (m1 + m2) - m2 * v2 * (1 - e)) / (m1 * (1 + e));
+      const v1MaxKmh = v1Max * 3.6;
+
+      document.getElementById('calcBOutput').innerHTML = `
+        <div class="bg-white p-2.5 rounded-lg border border-slate-200 text-xs">
+          <strong>Použitý vztah pro mezní rychlost vagonu v<sub>2</sub>'<sub>max</sub>:</strong><br/>
+          v<sub>1,max</sub> = [ v<sub>2</sub>'<sub>max</sub> · (m<sub>1</sub> + m<sub>2</sub>) &minus; m<sub>2</sub> · v<sub>2</sub> · (1 &minus; e) ] / [ m<sub>1</sub> · (1 + e) ]
+        </div>
+        <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200 text-emerald-950">
+          <strong>Maximální bezpečná nájezdová rychlost lokomotivy:</strong><br/>
+          v<sub>1,max</sub> = [ ${fmt(v2Max, 2)} · (${m1} + ${m2}) &minus; ${m2} · ${fmt(v2, 2)} · (1 &minus; ${fmt(e, 2)}) ] / [ ${m1} · (1 + ${fmt(e, 2)}) ] =
+          <strong class="text-base text-emerald-900">${fmt(v1Max, 2)} m/s</strong> (${fmt(v1MaxKmh, 1)} km/h)
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>

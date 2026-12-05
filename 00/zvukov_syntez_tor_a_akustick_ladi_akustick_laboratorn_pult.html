@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zvukový syntezátor a akustický ladič — Akustický laboratorní pult</title>
+  <style>
+    :root {
+      --bg-void: #060912;
+      --bg-base: #0a0e17;
+      --bg-panel: #111827;
+      --bg-card: #161f33;
+      --bg-input: #090d16;
+      --border-subtle: #243049;
+      --border-bright: #38bdf8;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-sky: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-purple: #a78bfa;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 18% 6%, #131c31 0%, var(--bg-base) 56%, var(--bg-void) 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* HORNÍ LABORATORNÍ PULT */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(10, 14, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.7rem 1.25rem;
+    }
+
+    .header-inner {
+      max-width: 1620px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(167, 139, 250, 0.16), rgba(245, 158, 11, 0.15));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
+      flex-shrink: 0;
+    }
+
+    .badge-lab {
+      display: inline-block;
+      padding: 0.14rem 0.55rem;
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+    }
+
+    .formula-bar {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-left: 0.45rem;
+    }
+
+    h1 {
+      font-size: clamp(1.02rem, 1.9vw, 1.32rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-top: 0.12rem;
+    }
+
+    h1 span {
+      color: var(--accent-sky);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .audio-master-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1.05rem;
+      border-radius: 12px;
+      border: 1.5px solid #34d399;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.18));
+      color: #ecfdf5;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.22);
+      transition: all 0.15s ease;
+    }
+
+    .audio-master-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.38);
+    }
+
+    .audio-master-btn.playing {
+      border-color: #fb7185;
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.28), rgba(245, 158, 11, 0.22));
+      color: #ffe4e6;
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.35);
+    }
+
+    .status-pill {
+      padding: 0.35rem 0.72rem;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: #cbd5e1;
+    }
+
+    .status-pill strong {
+      color: #ffffff;
+    }
+
+    /* HLAVNÍ ROZVRŽENÍ */
+    main {
+      flex: 1;
+      max-width: 1620px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1rem 1.25rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+    }
+
+    @media (min-width: 1180px) {
+      .top-grid {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+    }
+
+    @media (min-width: 1180px) {
+      .bottom-grid {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(22, 31, 51, 0.94) 0%, rgba(17, 24, 39, 0.98) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 1.05rem 1.2rem;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.7rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid rgba(36, 48, 73, 0.9);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .card-sub {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+    }
+
+    /* DISPLEJ LADIČKY A FREKVENCE */
+    .tuner-display {
+      background: var(--bg-input);
+      border: 1.5px solid #283754;
+      border-radius: 16px;
+      padding: 0.85rem 1rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+      box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    .freq-readout {
+      font-family: var(--font-mono);
+      font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+      font-weight: 800;
+      color: var(--accent-sky);
+      text-shadow: 0 0 16px rgba(56, 189, 248, 0.38);
+      letter-spacing: -0.02em;
+    }
+
+    .freq-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 0.15rem;
+    }
+
+    .note-box {
+      text-align: right;
+      background: rgba(167, 139, 250, 0.1);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 12px;
+      padding: 0.45rem 0.75rem;
+      min-width: 112px;
+    }
+
+    .note-name {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent-purple);
+      line-height: 1.1;
+    }
+
+    .cents-readout {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+
+    .cents-ok {
+      color: var(--accent-emerald);
+    }
+
+    .cents-off {
+      color: var(--accent-amber);
+    }
+
+    /* VSTUPY A POSUVNÍKY */
+    .control-group {
+      margin-top: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #a78bfa 50%, #f59e0b 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #090d16;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      margin-top: -6.5px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+      border-color: var(--accent-amber);
+    }
+
+    .inline-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.35rem;
+    }
+
+    .num-input {
+      width: 108px;
+      background: var(--bg-input);
+      border: 1px solid #2b3a57;
+      border-radius: 9px;
+      padding: 0.38rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .num-input:focus {
+      border-color: var(--accent-sky);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .chip-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.32rem 0.58rem;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent-sky);
+      color: #ffffff;
+    }
+
+    .chip-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-sky);
+      color: #7dd3fc;
+    }
+
+    .chip-btn.amber-active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--accent-amber);
+      color: #fde68a;
+    }
+
+    /* RÁZY / ZÁZNĚJE BOX */
+    .beats-panel {
+      margin-top: 0.8rem;
+      background: rgba(10, 14, 23, 0.78);
+      border: 1px solid #26344f;
+      border-radius: 14px;
+      padding: 0.65rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #f8fafc;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-amber);
+      cursor: pointer;
+    }
+
+    /* INTERAKTIVNÍ KLAVIATURA (2 OKTÁVY C4–B5) */
+    .keyboard-wrap {
+      margin-top: 0.85rem;
+      background: var(--bg-input);
+      border: 1px solid #283652;
+      border-radius: 14px;
+      padding: 0.55rem;
+      overflow-x: auto;
+    }
+
+    .piano-keys {
+      position: relative;
+      height: 112px;
+      min-width: 470px;
+      display: flex;
+      user-select: none;
+    }
+
+    .white-key {
+      flex: 1;
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 88%, #cbd5e1 100%);
+      border: 1px solid #475569;
+      border-radius: 0 0 7px 7px;
+      margin: 0 1px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: #334155;
+      transition: background 0.08s ease, transform 0.06s ease;
+    }
+
+    .white-key:hover {
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+    }
+
+    .white-key.active {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      transform: translateY(2px);
+    }
+
+    .black-key {
+      position: absolute;
+      top: 0;
+      width: 4.5%;
+      height: 62%;
+      background: linear-gradient(180deg, #1e293b 0%, #090d16 90%);
+      border: 1px solid #020617;
+      border-radius: 0 0 5px 5px;
+      z-index: 2;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      font-weight: 700;
+      color: #94a3b8;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.65);
+      transition: background 0.08s ease, transform 0.06s ease;
+    }
+
+    .black-key:hover {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      color: #ffffff;
+    }
+
+    .black-key.active {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      color: #ffffff;
+      transform: translateY(2px);
+    }
+
+    /* PRAVÝ PANEL: PLÁTNA PRO PODÉLNÉ VLNĚNÍ MOLEKUL A OSCILOSKOP/FFT */
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      background: var(--bg-input);
+      border: 1px solid #273552;
+      overflow: hidden;
+    }
+
+    .molecules-box {
+      height: 235px;
+    }
+
+    .scope-box {
+      height: 195px;
+      margin-top: 0.8rem;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      font-size: 0.74rem;
+    }
+
+    .select-dark {
+      background: var(--bg-input);
+      border: 1px solid #2b3a57;
+      border-radius: 8px;
+      padding: 0.34rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--accent-sky);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .wavelength-banner {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .wl-metric {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 0.5rem 0.65rem;
+    }
+
+    .wl-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .wl-val {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 0.12rem;
+    }
+
+    /* SPODNÍ SEKCE: AKUSTICKÉ SPEKTRUM (INFRA - SLYŠITELNÉ - ULTRA) & DECIBELOMETR */
+    .spectrum-canvas-box {
+      height: 145px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .landmark-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 0.4rem;
+      margin-top: 0.75rem;
+    }
+
+    .lm-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.4rem 0.55rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .lm-btn:hover {
+      border-color: var(--accent-purple);
+      background: #141c30;
+    }
+
+    .lm-btn.active {
+      border-color: var(--accent-sky);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .lm-name {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .lm-freq {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--accent-purple);
+    }
+
+    /* DECIBELOMETR */
+    .vu-meter-box {
+      height: 112px;
+      margin-bottom: 0.75rem;
+    }
+
+    .db-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .db-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 0.5rem 0.65rem;
+    }
+
+    .db-exposure {
+      margin-top: 0.65rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+      color: #a7f3d0;
+    }
+
+    .db-exposure.warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+    }
+
+    .db-exposure.danger {
+      border-color: rgba(251, 113, 133, 0.55);
+      background: rgba(244, 63, 94, 0.15);
+      color: #fecdd3;
+    }
+
+    footer {
+      text-align: center;
+      padding: 0.85rem 1rem;
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(6, 9, 18, 0.92);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HORNÍ PULT -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <path d="M9 18V5l12-2v13" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="6" cy="18" r="3" stroke="#f59e0b" />
+            <circle cx="18" cy="16" r="3" stroke="#a78bfa" />
+          </svg>
+        </div>
+        <div>
+          <div>
+            <span class="badge-lab">Akustika &amp; Vlnění</span>
+            <span class="formula-bar">λ = c / f &nbsp;•&nbsp; f_ráz = |f₁ − f₂| &nbsp;•&nbsp; L = 10 · log₁₀(I / I₀)</span>
+          </div>
+          <h1>Zvukový syntezátor a akustický ladič — <span>Akustický laboratorní pult</span></h1>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="btnMasterAudio" type="button" class="audio-master-btn">
+          <span id="audioBtnIcon">▶</span>
+          <span id="audioBtnText">Spustit tón (Web Audio)</span>
+        </button>
+        <div class="status-pill">Pásmo: <strong id="hdrAcousticBand" style="color:#38bdf8;">Slyšitelný zvuk</strong></div>
+        <div class="status-pill">λ (vzduch): <strong id="hdrWavelengthAir" style="color:#f59e0b;">77,95 cm</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main>
+
+    <!-- HORNÍ SEKCE: SYNTEZÁTOR A LADIČKA (VLEVO) + MOLEKULÁRNÍ VLNĚNÍ A OSCILOSKOP (VPRAVO) -->
+    <div class="top-grid">
+
+      <!-- 1. LEVÝ PANEL: GENERÁTOR TÓNŮ, RÁZY A HUDEBNÍ KLAVIATURA -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="dot" style="background:#38bdf8; box-shadow:0 0 8px #38bdf8;"></span>
+              <span>Generátor tónů &amp; Chromatická ladička</span>
+            </h2>
+            <p class="card-sub">Slyšitelné pásmo 20 Hz – 20 kHz, tvar vlny, rázy a klaviatura</p>
+          </div>
+          <div class="chip-row" title="Referenční komorní A4">
+            <button type="button" class="chip-btn ref-a-btn" data-ref-a="432">A4=432</button>
+            <button type="button" class="chip-btn ref-a-btn active" data-ref-a="440">A4=440</button>
+            <button type="button" class="chip-btn ref-a-btn" data-ref-a="442">A4=442</button>
+          </div>
+        </div>
+
+        <!-- Digitální displej frekvence a hudební noty -->
+        <div class="tuner-display">
+          <div>
+            <div class="freq-readout" id="dispFreqHz">440,00 Hz</div>
+            <div class="freq-sub" id="dispPeriodInfo">Perioda T = 2,27 ms • Úhlová ω = 2 765 rad/s</div>
+          </div>
+          <div class="note-box">
+            <div class="note-name" id="dispNoteName">A4</div>
+            <div class="cents-readout cents-ok" id="dispCents">0 centů ✓</div>
+          </div>
+        </div>
+
+        <!-- Logaritmický posuvník frekvence 20 Hz – 20 kHz + jemné doladění -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <span>Frekvence f₁ (logaritmická škála 20 Hz – 20 kHz)</span>
+            <span style="font-family:var(--font-mono); color:#7dd3fc;" id="dispSliderNoteHint">Komorní A</span>
+          </div>
+          <input id="sliderFreqLog" type="range" min="1.30103" max="4.30103" step="0.001" value="2.64345" />
+
+          <div class="inline-inputs">
+            <input id="inpFreqHz" type="number" class="num-input" min="1" max="100000" step="0.1" value="440" />
+            <span style="font-family:var(--font-mono); font-size:0.78rem; color:#94a3b8;">Hz</span>
+            <button type="button" class="chip-btn fine-btn" data-delta-hz="-10">−10 Hz</button>
+            <button type="button" class="chip-btn fine-btn" data-delta-hz="-1">−1 Hz</button>
+            <button type="button" class="chip-btn fine-btn" data-delta-hz="1">+1 Hz</button>
+            <button type="button" class="chip-btn fine-btn" data-delta-hz="10">+10 Hz</button>
+          </div>
+        </div>
+
+        <!-- Rychlé frekvenční předvolby -->
+        <div class="control-group">
+          <div class="control-label-row"><span>Rychlé akustické předvolby</span></div>
+          <div class="chip-row">
+            <button type="button" class="chip-btn freq-preset" data-f="30">Sub-bas 30 Hz</button>
+            <button type="button" class="chip-btn freq-preset" data-f="50">Síťový brum 50 Hz</button>
+            <button type="button" class="chip-btn freq-preset active" data-f="440">Komorní A 440 Hz</button>
+            <button type="button" class="chip-btn freq-preset" data-f="1000">1 kHz (referenční)</button>
+            <button type="button" class="chip-btn freq-preset" data-f="10000">Pískot 10 kHz</button>
+            <button type="button" class="chip-btn freq-preset" data-f="16000">Hranice 16 kHz</button>
+          </div>
+        </div>
+
+        <!-- Výběr tvaru vlny oscilátoru -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <span>Tvar zvukové vlny (barva tónu / harmonické složky)</span>
+            <span id="waveTimbreDesc" style="font-size:0.7rem; color:#a78bfa;">Čistý základní tón</span>
+          </div>
+          <div class="chip-row">
+            <button type="button" class="chip-btn wave-btn active" data-wave="sine">∿ Sinus (čistý)</button>
+            <button type="button" class="chip-btn wave-btn" data-wave="triangle">⋀ Trojúhelník</button>
+            <button type="button" class="chip-btn wave-btn" data-wave="square">⊓ Obdélník</button>
+            <button type="button" class="chip-btn wave-btn" data-wave="sawtooth">⩘ Pila (pilovitý)</button>
+          </div>
+        </div>
+
+        <!-- Režim RÁZY / ZÁZNĚJE (skládání dvou blízkých frekvencí f1 a f2) -->
+        <div class="beats-panel">
+          <div class="control-label-row">
+            <label class="toggle-label">
+              <input id="chkBeatsMode" type="checkbox" />
+              <span>Režim RÁZY / ZÁZNĚJE (druhý oscilátor f₂ = f₁ + Δf)</span>
+            </label>
+            <span id="beatsFreqReadout" style="font-family:var(--font-mono); font-size:0.74rem; color:#f59e0b; font-weight:700;">
+              Δf = 3,0 Hz (3 rázy/s)
+            </span>
+          </div>
+          <input id="sliderBeatDelta" type="range" min="0.5" max="15" step="0.5" value="3.0" />
+        </div>
+
+        <!-- Interaktivní hudební klaviatura (2 oktávy C4 – B5) -->
+        <div class="keyboard-wrap">
+          <div id="pianoKeyboard" class="piano-keys"></div>
+        </div>
+      </section>
+
+      <!-- 2. PRAVÝ PANEL: ANIMACE PODÉLNÉHO VLNĚNÍ MOLEKUL + OSCILOSKOP & FFT ANALYZÁTOR -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="dot" style="background:#f59e0b; box-shadow:0 0 8px #f59e0b;"></span>
+              <span>Podélné vlnění molekul v prostředí &amp; Osciloskop / FFT</span>
+            </h2>
+            <p class="card-sub">Zhušťování a zřeďování částic (oranžová molekula ukazuje, že částice kmitají na místě)</p>
+          </div>
+          <div class="chip-row">
+            <button id="btnSlowMo" type="button" class="chip-btn amber-active">⏱ Čas: 0,04× (Slow-Mo)</button>
+            <button id="btnFreezeWave" type="button" class="chip-btn">⏸ Pozastavit</button>
+          </div>
+        </div>
+
+        <!-- Horní plátno: Podélné kmitání částic v trubici + tlaková vlna -->
+        <div class="canvas-container molecules-box">
+          <canvas id="moleculesCanvas"></canvas>
+        </div>
+
+        <!-- Ovládání prostředí šíření zvuku -->
+        <div class="sim-toolbar">
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <span style="font-weight:700; color:#cbd5e1;">Prostředí šíření:</span>
+            <select id="selectMedium" class="select-dark">
+              <option value="343" selected>Vzduch 20 °C (c = 343 m/s)</option>
+              <option value="331">Vzduch 0 °C (c = 331 m/s)</option>
+              <option value="1480">Voda sladká (c = 1 480 m/s)</option>
+              <option value="1530">Mořská voda (c = 1 530 m/s)</option>
+              <option value="5100">Ocel / Železo (c = 5 100 m/s)</option>
+              <option value="6420">Hliník (c = 6 420 m/s)</option>
+            </select>
+          </div>
+          <span style="font-family:var(--font-mono); font-size:0.72rem; color:#94a3b8;">
+            ● Zhuštění (přetlak) &nbsp;|&nbsp; ○ Zředění (podtlak)
+          </span>
+        </div>
+
+        <!-- Vlnová délka v jednotlivých prostředích -->
+        <div class="wavelength-banner">
+          <div class="wl-metric">
+            <div class="wl-label">Vlnová délka λ (zvolené)</div>
+            <div class="wl-val" id="wlSelectedVal" style="color:#38bdf8;">77,95 cm</div>
+          </div>
+          <div class="wl-metric">
+            <div class="wl-label">Vlnová délka ve vodě</div>
+            <div class="wl-val" id="wlWaterVal" style="color:#34d399;">3,36 m</div>
+          </div>
+          <div class="wl-metric">
+            <div class="wl-label">Vlnová délka v oceli</div>
+            <div class="wl-val" id="wlSteelVal" style="color:#a78bfa;">11,59 m</div>
+          </div>
+        </div>
+
+        <!-- Dolní plátno: Živý osciloskop (vlevo) + FFT frekvenční spektrum (vpravo) -->
+        <div class="canvas-container scope-box">
+          <canvas id="scopeFftCanvas"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <!-- SPODNÍ SEKCE: INFRAZVUK A ULTRAZVUK (VLEVO) + DECIBELOMETR A HLADINA INTENZITY (VPRAVO) -->
+    <div class="bottom-grid">
+
+      <!-- 3. LOGARITMICKÁ STUPNICE OD INFRAZVUKU PO ULTRAZVUK (0,1 Hz – 10 MHz) -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="dot" style="background:#a78bfa; box-shadow:0 0 8px #a78bfa;"></span>
+              <span>Akustické spektrum: Infrazvuk, slyšitelný zvuk a ultrazvuk</span>
+            </h2>
+            <p class="card-sub">Klikněte na pásmo nebo na zdroj z přírody a techniky (0,1 Hz až 10 MHz)</p>
+          </div>
+          <span id="bandDetailBadge" style="font-family:var(--font-mono); font-size:0.73rem; color:#a78bfa; font-weight:700;">
+            20 Hz – 20 kHz • Lidský sluch
+          </span>
+        </div>
+
+        <div id="acousticBandStage" class="canvas-container spectrum-canvas-box">
+          <canvas id="acousticSpectrumCanvas"></canvas>
+        </div>
+
+        <!-- Klikací milníky z přírody a techniky -->
+        <div id="acousticLandmarksGrid" class="landmark-pills"></div>
+      </section>
+
+      <!-- 4. DECIBELOMETR A KOMPARÁTOR HLADINY INTENZITY ZVUKU L [dB] -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="dot" style="background:#34d399; box-shadow:0 0 8px #34d399;"></span>
+              <span>Hladina intenzity zvuku L [dB] &amp; Hlasitost</span>
+            </h2>
+            <p class="card-sub">Logaritmická stupnice od prahu slyšení (0 dB) po start tryskáče (140 dB)</p>
+          </div>
+          <span id="dbHeadlineVal" style="font-family:var(--font-mono); font-size:1rem; font-weight:800; color:#34d399;">
+            60 dB
+          </span>
+        </div>
+
+        <!-- Animovaný VU metr decibelů -->
+        <div class="canvas-container vu-meter-box">
+          <canvas id="vuMeterCanvas"></canvas>
+        </div>
+
+        <input id="sliderDbLevel" type="range" min="0" max="140" step="1" value="60" />
+
+        <!-- Rychlé příklady hladin zvuku -->
+        <div class="chip-row" style="margin-top:0.6rem;">
+          <button type="button" class="chip-btn db-preset" data-db="0">0 dB Práh slyšení</button>
+          <button type="button" class="chip-btn db-preset" data-db="20">20 dB Šepot</button>
+          <button type="button" class="chip-btn db-preset active" data-db="60">60 dB Rozhovor</button>
+          <button type="button" class="chip-btn db-preset" data-db="85">85 dB Rušná ulice</button>
+          <button type="button" class="chip-btn db-preset" data-db="110">110 dB Koncert</button>
+          <button type="button" class="chip-btn db-preset" data-db="130">130 dB Práh bolesti</button>
+          <button type="button" class="chip-btn db-preset" data-db="140">140 dB Tryskáč</button>
+        </div>
+
+        <!-- Fyzikální veličiny zvukového pole -->
+        <div class="db-metrics-grid">
+          <div class="db-card">
+            <div class="wl-label">Intenzita zvuku I [W/m²]</div>
+            <div class="wl-val" id="valSoundIntensity" style="color:#38bdf8;">1,00 · 10⁻⁶ W/m²</div>
+          </div>
+          <div class="db-card">
+            <div class="wl-label">Akustický tlak p_ef [Pa]</div>
+            <div class="wl-val" id="valSoundPressure" style="color:#f59e0b;">0,020 Pa (20 mPa)</div>
+          </div>
+        </div>
+
+        <div id="dbSafetyBanner" class="db-exposure">
+          ✓ Běžná hlasitost konverzace — bezpečné pro sluch bez časového omezení.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Zvukový syntezátor a akustický ladič • Interaktivní laboratorní pult (Web Audio API &amp; Fyzika vlnění)
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const I0_REF = 1e-12;   // Prahová intenzita zvuku [W/m^2]
+      const P0_REF = 2e-5;    // Prahový akustický tlak ve vzduchu [Pa]
+
+      // Note názvy v české / mezinárodní notaci
+      const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+      // Akustické milníky od infrazvuku po ultrazvuk (0,1 Hz – 10 MHz)
+      const ACOUSTIC_LANDMARKS = [
+        { name: "Seismické vlny", freq: 1.0, band: "Infrazvuk" },
+        { name: "Slon / Plejtvák", freq: 15.0, band: "Infrazvuk" },
+        { name: "Basový buben", freq: 65.4, band: "Slyšitelný" },
+        { name: "Komorní A4", freq: 440.0, band: "Slyšitelný" },
+        { name: "Soprán / Píšťala", freq: 2093.0, band: "Slyšitelný" },
+        { name: "Netopýří sonar", freq: 50000.0, band: "Ultrazvuk" },
+        { name: "Delfíní echolokace", freq: 120000.0, band: "Ultrazvuk" },
+        { name: "Lékařský sonograf", freq: 3000000.0, band: "Ultrazvuk" }
+      ];
+
+      // Centrální stav aplikace
+      const state = {
+        freqHz: 440.0,
+        refA4: 440.0,
+        waveform: "sine",
+        beatsEnabled: false,
+        beatDeltaHz: 3.0,
+
+        isPlaying: false,
+        mediumSpeed: 343,
+        slowMoFactor: 0.04,
+        waveFrozen: false,
+        simTime: 0,
+
+        dbLevel: 60,
+        vuSmoothDb: 60
+      };
+
+      // Formátování čísel
+      function fmtNum(val, digits = 2) {
+        if (!isFinite(val)) return "—";
+        const absV = Math.abs(val);
+        if (absV === 0) return "0";
+        if (absV >= 0.01 && absV < 100000) {
+          return val.toLocaleString("cs-CZ", {
+            minimumFractionDigits: digits,
+            maximumFractionDigits: digits
+          });
+        }
+        const exp = Math.floor(Math.log10(absV));
+        const mant = val / Math.pow(10, exp);
+        return `${mant.toFixed(2).replace(".", ",")} · 10^${exp}`;
+      }
+
+      function formatFreqHuman(f) {
+        if (f >= 1e6) return `${fmtNum(f / 1e6, 2)} MHz`;
+        if (f >= 1000) return `${fmtNum(f / 1000, 2)} kHz`;
+        return `${fmtNum(f, f < 100 ? 2 : 1)} Hz`;
+      }
+
+      function formatLengthHuman(m) {
+        if (m >= 1000) return `${fmtNum(m / 1000, 2)} km`;
+        if (m >= 1) return `${fmtNum(m, 2)} m`;
+        if (m >= 0.01) return `${fmtNum(m * 100, 2)} cm`;
+        if (m >= 0.001) return `${fmtNum(m * 1000, 2)} mm`;
+        return `${fmtNum(m * 1e6, 1)} µm`;
+      }
+
+      /* =======================================================================
+         1. WEB AUDIO API SYNTEZÁTOR + ANALYSER NODE
+         ======================================================================= */
+      let audioCtx = null;
+      let osc1 = null;
+      let osc2 = null;
+      let gain1 = null;
+      let gain2 = null;
+      let masterGain = null;
+      let analyserNode = null;
+      let timeDomainData = null;
+      let freqDomainData = null;
+
+      function initAudioEngine() {
+        if (audioCtx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        audioCtx = new AudioCtx();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 2048;
+        analyserNode.smoothingTimeConstant = 0.82;
+        timeDomainData = new Uint8Array(analyserNode.frequencyBinCount);
+        freqDomainData = new Uint8Array(analyserNode.frequencyBinCount);
+
+        osc1 = audioCtx.createOscillator();
+        gain1 = audioCtx.createGain();
+        osc1.type = state.waveform;
+        osc1.frequency.setValueAtTime(state.freqHz, audioCtx.currentTime);
+        gain1.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        osc1.connect(gain1);
+        gain1.connect(masterGain);
+
+        osc2 = audioCtx.createOscillator();
+        gain2 = audioCtx.createGain();
+        osc2.type = state.waveform;
+        osc2.frequency.setValueAtTime(state.freqHz + state.beatDeltaHz, audioCtx.currentTime);
+        gain2.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        osc2.connect(gain2);
+        gain2.connect(masterGain);
+
+        masterGain.connect(analyserNode);
+        analyserNode.connect(audioCtx.destination);
+
+        osc1.start();
+        osc2.start();
+      }
+
+      function syncAudioParameters() {
+        if (!audioCtx || !osc1 || !osc2) return;
+        const now = audioCtx.currentTime;
+
+        // Omezíme výstupní frekvenci syntezátoru na 20 Hz až 20 kHz (bezpečné slyšitelné pásmo reproduktorů)
+        const playableF1 = Math.max(20, Math.min(20000, state.freqHz));
+        const playableF2 = Math.max(20, Math.min(20000, playableF1 + state.beatDeltaHz));
+
+        osc1.type = state.waveform;
+        osc2.type = state.waveform;
+        osc1.frequency.setTargetAtTime(playableF1, now, 0.015);
+        osc2.frequency.setTargetAtTime(playableF2, now, 0.015);
+
+        gain2.gain.setTargetAtTime(state.beatsEnabled ? 0.5 : 0.0001, now, 0.02);
+
+        // Hlasitost škálovaná podle decibelometru (s ochranou proti přebuzení sluchátek)
+        const normVol = Math.max(0.01, Math.min(0.45, (state.dbLevel / 140) * 0.42));
+        masterGain.gain.setTargetAtTime(state.isPlaying ? normVol : 0.0001, now, 0.025);
+      }
+
+      function toggleMasterAudio(forcePlay = null) {
+        initAudioEngine();
+        if (!audioCtx) return;
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        state.isPlaying = forcePlay !== null ? forcePlay : !state.isPlaying;
+
+        const btn = document.getElementById("btnMasterAudio");
+        const icon = document.getElementById("audioBtnIcon");
+        const text = document.getElementById("audioBtnText");
+
+        if (state.isPlaying) {
+          btn.classList.add("playing");
+          icon.textContent = "⏹";
+          text.textContent = "Zastavit tón";
+        } else {
+          btn.classList.remove("playing");
+          icon.textContent = "▶";
+          text.textContent = "Spustit tón (Web Audio)";
+        }
+        syncAudioParameters();
+      }
+
+      /* =======================================================================
+         2. HUDENÍ LADIČKA & KLAVIATURA (C4 – B5)
+         ======================================================================= */
+      function frequencyToMusicalNote(freq, refA4) {
+        if (freq <= 0) return { label: "—", cents: 0, midi: 69 };
+        const midiFloat = 69 + 12 * Math.log2(freq / refA4);
+        const midiRound = Math.round(midiFloat);
+        const cents = Math.round((midiFloat - midiRound) * 100);
+        const noteIdx = ((midiRound % 12) + 12) % 12;
+        const octave = Math.floor(midiRound / 12) - 1;
+        return {
+          label: `${NOTE_NAMES[noteIdx]}${octave}`,
+          cents,
+          midi: midiRound
+        };
+      }
+
+      function buildPianoKeyboard() {
+        const container = document.getElementById("pianoKeyboard");
+        container.innerHTML = "";
+
+        // 2 oktávy od MIDI 60 (C4) do MIDI 83 (B5)
+        const startMidi = 60;
+        const endMidi = 83;
+        const whiteNotes = [];
+
+        for (let m = startMidi; m <= endMidi; m++) {
+          const nIdx = m % 12;
+          const isBlack = [1, 3, 6, 8, 10].includes(nIdx);
+          if (!isBlack) {
+            whiteNotes.push(m);
+          }
+        }
+
+        whiteNotes.forEach((m) => {
+          const nIdx = m % 12;
+          const oct = Math.floor(m / 12) - 1;
+          const div = document.createElement("div");
+          div.className = "white-key";
+          div.dataset.midi = m;
+          div.innerHTML = `<span>${NOTE_NAMES[nIdx]}${oct}</span>`;
+          div.addEventListener("pointerdown", () => {
+            const f = state.refA4 * Math.pow(2, (m - 69) / 12);
+            setFrequencyHz(f);
+            if (!state.isPlaying) toggleMasterAudio(true);
+          });
+          container.appendChild(div);
+        });
+
+        // Černé klávesy přesně mezi bílými
+        const totalWhites = whiteNotes.length;
+        let whiteCounter = 0;
+        for (let m = startMidi; m <= endMidi; m++) {
+          const nIdx = m % 12;
+          const isBlack = [1, 3, 6, 8, 10].includes(nIdx);
+          if (!isBlack) {
+            whiteCounter++;
+          } else {
+            const oct = Math.floor(m / 12) - 1;
+            const bDiv = document.createElement("div");
+            bDiv.className = "black-key";
+            bDiv.dataset.midi = m;
+            const leftPct = (whiteCounter / totalWhites) * 100 - 2.25;
+            bDiv.style.left = `${leftPct}%`;
+            bDiv.innerHTML = `<span>${NOTE_NAMES[nIdx]}</span>`;
+            bDiv.addEventListener("pointerdown", (e) => {
+              e.stopPropagation();
+              const f = state.refA4 * Math.pow(2, (m - 69) / 12);
+              setFrequencyHz(f);
+              if (!state.isPlaying) toggleMasterAudio(true);
+            });
+            container.appendChild(bDiv);
+          }
+        }
+      }
+
+      function highlightActivePianoKey(midiRound, cents) {
+        document.querySelectorAll(".white-key, .black-key").forEach((el) => {
+          const m = parseInt(el.dataset.midi, 10);
+          el.classList.toggle("active", m === midiRound && Math.abs(cents) <= 18);
+        });
+      }
+
+      /* =======================================================================
+         3. PLÁTNA: PODÉLNÉ VLNĚNÍ MOLEKUL, OSCILOSKOP/FFT, SPEKTRUM A VU METR
+         ======================================================================= */
+      const molCanvas = document.getElementById("moleculesCanvas");
+      const mctx = molCanvas.getContext("2d");
+
+      const scopeCanvas = document.getElementById("scopeFftCanvas");
+      const sctx = scopeCanvas.getContext("2d");
+
+      const specCanvas = document.getElementById("acousticSpectrumCanvas");
+      const actx = specCanvas.getContext("2d");
+
+      const vuCanvas = document.getElementById("vuMeterCanvas");
+      const vctx = vuCanvas.getContext("2d");
+
+      function resizeAllCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [
+          { c: molCanvas, ctx: mctx },
+          { c: scopeCanvas, ctx: sctx },
+          { c: specCanvas, ctx: actx },
+          { c: vuCanvas, ctx: vctx }
+        ].forEach((item) => {
+          const rect = item.c.parentElement.getBoundingClientRect();
+          item.c.width = Math.max(1, Math.round(rect.width * dpr));
+          item.c.height = Math.max(1, Math.round(rect.height * dpr));
+          item.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        });
+      }
+
+      window.addEventListener("resize", () => {
+        resizeAllCanvases();
+        renderAcousticSpectrum();
+      });
+
+      // Deterministic random helper pro rozložení molekul v trubici
+      const PARTICLES = [];
+      for (let i = 0; i < 360; i++) {
+        PARTICLES.push({
+          uX: ((i * 73 + 19) % 360) / 360,
+          uY: ((i * 137 + 41) % 359) / 359,
+          isTracer: i === 180
+        });
+      }
+
+      // 3a) Fyzikální animace podélného vlnění molekul vzduchu + tlaková křivka
+      function renderMoleculesTube() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = molCanvas.width / dpr;
+        const h = molCanvas.height / dpr;
+
+        mctx.clearRect(0, 0, w, h);
+
+        const padL = 42;
+        const padR = 18;
+        const tubeW = w - padL - padR;
+        const tubeTop = 24;
+        const tubeH = h * 0.56;
+        const graphTop = tubeTop + tubeH + 14;
+        const graphH = h - graphTop - 16;
+
+        // Počet vlnových délek v trubici (logaritmicky škálovaný od 1,2 po 7 vln)
+        const logF = Math.log10(Math.max(1, state.freqHz));
+        const wavesInTube = Math.max(1.2, Math.min(7.5, 1.2 + Math.max(0, logF - 1.3) * 1.85));
+        const kWave = (wavesInTube * Math.PI * 2) / tubeW;
+        const omegaVis = 2 * Math.PI * Math.min(60, Math.max(1.5, state.freqHz * 0.04));
+
+        // 1. Píst reproduktoru vlevo
+        const pistonDisp = Math.sin(omegaVis * state.simTime) * 11;
+        mctx.fillStyle = "#1e293b";
+        mctx.strokeStyle = "#38bdf8";
+        mctx.lineWidth = 2;
+        mctx.beginPath();
+        mctx.roundRect(10 + pistonDisp, tubeTop + 6, 18, tubeH - 12, 4);
+        mctx.fill();
+        mctx.stroke();
+
+        // Stěny akustické trubice
+        mctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        mctx.lineWidth = 1.6;
+        mctx.beginPath();
+        mctx.moveTo(padL - 8, tubeTop);
+        mctx.lineTo(w - padR, tubeTop);
+        mctx.moveTo(padL - 8, tubeTop + tubeH);
+        mctx.lineTo(w - padR, tubeTop + tubeH);
+        mctx.stroke();
+
+        // 2. Podbarvení zón zhuštění (přetlak - tyrkysová) a zředění (podtlak - fialová)
+        const stepX = 6;
+        for (let px = 0; px < tubeW; px += stepX) {
+          // Lokální hustota ~ -du/dx = cos(k*x - omega*t)
+          const compression = Math.cos(kWave * px - omegaVis * state.simTime);
+          if (compression > 0) {
+            mctx.fillStyle = `rgba(56, 189, 248, ${(compression * 0.22).toFixed(3)})`;
+          } else {
+            mctx.fillStyle = `rgba(167, 139, 250, ${(-compression * 0.14).toFixed(3)})`;
+          }
+          mctx.fillRect(padL + px, tubeTop + 1, stepX + 0.5, tubeH - 2);
+        }
+
+        // 3. Částice (molekuly) kmitající podélně kolem rovnovážné polohy x0
+        const ampPx = Math.min(18, (tubeW / (wavesInTube * 7.5)));
+        let tracerX = 0;
+        let tracerY = 0;
+        let tracerEqX = 0;
+
+        PARTICLES.forEach((p) => {
+          const x0 = p.uX * tubeW;
+          const y0 = tubeTop + 10 + p.uY * (tubeH - 20);
+          const disp = ampPx * Math.sin(kWave * x0 - omegaVis * state.simTime);
+          const curX = padL + x0 + disp;
+
+          if (p.isTracer) {
+            tracerX = curX;
+            tracerY = y0;
+            tracerEqX = padL + x0;
+          } else {
+            const comp = Math.cos(kWave * x0 - omegaVis * state.simTime);
+            mctx.fillStyle = comp > 0.25 ? "#7dd3fc" : comp < -0.25 ? "#c4b5fd" : "#94a3b8";
+            mctx.beginPath();
+            mctx.arc(curX, y0, 2.3, 0, Math.PI * 2);
+            mctx.fill();
+          }
+        });
+
+        // Zvýrazněná sledovaná molekula (důkaz, že hmota zůstává na místě a přenáší se jen energie)
+        mctx.strokeStyle = "rgba(245, 158, 11, 0.5)";
+        mctx.lineWidth = 1.5;
+        mctx.beginPath();
+        mctx.moveTo(tracerEqX - ampPx, tracerY);
+        mctx.lineTo(tracerEqX + ampPx, tracerY);
+        mctx.stroke();
+
+        mctx.fillStyle = "#f59e0b";
+        mctx.shadowColor = "rgba(245, 158, 11, 0.85)";
+        mctx.shadowBlur = 10;
+        mctx.beginPath();
+        mctx.arc(tracerX, tracerY, 5.2, 0, Math.PI * 2);
+        mctx.fill();
+        mctx.shadowBlur = 0;
+        mctx.strokeStyle = "#ffffff";
+        mctx.lineWidth = 1.3;
+        mctx.stroke();
+
+        // 4. Graf okamžitého akustického tlaku Δp(x,t) pod trubicí
+        const midGraphY = graphTop + graphH / 2;
+        mctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        mctx.lineWidth = 1;
+        mctx.beginPath();
+        mctx.moveTo(padL, midGraphY);
+        mctx.lineTo(padL + tubeW, midGraphY);
+        mctx.stroke();
+
+        mctx.strokeStyle = "#38bdf8";
+        mctx.lineWidth = 2;
+        mctx.beginPath();
+        for (let px = 0; px <= tubeW; px += 2) {
+          const pVal = Math.cos(kWave * px - omegaVis * state.simTime);
+          const gy = midGraphY - pVal * (graphH * 0.42);
+          if (px === 0) mctx.moveTo(padL + px, gy);
+          else mctx.lineTo(padL + px, gy);
+        }
+        mctx.stroke();
+
+        // Popisky
+        mctx.fillStyle = "#cbd5e1";
+        mctx.font = "700 9.5px JetBrains Mono, monospace";
+        mctx.textAlign = "left";
+        mctx.fillText("PODÉLNÉ KMITÁNÍ MOLEKUL (jantarová částice kmitá kolem rovnovážné polohy)", padL, 14);
+        mctx.fillStyle = "#7dd3fc";
+        mctx.fillText("Δp(x,t)", 8, midGraphY + 3);
+      }
+
+      // 3b) Živý osciloskop (vlevo) + FFT spektrální analyzátor (vpravo)
+      function renderScopeAndFft() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = scopeCanvas.width / dpr;
+        const h = scopeCanvas.height / dpr;
+
+        sctx.clearRect(0, 0, w, h);
+
+        const splitX = w * 0.56;
+
+        // Dělicí čára
+        sctx.strokeStyle = "#243049";
+        sctx.lineWidth = 1.5;
+        sctx.beginPath();
+        sctx.moveTo(splitX, 8);
+        sctx.lineTo(splitX, h - 8);
+        sctx.stroke();
+
+        // LEVÁ POLOVINA: OSCILOSKOP (časový průběh signálu včetně rázů f1 + f2)
+        const oscW = splitX - 24;
+        const oscMidY = h * 0.54;
+        const oscAmp = h * 0.34;
+
+        sctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+        sctx.lineWidth = 1;
+        sctx.beginPath();
+        sctx.moveTo(12, oscMidY);
+        sctx.lineTo(12 + oscW, oscMidY);
+        sctx.stroke();
+
+        sctx.fillStyle = "#38bdf8";
+        sctx.font = "700 9.5px JetBrains Mono, monospace";
+        sctx.textAlign = "left";
+        sctx.fillText(
+          state.beatsEnabled ? `OSCILOSKOP: RÁZY (Δf = ${fmtNum(state.beatDeltaHz, 1)} Hz)` : `OSCILOSKOP: ${state.waveform.toUpperCase()}`,
+          12,
+          16
+        );
+
+        const evalWaveSample = (phase) => {
+          const p = ((phase % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          if (state.waveform === "square") return p < Math.PI ? 1 : -1;
+          if (state.waveform === "sawtooth") return (p / Math.PI) - 1;
+          if (state.waveform === "triangle") return 1 - (2 * Math.abs(p - Math.PI)) / Math.PI;
+          return Math.sin(p);
+        };
+
+        sctx.strokeStyle = state.beatsEnabled ? "#f59e0b" : "#38bdf8";
+        sctx.lineWidth = 2.2;
+        sctx.beginPath();
+
+        if (state.beatsEnabled) {
+          // Zobrazíme 2,5 obálky rázů, aby byla krásně vidět modulace amplitudy
+          const carrierCycles = 26;
+          const beatCycles = 2.5;
+          for (let px = 0; px <= oscW; px += 1.5) {
+            const u = px / oscW;
+            const ph1 = u * carrierCycles * Math.PI * 2 - state.simTime * 18;
+            const ph2 = u * (carrierCycles + beatCycles) * Math.PI * 2 - state.simTime * 18;
+            const yVal = 0.5 * (evalWaveSample(ph1) + evalWaveSample(ph2));
+            const py = oscMidY - yVal * oscAmp;
+            if (px === 0) sctx.moveTo(12 + px, py);
+            else sctx.lineTo(12 + px, py);
+          }
+        } else if (state.isPlaying && analyserNode && timeDomainData) {
+          analyserNode.getByteTimeDomainData(timeDomainData);
+          const slice = oscW / 512;
+          for (let i = 0; i < 512; i++) {
+            const v = (timeDomainData[i] - 128) / 128;
+            const py = oscMidY - v * oscAmp * 1.65;
+            if (i === 0) sctx.moveTo(12, py);
+            else sctx.lineTo(12 + i * slice, py);
+          }
+        } else {
+          const cycles = 4;
+          for (let px = 0; px <= oscW; px += 1.5) {
+            const ph = (px / oscW) * cycles * Math.PI * 2 - state.simTime * 22;
+            const py = oscMidY - evalWaveSample(ph) * oscAmp;
+            if (px === 0) sctx.moveTo(12 + px, py);
+            else sctx.lineTo(12 + px, py);
+          }
+        }
+        sctx.stroke();
+
+        // PRAVÁ POLOVINA: FFT SPEKTRÁLNÍ ANALYZÁTOR (harmonické složky 1f, 2f, 3f, 4f...)
+        const fftLeft = splitX + 14;
+        const fftW = w - fftLeft - 14;
+        const fftBot = h - 22;
+        const fftH = h - 46;
+
+        sctx.fillStyle = "#a78bfa";
+        sctx.fillText("FFT SPEKTRUM HARMONICKÝCH", fftLeft, 16);
+
+        sctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        sctx.beginPath();
+        sctx.moveTo(fftLeft, fftBot);
+        sctx.lineTo(fftLeft + fftW, fftBot);
+        sctx.stroke();
+
+        const harmonicsCount = 10;
+        const barSlotW = fftW / harmonicsCount;
+
+        for (let k = 1; k <= harmonicsCount; k++) {
+          let amp = 0;
+          if (state.waveform === "sine") {
+            amp = k === 1 ? 1.0 : 0.02;
+          } else if (state.waveform === "square") {
+            amp = k % 2 === 1 ? 1 / k : 0.03;
+          } else if (state.waveform === "triangle") {
+            amp = k % 2 === 1 ? 1 / (k * k) : 0.02;
+          } else {
+            amp = 1 / k;
+          }
+
+          if (state.isPlaying) {
+            amp *= 0.92 + 0.08 * Math.sin(state.simTime * 35 + k);
+          }
+
+          const bx = fftLeft + (k - 1) * barSlotW + 4;
+          const bw = Math.max(4, barSlotW - 8);
+          const bh = Math.max(3, amp * fftH);
+
+          sctx.fillStyle = k === 1 ? "#38bdf8" : "#a78bfa";
+          sctx.beginPath();
+          sctx.roundRect(bx, fftBot - bh, bw, bh, [3, 3, 0, 0]);
+          sctx.fill();
+
+          sctx.fillStyle = "#94a3b8";
+          sctx.font = "600 8.5px JetBrains Mono, monospace";
+          sctx.textAlign = "center";
+          sctx.fillText(`${k}f`, bx + bw / 2, fftBot + 12);
+        }
+      }
+
+      // 3c) Logaritmická stupnice Infrazvuk – Slyšitelný zvuk – Ultrazvuk (0,1 Hz – 10 MHz)
+      function renderAcousticSpectrum() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = specCanvas.width / dpr;
+        const h = specCanvas.height / dpr;
+
+        actx.clearRect(0, 0, w, h);
+
+        const minExp = -1; // 0,1 Hz
+        const maxExp = 7;  // 10 MHz
+        const freqToX = (f) => {
+          const e = Math.max(minExp, Math.min(maxExp, Math.log10(Math.max(0.1, f))));
+          return ((e - minExp) / (maxExp - minExp)) * w;
+        };
+
+        const bandTop = 26;
+        const bandH = 66;
+
+        const zones = [
+          { f1: 0.1, f2: 20, label: "INFRAZVUK (< 20 Hz)", col: "#a78bfa" },
+          { f1: 20, f2: 20000, label: "SLYŠITELNÝ ZVUK (20 Hz – 20 kHz)", col: "#38bdf8" },
+          { f1: 20000, f2: 1e7, label: "ULTRAZVUK (> 20 kHz)", col: "#34d399" }
+        ];
+
+        zones.forEach((z) => {
+          const x1 = freqToX(z.f1);
+          const x2 = freqToX(z.f2);
+          actx.fillStyle = z.col + "28";
+          actx.fillRect(x1, bandTop, x2 - x1, bandH);
+
+          actx.strokeStyle = z.col + "88";
+          actx.lineWidth = 1.4;
+          actx.strokeRect(x1, bandTop, x2 - x1, bandH);
+
+          actx.fillStyle = z.col;
+          actx.font = "800 10px Inter, sans-serif";
+          actx.textAlign = "center";
+          actx.fillText(z.label, (x1 + x2) / 2, bandTop + bandH / 2 + 4);
+        });
+
+        // Dekádové popisky dole
+        actx.font = "600 9px JetBrains Mono, monospace";
+        actx.textAlign = "center";
+        for (let e = -1; e <= 7; e++) {
+          const f = Math.pow(10, e);
+          const x = freqToX(f);
+          actx.fillStyle = "#94a3b8";
+          const lbl = f >= 1e6 ? `${f / 1e6} MHz` : f >= 1000 ? `${f / 1000} kHz` : `${f} Hz`;
+          actx.fillText(lbl, Math.max(22, Math.min(w - 22, x)), bandTop + bandH + 16);
+        }
+
+        // Kurzor aktuální frekvence
+        const curX = freqToX(state.freqHz);
+        actx.strokeStyle = "#f59e0b";
+        actx.shadowColor = "#f59e0b";
+        actx.shadowBlur = 10;
+        actx.lineWidth = 2.6;
+        actx.beginPath();
+        actx.moveTo(curX, bandTop - 8);
+        actx.lineTo(curX, bandTop + bandH + 6);
+        actx.stroke();
+        actx.shadowBlur = 0;
+
+        actx.fillStyle = "#fbbf24";
+        actx.beginPath();
+        actx.arc(curX, bandTop - 8, 5, 0, Math.PI * 2);
+        actx.fill();
+      }
+
+      // 3d) Animovaný VU metr decibelometru (0 – 140 dB)
+      function renderVuMeter() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = vuCanvas.width / dpr;
+        const h = vuCanvas.height / dpr;
+
+        vctx.clearRect(0, 0, w, h);
+
+        const padL = 16;
+        const padR = 16;
+        const barW = w - padL - padR;
+        const barTop = 32;
+        const barH = 34;
+
+        // Pozadí dráhy VU metru
+        vctx.fillStyle = "#060912";
+        vctx.strokeStyle = "#243049";
+        vctx.lineWidth = 1.5;
+        vctx.beginPath();
+        vctx.roundRect(padL, barTop, barW, barH, 8);
+        vctx.fill();
+        vctx.stroke();
+
+        // Segmentovaný sloupec decibelů
+        const segments = 35;
+        const segGap = 3;
+        const segW = (barW - 8 - (segments - 1) * segGap) / segments;
+        const activeDb = state.vuSmoothDb;
+        const activeCount = Math.round((activeDb / 140) * segments);
+
+        for (let i = 0; i < segments; i++) {
+          const sx = padL + 4 + i * (segW + segGap);
+          const segDb = ((i + 1) / segments) * 140;
+          let col = "#34d399";
+          if (segDb > 115) col = "#fb7185";
+          else if (segDb > 80) col = "#f59e0b";
+          else if (segDb > 50) col = "#38bdf8";
+
+          vctx.fillStyle = i < activeCount ? col : "rgba(30, 41, 59, 0.55)";
+          vctx.beginPath();
+          vctx.roundRect(sx, barTop + 4, segW, barH - 8, 2);
+          vctx.fill();
+        }
+
+        // Stupnice dB
+        vctx.fillStyle = "#94a3b8";
+        vctx.font = "600 9px JetBrains Mono, monospace";
+        vctx.textAlign = "center";
+        [0, 20, 40, 60, 85, 110, 130, 140].forEach((dbMark) => {
+          const mx = padL + (dbMark / 140) * barW;
+          vctx.fillText(`${dbMark}`, mx, barTop + barH + 15);
+        });
+
+        vctx.textAlign = "left";
+        vctx.fillStyle = "#cbd5e1";
+        vctx.font = "700 10px Inter, sans-serif";
+        vctx.fillText("HLADINA AKUSTICKÉHO TLAKU / INTENZITY [dB SPL]", padL, 18);
+      }
+
+      /* =======================================================================
+         4. HLAVNÍ AKTUALIZAČNÍ LOGIKA
+         ======================================================================= */
+      function setFrequencyHz(newFreq) {
+        const f = Math.max(0.1, Math.min(10000000, Number(newFreq) || 440));
+        state.freqHz = f;
+
+        // Displej frekvence a periody
+        document.getElementById("dispFreqHz").textContent = formatFreqHuman(f);
+        const periodSec = 1 / f;
+        const periodStr =
+          periodSec >= 1
+            ? `${fmtNum(periodSec, 2)} s`
+            : periodSec >= 1e-3
+            ? `${fmtNum(periodSec * 1000, 2)} ms`
+            : periodSec >= 1e-6
+            ? `${fmtNum(periodSec * 1e6, 2)} µs`
+            : `${fmtNum(periodSec * 1e9, 1)} ns`;
+        const omega = 2 * Math.PI * f;
+        document.getElementById("dispPeriodInfo").textContent = `Perioda T = ${periodStr} • Úhlová ω = ${fmtNum(omega, 0)} rad/s`;
+
+        // Ladička (hudební nota a odchylka v centech)
+        const noteInfo = frequencyToMusicalNote(f, state.refA4);
+        document.getElementById("dispNoteName").textContent = noteInfo.label;
+        const centsEl = document.getElementById("dispCents");
+        if (Math.abs(noteInfo.cents) <= 3) {
+          centsEl.className = "cents-readout cents-ok";
+          centsEl.textContent = `${noteInfo.cents >= 0 ? "+" : ""}${noteInfo.cents} centů ✓`;
+        } else {
+          centsEl.className = "cents-readout cents-off";
+          centsEl.textContent = `${noteInfo.cents >= 0 ? "+" : ""}${noteInfo.cents} centů`;
+        }
+        highlightActivePianoKey(noteInfo.midi, noteInfo.cents);
+
+        // Synchronizace logaritmického posuvníku (20 Hz – 20 kHz) a vstupního pole
+        const clampedAudible = Math.max(20, Math.min(20000, f));
+        document.getElementById("sliderFreqLog").value = Math.log10(clampedAudible).toFixed(4);
+        document.getElementById("inpFreqHz").value = f >= 100 ? Math.round(f) : Number(f.toFixed(2));
+
+        // Akustické pásmo
+        let bandLabel = "Slyšitelný zvuk";
+        let bandRange = "20 Hz – 20 kHz • Lidský sluch";
+        if (f < 20) {
+          bandLabel = "Infrazvuk (< 20 Hz)";
+          bandRange = "< 20 Hz • Neslyšitelné nízké kmitočty";
+        } else if (f > 20000) {
+          bandLabel = "Ultrazvuk (> 20 kHz)";
+          bandRange = "> 20 kHz • Neslyšitelné vysoké kmitočty";
+        }
+        document.getElementById("hdrAcousticBand").textContent = bandLabel;
+        document.getElementById("bandDetailBadge").textContent = bandRange;
+
+        // Vlnové délky v různých prostředích
+        const wlSelected = state.mediumSpeed / f;
+        const wlAir = 343 / f;
+        const wlWater = 1480 / f;
+        const wlSteel = 5100 / f;
+
+        document.getElementById("hdrWavelengthAir").textContent = formatLengthHuman(wlAir);
+        document.getElementById("wlSelectedVal").textContent = formatLengthHuman(wlSelected);
+        document.getElementById("wlWaterVal").textContent = formatLengthHuman(wlWater);
+        document.getElementById("wlSteelVal").textContent = formatLengthHuman(wlSteel);
+
+        // Zvýraznění nejbližšího milníku
+        document.querySelectorAll(".lm-btn").forEach((btn) => {
+          const lf = parseFloat(btn.dataset.lmFreq);
+          btn.classList.toggle("active", Math.abs(Math.log10(lf) - Math.log10(f)) < 0.12);
+        });
+
+        syncAudioParameters();
+        renderAcousticSpectrum();
+      }
+
+      function setDecibelLevel(newDb) {
+        const db = Math.max(0, Math.min(140, Number(newDb) || 0));
+        state.dbLevel = db;
+        document.getElementById("sliderDbLevel").value = db;
+        document.getElementById("dbHeadlineVal").textContent = `${db} dB`;
+
+        // Fyzikální přepočty I = I0 * 10^(L/10), p = p0 * 10^(L/20)
+        const intensityWm2 = I0_REF * Math.pow(10, db / 10);
+        const pressurePa = P0_REF * Math.pow(10, db / 20);
+
+        document.getElementById("valSoundIntensity").textContent = `${fmtNum(intensityWm2, 2)} W/m²`;
+        document.getElementById("valSoundPressure").textContent =
+          pressurePa >= 1
+            ? `${fmtNum(pressurePa, 2)} Pa`
+            : `${fmtNum(pressurePa * 1000, 2)} mPa`;
+
+        const safetyEl = document.getElementById("dbSafetyBanner");
+        if (db < 80) {
+          safetyEl.className = "db-exposure";
+          safetyEl.textContent = "✓ Bezpečná hladina hlasitosti — bez rizika poškození sluchu.";
+        } else if (db < 115) {
+          const safeHours = 8 / Math.pow(2, (db - 85) / 3);
+          const timeStr = safeHours >= 1 ? `${fmtNum(safeHours, 1)} h` : `${Math.max(1, Math.round(safeHours * 60))} min`;
+          safetyEl.className = "db-exposure warn";
+          safetyEl.textContent = `⚠️ Vysoká hlasitost: doporučená bezpečná doba poslechu bez ochrany sluchu je cca ${timeStr}.`;
+        } else {
+          safetyEl.className = "db-exposure danger";
+          safetyEl.textContent = "🚨 NEBEZPEČNÁ HLADINA HLUKU (blízko prahu bolesti) — hrozí okamžité poškození sluchu!";
+        }
+
+        document.querySelectorAll(".db-preset").forEach((b) => {
+          b.classList.toggle("active", parseInt(b.dataset.db, 10) === db);
+        });
+
+        syncAudioParameters();
+      }
+
+      function buildAcousticLandmarks() {
+        const grid = document.getElementById("acousticLandmarksGrid");
+        grid.innerHTML = ACOUSTIC_LANDMARKS.map(
+          (lm) => `
+          <button type="button" class="lm-btn" data-lm-freq="${lm.freq}">
+            <div class="lm-name">${lm.name}</div>
+            <div class="lm-freq">${formatFreqHuman(lm.freq)} • ${lm.band}</div>
+          </button>
+        `
+        ).join("");
+
+        grid.querySelectorAll(".lm-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            setFrequencyHz(parseFloat(btn.dataset.lmFreq));
+          });
+        });
+      }
+
+      /* =======================================================================
+         5. PROPOJENÍ VŠECH OVLÁDACÍCH PRVKŮ A ANIMAČNÍ SMYČKA
+         ======================================================================= */
+      document.getElementById("btnMasterAudio").addEventListener("click", () => toggleMasterAudio());
+
+      document.getElementById("sliderFreqLog").addEventListener("input", (e) => {
+        setFrequencyHz(Math.pow(10, parseFloat(e.target.value)));
+      });
+
+      document.getElementById("inpFreqHz").addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        if (isFinite(v) && v >= 0.1) setFrequencyHz(v);
+      });
+
+      document.querySelectorAll(".fine-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setFrequencyHz(Math.max(1, state.freqHz + parseFloat(btn.dataset.deltaHz)));
+        });
+      });
+
+      document.querySelectorAll(".freq-preset").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".freq-preset").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          setFrequencyHz(parseFloat(btn.dataset.f));
+        });
+      });
+
+      document.querySelectorAll(".ref-a-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".ref-a-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.refA4 = parseFloat(btn.dataset.refA);
+          setFrequencyHz(state.freqHz);
+        });
+      });
+
+      const TIMBRE_DESCS = {
+        sine: "Čistý základní tón (1. harmonická)",
+        triangle: "Jemný dutý tón (liché harmonické 1/k²)",
+        square: "Výrazný klarinetový tón (liché 1/k)",
+        sawtooth: "Bohatý smyčcový / žesťový tón (všechny 1/k)"
+      };
+
+      document.querySelectorAll(".wave-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".wave-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.waveform = btn.dataset.wave;
+          document.getElementById("waveTimbreDesc").textContent = TIMBRE_DESCS[state.waveform] || "";
+          syncAudioParameters();
+        });
+      });
+
+      document.getElementById("chkBeatsMode").addEventListener("change", (e) => {
+        state.beatsEnabled = e.target.checked;
+        syncAudioParameters();
+      });
+
+      document.getElementById("sliderBeatDelta").addEventListener("input", (e) => {
+        state.beatDeltaHz = parseFloat(e.target.value);
+        document.getElementById("beatsFreqReadout").textContent =
+          `Δf = ${fmtNum(state.beatDeltaHz, 1)} Hz (${fmtNum(state.beatDeltaHz, 1)} rázů/s)`;
+        syncAudioParameters();
+      });
+
+      document.getElementById("selectMedium").addEventListener("change", (e) => {
+        state.mediumSpeed = parseFloat(e.target.value);
+        setFrequencyHz(state.freqHz);
+      });
+
+      document.getElementById("btnSlowMo").addEventListener("click", (e) => {
+        state.slowMoFactor = state.slowMoFactor < 0.2 ? 0.25 : 0.04;
+        e.target.textContent = state.slowMoFactor < 0.2 ? "⏱ Čas: 0,04× (Slow-Mo)" : "⏱ Čas: 0,25× (Rychlejší)";
+      });
+
+      document.getElementById("btnFreezeWave").addEventListener("click", (e) => {
+        state.waveFrozen = !state.waveFrozen;
+        e.target.textContent = state.waveFrozen ? "▶ Pokračovat" : "⏸ Pozastavit";
+        e.target.classList.toggle("active", state.waveFrozen);
+      });
+
+      // Kliknutí do spodní stupnice Infrazvuk – Ultrazvuk
+      specCanvas.addEventListener("pointerdown", (e) => {
+        const rect = specCanvas.getBoundingClientRect();
+        const u = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+        const exp = -1 + u * 8; // 0,1 Hz až 10 MHz
+        setFrequencyHz(Math.pow(10, exp));
+      });
+
+      // Decibelometr
+      document.getElementById("sliderDbLevel").addEventListener("input", (e) => {
+        setDecibelLevel(parseFloat(e.target.value));
+      });
+
+      document.querySelectorAll(".db-preset").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setDecibelLevel(parseFloat(btn.dataset.db));
+        });
+      });
+
+      let lastFrame = performance.now();
+      function animate(now) {
+        const dt = (now - lastFrame) / 1000;
+        lastFrame = now;
+
+        if (!state.waveFrozen) {
+          state.simTime += dt * state.slowMoFactor;
+        }
+
+        // Jemná pulzace VU metru při přehrávání tónu
+        const targetVu = state.isPlaying
+          ? Math.min(140, Math.max(0, state.dbLevel + Math.sin(now * 0.015) * 2.2))
+          : state.dbLevel;
+        state.vuSmoothDb += (targetVu - state.vuSmoothDb) * Math.min(1, dt * 16);
+
+        renderMoleculesTube();
+        renderScopeAndFft();
+        renderVuMeter();
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        resizeAllCanvases();
+        buildPianoKeyboard();
+        buildAcousticLandmarks();
+        setFrequencyHz(440);
+        setDecibelLevel(60);
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

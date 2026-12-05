@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Ionizující záření v medicíně a průmyslu – Radioterapie nádorů a defektoskopie svárů</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX (s bezpečným textovým fallbackem) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A 3 BADATELSKÉ MISE -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-100 via-teal-50 to-purple-100 border border-sky-200 flex items-center justify-center shrink-0 text-sky-700 shadow-2xs">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M3 12h9l3-7 3 14 2-7h1" class="text-purple-600" stroke="currentColor" />
+              <circle cx="15" cy="12" r="8" class="text-sky-500" stroke="currentColor" stroke-dasharray="3 2" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+                Fyzika mikrosvěta • Experiment #5 (Část 8.5)
+              </span>
+              <span class="text-xs text-slate-500 font-mono">D = E / m [Gy] • H = w_R · D [Sv] • I(x) = I₀ · e^(−μx) • d₁/₂ = ln(2)/μ</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Ionizující záření v medicíně a průmyslu – Radioterapie nádorů a defektoskopie svárů
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Dozimetrie záření, Braggův vrchol v protonové terapii a průmyslové prozařování svarových spojů
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač dvou pracovních režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group">
+          <button id="btnModeTherapy" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs">
+            1. Radioterapie nádorů a Braggův vrchol
+          </button>
+          <button id="btnModeNdt" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            2. Průmyslová defektoskopie svárů a útlum záření
+          </button>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-950">Mise 1 (Úkol): Dávka a radiační váhový faktor</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 font-bold">0,15 J • 250 g</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Pohlcení 0,15 J v 250 g tkáně (<strong>D = 0,60 Gy</strong>). Porovnej biologický účinek gama záření (w_R = 1 → 0,60 Sv) a částic alfa (w_R = 20 → <strong>12,0 Sv</strong>)!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-purple-900">Mise 2: Protonová terapie a Braggův vrchol</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 font-bold">Hloubka 14 cm</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Zasažení nádoru v hloubce 14 cm protonovým svazkem (140 MeV) s ostrým <strong>Braggovým vrcholem</strong> – minimální ozáření zdravé tkáně před i za nádorem!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-teal-900">Mise 3: Průmyslová defektoskopie svaru</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 font-bold">Ocel • Dutina 35 %</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Prozařování ocelového svaru (3,0 cm) gama zářičem. Odhal skrytou plynovou bublinu podle zvýšeného signálu na radiografickém filmu!
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ DVOUSLOUPCOVÁ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL A TEORETICKÝ TAHÁK -->
+      <aside class="xl:col-span-4 space-y-4">
+
+        <!-- OVLÁDÁNÍ REŽIMU 1: RADIOTERAPIE NÁDORŮ -->
+        <div id="controlsTherapy" class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+              <span>Nastavení radioterapie</span>
+            </h2>
+            <span id="wrBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-950">
+              w_R = 1
+            </span>
+          </div>
+
+          <!-- 1. Druh ionizujícího záření -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-bold text-slate-700">Druh ionizujícího záření:</span>
+            <div class="grid grid-cols-2 gap-1.5 text-xs">
+              <button type="button" data-rad="gamma" class="rad-type-btn py-2 px-2 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-950 font-extrabold text-left">
+                <div>RTG / Gama (fotony)</div>
+                <div class="font-mono text-[10px] text-sky-700">w_R = 1 • exp. útlum</div>
+              </button>
+              <button type="button" data-rad="electron" class="rad-type-btn py-2 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-left">
+                <div>Elektronové / Beta</div>
+                <div class="font-mono text-[10px] text-slate-500">w_R = 1 • povrchové</div>
+              </button>
+              <button type="button" data-rad="proton" class="rad-type-btn py-2 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-left">
+                <div>Protonové (Bragg)</div>
+                <div class="font-mono text-[10px] text-purple-700">w_R = 2 • ostrý vrchol</div>
+              </button>
+              <button type="button" data-rad="alpha" class="rad-type-btn py-2 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-left">
+                <div>Částice Alfa (⁴He²⁺)</div>
+                <div class="font-mono text-[10px] text-rose-700">w_R = 20 • vysoký LET</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Hloubka nádoru a poloha Braggova vrcholu (1 až 25 cm) -->
+          <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-3 space-y-2.5">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderTumorDepth" class="font-bold text-purple-950">Hloubka cílového nádoru d<sub>nádor</sub></label>
+                <span class="font-mono font-extrabold text-purple-900"><span id="lblTumorDepth">14,0</span> cm</span>
+              </div>
+              <input id="sliderTumorDepth" type="range" min="1" max="25" step="0.5" value="14.0" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderBraggPos" class="font-bold text-indigo-950">Dosah / Braggův vrchol svazku</label>
+                <span class="font-mono font-extrabold text-indigo-900"><span id="lblBraggPos">14,0</span> cm (<span id="lblBeamMev">140</span> MeV)</span>
+              </div>
+              <input id="sliderBraggPos" type="range" min="1" max="25" step="0.5" value="14.0" class="w-full" />
+            </div>
+
+            <button id="btnAlignBraggToTumor" type="button"
+              class="w-full py-1.5 px-3 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-2xs transition-all">
+              🎯 Zacílit Braggův vrchol přesně na nádor
+            </button>
+          </div>
+
+          <!-- 3. Absorbovaná energie E [J] a hmotnost ozařované tkáně m [g] -->
+          <div class="space-y-2.5">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderEnergyJ" class="font-semibold text-slate-700">Absorbovaná energie E</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputEnergyJ" type="number" min="0.01" max="1.00" step="0.01" value="0.15"
+                    class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                  <span class="text-xs text-slate-500 w-4">J</span>
+                </div>
+              </div>
+              <input id="sliderEnergyJ" type="range" min="0.01" max="1.00" step="0.01" value="0.15" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="sliderMassG" class="font-semibold text-slate-700">Hmotnost cílové tkáně m</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputMassG" type="number" min="50" max="1000" step="10" value="250"
+                    class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                  <span class="text-xs text-slate-500 w-4">g</span>
+                </div>
+              </div>
+              <input id="sliderMassG" type="range" min="50" max="1000" step="10" value="250" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- OVLÁDÁNÍ REŽIMU 2: PRŮMYSLOVÁ DEFEKTOSKOPIE SVÁRŮ -->
+        <div id="controlsNdt" class="hidden bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+              <span>Nastavení gama defektoskopu</span>
+            </h2>
+            <span id="ndtHalfThicknessPill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-950">
+              d₁/₂ = 1,54 cm
+            </span>
+          </div>
+
+          <!-- 1. Materiál kontrolovaného dílu -->
+          <div class="space-y-1.5">
+            <label for="selectNdtMaterial" class="block text-xs font-bold text-slate-700">Materiál svarového spoje:</label>
+            <select id="selectNdtMaterial"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl text-slate-800">
+              <option value="al">Hliník Al (μ = 0,20 cm⁻¹, d₁/₂ = 3,47 cm)</option>
+              <option value="steel" selected>Konstrukční ocel Fe (μ = 0,45 cm⁻¹, d₁/₂ = 1,54 cm)</option>
+              <option value="concrete">Železobeton (μ = 0,15 cm⁻¹, d₁/₂ = 4,62 cm)</option>
+              <option value="lead">Olověný odlitek Pb (μ = 0,80 cm⁻¹, d₁/₂ = 0,87 cm)</option>
+            </select>
+          </div>
+
+          <!-- 2. Celková tloušťka svaru d (0,5 až 12 cm) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderWeldThick" class="font-semibold text-slate-700">Tloušťka svarového spoje d</label>
+              <span class="font-mono text-xs font-extrabold text-slate-900"><span id="lblWeldThick">3,0</span> cm</span>
+            </div>
+            <input id="sliderWeldThick" type="range" min="0.5" max="12.0" step="0.5" value="3.0" class="w-full" />
+          </div>
+
+          <!-- 3. Velikost skryté vzduchové dutiny (0 až 60 % tloušťky) a její poloha -->
+          <div class="bg-amber-50/75 border border-amber-200 rounded-xl p-3 space-y-2.5">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderCavityPct" class="font-bold text-amber-950">Velikost skryté dutiny (kazu)</label>
+                <span class="font-mono font-extrabold text-rose-800"><span id="lblCavityPct">35</span> % tloušťky</span>
+              </div>
+              <input id="sliderCavityPct" type="range" min="0" max="60" step="5" value="35" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderCavityPos" class="font-bold text-amber-950">Vodorovná poloha dutiny</label>
+                <span class="font-mono font-bold text-amber-900"><span id="lblCavityPos">55</span> %</span>
+              </div>
+              <input id="sliderCavityPos" type="range" min="20" max="80" step="5" value="55" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TLAČÍTKA OVLÁDÁNÍ SVAZKU (SPOLEČNÁ PRO OBA REŽIMY) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 grid grid-cols-3 gap-2">
+          <button id="btnBeamPlayPause" type="button"
+            class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow transition-all">
+            <span id="btnBeamPlayPauseText">⏸ Pauza</span>
+          </button>
+          <button id="btnSinglePulse" type="button"
+            class="py-2 px-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow transition-all">
+            ⚡ Impuls
+          </button>
+          <button id="btnResetBeam" type="button"
+            class="py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-all">
+            ↺ Reset
+          </button>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-sky-600"></span>
+            <span>Dozimetrie a útlum záření (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Absorbovaná dávka:</strong> $D = \dfrac{E}{m}\;[\text{Gy} = \text{J}\cdot\text{kg}^{-1}]$</div>
+            <div>• <strong>Ekvivalentní dávka:</strong> $H = w_R \cdot D\;[\text{Sv} = \text{J}\cdot\text{kg}^{-1}]$</div>
+            <div>• <strong>Exponenciální útlum záření:</strong> $I(x) = I_0 e^{-\mu x}, \quad d_{1/2} = \dfrac{\ln 2}{\mu}$</div>
+            <div>• <strong>Radiační váhové faktory:</strong> $w_R(\gamma, \text{RTG}, \beta) = 1$, $w_R(\text{p}) = 2$, $w_R(\alpha) = 20$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): PLÁTNO, DOZIMETR / DETEKTOR, GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRIE -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span id="canvasModeBadge" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-950 font-bold">
+                Řez biologickou tkání, cílový nádor v hloubce d_nádor a rozložení dávky záření
+              </span>
+            </div>
+
+            <span id="canvasSubHint" class="text-xs font-mono font-bold text-purple-800 bg-purple-50 px-2.5 py-0.5 rounded-lg border border-purple-200">
+              Vstup svazku zleva (0 cm) → hloubka 25 cm
+            </span>
+          </div>
+
+          <div class="canvas-wrap bg-slate-950">
+            <canvas id="radMedCanvas" class="block w-full h-[420px] sm:h-[470px] lg:h-[495px]"></canvas>
+          </div>
+
+          <!-- TELEMETRIE PRO REŽIM 1: RADIOTERAPIE NÁDORŮ -->
+          <div id="telTherapyGrid" class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center bg-sky-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-sky-800 font-sans font-bold">Absorbovaná dávka D</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-950 mt-0.5"><span id="telDoseGy">0,600</span> <span class="text-xs font-normal text-sky-700">Gy</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Váhový faktor w<sub>R</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5"><span id="telWr">1</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-rose-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-rose-800 font-sans font-bold">Ekvivalentní dávka H</div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-950 mt-0.5"><span id="telEquivSv">0,600</span> <span class="text-xs font-normal text-rose-700">Sv</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Zdravá tkáň PŘED</div>
+              <div class="text-xs sm:text-sm font-bold text-amber-900 mt-0.5"><span id="telFrontPct">82</span> %</div>
+              <div class="text-[10px] text-slate-400">relativní zátěž</div>
+            </div>
+            <div class="p-2.5 text-center bg-emerald-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Zásah NÁDORU</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5"><span id="telTumorPct">45</span> %</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Tkáň ZA nádorem</div>
+              <div class="text-xs sm:text-sm font-bold text-indigo-900 mt-0.5"><span id="telBackPct">28</span> %</div>
+            </div>
+          </div>
+
+          <!-- TELEMETRIE PRO REŽIM 2: PRŮMYSLOVÁ DEFEKTOSKOPIE SVÁRŮ -->
+          <div id="telNdtGrid" class="hidden grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-teal-800 font-sans font-bold">Součinitel útlumu &mu;</div>
+              <div class="text-xs sm:text-sm font-extrabold text-teal-950 mt-0.5"><span id="tnMu">0,45</span> <span class="text-xs font-normal">cm⁻¹</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-800 font-sans font-bold">Polotloušťka d₁/₂</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-950 mt-0.5"><span id="tnHalf">1,54</span> <span class="text-xs font-normal">cm</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-600 font-sans font-bold">Signál zdravý svar</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5"><span id="tnIntHealthy">25,9</span> %</div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Signál v místě dutiny</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="tnIntCavity">41,6</span> %</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-rose-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-rose-800 font-sans font-bold">Kontrast vady &Delta;I</div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-950 mt-0.5">+<span id="tnContrast">15,7</span> %</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Hloubková dávková křivka v tkáni D(x) [%] – srovnání fotonů (RTG/gama) a Braggova vrcholu
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Porovnání rozložení dávky záření s hloubkou ve tkáni x ∈ [0, 25 cm] a polohou cílového nádoru d_nádor
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="depthDose" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all">
+                Hloubková dávka D(x)
+              </button>
+              <button type="button" data-chart="attenuation" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Útlum v materiálech I(x)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="radMedChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. KALKULAČKA DOZIMETRIE A ÚTLUMU (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- KALKULAČKA (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kalkulačka dozimetrie a útlumu záření</h2>
+                  <p class="text-[11px] text-slate-400">Absorbovaná dávka D = E/m, ekvivalentní dávka H = w_R·D a útlum I(x)</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+                <button id="tabCalcDose" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+                  Dávka D a H
+                </button>
+                <button id="tabCalcAtten" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                  Útlum I(x)
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <!-- REŽIM A: DÁVKA D A H -->
+              <div id="panelCalcDose" class="space-y-3">
+                <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Energie E [J]</label>
+                    <input id="cdEnergy" type="number" step="0.01" min="0.001" value="0.15"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hmotnost m [g]</label>
+                    <input id="cdMassG" type="number" step="10" min="1" value="250"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-rose-800 mb-1">Faktor w<sub>R</sub> [-]</label>
+                    <select id="cdWr" class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-rose-300 rounded-lg">
+                      <option value="1" selected>1 (Gama / RTG)</option>
+                      <option value="2">2 (Protony)</option>
+                      <option value="20">20 (Částice Alfa)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="calcDoseOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyDoseToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést hodnoty do simulace →
+                </button>
+              </div>
+
+              <!-- REŽIM B: EXPONENCIÁLNÍ ÚTLUM ZÁŘENÍ -->
+              <div id="panelCalcAtten" class="hidden space-y-3">
+                <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Vstupní I₀ [%]</label>
+                    <input id="caI0" type="number" step="5" min="1" value="100"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-teal-900 mb-1">Součinitel &mu; [cm⁻¹]</label>
+                    <input id="caMu" type="number" step="0.05" min="0.01" value="0.45"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-teal-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tloušťka x [cm]</label>
+                    <input id="caX" type="number" step="0.5" min="0" value="3.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcAttenOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyAttenToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést do režimu Defektoskopie →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-300 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Absorbovaná a ekvivalentní dávka</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-sky-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Vypočítejte <strong>absorbovanou dávku $D$</strong> při pohlcení energie $E = 0{,}15\text{ J}$ v tkáni o hmotnosti $m = 250\text{ g}$ ($0{,}25\text{ kg}$) a určete <strong>ekvivalentní dávku $H$</strong> pro záření gama ($w_R = 1$) a pro záření alfa ($w_R = 20$).
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-sky-50/85 border border-sky-200 rounded-xl p-2.5 text-xs text-sky-950 space-y-1">
+              <div>• Absorbovaná dávka: $D = \dfrac{E}{m} = \dfrac{0{,}15\text{ J}}{0{,}25\text{ kg}} = \mathbf{0{,}60\text{ Gy}}$</div>
+              <div>• Záření gama ($w_R = 1$): $H_\gamma = 1 \cdot 0{,}60 = \mathbf{0{,}60\text{ Sv}}$</div>
+              <div>• Záření alfa ($w_R = 20$): $H_\alpha = 20 \cdot 0{,}60 = \mathbf{12{,}0\text{ Sv}}$ ($20\times$ vyšší biologický účinek!)</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansDoseGy" class="block font-bold text-sky-900 mb-1">Dávka D [Gy]</label>
+                <input id="ansDoseGy" type="number" step="0.05" placeholder="0,6"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansHGamma" class="block font-bold text-slate-800 mb-1">H (gama) [Sv]</label>
+                <input id="ansHGamma" type="number" step="0.05" placeholder="0,6"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansHAlpha" class="block font-bold text-rose-900 mb-1">H (alfa) [Sv]</label>
+                <input id="ansHAlpha" type="number" step="0.5" placeholder="12"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-rose-300 rounded-lg" />
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="col-span-3 py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition-all">
+                Zkontrolovat výsledek a nastavit v simulaci
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Ionizující záření v medicíně a průmyslu – Radioterapie nádorů a defektoskopie svárů
+  </footer>
+
+  <!-- JAVASCRIPT ENGINE DOZIMETRIE, BRAGGOVA VRCHOLU A DEFEKTOSKOPIE SVÁRŮ -->
+  <script>
+    const RADIATION_SPECS = {
+      gamma: { name: 'RTG / Gama', wr: 1, color: '#0284c7' },
+      electron: { name: 'Elektronové / Beta', wr: 1, color: '#10b981' },
+      proton: { name: 'Protonové (Bragg)', wr: 2, color: '#9333ea' },
+      alpha: { name: 'Částice Alfa', wr: 20, color: '#e11d48' },
+    };
+
+    const NDT_MATERIALS = {
+      al: { name: 'Hliník Al', mu: 0.20, color: '#94a3b8' },
+      steel: { name: 'Ocel Fe', mu: 0.45, color: '#475569' },
+      concrete: { name: 'Železobeton', mu: 0.15, color: '#78716c' },
+      lead: { name: 'Olovo Pb', mu: 0.80, color: '#334155' },
+    };
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Relativní hloubková dávka D(x) [0..100 %] ve tkáni v hloubce x [cm]
+     */
+    function evaluateRelativeDepthDose(radType, xCm, peakDepthCm) {
+      if (radType === 'gamma') {
+        // Fotonový svazek (RTG / gama): rychlý nárůst těsně pod kůží (0,5 cm) a poté exponenciální útlum e^(-mu*x)
+        const buildUp = 1 - Math.exp(-xCm / 0.35);
+        return Math.min(100, 108 * buildUp * Math.exp(-0.055 * xCm));
+      } else if (radType === 'electron') {
+        // Elektronový svazek: vysoká povrchová dávka a prudký pád za dosahovou hloubkou peakDepthCm
+        const drop = 1 / (1 + Math.exp((xCm - peakDepthCm) * 1.4));
+        return Math.min(100, 96 * drop);
+      } else if (radType === 'proton') {
+        // Protonový svazek: nízká vstupní dávka (~28 %), ostrý Braggův vrchol v hloubce peakDepthCm a ostrý pád za nádorem
+        const plateau = xCm <= peakDepthCm + 1.0 ? 28 + (xCm / Math.max(1, peakDepthCm)) * 12 : 0;
+        const dx = xCm - peakDepthCm;
+        const sigma = dx < 0 ? 1.15 : 0.55; // asymetrický ostrý distální spád Braggova vrcholu
+        const braggPeak = 76 * Math.exp(-(dx * dx) / (2 * sigma * sigma));
+        const tailCut = xCm > peakDepthCm + 1.6 ? Math.exp(-(xCm - peakDepthCm - 1.6) * 3.5) : 1;
+        return Math.min(100, (plateau + braggPeak) * tailCut);
+      } else {
+        // Částice alfa: veškerá energie odevzdána v prvních ~0,2 mm povrchu (silná povrchová ionizace)
+        return xCm < 0.8 ? 100 * Math.exp(-xCm * 4.5) : 0;
+      }
+    }
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      labMode: 'therapy',      // 'therapy' | 'ndt'
+      radType: 'gamma',        // 'gamma' | 'electron' | 'proton' | 'alpha'
+      tumorDepthCm: 14.0,      // hloubka cílového nádoru [cm] (1..25)
+      braggPosCm: 14.0,        // dosah / poloha Braggova vrcholu [cm] (1..25)
+      energyJ: 0.15,           // absorbovaná energie E [J] (0,01..1,00)
+      massG: 250,              // hmotnost ozařované tkáně m [g] (50..1000)
+
+      // Režim 2: Průmyslová defektoskopie svárů
+      ndtMatKey: 'steel',      // 'al' | 'steel' | 'concrete' | 'lead'
+      weldThickCm: 3.0,        // tloušťka svaru [cm] (0,5..12)
+      cavityPct: 35,           // velikost skryté dutiny [% tloušťky] (0..60)
+      cavityPosPct: 55,        // vodorovná poloha dutiny [%] (20..80)
+
+      // Animace svazku
+      beamRunning: true,
+      beamParticles: [],
+      spawnAccum: 0,
+      pulseBoost: 0,
+
+      // Grafy
+      chartTab: 'depthDose',   // 'depthDose' | 'attenuation'
+    };
+
+    const dom = {
+      radMedCanvas: document.getElementById('radMedCanvas'),
+      radMedChart: document.getElementById('radMedChart'),
+
+      btnModeTherapy: document.getElementById('btnModeTherapy'),
+      btnModeNdt: document.getElementById('btnModeNdt'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      controlsTherapy: document.getElementById('controlsTherapy'),
+      wrBadge: document.getElementById('wrBadge'),
+      sliderTumorDepth: document.getElementById('sliderTumorDepth'),
+      lblTumorDepth: document.getElementById('lblTumorDepth'),
+      sliderBraggPos: document.getElementById('sliderBraggPos'),
+      lblBraggPos: document.getElementById('lblBraggPos'),
+      lblBeamMev: document.getElementById('lblBeamMev'),
+      btnAlignBraggToTumor: document.getElementById('btnAlignBraggToTumor'),
+
+      sliderEnergyJ: document.getElementById('sliderEnergyJ'),
+      inputEnergyJ: document.getElementById('inputEnergyJ'),
+      sliderMassG: document.getElementById('sliderMassG'),
+      inputMassG: document.getElementById('inputMassG'),
+
+      controlsNdt: document.getElementById('controlsNdt'),
+      ndtHalfThicknessPill: document.getElementById('ndtHalfThicknessPill'),
+      selectNdtMaterial: document.getElementById('selectNdtMaterial'),
+      sliderWeldThick: document.getElementById('sliderWeldThick'),
+      lblWeldThick: document.getElementById('lblWeldThick'),
+      sliderCavityPct: document.getElementById('sliderCavityPct'),
+      lblCavityPct: document.getElementById('lblCavityPct'),
+      sliderCavityPos: document.getElementById('sliderCavityPos'),
+      lblCavityPos: document.getElementById('lblCavityPos'),
+
+      btnBeamPlayPause: document.getElementById('btnBeamPlayPause'),
+      btnBeamPlayPauseText: document.getElementById('btnBeamPlayPauseText'),
+      btnSinglePulse: document.getElementById('btnSinglePulse'),
+      btnResetBeam: document.getElementById('btnResetBeam'),
+
+      canvasModeBadge: document.getElementById('canvasModeBadge'),
+      canvasSubHint: document.getElementById('canvasSubHint'),
+
+      telTherapyGrid: document.getElementById('telTherapyGrid'),
+      telDoseGy: document.getElementById('telDoseGy'),
+      telWr: document.getElementById('telWr'),
+      telEquivSv: document.getElementById('telEquivSv'),
+      telFrontPct: document.getElementById('telFrontPct'),
+      telTumorPct: document.getElementById('telTumorPct'),
+      telBackPct: document.getElementById('telBackPct'),
+
+      telNdtGrid: document.getElementById('telNdtGrid'),
+      tnMu: document.getElementById('tnMu'),
+      tnHalf: document.getElementById('tnHalf'),
+      tnIntHealthy: document.getElementById('tnIntHealthy'),
+      tnIntCavity: document.getElementById('tnIntCavity'),
+      tnContrast: document.getElementById('tnContrast'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    function computeDosimetrySpecs() {
+      const massKg = Math.max(0.001, state.massG / 1000);
+      const doseGy = state.energyJ / massKg;
+      const wr = RADIATION_SPECS[state.radType].wr;
+      const equivSv = doseGy * wr;
+
+      const frontSampleX = Math.max(1.0, state.tumorDepthCm * 0.45);
+      const backSampleX = Math.min(24.0, state.tumorDepthCm + 4.0);
+
+      const frontPct = Math.round(evaluateRelativeDepthDose(state.radType, frontSampleX, state.braggPosCm));
+      const tumorPct = Math.round(evaluateRelativeDepthDose(state.radType, state.tumorDepthCm, state.braggPosCm));
+      const backPct = Math.round(evaluateRelativeDepthDose(state.radType, backSampleX, state.braggPosCm));
+
+      return { doseGy, wr, equivSv, frontPct, tumorPct, backPct };
+    }
+
+    function computeNdtSpecs() {
+      const mat = NDT_MATERIALS[state.ndtMatKey];
+      const mu = mat.mu;
+      const halfCm = Math.LN2 / mu;
+      const dFull = state.weldThickCm;
+      const dEffCavity = dFull * (1 - state.cavityPct / 100);
+
+      const iHealthyPct = 100 * Math.exp(-mu * dFull);
+      const iCavityPct = 100 * Math.exp(-mu * dEffCavity);
+      const contrastPct = iCavityPct - iHealthyPct;
+
+      return { mat, mu, halfCm, iHealthyPct, iCavityPct, contrastPct };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateDoseCalc();
+      updateAttenCalc();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val.toFixed(digits);
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val.toFixed(digits);
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      dom.btnModeTherapy.addEventListener('click', () => setLabMode('therapy'));
+      dom.btnModeNdt.addEventListener('click', () => setLabMode('ndt'));
+
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Druh záření v radioterapii
+      document.querySelectorAll('.rad-type-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setRadiationType(btn.dataset.rad);
+        });
+      });
+
+      dom.sliderTumorDepth.addEventListener('input', () => {
+        state.tumorDepthCm = parseFloat(dom.sliderTumorDepth.value);
+        refreshAll();
+      });
+
+      dom.sliderBraggPos.addEventListener('input', () => {
+        state.braggPosCm = parseFloat(dom.sliderBraggPos.value);
+        refreshAll();
+      });
+
+      dom.btnAlignBraggToTumor.addEventListener('click', () => {
+        state.braggPosCm = state.tumorDepthCm;
+        dom.sliderBraggPos.value = state.braggPosCm.toFixed(1);
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderEnergyJ, dom.inputEnergyJ, 0.01, 1.00, 2, (v) => {
+        state.energyJ = v;
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderMassG, dom.inputMassG, 50, 1000, 0, (v) => {
+        state.massG = v;
+        refreshAll();
+      });
+
+      // Ovládací prvky Režimu 2 (Průmyslová defektoskopie svárů)
+      dom.selectNdtMaterial.addEventListener('change', () => {
+        state.ndtMatKey = dom.selectNdtMaterial.value;
+        refreshAll();
+      });
+      dom.sliderWeldThick.addEventListener('input', () => {
+        state.weldThickCm = parseFloat(dom.sliderWeldThick.value);
+        refreshAll();
+      });
+      dom.sliderCavityPct.addEventListener('input', () => {
+        state.cavityPct = parseInt(dom.sliderCavityPct.value, 10);
+        refreshAll();
+      });
+      dom.sliderCavityPos.addEventListener('input', () => {
+        state.cavityPosPct = parseInt(dom.sliderCavityPos.value, 10);
+        refreshAll();
+      });
+
+      // Ovládání svazku
+      dom.btnBeamPlayPause.addEventListener('click', () => {
+        state.beamRunning = !state.beamRunning;
+        dom.btnBeamPlayPauseText.textContent = state.beamRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+      dom.btnSinglePulse.addEventListener('click', () => {
+        state.pulseBoost = 1.0;
+        for (let i = 0; i < 14; i++) {
+          spawnBeamParticle();
+        }
+      });
+      dom.btnResetBeam.addEventListener('click', () => {
+        state.beamParticles = [];
+        state.beamRunning = true;
+        dom.btnBeamPlayPauseText.textContent = '⏸ Pauza';
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setLabMode(mode) {
+      state.labMode = mode;
+      state.beamParticles = [];
+      if (mode === 'therapy') {
+        dom.btnModeTherapy.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs';
+        dom.btnModeNdt.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsTherapy.classList.remove('hidden');
+        dom.controlsNdt.classList.add('hidden');
+        dom.telTherapyGrid.classList.remove('hidden');
+        dom.telNdtGrid.classList.add('hidden');
+        dom.canvasModeBadge.textContent = 'Řez biologickou tkání, cílový nádor v hloubce d_nádor a rozložení dávky záření';
+        dom.canvasSubHint.textContent = 'Vstup svazku zleva (0 cm) → hloubka 25 cm';
+      } else {
+        dom.btnModeNdt.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-teal-600 text-white shadow-2xs';
+        dom.btnModeTherapy.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsNdt.classList.remove('hidden');
+        dom.controlsTherapy.classList.add('hidden');
+        dom.telNdtGrid.classList.remove('hidden');
+        dom.telTherapyGrid.classList.add('hidden');
+        dom.canvasModeBadge.textContent = 'Průmyslový gama defektoskop, svarový spoj se skrytou dutinou a detektor';
+        dom.canvasSubHint.textContent = 'Zářič nahoře → svarový spoj → radiografický detektor dole';
+      }
+      refreshAll();
+    }
+
+    function setRadiationType(rType) {
+      state.radType = rType;
+      state.beamParticles = [];
+      document.querySelectorAll('.rad-type-btn').forEach((btn) => {
+        if (btn.dataset.rad === rType) {
+          btn.className = 'rad-type-btn py-2 px-2 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-950 font-extrabold text-left';
+        } else {
+          btn.className = 'rad-type-btn py-2 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-left';
+        }
+      });
+      refreshAll();
+    }
+
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all shadow-2xs';
+        state.energyJ = 0.15;
+        state.massG = 250;
+        state.tumorDepthCm = 10.0;
+        state.braggPosCm = 10.0;
+        setLabMode('therapy');
+        setRadiationType('gamma');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-purple-600 bg-purple-50/70 transition-all shadow-2xs';
+        state.tumorDepthCm = 14.0;
+        state.braggPosCm = 14.0;
+        state.energyJ = 0.25;
+        state.massG = 200;
+        setLabMode('therapy');
+        setRadiationType('proton');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-teal-600 bg-teal-50/70 transition-all shadow-2xs';
+        state.ndtMatKey = 'steel';
+        state.weldThickCm = 3.0;
+        state.cavityPct = 35;
+        state.cavityPosPct = 55;
+        setLabMode('ndt');
+      }
+
+      dom.sliderTumorDepth.value = state.tumorDepthCm.toFixed(1);
+      dom.sliderBraggPos.value = state.braggPosCm.toFixed(1);
+      dom.sliderEnergyJ.value = state.energyJ.toFixed(2);
+      dom.inputEnergyJ.value = state.energyJ.toFixed(2);
+      dom.sliderMassG.value = state.massG;
+      dom.inputMassG.value = state.massG;
+      dom.selectNdtMaterial.value = state.ndtMatKey;
+      dom.sliderWeldThick.value = state.weldThickCm.toFixed(1);
+      dom.sliderCavityPct.value = state.cavityPct;
+      dom.sliderCavityPos.value = state.cavityPosPct;
+
+      refreshAll();
+    }
+
+    function refreshAll() {
+      const dos = computeDosimetrySpecs();
+      const ndt = computeNdtSpecs();
+
+      dom.wrBadge.textContent = `w_R = ${dos.wr}`;
+      dom.lblTumorDepth.textContent = fmt(state.tumorDepthCm, 1);
+      dom.lblBraggPos.textContent = fmt(state.braggPosCm, 1);
+      dom.lblBeamMev.textContent = Math.round(45 + state.braggPosCm * 6.8);
+
+      // Telemetrie Radioterapie
+      dom.telDoseGy.textContent = fmt(dos.doseGy, 3);
+      dom.telWr.textContent = dos.wr;
+      dom.telEquivSv.textContent = fmt(dos.equivSv, 3);
+      dom.telFrontPct.textContent = dos.frontPct;
+      dom.telTumorPct.textContent = dos.tumorPct;
+      dom.telBackPct.textContent = dos.backPct;
+
+      // Telemetrie Defektoskopie
+      dom.lblWeldThick.textContent = fmt(state.weldThickCm, 1);
+      dom.lblCavityPct.textContent = state.cavityPct;
+      dom.lblCavityPos.textContent = state.cavityPosPct;
+      dom.ndtHalfThicknessPill.textContent = `d₁/₂ = ${fmt(ndt.halfCm, 2)} cm`;
+
+      dom.tnMu.textContent = fmt(ndt.mu, 2);
+      dom.tnHalf.textContent = fmt(ndt.halfCm, 2);
+      dom.tnIntHealthy.textContent = fmt(ndt.iHealthyPct, 1);
+      dom.tnIntCavity.textContent = fmt(ndt.iCavityPct, 1);
+      dom.tnContrast.textContent = fmt(ndt.contrastPct, 1);
+
+      updateChart();
+    }
+
+    function spawnBeamParticle() {
+      if (state.labMode === 'therapy') {
+        // Určení koncové hloubky podle typu záření
+        let stopDepthCm = 25;
+        if (state.radType === 'proton') {
+          stopDepthCm = Math.min(25, state.braggPosCm + (Math.random() - 0.5) * 0.9);
+        } else if (state.radType === 'electron') {
+          stopDepthCm = Math.min(25, state.braggPosCm * (0.5 + 0.5 * Math.random()));
+        } else if (state.radType === 'alpha') {
+          stopDepthCm = 0.6 + Math.random() * 0.4;
+        } else {
+          // Gama: exponenciální rozptyl/pohlcení po celé hloubce
+          stopDepthCm = Math.min(25, -Math.log(Math.max(0.05, Math.random())) * 14);
+        }
+        state.beamParticles.push({
+          progress: 0,
+          offset: (Math.random() - 0.5) * 0.14,
+          stopDepthCm,
+        });
+      } else {
+        const xFrac = 0.22 + Math.random() * 0.56;
+        const cavCenter = state.cavityPosPct / 100;
+        const inCavity = state.cavityPct > 0 && Math.abs(xFrac - cavCenter) < 0.065;
+        const ndt = computeNdtSpecs();
+        const passProb = (inCavity ? ndt.iCavityPct : ndt.iHealthyPct) / 100;
+        const passes = Math.random() < passProb;
+
+        state.beamParticles.push({
+          progress: 0,
+          xFrac,
+          passes,
+        });
+      }
+    }
+
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.pulseBoost > 0) state.pulseBoost = Math.max(0, state.pulseBoost - dt * 2);
+
+      if (state.beamRunning) {
+        state.spawnAccum += dt * 22;
+        while (state.spawnAccum >= 1.0 && state.beamParticles.length < 48) {
+          state.spawnAccum -= 1.0;
+          spawnBeamParticle();
+        }
+      }
+
+      for (let i = state.beamParticles.length - 1; i >= 0; i--) {
+        state.beamParticles[i].progress += dt * 0.95;
+        if (state.beamParticles[i].progress >= 1.0) {
+          state.beamParticles.splice(i, 1);
+        }
+      }
+
+      renderMainCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ HLAVNÍHO PLÁTNA (RADIOTERAPIE NÁDORŮ NEBO DEFEKTOSKOPIE SVÁRŮ)
+     */
+    function renderMainCanvas() {
+      const canvas = dom.radMedCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      if (state.labMode === 'therapy') {
+        renderRadiotherapyTissueScene(ctx, width, height);
+      } else {
+        renderWeldDefektoskopieScene(ctx, width, height);
+      }
+    }
+
+    /**
+     * Režim 1: Řez biologickou tkání (0..25 cm), cílový nádor, barevná mapa dávky a digitální dozimetr
+     */
+    function renderRadiotherapyTissueScene(ctx, width, height) {
+      const dos = computeDosimetrySpecs();
+      const radSpec = RADIATION_SPECS[state.radType];
+
+      const emitterW = 78;
+      const tissueLeft = emitterW + 24;
+      const tissueRight = width - 26;
+      const tissueW = tissueRight - tissueLeft;
+      const tissueTop = 44;
+      const tissueBot = height - 74;
+      const tissueH = tissueBot - tissueTop;
+      const centerY = (tissueTop + tissueBot) * 0.5;
+
+      // 1. Zářič / urychlovač vlevo
+      ctx.save();
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = radSpec.color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(14, centerY - 34, emitterW, 68, 10);
+      ctx.fill();
+      ctx.stroke();
+      drawTag(ctx, 14 + emitterW * 0.5, centerY + 46, radSpec.name, '#0f172a', radSpec.color);
+
+      // 2. Řez biologickou tkání (0..25 cm) s barevnou mapou uložené dávky
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.14)';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(tissueLeft, tissueTop, tissueW, tissueH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Kůže na vstupu vlevo (tenký světlý pruh)
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.25)';
+      ctx.fillRect(tissueLeft, tissueTop, 8, tissueH);
+
+      // Tepelná/dávková mapa podél svazku (odráží profil D(x) — u protonů září jen v Braggově vrcholu!)
+      const stripH = 54;
+      const stripTop = centerY - stripH * 0.5;
+      const steps = 60;
+      for (let i = 0; i < steps; i++) {
+        const xCm = (25 * (i + 0.5)) / steps;
+        const doseRel = evaluateRelativeDepthDose(state.radType, xCm, state.braggPosCm) / 100;
+        if (doseRel > 0.02) {
+          const sx = tissueLeft + (i / steps) * tissueW;
+          const sw = tissueW / steps + 1;
+          ctx.fillStyle =
+            state.radType === 'proton'
+              ? `rgba(168, 85, 247, ${0.12 + doseRel * 0.65})`
+              : state.radType === 'alpha'
+              ? `rgba(244, 63, 94, ${0.15 + doseRel * 0.75})`
+              : `rgba(56, 189, 248, ${0.10 + doseRel * 0.55})`;
+          ctx.fillRect(sx, stripTop, sw, stripH);
+        }
+      }
+
+      // 3. Cílový nádor v hloubce d_nádor (0..25 cm)
+      const tumorX = tissueLeft + (state.tumorDepthCm / 25) * tissueW;
+      const tumorR = 24;
+      ctx.fillStyle = 'rgba(225, 29, 72, 0.35)';
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(tumorX, centerY, tumorR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      drawTag(ctx, tumorX, centerY - tumorR - 12, `NÁDOR (${fmt(state.tumorDepthCm, 1)} cm)`, '#881337', '#fecdd3');
+
+      // 4. Animované částice / fotony vstupující do tkáně
+      state.beamParticles.forEach((p) => {
+        const endX = tissueLeft + (p.stopDepthCm / 25) * tissueW;
+        const startX = 14 + emitterW;
+        const px = startX + p.progress * (endX - startX);
+        const py = centerY + p.offset * tissueH;
+
+        ctx.fillStyle = radSpec.color;
+        ctx.beginPath();
+        ctx.arc(px, py, state.radType === 'alpha' ? 5.2 : 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 5. Hloubková stupnice 0 až 25 cm pod tkání
+      const rulerY = tissueBot + 18;
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'center';
+      for (let cm = 0; cm <= 25; cm += 5) {
+        const rx = tissueLeft + (cm / 25) * tissueW;
+        ctx.fillRect(rx - 0.5, tissueBot + 2, 1.5, 6);
+        ctx.fillText(`${cm} cm`, rx, rulerY + 8);
+      }
+
+      // 6. Digitální dozimetr v pravém horním rohu plátna
+      drawTag(
+        ctx,
+        width - 148,
+        22,
+        `DOZIMETR: D = ${fmt(dos.doseGy, 2)} Gy | H = ${fmt(dos.equivSv, 2)} Sv`,
+        '#0f172a',
+        '#fde047'
+      );
+
+      ctx.restore();
+    }
+
+    /**
+     * Režim 2: Průmyslová defektoskopie svárů – zářič nahoře, svarový spoj se skrytou dutinou a filmový detektor dole
+     */
+    function renderWeldDefektoskopieScene(ctx, width, height) {
+      const ndt = computeNdtSpecs();
+      const centerX = width * 0.5;
+
+      // 1. Průmyslový gama zářič nahoře
+      const sourceY = 44;
+      ctx.save();
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(centerX - 48, 16, 96, 34, 8);
+      ctx.fill();
+      ctx.stroke();
+      drawTag(ctx, centerX, 33, 'GAMA ZÁŘIČ (Ir-192)', '#0f172a', '#fde047');
+
+      // 2. Kovový svarový spoj uprostřed se skrytou dutinou (bublinou)
+      const weldLeft = width * 0.20;
+      const weldRight = width * 0.80;
+      const weldW = weldRight - weldLeft;
+      const weldTop = height * 0.34;
+      const weldH = 38 + (state.weldThickCm / 12) * 76;
+      const weldBot = weldTop + weldH;
+
+      ctx.fillStyle = ndt.mat.color;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.fillRect(weldLeft, weldTop, weldW, weldH);
+      ctx.strokeRect(weldLeft, weldTop, weldW, weldH);
+
+      // Zesílená housenka svaru uprostřed
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+      ctx.beginPath();
+      ctx.arc(centerX, weldTop, 28, Math.PI, 0);
+      ctx.fill();
+
+      // Skrytá vzduchová dutina (kaz ve svaru)
+      if (state.cavityPct > 0) {
+        const cavX = weldLeft + ((state.cavityPosPct - 20) / 60) * weldW;
+        const cavY = (weldTop + weldBot) * 0.5;
+        const cavR = 8 + (state.cavityPct / 60) * (weldH * 0.34);
+
+        ctx.fillStyle = '#090d16';
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.ellipse(cavX, cavY, cavR * 1.25, cavR * 0.85, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        drawTag(ctx, cavX, cavY, `Dutina (${state.cavityPct} %)`, '#881337', '#fecdd3');
+      }
+
+      // 3. Prozařující gama fotony shora dolů
+      const detTop = height - 68;
+      state.beamParticles.forEach((p) => {
+        const px = p.xFrac * width;
+        const endY = p.passes ? detTop : weldTop + weldH * 0.65;
+        const py = sourceY + 8 + p.progress * (endY - sourceY - 8);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 4. Radiografický detektor / film dole pod svarem (v místě dutiny jasnější zčernání!)
+      const detH = 26;
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#14b8a6';
+      ctx.lineWidth = 2;
+      ctx.fillRect(weldLeft, detTop, weldW, detH);
+      ctx.strokeRect(weldLeft, detTop, weldW, detH);
+
+      // Zářící stopa na detektoru v místě oslabeného průchodu dutinou
+      if (state.cavityPct > 0) {
+        const cavX = weldLeft + ((state.cavityPosPct - 20) / 60) * weldW;
+        const glowW = 36 + state.cavityPct * 0.5;
+        const grad = ctx.createRadialGradient(cavX, detTop + detH * 0.5, 2, cavX, detTop + detH * 0.5, glowW);
+        grad.addColorStop(0, 'rgba(250, 204, 21, 0.92)');
+        grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(cavX - glowW, detTop + 2, glowW * 2, detH - 4);
+        drawTag(ctx, cavX, detTop + detH + 14, `NÁLEZ VADY (+${fmt(ndt.contrastPct, 1)} % signálu)`, '#78350f', '#fde047');
+      }
+
+      drawTag(
+        ctx,
+        weldLeft - 42,
+        (weldTop + weldBot) * 0.5,
+        `${ndt.mat.name} (${fmt(state.weldThickCm, 1)} cm)`,
+        '#1e293b',
+        '#5eead4'
+      );
+
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.radMedChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+
+      if (state.chartTab === 'depthDose') {
+        dom.chartMainTitle.textContent =
+          'Záložka 1: Hloubková dávková křivka v tkáni D(x) [%] – srovnání fotonů (RTG/gama) a Braggova vrcholu';
+        dom.chartMainSubtitle.textContent =
+          `Porovnání rozložení dávky s hloubkou x ∈ [0, 25 cm] a polohou cílového nádoru d_nádor = ${fmt(state.tumorDepthCm, 1)} cm`;
+
+        const gammaPts = [];
+        const protonPts = [];
+        const activePts = [];
+
+        for (let x = 0; x <= 25; x += 0.4) {
+          gammaPts.push({ x: Number(x.toFixed(1)), y: Number(evaluateRelativeDepthDose('gamma', x, state.braggPosCm).toFixed(1)) });
+          protonPts.push({ x: Number(x.toFixed(1)), y: Number(evaluateRelativeDepthDose('proton', x, state.braggPosCm).toFixed(1)) });
+          activePts.push({ x: Number(x.toFixed(1)), y: Number(evaluateRelativeDepthDose(state.radType, x, state.braggPosCm).toFixed(1)) });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 25,
+            title: { display: true, text: 'Hloubka ve tkáni x [cm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 5, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 105,
+            title: { display: true, text: 'Relativní dávka záření D(x) [%]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Poloha nádoru (d = ${fmt(state.tumorDepthCm, 1)} cm)`,
+            data: [
+              { x: state.tumorDepthCm, y: 0 },
+              { x: state.tumorDepthCm, y: 100 },
+            ],
+            borderColor: '#f59e0b',
+            borderWidth: 2,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          },
+          {
+            label: `Aktivní svazek: ${RADIATION_SPECS[state.radType].name}`,
+            data: activePts,
+            borderColor: RADIATION_SPECS[state.radType].color,
+            borderWidth: 3.2,
+            pointRadius: 0,
+          },
+          {
+            label: 'Srovnání: Protony (Braggův vrchol)',
+            data: protonPts,
+            borderColor: 'rgba(147, 51, 234, 0.45)',
+            borderWidth: 1.8,
+            borderDash: [3, 3],
+            pointRadius: 0,
+          },
+          {
+            label: 'Srovnání: RTG / Gama (exponenciální útlum)',
+            data: gammaPts,
+            borderColor: 'rgba(2, 132, 199, 0.45)',
+            borderWidth: 1.8,
+            borderDash: [3, 3],
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Exponenciální zeslabení záření I(x) v různých materiálech (voda, Al, ocel, olovo)
+        dom.chartMainTitle.textContent = 'Záložka 2: Exponenciální zeslabení záření I(x) = I₀·e^(−μx) v různých materiálech';
+        dom.chartMainSubtitle.textContent =
+          'Porovnání propustnosti hliníku (μ = 0,20 cm⁻¹), oceli (μ = 0,45 cm⁻¹) a olova (μ = 0,80 cm⁻¹)';
+
+        const makeCurve = (mu) => {
+          const pts = [];
+          for (let x = 0; x <= 12; x += 0.4) {
+            pts.push({ x: Number(x.toFixed(1)), y: Number((100 * Math.exp(-mu * x)).toFixed(1)) });
+          }
+          return pts;
+        };
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 12,
+            title: { display: true, text: 'Tloušťka materiálu x [cm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 2, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 105,
+            title: { display: true, text: 'Pronikající intenzita I(x) / I₀ [%]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Hliník Al (μ = 0,20 cm⁻¹, d₁/₂ = 3,47 cm)',
+            data: makeCurve(0.20),
+            borderColor: '#0284c7',
+            borderWidth: 2.5,
+            pointRadius: 0,
+          },
+          {
+            label: 'Konstrukční ocel Fe (μ = 0,45 cm⁻¹, d₁/₂ = 1,54 cm)',
+            data: makeCurve(0.45),
+            borderColor: '#10b981',
+            borderWidth: 2.8,
+            pointRadius: 0,
+          },
+          {
+            label: 'Olovo Pb (μ = 0,80 cm⁻¹, d₁/₂ = 0,87 cm)',
+            data: makeCurve(0.80),
+            borderColor: '#e11d48',
+            borderWidth: 2.5,
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. KALKULAČKA DOZIMETRIE A ÚTLUMU (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      const tabD = document.getElementById('tabCalcDose');
+      const tabA = document.getElementById('tabCalcAtten');
+      const panelD = document.getElementById('panelCalcDose');
+      const panelA = document.getElementById('panelCalcAtten');
+
+      tabD.addEventListener('click', () => {
+        tabD.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelD.classList.remove('hidden');
+        panelA.classList.add('hidden');
+        updateDoseCalc();
+      });
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white transition-all';
+        tabD.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelD.classList.add('hidden');
+        updateAttenCalc();
+      });
+
+      ['cdEnergy', 'cdMassG', 'cdWr'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateDoseCalc);
+      });
+
+      document.getElementById('btnApplyDoseToSim').addEventListener('click', () => {
+        state.energyJ = Math.max(0.01, Math.min(1.0, Number((parseFloat(document.getElementById('cdEnergy').value) || 0.15).toFixed(2))));
+        state.massG = Math.max(50, Math.min(1000, Math.round(parseFloat(document.getElementById('cdMassG').value) || 250)));
+        const wr = parseInt(document.getElementById('cdWr').value, 10);
+        const rMap = { 1: 'gamma', 2: 'proton', 20: 'alpha' };
+
+        dom.sliderEnergyJ.value = state.energyJ.toFixed(2);
+        dom.inputEnergyJ.value = state.energyJ.toFixed(2);
+        dom.sliderMassG.value = state.massG;
+        dom.inputMassG.value = state.massG;
+        setLabMode('therapy');
+        setRadiationType(rMap[wr] || 'gamma');
+        dom.radMedCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      ['caI0', 'caMu', 'caX'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateAttenCalc);
+      });
+
+      document.getElementById('btnApplyAttenToSim').addEventListener('click', () => {
+        const mu = parseFloat(document.getElementById('caMu').value) || 0.45;
+        const x = Math.max(0.5, Math.min(12.0, Number((parseFloat(document.getElementById('caX').value) || 3.0).toFixed(1))));
+
+        // Najde nejbližší materiál podle mu
+        let bestMat = 'steel';
+        let minD = Infinity;
+        Object.keys(NDT_MATERIALS).forEach((k) => {
+          const d = Math.abs(NDT_MATERIALS[k].mu - mu);
+          if (d < minD) { minD = d; bestMat = k; }
+        });
+
+        state.ndtMatKey = bestMat;
+        state.weldThickCm = x;
+        dom.selectNdtMaterial.value = bestMat;
+        dom.sliderWeldThick.value = x.toFixed(1);
+        setLabMode('ndt');
+        refreshAll();
+        dom.radMedCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateDoseCalc() {
+      const eVal = Math.max(0.001, parseFloat(document.getElementById('cdEnergy').value) || 0.15);
+      const mG = Math.max(1, parseFloat(document.getElementById('cdMassG').value) || 250);
+      const wr = parseInt(document.getElementById('cdWr').value, 10) || 1;
+
+      const mKg = mG / 1000;
+      const doseGy = eVal / mKg;
+      const equivSv = doseGy * wr;
+
+      const out = document.getElementById('calcDoseOutput');
+      out.innerHTML = `
+        <div>• Absorbovaná dávka: $D = \\dfrac{E}{m} = \\dfrac{${fmt(eVal, 2)}\\text{ J}}{${fmt(mKg, 3)}\\text{ kg}} = \\mathbf{${fmt(doseGy, 3)}\\text{ Gy}}$</div>
+        <div>• Ekvivalentní dávka ($w_R = ${wr}$): $H = w_R \\cdot D = ${wr} \\cdot ${fmt(doseGy, 3)} = \\mathbf{${fmt(equivSv, 3)}\\text{ Sv}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateAttenCalc() {
+      const i0 = Math.max(0.1, parseFloat(document.getElementById('caI0').value) || 100);
+      const mu = Math.max(0.01, parseFloat(document.getElementById('caMu').value) || 0.45);
+      const x = Math.max(0, parseFloat(document.getElementById('caX').value) || 3.0);
+
+      const iOut = i0 * Math.exp(-mu * x);
+      const halfCm = Math.LN2 / mu;
+
+      const out = document.getElementById('calcAttenOutput');
+      out.innerHTML = `
+        <div>• Pronikající intenzita: $I(x) = I_0 e^{-\\mu x} = ${fmt(i0, 0)} \\cdot e^{-${fmt(mu, 2)}\\cdot ${fmt(x, 1)}} = \\mathbf{${fmt(iOut, 2)}\\,\\%}$</div>
+        <div>• Polotloušťka materiálu: $d_{1/2} = \\dfrac{\\ln 2}{\\mu} = \\mathbf{${fmt(halfCm, 2)}\\text{ cm}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const dUser = parseFloat(document.getElementById('ansDoseGy').value.replace(',', '.'));
+        const hgUser = parseFloat(document.getElementById('ansHGamma').value.replace(',', '.'));
+        const haUser = parseFloat(document.getElementById('ansHAlpha').value.replace(',', '.'));
+
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if ([dUser, hgUser, haUser].some((v) => isNaN(v))) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím všechny tři hodnoty (absorbovanou dávku D v Gy, H pro gama i H pro alfa v Sv).';
+          return;
+        }
+
+        const okD = Math.abs(dUser - 0.60) <= 0.03;
+        const okHg = Math.abs(hgUser - 0.60) <= 0.03;
+        const okHa = Math.abs(haUser - 12.0) <= 0.3;
+
+        if (okD && okHg && okHa) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Absorbovaná dávka činí D = 0,15 / 0,25 = 0,60 Gy. Pro záření gama (w_R = 1) je ekvivalentní dávka H = 0,60 Sv, zatímco pro záření alfa (w_R = 20) dosahuje H = 12,0 Sv (20× vyšší biologický účinek)!';
+          applyMission(1);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): D = 0,15 / 0,25 = 0,60 Gy, H(gama) = 1 · 0,60 = 0,60 Sv a H(alfa) = 20 · 0,60 = 12,0 Sv.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

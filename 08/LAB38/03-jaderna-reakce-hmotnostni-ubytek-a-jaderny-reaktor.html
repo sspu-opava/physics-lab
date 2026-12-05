@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Jaderné reakce, hmotnostní úbytek a jaderný reaktor – Řízení řetězové reakce</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- KaTeX pro matematickou sazbu vzorců (s bezpečným textovým fallbackem) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro plynulé ovládání myší i na dotykové obrazovce */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A LIŠTA 3 BADATELSKÝCH MISÍ -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0 text-sky-600 shadow-2xs">
+            <!-- SVG ikona jaderného štěpení a energetického jádra -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" class="text-rose-600" fill="currentColor" />
+              <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(35 12 12)" class="text-sky-600" stroke="currentColor" />
+              <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-35 12 12)" class="text-amber-500" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+                Fyzika mikrosvěta • Experiment #3
+              </span>
+              <span class="text-xs text-slate-500 font-mono">²³⁵U + n → Ba + Kr + 2–3 n • k = Nₙ₊₁ / Nₙ • E = Δm·c²</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Jaderné reakce, hmotnostní úbytek a jaderný reaktor – Řízení řetězové reakce
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Aktivace řetězové reakce uranu ²³⁵U, moderování neutronů, regulační tyče a energetická bilance
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač pracovních režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Režim jaderné laboratoře">
+          <button id="btnModeReactor" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs">
+            1. Řízení jaderného reaktoru (štěpení ²³⁵U)
+          </button>
+          <button id="btnModeMassEnergy" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            2. Hmotnostní úbytek a energetická bilance E = mc²
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběh operátora jaderné elektrárny -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-xs font-extrabold shrink-0">
+            DOZORNA REAKTORU
+          </span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Operátor v dozorně jaderné elektrárny řídí štěpnou řetězovou reakci uranu <strong>²³⁵U</strong> pomocí pohyblivých regulačních (kadmiových/borových) tyčí pohlcujících neutrony a moderátoru zpomalujícího rychlé neutrony. Pokud se koeficient násobení neutronů <strong>k</strong> udrží přesně u hodnoty <strong>1,00</strong>, reaktor pracuje stabilně; při hlubokém zasunutí tyčí (<strong>k &lt; 1</strong>) reakce hasne.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>Energie 1 štěpení: <strong class="text-indigo-700">≈ 200 MeV</strong></div>
+          <div>c² (přesně): <strong class="text-sky-700">8,988·10¹⁶ m²/s²</strong></div>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-950">Mise 1 (Úkol): Stabilizace reaktoru na k ≈ 1,00</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold">Kritický stav</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Nastaví lehkou vodu H₂O, obohacení 3,5 % a regulační tyče do rovnováhy (k ≈ 1,00). Sleduj ustálený tepelný výkon a teplotu aktivní zóny!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-rose-800">Mise 2: Nadkritický náběh a tlumení tyčemi</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">k &gt; 1 → Tlumení</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Vytáhne regulační tyče (k &gt; 1) – počet štěpení a teplota rostou. Vyzkoušej zasunutí tyčí na 85 % pro bezpečné ztlumení reakce!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-indigo-900">Mise 3: Hmotnostní úbytek 1,0 g a štěpení ²³⁵U</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold">E = Δm·c²</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Přepne do režimu energetické bilance E = mc² a zobrazí uvolněnou energii z hmotnostního úbytku Δm i při štěpení ²³⁵U.
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ DVOUSLOUPCOVÁ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PRVKY REAKTORU + TEORETICKÝ TAHÁK -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+              <span>Řídicí pult aktivní zóny</span>
+            </h2>
+            <span id="keffBadge" class="text-xs font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">
+              k ≈ 1,00 (KRITICKÝ)
+            </span>
+          </div>
+
+          <!-- 1. Zasunutí regulačních tyčí (0 % vytaženo až 100 % plně zasunuto) -->
+          <div class="bg-amber-50/75 border border-amber-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderRodsPct" class="font-bold text-amber-950">Zasunutí regulačních tyčí</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputRodsPct" type="number" min="0" max="100" step="1" value="42"
+                  class="w-18 px-2 py-0.5 text-right font-bold border border-amber-300 bg-white rounded-lg text-amber-950" />
+                <span class="text-xs text-slate-600 w-4">%</span>
+              </div>
+            </div>
+            <input id="sliderRodsPct" type="range" min="0" max="100" step="1" value="42" class="w-full" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-500">
+              <span>0 % (plně vytaženo)</span>
+              <span>100 % (hluboké tlumení)</span>
+            </div>
+          </div>
+
+          <!-- 2. Moderátor (lehká voda H2O, těžká voda D2O, grafit, bez moderátoru) -->
+          <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="selectModerator" class="font-bold text-sky-950">Moderátor neutronů</label>
+              <span class="font-mono text-[11px] font-bold text-sky-800">Zpomalení: <strong id="lblModEff">Vysoké</strong></span>
+            </div>
+            <select id="selectModerator"
+              class="w-full px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-white border border-sky-300 rounded-lg text-slate-800">
+              <option value="h2o" selected>Lehká voda H₂O (standardní moderátor)</option>
+              <option value="d2o">Těžká voda D₂O (velmi nízká absorpce n)</option>
+              <option value="graphite">Grafit C (dobré zpomalování)</option>
+              <option value="none">Bez moderátoru (jen rychlé neutrony)</option>
+            </select>
+          </div>
+
+          <!-- 3. Obohacení paliva 235U (2,0 % až 5,0 %) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderEnrichment" class="font-semibold text-slate-700">Obohacení paliva ²³⁵U</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputEnrichment" type="number" min="2.0" max="5.0" step="0.1" value="3.5"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-5">%</span>
+              </div>
+            </div>
+            <input id="sliderEnrichment" type="range" min="2.0" max="5.0" step="0.1" value="3.5" class="w-full" />
+          </div>
+
+          <!-- 4. Tlačítka řízení: Start/Pauza, Krok (+1 dt), Vyslat spouštěcí neutron, Reset reaktoru -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btnStartPause" type="button"
+              class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow transition-all">
+              <span id="btnStartPauseText">⏸ Pauza</span>
+            </button>
+            <button id="btnStepDt" type="button"
+              class="py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow transition-all">
+              ⏭ Krok (+1 dt)
+            </button>
+            <button id="btnInjectNeutron" type="button"
+              class="py-2 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow transition-all">
+              ⚛ Vyslat spouštěcí neutron
+            </button>
+            <button id="btnResetReactor" type="button"
+              class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-all">
+              ↺ Reset reaktoru
+            </button>
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-sky-600"></span>
+            <span>Fyzika štěpení a jaderného reaktoru (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Štěpná reakce uranu:</strong> ${}^{235}_{92}\text{U} + {}^{1}_{0}\text{n} \rightarrow \text{Ba} + \text{Kr} + (2\text{–}3)\,{}^{1}_{0}\text{n} + Q$</div>
+            <div>• <strong>Koeficient násobení neutronů:</strong> $k = \dfrac{N_{n+1}}{N_n}$ ($k = 1$ kritický, $k &gt; 1$ nadkritický, $k &lt; 1$ podkritický)</div>
+            <div>• <strong>Einsteinv vztah:</strong> $E = \Delta m \cdot c^2$, kde $c \approx 2{,}998 \cdot 10^8\text{ m/s}$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): PLÁTNO REAKTORU / BILANCE, TELEMETRIE, GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRIE -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-rose-700">
+                <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> Rychlé neutrony
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-cyan-700">
+                <span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span> Zpomalené / tepelné neutrony
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-amber-800">
+                <span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> Regulační tyče
+              </span>
+            </div>
+
+            <span id="reactorStatusBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900">
+              STABILNÍ CHOD (k ≈ 1,00) ✓
+            </span>
+          </div>
+
+          <div class="canvas-wrap bg-slate-950">
+            <canvas id="reactorCanvas" class="block w-full h-[420px] sm:h-[470px] lg:h-[495px]"></canvas>
+
+            <!-- Výstražný banner při přehřátí (dlouhodobě vysoké k > 1,05 nebo vysoká teplota) -->
+            <div id="overheatBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-lg rounded-2xl shadow-2xl border-2 border-rose-500 bg-rose-950/95 text-rose-100 px-4 py-2.5 backdrop-blur-md z-10">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-extrabold text-base animate-pulse">🔥</span>
+                <div class="text-xs">
+                  <div class="font-extrabold uppercase tracking-wide text-rose-200">VAROVÁNÍ: RYCHLÝ NÁRŮST VÝKONU A TEPLOTY!</div>
+                  <div class="text-rose-100 mt-0.5 leading-snug">
+                    Koeficient násobení neutronů je dlouhodobě vysoký (k &gt; 1,05). Zasunuj regulační tyče pro snížení k na hodnotu 1,00!
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center bg-emerald-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Koeficient k</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5"><span id="telKeff">1,00</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Štěpení / krok</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-900 mt-0.5"><span id="telFissionsPerStep">120</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Tepelný výkon</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telPowerMw">1 000</span> <span class="text-xs font-normal text-amber-700">MW</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Teplota zóny</div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-900 mt-0.5"><span id="telCoreTemp">315</span> <span class="text-xs font-normal text-rose-700">°C</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Volné neutrony</div>
+              <div class="text-xs sm:text-sm font-bold text-indigo-900 mt-0.5"><span id="telNeutronCount">0</span></div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-slate-50">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Celkem štěpení</div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5"><span id="telTotalFissions">0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Časový průběh tepelného výkonu reaktoru [MW] a koeficientu násobení k
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Sledování stability reaktoru v čase (k ≈ 1,00 = konstantní výkon, k &gt; 1 = nárůst, k &lt; 1 = pokles)
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="reactorTime" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all">
+                Výkon a k v čase
+              </button>
+              <button type="button" data-chart="massEnergyCompare" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Energie E = mc² a moderátory
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="reactorChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. KALKULAČKA (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- KALKULAČKA E = mc² A ŠTĚPENÍ ²³⁵U (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kalkulačka E = Δm·c² a jaderného štěpení</h2>
+                  <p class="text-[11px] text-slate-400">Převod hmotnosti na energii v J, GJ a kWh a odhad počtu štěpení</p>
+                </div>
+              </div>
+
+              <button id="btnSyncCalc" type="button"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-sky-200">
+                ↓ Načíst výkon ze simulace
+              </button>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                <div>
+                  <label class="block text-[11px] font-semibold text-sky-900 mb-1">Hmotnost &Delta;m [g]</label>
+                  <input id="calcMassG" type="number" step="0.1" min="0.01" value="1.0"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-indigo-900 mb-1">Energie 1 štěpení [MeV]</label>
+                  <input id="calcFissionMev" type="number" step="1" min="50" max="250" value="200"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-amber-900 mb-1">Cílový výkon [MW]</label>
+                  <input id="calcTargetMw" type="number" step="10" min="1" value="1000"
+                    class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div id="calcNuclearOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                <!-- Vyplní JS + KaTeX -->
+              </div>
+
+              <button id="btnApplyCalcToSim" type="button"
+                class="w-full py-2 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                Přenést hodnoty do simulace →
+              </button>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Energie z 1,0 g hmoty a chod reaktoru</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-sky-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Vypočítejte, kolik energie (v <strong>J</strong> a <strong>kWh</strong>) se uvolní při přeměně <strong>$1{,}0\text{ g}$</strong> ($0{,}001\text{ kg}$) hmoty na energii podle vztahu $E = m c^2$ ($c \approx 3{,}00\cdot 10^8\text{ m/s}$), a nastavte v simulaci stabilní chod reaktoru ($k \approx 1{,}00$).
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-sky-50/85 border border-sky-200 rounded-xl p-2.5 text-xs text-sky-950 space-y-1">
+              <div>• Energie v joulech: $E = 0{,}001\text{ kg} \cdot (3{,}00\cdot 10^8\text{ m/s})^2 = \mathbf{9{,}00 \cdot 10^{13}\text{ J}}$ ($8{,}99\cdot 10^{13}\text{ J}$ pro přesné $c$).</div>
+              <div>• Převod na kilowatthodiny ($1\text{ kWh} = 3{,}6 \cdot 10^6\text{ J}$): $E = \dfrac{9{,}00\cdot 10^{13}}{3{,}6\cdot 10^6} = \mathbf{2{,}50 \cdot 10^7\text{ kWh}}$ ($25\text{ milionů kWh}$).</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansEnergyJ13" class="block font-bold text-sky-900 mb-1">Energie [× 10¹³ J]</label>
+                <input id="ansEnergyJ13" type="number" step="0.05" placeholder="např. 9,0"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansEnergyKwh7" class="block font-bold text-emerald-900 mb-1">Energie [× 10⁷ kWh]</label>
+                <input id="ansEnergyKwh7" type="number" step="0.05" placeholder="např. 2,5"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-emerald-300 rounded-lg" />
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="col-span-2 py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition-all">
+                Zkontrolovat výsledek a stabilizovat reaktor na k ≈ 1,00
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Jaderné reakce, hmotnostní úbytek a jaderný reaktor – Řízení řetězové reakce
+  </footer>
+
+  <!-- JAVASCRIPT JADERNÝ REAKTOR ENGINE (KOEFICIENT k, RYCHLÉ/TEPELNÉ NEUTRONY, REGULAČNÍ TYČE, E=mc² A GRAFY) -->
+  <script>
+    const C_EXACT = 299792458;         // Přesná rychlost světla [m/s]
+    const MEV_TO_J = 1.602176634e-13;  // 1 MeV v joulech [J]
+    const KWH_TO_J = 3.6e6;            // 1 kWh v joulech [J]
+
+    const MODERATORS = {
+      h2o: { name: 'Lehká voda H₂O', effLabel: 'Vysoké', thermalFactor: 1.00, absorptionPenalty: 0.04, color: 'rgba(14, 165, 233, 0.16)' },
+      d2o: { name: 'Těžká voda D₂O', effLabel: 'Velmi vysoké', thermalFactor: 1.12, absorptionPenalty: 0.01, color: 'rgba(56, 189, 248, 0.22)' },
+      graphite: { name: 'Grafit C', effLabel: 'Dobré', thermalFactor: 0.94, absorptionPenalty: 0.03, color: 'rgba(100, 116, 139, 0.22)' },
+      none: { name: 'Bez moderátoru', effLabel: 'Žádné', thermalFactor: 0.42, absorptionPenalty: 0.0, color: 'rgba(15, 23, 42, 0.10)' },
+    };
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function fmtSci(val) {
+      if (!isFinite(val) || Math.abs(val) < 1e-30) return '0,00';
+      const exp = Math.floor(Math.log10(Math.abs(val)));
+      const mant = val / Math.pow(10, exp);
+      return `${fmt(mant, 2)}·10^${exp}`;
+    }
+
+    /**
+     * Centrální stav simulace jaderného reaktoru a hmotnostního úbytku
+     */
+    const state = {
+      labMode: 'reactor',    // 'reactor' | 'massEnergy'
+      rodsPct: 42,           // zasunutí regulačních tyčí [%] (0..100); při 42 % s H2O a 3,5 % je k ~ 1,00
+      moderatorKey: 'h2o',   // 'h2o' | 'd2o' | 'graphite' | 'none'
+      enrichmentPct: 3.5,    // obohacení paliva 235U [%] (2,0..5,0)
+
+      // Dynamický stav reaktoru
+      isRunning: true,
+      fissionsPerStep: 120,
+      totalFissions: 0,
+      coreTempC: 315,
+      stepCounter: 0,
+
+      // Animované částice v aktivní zóně: { x, y, vx, vy, isThermal }
+      neutrons: [],
+      // Krátkodobé záblesky štěpených jader: { x, y, life }
+      fissionFlashes: [],
+
+      // Historie pro graf výkonu a k v čase
+      historyTime: [],
+      historyPowerMw: [],
+      historyKeff: [],
+
+      // Grafy a kalkulačka
+      chartTab: 'reactorTime', // 'reactorTime' | 'massEnergyCompare'
+    };
+
+    const dom = {
+      reactorCanvas: document.getElementById('reactorCanvas'),
+      reactorChart: document.getElementById('reactorChart'),
+
+      btnModeReactor: document.getElementById('btnModeReactor'),
+      btnModeMassEnergy: document.getElementById('btnModeMassEnergy'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      keffBadge: document.getElementById('keffBadge'),
+      sliderRodsPct: document.getElementById('sliderRodsPct'),
+      inputRodsPct: document.getElementById('inputRodsPct'),
+
+      selectModerator: document.getElementById('selectModerator'),
+      lblModEff: document.getElementById('lblModEff'),
+
+      sliderEnrichment: document.getElementById('sliderEnrichment'),
+      inputEnrichment: document.getElementById('inputEnrichment'),
+
+      btnStartPause: document.getElementById('btnStartPause'),
+      btnStartPauseText: document.getElementById('btnStartPauseText'),
+      btnStepDt: document.getElementById('btnStepDt'),
+      btnInjectNeutron: document.getElementById('btnInjectNeutron'),
+      btnResetReactor: document.getElementById('btnResetReactor'),
+
+      overheatBanner: document.getElementById('overheatBanner'),
+      reactorStatusBadge: document.getElementById('reactorStatusBadge'),
+
+      telKeff: document.getElementById('telKeff'),
+      telFissionsPerStep: document.getElementById('telFissionsPerStep'),
+      telPowerMw: document.getElementById('telPowerMw'),
+      telCoreTemp: document.getElementById('telCoreTemp'),
+      telNeutronCount: document.getElementById('telNeutronCount'),
+      telTotalFissions: document.getElementById('telTotalFissions'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Kalibrovaný výpočet efektivního koeficientu násobení neutronů k
+     * Při H2O, obohacení 3,5 % a zasunutí regulačních tyčí 42 % vychází k přesně 1,00
+     */
+    function computeEffectiveKeff() {
+      const mod = MODERATORS[state.moderatorKey];
+      const enrichFactor = state.enrichmentPct / 3.5; // 1,0 při 3,5 %
+      const rodAbsorption = (state.rodsPct / 100) * 0.42; // 0 při 0 %, 0,42 při 100 %
+      const baseMul = 1.24 * mod.thermalFactor * (1 - mod.absorptionPenalty) * enrichFactor;
+      const kEff = Math.max(0.25, Math.min(1.65, baseMul - rodAbsorption));
+      return kEff;
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateNuclearCalc();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      dom.btnModeReactor.addEventListener('click', () => setLabMode('reactor'));
+      dom.btnModeMassEnergy.addEventListener('click', () => setLabMode('massEnergy'));
+
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Regulační tyče (0..100 %)
+      bindSliderPair(dom.sliderRodsPct, dom.inputRodsPct, 0, 100, 0, (v) => {
+        state.rodsPct = v;
+        refreshStatusBadges();
+      });
+
+      // Moderátor
+      dom.selectModerator.addEventListener('change', () => {
+        state.moderatorKey = dom.selectModerator.value;
+        dom.lblModEff.textContent = MODERATORS[state.moderatorKey].effLabel;
+        refreshStatusBadges();
+      });
+
+      // Obohacení paliva 235U (2,0..5,0 %)
+      bindSliderPair(dom.sliderEnrichment, dom.inputEnrichment, 2.0, 5.0, 1, (v) => {
+        state.enrichmentPct = v;
+        refreshStatusBadges();
+      });
+
+      // Tlačítka řízení reaktoru
+      dom.btnStartPause.addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        dom.btnStartPauseText.textContent = state.isRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+
+      dom.btnStepDt.addEventListener('click', () => {
+        state.isRunning = false;
+        dom.btnStartPauseText.textContent = '▶ Spustit';
+        stepReactorCycle();
+      });
+
+      dom.btnInjectNeutron.addEventListener('click', () => {
+        // Vyslání spouštěcího neutronu nastartuje reakci, pokud byla utlumena
+        if (state.fissionsPerStep < 15) {
+          state.fissionsPerStep = 60;
+        }
+        for (let i = 0; i < 6; i++) {
+          state.neutrons.push({
+            xFrac: 0.16,
+            yFrac: 0.35 + i * 0.06,
+            vx: 0.24,
+            vy: (Math.random() - 0.5) * 0.08,
+            isThermal: false,
+          });
+        }
+        stepReactorCycle();
+      });
+
+      dom.btnResetReactor.addEventListener('click', () => {
+        resetReactorState(42, 'h2o', 3.5, 120);
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setLabMode(mode) {
+      state.labMode = mode;
+      if (mode === 'reactor') {
+        dom.btnModeReactor.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-2xs';
+        dom.btnModeMassEnergy.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+      } else {
+        dom.btnModeMassEnergy.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs';
+        dom.btnModeReactor.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+      }
+      updateChart();
+    }
+
+    function resetReactorState(rods, modKey, enrich, initFissions) {
+      state.rodsPct = rods;
+      state.moderatorKey = modKey;
+      state.enrichmentPct = enrich;
+      state.fissionsPerStep = initFissions;
+      state.totalFissions = 0;
+      state.coreTempC = 315;
+      state.stepCounter = 0;
+      state.historyTime = [];
+      state.historyPowerMw = [];
+      state.historyKeff = [];
+      state.neutrons = [];
+      state.fissionFlashes = [];
+
+      dom.sliderRodsPct.value = rods;
+      dom.inputRodsPct.value = rods;
+      dom.selectModerator.value = modKey;
+      dom.lblModEff.textContent = MODERATORS[modKey].effLabel;
+      dom.sliderEnrichment.value = enrich.toFixed(1);
+      dom.inputEnrichment.value = enrich.toFixed(1);
+
+      for (let i = 0; i < 18; i++) {
+        state.neutrons.push({
+          xFrac: 0.25 + Math.random() * 0.50,
+          yFrac: 0.24 + Math.random() * 0.48,
+          vx: (Math.random() - 0.5) * 0.22,
+          vy: (Math.random() - 0.5) * 0.22,
+          isThermal: Math.random() > 0.5,
+        });
+      }
+
+      refreshStatusBadges();
+      updateChart();
+    }
+
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      state.isRunning = true;
+      dom.btnStartPauseText.textContent = '⏸ Pauza';
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all shadow-2xs';
+        setLabMode('reactor');
+        resetReactorState(42, 'h2o', 3.5, 120);
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-rose-600 bg-rose-50/70 transition-all shadow-2xs';
+        setLabMode('reactor');
+        resetReactorState(12, 'h2o', 4.2, 140);
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs';
+        setLabMode('massEnergy');
+      }
+    }
+
+    function refreshStatusBadges() {
+      const kEff = computeEffectiveKeff();
+      const kStr = fmt(kEff, 2);
+
+      if (Math.abs(kEff - 1.0) <= 0.03) {
+        dom.keffBadge.className = 'text-xs font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900';
+        dom.keffBadge.textContent = `k ≈ ${kStr} (KRITICKÝ)`;
+        dom.reactorStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900';
+        dom.reactorStatusBadge.textContent = `STABILNÍ CHOD (k ≈ ${kStr}) ✓`;
+      } else if (kEff > 1.03) {
+        dom.keffBadge.className = 'text-xs font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900';
+        dom.keffBadge.textContent = `k = ${kStr} (NADKRITICKÝ)`;
+        dom.reactorStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-900';
+        dom.reactorStatusBadge.textContent = `NADKRITICKÝ NÁRŮST (k = ${kStr}) ↑`;
+      } else {
+        dom.keffBadge.className = 'text-xs font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-950';
+        dom.keffBadge.textContent = `k = ${kStr} (PODKRITICKÝ)`;
+        dom.reactorStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-950';
+        dom.reactorStatusBadge.textContent = `TLUMENÍ REAKCE (k = ${kStr}) ↓`;
+      }
+
+      dom.telKeff.textContent = kStr;
+    }
+
+    /**
+     * Jeden krok řetězové reakce v aktivní zóně se stochastickým šumem a zpětnou vazbou
+     */
+    function stepReactorCycle() {
+      const kEff = computeEffectiveKeff();
+      const noise = 1 + (Math.random() - 0.5) * 0.035;
+
+      // Při k > 1 roste počet štěpení, při k = 1 se ustálí na rovnovážném počtu (s omezením horní meze simulace na 1200)
+      let nextFissions = state.fissionsPerStep * kEff * noise;
+      if (state.fissionsPerStep < 5 && kEff <= 1.0) {
+        nextFissions = Math.max(0, nextFissions - 0.5);
+      }
+      state.fissionsPerStep = Math.max(0, Math.min(1200, Math.round(nextFissions)));
+      state.totalFissions += state.fissionsPerStep;
+      state.stepCounter += 1;
+
+      const powerMw = Math.round((state.fissionsPerStep / 120) * 1000);
+      const targetTemp = 240 + (powerMw / 1000) * 95;
+      state.coreTempC = Math.round(state.coreTempC + (targetTemp - state.coreTempC) * 0.25);
+
+      // Přidání vizuálních záblesků štěpení a nových neutronů
+      const flashCount = Math.min(8, Math.max(1, Math.round(state.fissionsPerStep / 55)));
+      for (let i = 0; i < flashCount; i++) {
+        const fx = 0.24 + Math.random() * 0.52;
+        const fy = 0.24 + Math.random() * 0.48;
+        state.fissionFlashes.push({ x: fx, y: fy, life: 1.0 });
+        if (state.neutrons.length < 44 && state.fissionsPerStep > 2) {
+          state.neutrons.push({
+            x: fx,
+            y: fy,
+            vx: (Math.random() - 0.5) * 0.28,
+            vy: (Math.random() - 0.5) * 0.28,
+            isThermal: false,
+          });
+        }
+      }
+
+      // Záznam historie pro graf
+      state.historyTime.push(state.stepCounter);
+      state.historyPowerMw.push(powerMw);
+      state.historyKeff.push(Number(kEff.toFixed(2)));
+      if (state.historyTime.length > 45) {
+        state.historyTime.shift();
+        state.historyPowerMw.shift();
+        state.historyKeff.shift();
+      }
+
+      // Aktualizace telemetrie
+      dom.telKeff.textContent = fmt(kEff, 2);
+      dom.telFissionsPerStep.textContent = state.fissionsPerStep.toLocaleString('cs-CZ');
+      dom.telPowerMw.textContent = powerMw.toLocaleString('cs-CZ');
+      dom.telCoreTemp.textContent = state.coreTempC;
+      dom.telNeutronCount.textContent = state.neutrons.length;
+      dom.telTotalFissions.textContent = state.totalFissions.toLocaleString('cs-CZ');
+
+      // Varování před přehřátím při dlouhodobě vysokém k > 1,05
+      const isOverheating = kEff > 1.05 && state.stepCounter >= 4 && powerMw > 1350;
+      dom.overheatBanner.classList.toggle('hidden', !isOverheating);
+
+      if (state.chartTab === 'reactorTime') {
+        updateChart();
+      }
+    }
+
+    /**
+     * 60 FPS animační smyčka
+     */
+    let lastTs = null;
+    let stepTimer = 0;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isRunning && state.labMode === 'reactor') {
+        stepTimer += dt;
+        if (stepTimer >= 0.45) {
+          stepTimer = 0;
+          stepReactorCycle();
+        }
+      }
+
+      // Pohyb rychlých a zpomalených neutronů v aktivní zóně
+      const mod = MODERATORS[state.moderatorKey];
+      for (let i = state.neutrons.length - 1; i >= 0; i--) {
+        const n = state.neutrons[i];
+        n.x += n.vx * dt;
+        n.y += n.vy * dt;
+
+        // Moderátor zpomaluje rychlé neutrony na tepelné (modré/tyrkysové)
+        if (!n.isThermal && mod.thermalFactor > 0.5 && Math.random() < dt * 1.4) {
+          n.isThermal = true;
+          n.vx *= 0.55;
+          n.vy *= 0.55;
+        }
+
+        if (n.x < 0.16 || n.x > 0.84) n.vx *= -1;
+        if (n.y < 0.18 || n.y > 0.78) n.vy *= -1;
+
+        if (Math.random() < dt * 0.85) {
+          state.neutrons.splice(i, 1);
+        }
+      }
+
+      for (let i = state.fissionFlashes.length - 1; i >= 0; i--) {
+        state.fissionFlashes[i].life -= dt * 2.4;
+        if (state.fissionFlashes[i].life <= 0) state.fissionFlashes.splice(i, 1);
+      }
+
+      renderReactorCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * VYKRESLENÍ AKTIVNÍ ZÓNY REAKTORU NEBO HMOTNOSTNÍHO ÚBYTKU E = mc² NA CANVAS
+     */
+    function renderReactorCanvas() {
+      const canvas = dom.reactorCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      if (state.labMode === 'reactor') {
+        renderActiveCoreScene(ctx, width, height);
+      } else {
+        renderMassEnergyBalanceScene(ctx, width, height);
+      }
+    }
+
+    /**
+     * Režim 1: Aktivní zóna reaktoru s palivovými tyčemi 235U, moderátorem, regulačními tyčemi a neutrony
+     */
+    function renderActiveCoreScene(ctx, width, height) {
+      const mod = MODERATORS[state.moderatorKey];
+      const coreLeft = width * 0.16;
+      const coreRight = width * 0.84;
+      const coreW = coreRight - coreLeft;
+      const coreTop = height * 0.18;
+      const coreBot = height * 0.78;
+      const coreH = coreBot - coreTop;
+
+      ctx.save();
+      // Tlaková nádoba a moderátor uvnitř aktivní zóny
+      ctx.fillStyle = mod.color;
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(coreLeft, coreTop, coreW, coreH, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      // 5 svislých palivových kazet (uran 235U)
+      const fuelXs = [0.26, 0.38, 0.50, 0.62, 0.74];
+      fuelXs.forEach((fx, idx) => {
+        const px = width * fx;
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(px - 11, coreTop + 26, 22, coreH - 52, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde047';
+        ctx.font = '700 8.5px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('²³⁵U', px, coreBot - 8);
+
+        // 4 pohyblivé regulační tyče (pohlcovače neutronů zasouvané shora)
+        if (idx < 4) {
+          const rodX = width * (fx + 0.06);
+          const maxDrop = coreH * 0.68;
+          const rodLen = 14 + (state.rodsPct / 100) * maxDrop;
+
+          ctx.fillStyle = '#d97706';
+          ctx.strokeStyle = '#fef3c7';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(rodX - 6, coreTop - 10, 12, rodLen, 3);
+          ctx.fill();
+          ctx.stroke();
+        }
+      });
+
+      // Záblesky při štěpení jader 235U (rozpad na Ba a Kr)
+      state.fissionFlashes.forEach((fl) => {
+        const fx = fl.x * width;
+        const fy = fl.y * height;
+        ctx.strokeStyle = `rgba(251, 191, 36, ${fl.life})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(fx, fy, (1.4 - fl.life) * 26, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Rychlé (červené/oranžové) a zpomalené/tepelné (modré/tyrkysové) neutrony
+      state.neutrons.forEach((n) => {
+        const nx = n.x * width;
+        const ny = n.y * height;
+        ctx.fillStyle = n.isThermal ? '#22d3ee' : '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(nx, ny, n.isThermal ? 4.2 : 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      drawTag(
+        ctx,
+        width * 0.5,
+        20,
+        `Moderátor: ${mod.name} | Regulační tyče: ${state.rodsPct} % | Obohacení: ${fmt(state.enrichmentPct, 1)} %`,
+        '#0f172a',
+        '#7dd3fc'
+      );
+
+      drawTag(
+        ctx,
+        width * 0.5,
+        height - 22,
+        `Teplota zóny: ${state.coreTempC} °C | Tepelný výkon: ${Math.round((state.fissionsPerStep / 120) * 1000).toLocaleString('cs-CZ')} MW`,
+        '#0f172a',
+        '#fde047'
+      );
+
+      ctx.restore();
+    }
+
+    /**
+     * Režim 2: Hmotnostní úbytek a energetická bilance štěpení 235U + n -> Ba + Kr + 3n (E = mc²)
+     */
+    function renderMassEnergyBalanceScene(ctx, width, height) {
+      const cy = height * 0.46;
+      ctx.save();
+
+      // Vlevo: Dopadající neutron + jádro 235U
+      const x1 = width * 0.16;
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.arc(x1 - 36, cy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      drawTag(ctx, x1 - 36, cy + 20, 'n', '#0f172a', '#22d3ee');
+
+      ctx.fillStyle = '#3b82f6';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x1 + 14, cy, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      drawTag(ctx, x1 + 14, cy + 40, '²³⁵U (235,04 u)', '#0f172a', '#93c5fd');
+
+      // Šipka štěpení uprostřed
+      drawTag(ctx, width * 0.42, cy - 26, 'ŠTĚPENÍ (Δm ≈ 0,215 u)', '#991b1b', '#ffffff');
+      drawTag(ctx, width * 0.42, cy + 26, '≈ 200 MeV na jádro', '#065f46', '#6ee7b7');
+
+      // Vpravo: Dva štěpné produkty (Ba a Kr) + 3 uvolněné neutrony
+      const xRight = width * 0.72;
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(xRight, cy - 34, 19, 0, Math.PI * 2);
+      ctx.fill();
+      drawTag(ctx, xRight + 46, cy - 34, '¹⁴¹Ba', '#1e293b', '#fde047');
+
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(xRight, cy + 34, 15, 0, Math.PI * 2);
+      ctx.fill();
+      drawTag(ctx, xRight + 46, cy + 34, '⁹²Kr', '#1e293b', '#6ee7b7');
+
+      // 3 uvolněné neutrony
+      [-12, 0, 12].forEach((dy, idx) => {
+        ctx.fillStyle = idx === 1 ? '#f43f5e' : '#22d3ee';
+        ctx.beginPath();
+        ctx.arc(xRight + 78, cy + dy, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      drawTag(ctx, xRight + 108, cy, '3 n', '#0f172a', '#fde047');
+
+      drawTag(
+        ctx,
+        width * 0.5,
+        height - 24,
+        'E = Δm · c² : i malý hmotnostní úbytek uvolňuje obrovské množství jaderné energie',
+        '#0f172a',
+        '#a5b4fc'
+      );
+
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.reactorChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+
+      if (state.chartTab === 'reactorTime') {
+        dom.chartMainTitle.textContent = 'Záložka 1: Časový průběh tepelného výkonu reaktoru [MW] a koeficientu násobení k';
+        dom.chartMainSubtitle.textContent =
+          'Sledování stability reaktoru v čase (k ≈ 1,00 = konstantní výkon, k > 1 = nárůst, k < 1 = pokles)';
+
+        chartInstance.config.type = 'line';
+        chartInstance.data.labels = state.historyTime.map((t) => `${t} dt`);
+        chartInstance.options.scales = {
+          x: {
+            type: 'category',
+            ticks: { font: { size: 10 } },
+            grid: { display: false },
+          },
+          y: {
+            type: 'linear',
+            position: 'left',
+            beginAtZero: true,
+            suggestedMax: 1600,
+            title: { display: true, text: 'Tepelný výkon [MW]', color: '#0284c7', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            min: 0.2,
+            max: 1.7,
+            grid: { drawOnChartArea: false },
+            title: { display: true, text: 'Koeficient k', color: '#10b981', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Tepelný výkon reaktoru [MW]',
+            data: state.historyPowerMw,
+            borderColor: '#0284c7',
+            backgroundColor: 'rgba(2, 132, 199, 0.14)',
+            borderWidth: 2.6,
+            pointRadius: 2,
+            fill: true,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Koeficient násobení neutronů k',
+            data: state.historyKeff,
+            borderColor: '#10b981',
+            borderWidth: 2.2,
+            borderDash: [5, 4],
+            pointRadius: 2,
+            yAxisID: 'y1',
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Porovnání energie z hmotnostního úbytku (v GJ) pro 0,5 g, 1,0 g, 2,0 g a 5,0 g
+        dom.chartMainTitle.textContent = 'Záložka 2: Energie uvolněná z hmotnostního úbytku E = Δm·c² [TJ]';
+        dom.chartMainSubtitle.textContent =
+          'Porovnání uvolněné energie v terajoulech (1 TJ = 10¹² J) pro různé hmotnosti Δm';
+
+        const massesG = [0.5, 1.0, 2.0, 5.0];
+        const energiesTj = massesG.map((g) => Number((((g / 1000) * C_EXACT * C_EXACT) / 1e12).toFixed(1)));
+
+        chartInstance.config.type = 'bar';
+        chartInstance.data.labels = massesG.map((g) => `Δm = ${fmt(g, 1)} g`);
+        chartInstance.options.scales = {
+          x: {
+            type: 'category',
+            ticks: { font: { size: 10.5, weight: '700' } },
+            grid: { display: false },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            title: { display: true, text: 'Uvolněná energie E [TJ = 10¹² J]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Energie podle E = Δm·c² [TJ]',
+            data: energiesTj,
+            backgroundColor: ['#38bdf8', '#0284c7', '#4f46e5', '#e11d48'],
+            borderRadius: 8,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. KALKULAČKA E = Δm·c² A ŠTĚPENÍ ²³⁵U + BADATELSKÝ ÚKOL ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      document.getElementById('btnSyncCalc').addEventListener('click', () => {
+        const currMw = Math.max(10, Math.round((state.fissionsPerStep / 120) * 1000));
+        document.getElementById('calcTargetMw').value = currMw;
+        updateNuclearCalc();
+      });
+
+      ['calcMassG', 'calcFissionMev', 'calcTargetMw'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateNuclearCalc);
+      });
+
+      document.getElementById('btnApplyCalcToSim').addEventListener('click', () => {
+        const targetMw = Math.max(100, Math.min(3000, parseFloat(document.getElementById('calcTargetMw').value) || 1000));
+        state.fissionsPerStep = Math.max(20, Math.min(1200, Math.round((targetMw / 1000) * 120)));
+        setLabMode('reactor');
+        refreshStatusBadges();
+        updateChart();
+        dom.reactorCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateNuclearCalc() {
+      const massG = Math.max(0.001, parseFloat(document.getElementById('calcMassG').value) || 1.0);
+      const fissionMev = Math.max(10, parseFloat(document.getElementById('calcFissionMev').value) || 200);
+      const targetMw = Math.max(0.1, parseFloat(document.getElementById('calcTargetMw').value) || 1000);
+
+      const massKg = massG / 1000;
+      const energyJ = massKg * C_EXACT * C_EXACT;
+      const energyKwh = energyJ / KWH_TO_J;
+
+      const energyPerFissionJ = fissionMev * MEV_TO_J;
+      const fissionsPerSecForMw = (targetMw * 1e6) / energyPerFissionJ;
+
+      const out = document.getElementById('calcNuclearOutput');
+      out.innerHTML = `
+        <div>• Energie z hmotnosti $E = \\Delta m c^2$: $\\mathbf{${fmtSci(energyJ)}\\text{ J}}$ = $\\mathbf{${fmtSci(energyKwh)}\\text{ kWh}}$</div>
+        <div>• Počet štěpení za sekundu pro ${fmt(targetMw, 0)} MW: $\\dot{N} = \\dfrac{P}{E_{\\text{štěp}}} = \\mathbf{${fmtSci(fissionsPerSecForMw)}\\text{ s}^{-1}}$ (${fissionMev} MeV / štěpení)</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const j13User = parseFloat(document.getElementById('ansEnergyJ13').value.replace(',', '.'));
+        const kwh7User = parseFloat(document.getElementById('ansEnergyKwh7').value.replace(',', '.'));
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(j13User) || isNaN(kwh7User)) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím energii v jednotkách × 10¹³ J i × 10⁷ kWh.';
+          return;
+        }
+
+        const okJ = Math.abs(j13User - 9.0) <= 0.15;
+        const okKwh = Math.abs(kwh7User - 2.5) <= 0.1;
+
+        if (okJ && okKwh) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Z 1,0 g hmoty se podle E = mc² uvolní přibližně 9,0 · 10¹³ J = 2,5 · 10⁷ kWh. Nastavuji reaktor do stabilního kritického chodu (k ≈ 1,00)!';
+          applyMission(1);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): E = 0,001 · (3·10⁸)² = 9,0 · 10¹³ J a 9,0 · 10¹³ / (3,6 · 10⁶) = 2,5 · 10⁷ kWh.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

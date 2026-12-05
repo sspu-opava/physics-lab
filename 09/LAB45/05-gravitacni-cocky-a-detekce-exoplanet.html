@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Gravitační čočky a detekce exoplanet – Tranzitní fotometrie a ohyb světla v gravitačním poli</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js pro živé fotometrické a relativistické grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- KaTeX pro matematickou sazbu vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro tmavé vědecko-astronomické rozhraní */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+      background: #7dd3fc;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#060a14] text-slate-100 antialiased min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- 1. HORNÍ HLAVIČKA, MOTIVAČNÍ PŘÍBĚH A PŘEPÍNAČ DVOU HLAVNÍCH MISÍ -->
+  <header class="bg-[#0c1324] border-b border-slate-800/90 shadow-lg">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500/20 via-indigo-500/20 to-amber-500/20 border border-sky-400/30 flex items-center justify-center shrink-0 text-sky-400 shadow-inner">
+            <!-- SVG ikona tranzitu exoplanety a Einsteinova prstence -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="8.5" stroke-dasharray="3 2" class="text-sky-400" />
+              <circle cx="12" cy="12" r="5" class="text-amber-400" fill="currentColor" fill-opacity="0.25" />
+              <circle cx="14.5" cy="10.5" r="1.6" class="text-slate-950" fill="currentColor" stroke="#38bdf8" stroke-width="1.2" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
+                Astrofyzika a OTR • Experiment #5 (Téma 9.5)
+              </span>
+              <span class="text-xs text-slate-400 font-mono">ΔF/F = (Rₚ/R*)² • Δφ = 4GM/(c²b) • θ_E = √[(4GM/c²)·(D_LS/(D_L·D_S))]</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white mt-0.5">
+              Gravitační čočky a detekce exoplanet – Tranzitní fotometrie a ohyb světla v gravitačním poli
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Fotometrický lov vzdálených světů metodou zákrytů a zakřivení časoprostoru podle Einsteinovy obecné teorie relativity
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač dvou laboratorních misí -->
+        <div class="bg-slate-900/90 p-1 rounded-xl border border-slate-700/80 flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Výběr mise">
+          <button id="btnModeTransit" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-md shadow-sky-900/40">
+            🪐 Mise 1: Tranzitní fotometrie exoplanet
+          </button>
+          <button id="btnModeLensing" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+            🌌 Mise 2: Gravitační čočka a Einsteinův prstenec
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběh v hlavičce -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-extrabold shrink-0">
+            VĚDECKÝ PŘÍBĚH
+          </span>
+          <p id="storyText" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Astronomové sledují pomocí kosmických dalekohledů (Kepler, TESS, JWST) nepatrný periodický pokles jasnosti vzdálené hvězdy při přechodu exoplanety přes její disk (<strong class="text-amber-300">tranzitní metoda</strong>). Ve druhé misi zkoumají, jak hmotné galaxie či černé díry zakřivují časoprostor a ohýbají světlo vzdálených kvazarů (<strong class="text-sky-300">gravitační čočka a Einsteinův prstenec</strong>).
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-800 shrink-0 text-slate-300 space-y-0.5">
+          <div>R<sub>J</sub> / R<sub>☉</sub> ≈ <strong class="text-amber-300">0,1005</strong></div>
+          <div>R<sub>Z</sub> / R<sub>☉</sub> ≈ <strong class="text-sky-300">0,00916</strong></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL SIMULACE A TEORETICKÝ PŘEHLED -->
+      <aside class="xl:col-span-4 space-y-4">
+
+        <!-- OVLÁDÁNÍ PRO MISE 1: TRANZITNÍ FOTOMETRIE EXOPLANET -->
+        <div id="controlsTransit" class="bg-[#0c1324] rounded-2xl shadow-lg border border-slate-800 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+              <span>Parametry exoplanetární soustavy</span>
+            </h2>
+            <span id="transitStatusPill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              ΔF/F = 1,01 %
+            </span>
+          </div>
+
+          <!-- Rychlé předvolby typů exoplanet -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-bold text-slate-300">Rychlá předvolba soustavy:</span>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-mono">
+              <button id="btnPresetJupiter" type="button"
+                class="py-1.5 px-2 rounded-xl border-2 border-sky-400 bg-sky-500/20 text-sky-200 font-bold text-center transition-all">
+                Hor. Jupiter<br/><span class="text-[10px] font-normal text-slate-300">1,0 R_J • 1,0 R☉</span>
+              </button>
+              <button id="btnPresetEarth" type="button"
+                class="py-1.5 px-2 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold text-center transition-all">
+                Exo-Země<br/><span class="text-[10px] font-normal text-slate-400">1,0 R_Z • 1,0 R☉</span>
+              </button>
+              <button id="btnPresetGrazing" type="button"
+                class="py-1.5 px-2 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold text-center transition-all">
+                Tečný tranzit<br/><span class="text-[10px] font-normal text-slate-400">sklon i = 86,5°</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 1. Poloměr hvězdy R_* (0.5 až 2.5 R_Slunce) -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderStarR" class="font-bold text-amber-300">Poloměr hvězdy R<sub>*</sub></label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputStarR" type="number" min="0.5" max="2.5" step="0.05" value="1.00"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-700 bg-slate-950 rounded-lg text-amber-200" />
+                <span class="text-xs text-slate-400 w-6">R☉</span>
+              </div>
+            </div>
+            <input id="sliderStarR" type="range" min="0.5" max="2.5" step="0.05" value="1.00" class="w-full" />
+          </div>
+
+          <!-- 2. Poloměr exoplanety R_p (0.5 až 2.5 R_Jupiteru nebo 1.0 R_Země) -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderPlanetR" class="font-bold text-sky-300">Poloměr exoplanety R<sub>p</sub></label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputPlanetR" type="number" min="0.05" max="2.5" step="0.01" value="1.00"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-700 bg-slate-950 rounded-lg text-sky-200" />
+                <span class="text-xs text-slate-400 w-6">R<sub>J</sub></span>
+              </div>
+            </div>
+            <input id="sliderPlanetR" type="range" min="0.5" max="2.5" step="0.05" value="1.00" class="w-full" />
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-0.5">
+              <span>V poloměrech Slunce: <strong id="lblPlanetInRsun" class="text-slate-200">0,1005 R☉</strong></span>
+              <button id="btnToggleEarthSize" type="button"
+                class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 font-bold">
+                🌍 Přepnout na 1,0 R_Země
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Velká poloosa dráhy a (0.02 až 1.5 AU) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderOrbitA" class="font-semibold text-slate-200">Velká poloosa dráhy a</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputOrbitA" type="number" min="0.02" max="1.50" step="0.01" value="0.05"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-700 bg-slate-950 rounded-lg text-slate-100" />
+                <span class="text-xs text-slate-400 w-6">AU</span>
+              </div>
+            </div>
+            <input id="sliderOrbitA" type="range" min="0.02" max="1.50" step="0.01" value="0.05" class="w-full" />
+            <div class="text-right text-[11px] font-mono text-slate-400">
+              Oběžná doba (3. Keplerův z.): <strong id="lblOrbitPeriod" class="text-indigo-300">4,08 dne</strong>
+            </div>
+          </div>
+
+          <!-- 4. Sklon dráhy i (85° až 90°) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderInclination" class="font-semibold text-slate-200">Sklon oběžné dráhy i</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputInclination" type="number" min="85.0" max="90.0" step="0.1" value="89.4"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-700 bg-slate-950 rounded-lg text-slate-100" />
+                <span class="text-xs text-slate-400 w-4">°</span>
+              </div>
+            </div>
+            <input id="sliderInclination" type="range" min="85.0" max="90.0" step="0.1" value="89.4" class="w-full" />
+          </div>
+
+          <!-- Přepínač okrajového ztemnění hvězdy -->
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-300 cursor-pointer select-none pt-1">
+            <input id="chkLimbDarkening" type="checkbox" checked class="w-4 h-4 rounded accent-amber-400" />
+            <span>Modelovat okrajové ztemnění disku hvězdy (limb darkening)</span>
+          </label>
+        </div>
+
+        <!-- OVLÁDÁNÍ PRO MISE 2: GRAVITAČNÍ ČOČKA A EINSTEINŮV PRSTENEC -->
+        <div id="controlsLensing" class="hidden bg-[#0c1324] rounded-2xl shadow-lg border border-slate-800 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+              <span>Parametry gravitační čočky</span>
+            </h2>
+            <span id="lensingRegimePill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
+              θ_E = 1,42"
+            </span>
+          </div>
+
+          <!-- Přepínač typu čočky: Galaxie vs. Černá díra -->
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
+            <button id="btnLensGalaxy" type="button"
+              class="py-2 px-2 rounded-lg font-bold bg-indigo-600 text-white shadow text-center transition-all">
+              🌌 Hmotná galaxie<br/><span class="font-mono text-[10px] opacity-85">10¹⁰ – 10¹³ M☉</span>
+            </button>
+            <button id="btnLensBlackHole" type="button"
+              class="py-2 px-2 rounded-lg font-semibold text-slate-300 hover:text-white text-center transition-all">
+              🕳️ Supermasivní ČD<br/><span class="font-mono text-[10px] opacity-85">10 – 10⁹ M☉</span>
+            </button>
+          </div>
+
+          <!-- 1. Hmotnost gravitační čočky M (logaritmický posuvník) -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderLensMassLog" class="font-bold text-indigo-300">Hmotnost čočky M</label>
+              <span id="lblLensMass" class="font-mono text-xs font-extrabold text-white">1,00 · 10¹² M☉</span>
+            </div>
+            <input id="sliderLensMassLog" type="range" min="10" max="13" step="0.05" value="12.0" class="w-full" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-400">
+              <span id="lblMassMin">10¹⁰ M☉</span>
+              <span>Schwarzschild R<sub>s</sub> = <strong id="lblLensRs" class="text-slate-200">0,096 ly</strong></span>
+              <span id="lblMassMax">10¹³ M☉</span>
+            </div>
+          </div>
+
+          <!-- 2. Úhlová odchylka zdroje od optické osy beta (0" až 5") -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderSourceBeta" class="font-bold text-amber-300">Úhlová odchylka zdroje &beta;</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputSourceBeta" type="number" min="0" max="5.0" step="0.05" value="0.35"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-700 bg-slate-950 rounded-lg text-amber-200" />
+                <span class="text-xs text-slate-400 w-3">"</span>
+              </div>
+            </div>
+            <input id="sliderSourceBeta" type="range" min="0" max="5.0" step="0.05" value="0.35" class="w-full" />
+
+            <div class="grid grid-cols-3 gap-1 pt-0.5 text-[10px] font-mono">
+              <button id="btnAlignEinsteinRing" type="button"
+                class="py-1 px-1 rounded-lg border border-amber-400/50 bg-amber-500/20 hover:bg-amber-500/30 font-extrabold text-amber-200 text-center">
+                β = 0,00"<br/><span class="font-sans font-normal">Einsteinův prstenec</span>
+              </button>
+              <button type="button" data-beta="0.45"
+                class="beta-preset-btn py-1 px-1 rounded-lg border border-slate-700 bg-slate-950 hover:bg-slate-800 font-bold text-slate-300 text-center">
+                β = 0,45"<br/><span class="font-sans font-normal">dvojité oblouky</span>
+              </button>
+              <button type="button" data-beta="2.20"
+                class="beta-preset-btn py-1 px-1 rounded-lg border border-slate-700 bg-slate-950 hover:bg-slate-800 font-bold text-slate-300 text-center">
+                β = 2,20"<br/><span class="font-sans font-normal">slabý ohyb</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Vzdálenost čočky D_L a zdroje D_S (v Gpc) -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 space-y-1">
+              <div class="flex justify-between text-[11px]">
+                <label for="sliderDl" class="font-semibold text-slate-300">Čočka D<sub>L</sub></label>
+                <span class="font-mono font-bold text-sky-300"><span id="lblDl">1,0</span> Gpc</span>
+              </div>
+              <input id="sliderDl" type="range" min="0.2" max="3.0" step="0.1" value="1.0" class="w-full" />
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 space-y-1">
+              <div class="flex justify-between text-[11px]">
+                <label for="sliderDs" class="font-semibold text-slate-300">Zdroj D<sub>S</sub></label>
+                <span class="font-mono font-bold text-indigo-300"><span id="lblDs">2,2</span> Gpc</span>
+              </div>
+              <input id="sliderDs" type="range" min="0.5" max="5.0" step="0.1" value="2.2" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SPOLEČNÉ OVLÁDÁNÍ RYCHLOSTI A PLAY/PAUSE -->
+        <div class="bg-[#0c1324] rounded-2xl shadow-lg border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <label for="sliderSimSpeed" class="font-semibold text-slate-300">Rychlost animace</label>
+            <span class="font-mono font-bold text-sky-300"><span id="lblSimSpeed">1,0</span>×</span>
+          </div>
+          <input id="sliderSimSpeed" type="range" min="0.2" max="3.0" step="0.2" value="1.0" class="w-full" />
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnPlayPause" type="button"
+              class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow transition-all">
+              <span id="btnPlayPauseText">⏸ Pauza</span>
+            </button>
+            <button id="btnResetSim" type="button"
+              class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs sm:text-sm transition-all">
+              ↺ Reset simulace
+            </button>
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-[#0c1324] rounded-2xl shadow-lg border border-slate-800 p-4 space-y-2 text-xs text-slate-300">
+          <div class="font-extrabold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            <span>Fyzikální základy (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5 leading-relaxed">
+            <div>• <strong>Hloubka tranzitu exoplanety:</strong> $\dfrac{\Delta F}{F} = \left(\dfrac{R_p}{R_*}\right)^2$</div>
+            <div>• <strong>Einsteinův gravitační ohyb světla (OTR):</strong> $\Delta\varphi = \dfrac{4 G M}{c^2 b}\;[\text{rad}]$</div>
+            <div>• <strong>Einsteinův úhel (poloměr prstence):</strong> $\theta_E = \sqrt{\dfrac{4 G M}{c^2} \dfrac{D_{LS}}{D_L D_S}}$</div>
+            <div>• <strong>Zesílení jasnosti (magnifikace):</strong> $\mu = \dfrac{u^2 + 2}{u\sqrt{u^2 + 4}}, \quad u = \dfrac{\beta}{\theta_E}$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): HLAVNÍ CANVAS, TELEMETRIE, ŽIVÝ GRAF, KALKULAČKA A BADATELSKÉ ÚKOLY -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. INTERAKTIVNÍ ASTRONOMICKÉ PLÁTNO (HTML5 CANVAS) + TELEMETRICKÝ PANEL -->
+        <div class="bg-[#0c1324] rounded-2xl shadow-xl border border-slate-800 overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span id="canvasTitleBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30 font-bold">
+                Pohled teleskopem na hvězdu s přecházející exoplanetou + schéma oběžné dráhy shora
+              </span>
+            </div>
+            <span id="canvasLivePhaseBadge" class="text-xs font-mono font-bold text-sky-300 bg-sky-500/15 px-2.5 py-0.5 rounded-lg border border-sky-400/30">
+              Fáze tranzitu: 0,000
+            </span>
+          </div>
+
+          <!-- HTML5 Canvas (60 FPS, HiDPI) -->
+          <div class="canvas-wrap bg-[#04070f]">
+            <canvas id="astroCanvas" class="block w-full h-[430px] sm:h-[480px] lg:h-[505px]"></canvas>
+          </div>
+
+          <!-- TELEMETRICKÝ PANEL PRO MISE 1 (TRANZITNÍ FOTOMETRIE) -->
+          <div id="telTransitGrid" class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-800 bg-slate-950 border-t border-slate-800 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-amber-400 font-sans font-bold">Hloubka tranzitu &Delta;F/F</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-200 mt-0.5"><span id="ttDepthPct">1,010</span> %</div>
+              <div class="text-[10px] text-slate-400">(<span id="ttDepthPpm">10 100</span> ppm)</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-400 font-sans font-bold">Aktuální tok F / F₀</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-200 mt-0.5"><span id="ttFluxNorm">1,0000</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-400 font-sans font-bold">Impaktní parametr b<sub>tr</sub></div>
+              <div class="text-xs sm:text-sm font-bold text-indigo-200 mt-0.5"><span id="ttImpactB">0,11</span> R<sub>*</sub></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-sans font-bold">Doba trvání tranzitu</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-200 mt-0.5"><span id="ttDurationH">3,12</span> h</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Oběžná rychlost v<sub>orb</sub></div>
+              <div class="text-xs sm:text-sm font-bold text-slate-200 mt-0.5"><span id="ttOrbVel">133,2</span> km/s</div>
+            </div>
+          </div>
+
+          <!-- TELEMETRICKÝ PANEL PRO MISE 2 (GRAVITAČNÍ ČOČKA) -->
+          <div id="telLensingGrid" class="hidden grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-800 bg-slate-950 border-t border-slate-800 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-400 font-sans font-bold">Einsteinův úhel &theta;<sub>E</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-200 mt-0.5"><span id="tlThetaE">1,42</span>"</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-amber-400 font-sans font-bold">Úhel ohybu &Delta;&varphi; (u &theta;<sub>E</sub>)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-200 mt-0.5"><span id="tlDeflectArcsec">2,84</span>"</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-400 font-sans font-bold">Obrazy &theta;<sub>+</sub> / &theta;<sub>−</sub></div>
+              <div class="text-xs sm:text-sm font-bold text-indigo-200 mt-0.5"><span id="tlImages">+1,61" / −1,26"</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-sans font-bold">Zesílení jasnosti &mu;</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-200 mt-0.5"><span id="tlMagnification">4,18×</span></div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Einsteinův poloměr R<sub>E</sub></div>
+              <div class="text-xs sm:text-sm font-bold text-slate-200 mt-0.5"><span id="tlReKpc">6,88</span> kpc</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÝ GRAF (Chart.js) -->
+        <div class="bg-[#0c1324] rounded-2xl shadow-lg border border-slate-800 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-white">
+                Světelná křivka hvězdy F(t) / F₀ během přechodu exoplanety (tranzitní fotometrie)
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-400">
+                Relativní pokles světelného toku ΔF/F = (Rₚ/R*)² se zaobleným dnem způsobeným okrajovým ztemněním hvězdy
+              </p>
+            </div>
+            <span id="chartRightTag" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-sky-300 shrink-0">
+              Živý fotometrický záznam
+            </span>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="astroChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. KALKULAČKA (KaTeX) + DVA BADATELSKÉ ÚKOLY PRO ŽÁKY -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- INTERAKTIVNÍ ASTROFYZIKÁLNÍ KALKULAČKA (6 sloupců) -->
+          <div class="lg:col-span-6 bg-[#0c1324] rounded-2xl shadow-lg border border-slate-800 overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Fyzikální kalkulačka</h2>
+                  <p class="text-[11px] text-slate-400">Hloubka tranzitu ΔF/F, gravitační ohyb Δφ a Einsteinův úhel θ_E</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center">
+                <button id="tabCalcTransit" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+                  Tranzit ΔF/F
+                </button>
+                <button id="tabCalcLensing" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all">
+                  Ohyb Δφ &amp; θ_E
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <!-- KALKULAČKA TRANZITU -->
+              <div id="panelCalcTransit" class="space-y-3">
+                <div class="grid grid-cols-2 gap-2.5 bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-sky-300 mb-1">Poloměr planety R<sub>p</sub> [R<sub>J</sub>]</label>
+                    <input id="ctRp" type="number" step="0.01" min="0.01" value="1.00"
+                      class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-amber-300 mb-1">Poloměr hvězdy R<sub>*</sub> [R☉]</label>
+                    <input id="ctRs" type="number" step="0.05" min="0.1" value="1.00"
+                      class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-white" />
+                  </div>
+                </div>
+
+                <div id="calcTransitOutput" class="bg-slate-900/60 rounded-xl border border-slate-800 p-3 space-y-1.5 text-xs text-slate-300">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyTransitCalc" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést do Mise 1 (Tranzit) →
+                </button>
+              </div>
+
+              <!-- KALKULAČKA GRAVITAČNÍHO OHYBU SVĚTLA A EINSTEINOVA ÚHLU -->
+              <div id="panelCalcLensing" class="hidden space-y-3">
+                <div class="grid grid-cols-2 gap-2.5 bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-indigo-300 mb-1">Hmotnost M [kg]</label>
+                    <input id="clMassKg" type="text" value="1.989e30"
+                      class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-amber-300 mb-1">Impaktní parametr b [m]</label>
+                    <input id="clImpactB" type="text" value="6.96e8"
+                      class="w-full px-2.5 py-1.5 font-mono text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-white" />
+                  </div>
+                </div>
+
+                <div id="calcLensingOutput" class="bg-slate-900/60 rounded-xl border border-slate-800 p-3 space-y-1.5 text-xs text-slate-300">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnPresetEddington" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Načíst Eddingtonův test (Slunce: M = 1,989·10³⁰ kg, b = R☉)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BADATELSKÉ ÚKOLY PRO ŽÁKY (ÚKOL 1 + ÚKOL 2) (6 sloupců) -->
+          <div class="lg:col-span-6 bg-[#0c1324] rounded-2xl shadow-lg border border-slate-800 p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 font-extrabold text-xs">BADATELSKÉ ÚKOLY</span>
+                <h2 class="text-sm font-extrabold text-white">Ověření výpočtů v laboratoři</h2>
+              </div>
+              <button id="btnToggleHints" type="button"
+                class="text-xs font-bold text-sky-400 hover:underline">
+                Odkrýt nápovědu
+              </button>
+            </div>
+
+            <!-- ÚKOL 1: Hloubka tranzitu Horkého Jupitera -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
+              <div class="font-bold text-amber-300">Úkol 1: Tranzit exoplanety o poloměru $1{,}0\,R_J$ před hvězdou $1{,}0\,R_\odot$</div>
+              <p class="text-slate-300 leading-relaxed">
+                Vypočítejte relativní pokles jasnosti hvězdy (v procentech), pokud $R_J \approx 0{,}1005\,R_\odot$, a ověřte výsledek v simulaci.
+              </p>
+              <div class="flex items-center gap-2">
+                <input id="ansTask1Pct" type="number" step="0.01" placeholder="Pokles [%] (např. 1,01)"
+                  class="flex-1 px-2.5 py-1.5 font-mono text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-white" />
+                <button id="btnCheckTask1" type="button"
+                  class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition-all">
+                  Ověřit
+                </button>
+              </div>
+              <div id="fbTask1" class="hidden p-2 rounded-lg text-xs font-semibold"></div>
+            </div>
+
+            <!-- ÚKOL 2: Eddingtonův test OTR z roku 1919 -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
+              <div class="font-bold text-sky-300">Úkol 2: Eddingtonův test OTR (1919) – ohyb světla u okraje Slunce</div>
+              <p class="text-slate-300 leading-relaxed">
+                Určete úhel ohybu $\Delta\varphi$ (v úhlových vteřinách $''$) paprsku hvězdy těsně u okraje Slunce ($M = 1{,}989\cdot 10^{30}\text{ kg}$, $b = R_\odot = 6{,}96\cdot 10^8\text{ m}$).
+              </p>
+              <div class="flex items-center gap-2">
+                <input id="ansTask2Arcsec" type="number" step="0.01" placeholder="Úhel Δφ [&quot;] (např. 1,75)"
+                  class="flex-1 px-2.5 py-1.5 font-mono text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-white" />
+                <button id="btnCheckTask2" type="button"
+                  class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs transition-all">
+                  Ověřit
+                </button>
+              </div>
+              <div id="fbTask2" class="hidden p-2 rounded-lg text-xs font-semibold"></div>
+            </div>
+
+            <!-- Skrytý postup řešení -->
+            <div id="allHintsBox" class="hidden bg-indigo-950/60 border border-indigo-500/30 rounded-xl p-2.5 text-xs text-indigo-200 space-y-1">
+              <div>• <strong>Úkol 1:</strong> $\dfrac{\Delta F}{F} = \left(\dfrac{0{,}1005\,R_\odot}{1{,}0\,R_\odot}\right)^2 = 0{,}0101 = \mathbf{1{,}01\,\%}$ (cca $1{,}0\,\%$).</div>
+              <div>• <strong>Úkol 2:</strong> $\Delta\varphi = \dfrac{4 \cdot 6{,}674\cdot 10^{-11} \cdot 1{,}989\cdot 10^{30}}{(2{,}998\cdot 10^8)^2 \cdot 6{,}96\cdot 10^8} = 8{,}49\cdot 10^{-6}\text{ rad} \cdot 206\,265 \approx \mathbf{1{,}75''}$.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-[#0c1324] border-t border-slate-800 py-3 px-4 text-center text-xs text-slate-400 mt-auto">
+    Virtuální laboratoř fyziky • Gravitační čočky a detekce exoplanet – Tranzitní fotometrie a ohyb světla v gravitačním poli
+  </footer>
+
+  <!-- JAVASCRIPT ASTROFYZIKÁLNÍ ENGINE (TRANZITNÍ FOTOMETRIE S OKRAJOVÝM ZTEMNĚNÍM, GRAVITAČNÍ ČOČKA OTR, GRAFY A KALKULAČKA) -->
+  <script>
+    const G_CONST = 6.67430e-11;       // Gravitační konstanta [N·m^2/kg^2]
+    const C_LIGHT = 2.99792458e8;      // Rychlost světla [m/s]
+    const M_SUN_KG = 1.98847e30;       // Hmotnost Slunce [kg]
+    const R_SUN_M = 6.957e8;           // Poloměr Slunce [m]
+    const RJ_TO_RSUN = 0.10049;        // Poloměr Jupiteru v poloměrech Slunce
+    const RE_TO_RJ = 0.09113;          // Poloměr Země v poloměrech Jupiteru
+    const AU_M = 1.495978707e11;       // Astronomická jednotka [m]
+    const GPC_TO_M = 3.08567758e25;    // 1 gigaparsek v metrech
+    const RAD_TO_ARCSEC = 206264.806;  // Převod radiánů na úhlové vteřiny
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      mission: 'transit',       // 'transit' | 'lensing'
+
+      // Parametry Mise 1: Tranzitní fotometrie
+      starRadiusRsun: 1.00,     // poloměr hvězdy R_* [R_sun] (0,5..2,5)
+      planetRadiusRj: 1.00,     // poloměr exoplanety R_p [R_J] (0,05..2,5)
+      orbitSemiAAu: 0.05,       // velká poloosa dráhy a [AU] (0,02..1,5)
+      inclinationDeg: 89.4,     // sklon dráhy i [°] (85..90)
+      limbDarkening: true,      // kvadratické okrajové ztemnění hvězdy
+
+      // Parametry Mise 2: Gravitační čočka
+      lensCategory: 'galaxy',   // 'galaxy' (10^10..10^13 M_sun) | 'blackhole' (10..10^9 M_sun)
+      lensMassSolar: 1e12,      // hmotnost čočky M [M_sun]
+      sourceBetaArcsec: 0.35,   // úhlová odchylka zdroje od optické osy beta ["] (0..5)
+      distDlGpc: 1.0,           // vzdálenost čočky D_L [Gpc] (0,2..3,0)
+      distDsGpc: 2.2,           // vzdálenost zdroje D_S [Gpc] (0,5..5,0)
+
+      // Animace
+      isRunning: true,
+      simSpeed: 1.0,
+      transitPhase: -0.14,      // fáze oběhu kolem tranzitu [-0,25 .. +0,25]
+      wavePhase: 0.0,
+      draggingSource: false,
+    };
+
+    const dom = {
+      astroCanvas: document.getElementById('astroCanvas'),
+      astroChart: document.getElementById('astroChart'),
+
+      btnModeTransit: document.getElementById('btnModeTransit'),
+      btnModeLensing: document.getElementById('btnModeLensing'),
+
+      controlsTransit: document.getElementById('controlsTransit'),
+      transitStatusPill: document.getElementById('transitStatusPill'),
+      sliderStarR: document.getElementById('sliderStarR'),
+      inputStarR: document.getElementById('inputStarR'),
+      sliderPlanetR: document.getElementById('sliderPlanetR'),
+      inputPlanetR: document.getElementById('inputPlanetR'),
+      lblPlanetInRsun: document.getElementById('lblPlanetInRsun'),
+      btnToggleEarthSize: document.getElementById('btnToggleEarthSize'),
+
+      sliderOrbitA: document.getElementById('sliderOrbitA'),
+      inputOrbitA: document.getElementById('inputOrbitA'),
+      lblOrbitPeriod: document.getElementById('lblOrbitPeriod'),
+      sliderInclination: document.getElementById('sliderInclination'),
+      inputInclination: document.getElementById('inputInclination'),
+      chkLimbDarkening: document.getElementById('chkLimbDarkening'),
+
+      controlsLensing: document.getElementById('controlsLensing'),
+      lensingRegimePill: document.getElementById('lensingRegimePill'),
+      btnLensGalaxy: document.getElementById('btnLensGalaxy'),
+      btnLensBlackHole: document.getElementById('btnLensBlackHole'),
+      sliderLensMassLog: document.getElementById('sliderLensMassLog'),
+      lblLensMass: document.getElementById('lblLensMass'),
+      lblMassMin: document.getElementById('lblMassMin'),
+      lblMassMax: document.getElementById('lblMassMax'),
+      lblLensRs: document.getElementById('lblLensRs'),
+
+      sliderSourceBeta: document.getElementById('sliderSourceBeta'),
+      inputSourceBeta: document.getElementById('inputSourceBeta'),
+      btnAlignEinsteinRing: document.getElementById('btnAlignEinsteinRing'),
+      sliderDl: document.getElementById('sliderDl'),
+      lblDl: document.getElementById('lblDl'),
+      sliderDs: document.getElementById('sliderDs'),
+      lblDs: document.getElementById('lblDs'),
+
+      sliderSimSpeed: document.getElementById('sliderSimSpeed'),
+      lblSimSpeed: document.getElementById('lblSimSpeed'),
+      btnPlayPause: document.getElementById('btnPlayPause'),
+      btnPlayPauseText: document.getElementById('btnPlayPauseText'),
+      btnResetSim: document.getElementById('btnResetSim'),
+
+      canvasTitleBadge: document.getElementById('canvasTitleBadge'),
+      canvasLivePhaseBadge: document.getElementById('canvasLivePhaseBadge'),
+
+      telTransitGrid: document.getElementById('telTransitGrid'),
+      ttDepthPct: document.getElementById('ttDepthPct'),
+      ttDepthPpm: document.getElementById('ttDepthPpm'),
+      ttFluxNorm: document.getElementById('ttFluxNorm'),
+      ttImpactB: document.getElementById('ttImpactB'),
+      ttDurationH: document.getElementById('ttDurationH'),
+      ttOrbVel: document.getElementById('ttOrbVel'),
+
+      telLensingGrid: document.getElementById('telLensingGrid'),
+      tlThetaE: document.getElementById('tlThetaE'),
+      tlDeflectArcsec: document.getElementById('tlDeflectArcsec'),
+      tlImages: document.getElementById('tlImages'),
+      tlMagnification: document.getElementById('tlMagnification'),
+      tlReKpc: document.getElementById('tlReKpc'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+      chartRightTag: document.getElementById('chartRightTag'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný výpočet tranzitní fotometrie exoplanety (včetně okrajového ztemnění hvězdy)
+     */
+    function computeTransitPhysics(phase = state.transitPhase) {
+      const rpInRsun = state.planetRadiusRj * RJ_TO_RSUN;
+      const ratioR = rpInRsun / state.starRadiusRsun;
+      const maxDepthFrac = ratioR * ratioR;
+
+      const aMeters = state.orbitSemiAAu * AU_M;
+      const rStarMeters = state.starRadiusRsun * R_SUN_M;
+
+      // Oběžná doba T [s] a rychlost v_orb [km/s]
+      const periodSec = 2 * Math.PI * Math.sqrt((aMeters ** 3) / (G_CONST * M_SUN_KG));
+      const periodDays = periodSec / 86400;
+      const orbVelKms = (2 * Math.PI * aMeters) / periodSec / 1000;
+
+      // Impaktní parametr tranzitu b = (a / R_*) * cos(i)
+      const incRad = (state.inclinationDeg * Math.PI) / 180;
+      const impactB = (aMeters / rStarMeters) * Math.cos(incRad);
+
+      // Promítnuté souřadnice středu exoplanety vůči disku hvězdy (v jednotkách R_*)
+      const angleRad = phase * 2 * Math.PI;
+      const isInFront = Math.cos(angleRad) > 0;
+      const xProj = (aMeters / rStarMeters) * Math.sin(angleRad);
+      const yProj = impactB * Math.cos(angleRad);
+      const distCenters = Math.hypot(xProj, yProj);
+
+      // Výpočet zakryté plochy dvou kružnic (poloměry 1 a ratioR)
+      let overlapFracOfPlanet = 0;
+      if (isInFront && distCenters < 1 + ratioR) {
+        if (distCenters <= Math.abs(1 - ratioR)) {
+          overlapFracOfPlanet = ratioR <= 1 ? 1.0 : (1 / (ratioR * ratioR));
+        } else {
+          const r1 = 1.0;
+          const r2 = ratioR;
+          const d = distCenters;
+          const alpha = Math.acos(Math.max(-1, Math.min(1, (d * d + r1 * r1 - r2 * r2) / (2 * d * r1))));
+          const beta = Math.acos(Math.max(-1, Math.min(1, (d * d + r2 * r2 - r1 * r1) / (2 * d * r2))));
+          const areaOverlap =
+            r1 * r1 * alpha +
+            r2 * r2 * beta -
+            0.5 * Math.sqrt(Math.max(0, (-d + r1 + r2) * (d + r1 - r2) * (d - r1 + r2) * (d + r1 + r2)));
+          overlapFracOfPlanet = Math.min(1, areaOverlap / (Math.PI * r2 * r2));
+        }
+      }
+
+      // Kvadratický profil okrajového ztemnění hvězdy I(mu) = 1 - u1*(1 - mu) - u2*(1 - mu)^2
+      let limbFactor = 1.0;
+      if (state.limbDarkening && overlapFracOfPlanet > 0) {
+        const rNorm = Math.min(0.99, distCenters);
+        const mu = Math.sqrt(Math.max(0, 1 - rNorm * rNorm));
+        const localBright = 1 - 0.35 * (1 - mu) - 0.15 * (1 - mu) * (1 - mu);
+        // Průměrný jas disku hvězdy je ~0,842 středového jasu -> poměr lokálního jasu k průměru:
+        limbFactor = localBright / 0.842;
+      }
+
+      const relDrop = maxDepthFrac * overlapFracOfPlanet * limbFactor;
+      const fluxNorm = Math.max(0, 1 - relDrop);
+
+      // Celková doba trvání tranzitu T_14 [h]
+      const chordHalf = Math.max(0, (1 + ratioR) ** 2 - impactB ** 2);
+      const durationSec = chordHalf > 0 ? (periodSec / Math.PI) * Math.asin(Math.min(1, (rStarMeters / aMeters) * Math.sqrt(chordHalf))) : 0;
+      const durationHours = durationSec / 3600;
+
+      return {
+        rpInRsun,
+        ratioR,
+        maxDepthPct: maxDepthFrac * 100,
+        maxDepthPpm: Math.round(maxDepthFrac * 1e6),
+        periodDays,
+        orbVelKms,
+        impactB,
+        xProj,
+        yProj,
+        isInFront,
+        fluxNorm,
+        durationHours,
+      };
+    }
+
+    /**
+     * Přesný výpočet gravitační čočky v obecné teorii relativity (Einsteinův úhel, dva obrazy a zesílení)
+     */
+    function computeLensingPhysics(
+      massSolar = state.lensMassSolar,
+      betaArcsec = state.sourceBetaArcsec,
+      dlGpc = state.distDlGpc,
+      dsGpc = state.distDsGpc
+    ) {
+      const mKg = massSolar * M_SUN_KG;
+      const dlM = dlGpc * GPC_TO_M;
+      const dsM = Math.max(dlGpc + 0.1, dsGpc) * GPC_TO_M;
+      const dlsM = dsM - dlM;
+
+      // Einsteinův úhel theta_E [rad] -> [arcsec]
+      const thetaERad = Math.sqrt(((4 * G_CONST * mKg) / (C_LIGHT * C_LIGHT)) * (dlsM / (dlM * dsM)));
+      const thetaEArcsec = thetaERad * RAD_TO_ARCSEC;
+
+      // Einsteinův poloměr v rovině čočky R_E = D_L * theta_E [kpc]
+      const reMeters = dlM * thetaERad;
+      const reKpc = reMeters / 3.08567758e19;
+
+      // Úhel gravitačního ohybu světla při impaktním parametru b = R_E: Δφ = 4GM / (c^2 b)
+      const deflectRad = (4 * G_CONST * mKg) / (C_LIGHT * C_LIGHT * Math.max(1, reMeters));
+      const deflectArcsec = deflectRad * RAD_TO_ARCSEC;
+
+      // Řešení čočkové rovnice pro bodový zdroj (u = beta / theta_E)
+      const u = betaArcsec / Math.max(1e-5, thetaEArcsec);
+      const sqrtTerm = Math.sqrt(u * u + 4);
+      const thetaPlusArcsec = 0.5 * (u + sqrtTerm) * thetaEArcsec;
+      const thetaMinusArcsec = 0.5 * (u - sqrtTerm) * thetaEArcsec;
+
+      // Celková magnifikace (zesílení jasnosti) mu = (u^2 + 2) / (u * sqrt(u^2 + 4))
+      const uSafe = Math.max(0.03, u);
+      const magnification = (uSafe * uSafe + 2) / (uSafe * Math.sqrt(uSafe * uSafe + 4));
+
+      // Schwarzschildův poloměr čočky R_s = 2GM / c^2 [ly]
+      const rsMeters = (2 * G_CONST * mKg) / (C_LIGHT * C_LIGHT);
+      const rsLy = rsMeters / 9.46073e15;
+
+      return {
+        thetaEArcsec,
+        reKpc,
+        deflectArcsec,
+        u,
+        thetaPlusArcsec,
+        thetaMinusArcsec,
+        magnification,
+        rsLy,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      setupCanvasSourceDrag();
+      initChart();
+      setMissionMode('transit');
+      updateTransitCalculator();
+      updateLensingCalculator();
+      setupTaskCheckers();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val.toFixed(digits);
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val.toFixed(digits);
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      dom.btnModeTransit.addEventListener('click', () => setMissionMode('transit'));
+      dom.btnModeLensing.addEventListener('click', () => setMissionMode('lensing'));
+
+      // Předvolby v Misi 1
+      document.getElementById('btnPresetJupiter').addEventListener('click', () => {
+        state.starRadiusRsun = 1.00;
+        state.planetRadiusRj = 1.00;
+        state.orbitSemiAAu = 0.05;
+        state.inclinationDeg = 89.4;
+        syncTransitInputs();
+        refreshAll();
+      });
+
+      document.getElementById('btnPresetEarth').addEventListener('click', () => {
+        state.starRadiusRsun = 1.00;
+        state.planetRadiusRj = Number(RE_TO_RJ.toFixed(4));
+        state.orbitSemiAAu = 1.00;
+        state.inclinationDeg = 90.0;
+        syncTransitInputs();
+        refreshAll();
+      });
+
+      document.getElementById('btnPresetGrazing').addEventListener('click', () => {
+        state.starRadiusRsun = 1.00;
+        state.planetRadiusRj = 1.40;
+        state.orbitSemiAAu = 0.05;
+        state.inclinationDeg = 85.4;
+        syncTransitInputs();
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderStarR, dom.inputStarR, 0.5, 2.5, 2, (v) => {
+        state.starRadiusRsun = v;
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderPlanetR, dom.inputPlanetR, 0.05, 2.5, 2, (v) => {
+        state.planetRadiusRj = v;
+        refreshAll();
+      });
+
+      dom.btnToggleEarthSize.addEventListener('click', () => {
+        state.planetRadiusRj = Number(RE_TO_RJ.toFixed(4));
+        dom.inputPlanetR.value = state.planetRadiusRj.toFixed(4);
+        dom.sliderPlanetR.value = 0.5;
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderOrbitA, dom.inputOrbitA, 0.02, 1.50, 2, (v) => {
+        state.orbitSemiAAu = v;
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderInclination, dom.inputInclination, 85.0, 90.0, 1, (v) => {
+        state.inclinationDeg = v;
+        refreshAll();
+      });
+
+      dom.chkLimbDarkening.addEventListener('change', () => {
+        state.limbDarkening = dom.chkLimbDarkening.checked;
+        refreshAll();
+      });
+
+      // Ovládání Mise 2: Gravitační čočka
+      dom.btnLensGalaxy.addEventListener('click', () => setLensCategory('galaxy'));
+      dom.btnLensBlackHole.addEventListener('click', () => setLensCategory('blackhole'));
+
+      dom.sliderLensMassLog.addEventListener('input', () => {
+        const exp = parseFloat(dom.sliderLensMassLog.value);
+        state.lensMassSolar = Math.pow(10, exp);
+        refreshAll();
+      });
+
+      bindSliderPair(dom.sliderSourceBeta, dom.inputSourceBeta, 0, 5.0, 2, (v) => {
+        state.sourceBetaArcsec = v;
+        refreshAll();
+      });
+
+      dom.btnAlignEinsteinRing.addEventListener('click', () => {
+        state.sourceBetaArcsec = 0.0;
+        dom.sliderSourceBeta.value = '0';
+        dom.inputSourceBeta.value = '0.00';
+        refreshAll();
+      });
+
+      document.querySelectorAll('.beta-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.sourceBetaArcsec = parseFloat(btn.dataset.beta);
+          dom.sliderSourceBeta.value = state.sourceBetaArcsec.toFixed(2);
+          dom.inputSourceBeta.value = state.sourceBetaArcsec.toFixed(2);
+          refreshAll();
+        });
+      });
+
+      dom.sliderDl.addEventListener('input', () => {
+        state.distDlGpc = parseFloat(dom.sliderDl.value);
+        if (state.distDsGpc <= state.distDlGpc + 0.2) {
+          state.distDsGpc = Number((state.distDlGpc + 0.3).toFixed(1));
+          dom.sliderDs.value = state.distDsGpc.toFixed(1);
+        }
+        refreshAll();
+      });
+
+      dom.sliderDs.addEventListener('input', () => {
+        state.distDsGpc = parseFloat(dom.sliderDs.value);
+        if (state.distDsGpc <= state.distDlGpc + 0.2) {
+          state.distDlGpc = Math.max(0.2, Number((state.distDsGpc - 0.3).toFixed(1)));
+          dom.sliderDl.value = state.distDlGpc.toFixed(1);
+        }
+        refreshAll();
+      });
+
+      // Společné ovládání animace
+      dom.sliderSimSpeed.addEventListener('input', () => {
+        state.simSpeed = parseFloat(dom.sliderSimSpeed.value);
+        dom.lblSimSpeed.textContent = fmt(state.simSpeed, 1);
+      });
+
+      dom.btnPlayPause.addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        dom.btnPlayPauseText.textContent = state.isRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+
+      dom.btnResetSim.addEventListener('click', () => {
+        state.transitPhase = -0.14;
+        state.wavePhase = 0.0;
+        state.isRunning = true;
+        dom.btnPlayPauseText.textContent = '⏸ Pauza';
+        refreshAll();
+      });
+
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setMissionMode(mode) {
+      state.mission = mode;
+      if (mode === 'transit') {
+        dom.btnModeTransit.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-md shadow-sky-900/40';
+        dom.btnModeLensing.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        dom.controlsTransit.classList.remove('hidden');
+        dom.controlsLensing.classList.add('hidden');
+        dom.telTransitGrid.classList.remove('hidden');
+        dom.telLensingGrid.classList.add('hidden');
+        dom.canvasTitleBadge.textContent = 'Pohled teleskopem na hvězdu s přecházející exoplanetou + schéma oběžné dráhy shora';
+      } else {
+        dom.btnModeLensing.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-md shadow-indigo-900/40';
+        dom.btnModeTransit.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        dom.controlsLensing.classList.remove('hidden');
+        dom.controlsTransit.classList.add('hidden');
+        dom.telLensingGrid.classList.remove('hidden');
+        dom.telTransitGrid.classList.add('hidden');
+        dom.canvasTitleBadge.textContent = 'Boční pohled na ohyb světla kolem hmotné čočky + pohled dalekohledem na oblohu (Einsteinův prstenec)';
+      }
+      refreshAll();
+    }
+
+    function setLensCategory(cat) {
+      state.lensCategory = cat;
+      if (cat === 'galaxy') {
+        dom.btnLensGalaxy.className = 'py-2 px-2 rounded-lg font-bold bg-indigo-600 text-white shadow text-center transition-all';
+        dom.btnLensBlackHole.className = 'py-2 px-2 rounded-lg font-semibold text-slate-300 hover:text-white text-center transition-all';
+        dom.sliderLensMassLog.min = '10';
+        dom.sliderLensMassLog.max = '13';
+        dom.sliderLensMassLog.value = '12.0';
+        state.lensMassSolar = 1e12;
+        dom.lblMassMin.textContent = '10¹⁰ M☉';
+        dom.lblMassMax.textContent = '10¹³ M☉';
+      } else {
+        dom.btnLensBlackHole.className = 'py-2 px-2 rounded-lg font-bold bg-sky-600 text-white shadow text-center transition-all';
+        dom.btnLensGalaxy.className = 'py-2 px-2 rounded-lg font-semibold text-slate-300 hover:text-white text-center transition-all';
+        dom.sliderLensMassLog.min = '1';
+        dom.sliderLensMassLog.max = '9';
+        dom.sliderLensMassLog.value = '7.0';
+        state.lensMassSolar = 1e7;
+        dom.lblMassMin.textContent = '10 M☉';
+        dom.lblMassMax.textContent = '10⁹ M☉';
+      }
+      refreshAll();
+    }
+
+    function syncTransitInputs() {
+      dom.sliderStarR.value = state.starRadiusRsun.toFixed(2);
+      dom.inputStarR.value = state.starRadiusRsun.toFixed(2);
+      dom.sliderPlanetR.value = Math.max(0.5, state.planetRadiusRj).toFixed(2);
+      dom.inputPlanetR.value = state.planetRadiusRj < 0.2 ? state.planetRadiusRj.toFixed(4) : state.planetRadiusRj.toFixed(2);
+      dom.sliderOrbitA.value = state.orbitSemiAAu.toFixed(2);
+      dom.inputOrbitA.value = state.orbitSemiAAu.toFixed(2);
+      dom.sliderInclination.value = state.inclinationDeg.toFixed(1);
+      dom.inputInclination.value = state.inclinationDeg.toFixed(1);
+    }
+
+    /**
+     * Interaktivní posouvání zdroje kvazaru v pravém pohledu dalekohledem v Misi 2
+     */
+    function setupCanvasSourceDrag() {
+      const canvas = dom.astroCanvas;
+      const updateBetaFromPointer = (clientX, clientY) => {
+        if (state.mission !== 'lensing') return;
+        const rect = canvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        const skyCenterX = rect.width * 0.76;
+        const skyCenterY = rect.height * 0.50;
+        const dx = px - skyCenterX;
+        const dy = py - skyCenterY;
+        const distPx = Math.hypot(dx, dy);
+        if (px > rect.width * 0.52) {
+          const newBeta = Math.max(0, Math.min(5.0, Number((distPx / 26).toFixed(2))));
+          state.sourceBetaArcsec = newBeta;
+          dom.sliderSourceBeta.value = newBeta.toFixed(2);
+          dom.inputSourceBeta.value = newBeta.toFixed(2);
+          refreshAll();
+        }
+      };
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (state.mission !== 'lensing') return;
+        state.draggingSource = true;
+        updateBetaFromPointer(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (state.draggingSource) updateBetaFromPointer(e.clientX, e.clientY);
+      });
+      window.addEventListener('mouseup', () => { state.draggingSource = false; });
+
+      canvas.addEventListener(
+        'touchstart',
+        (e) => {
+          if (state.mission === 'lensing' && e.touches.length > 0) {
+            state.draggingSource = true;
+            updateBetaFromPointer(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        },
+        { passive: true }
+      );
+      window.addEventListener(
+        'touchmove',
+        (e) => {
+          if (state.draggingSource && e.touches.length > 0) {
+            updateBetaFromPointer(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        },
+        { passive: true }
+      );
+      window.addEventListener('touchend', () => { state.draggingSource = false; });
+    }
+
+    function refreshAll() {
+      const tr = computeTransitPhysics();
+      const ln = computeLensingPhysics();
+
+      // Aktualizace štítků Mise 1
+      dom.transitStatusPill.textContent = `ΔF/F = ${fmt(tr.maxDepthPct, 3)} %`;
+      dom.lblPlanetInRsun.textContent = `${fmt(tr.rpInRsun, 4)} R☉`;
+      dom.lblOrbitPeriod.textContent = tr.periodDays >= 60 ? `${fmt(tr.periodDays / 365.25, 2)} roku` : `${fmt(tr.periodDays, 2)} dne`;
+
+      dom.ttDepthPct.textContent = fmt(tr.maxDepthPct, 3);
+      dom.ttDepthPpm.textContent = tr.maxDepthPpm.toLocaleString('cs-CZ');
+      dom.ttFluxNorm.textContent = fmt(tr.fluxNorm, 5);
+      dom.ttImpactB.textContent = fmt(tr.impactB, 2);
+      dom.ttDurationH.textContent = fmt(tr.durationHours, 2);
+      dom.ttOrbVel.textContent = fmt(tr.orbVelKms, 1);
+
+      // Aktualizace štítků Mise 2
+      const exp = Math.log10(state.lensMassSolar);
+      const expFloor = Math.floor(exp);
+      const mant = state.lensMassSolar / Math.pow(10, expFloor);
+      dom.lblLensMass.textContent = `${fmt(mant, 2)} · 10^${expFloor} M☉`;
+      dom.lblLensRs.textContent = ln.rsLy >= 0.001 ? `${fmt(ln.rsLy, 4)} ly` : `${fmt(ln.rsLy * 9.46e12, 0)} km`;
+      dom.lblDl.textContent = fmt(state.distDlGpc, 1);
+      dom.lblDs.textContent = fmt(state.distDsGpc, 1);
+
+      dom.lensingRegimePill.textContent = state.sourceBetaArcsec < 0.05 ? 'EINSTEINŮV PRSTENEC ★' : `θ_E = ${fmt(ln.thetaEArcsec, 2)}"`;
+      dom.tlThetaE.textContent = fmt(ln.thetaEArcsec, 2);
+      dom.tlDeflectArcsec.textContent = fmt(ln.deflectArcsec, 2);
+      dom.tlImages.textContent = `+${fmt(ln.thetaPlusArcsec, 2)}" / ${fmt(ln.thetaMinusArcsec, 2)}"`;
+      dom.tlMagnification.textContent = `${fmt(ln.magnification, 2)}×`;
+      dom.tlReKpc.textContent = fmt(ln.reKpc, 2);
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isRunning) {
+        state.wavePhase += dt * 3.0 * state.simSpeed;
+        if (state.mission === 'transit') {
+          state.transitPhase += dt * 0.055 * state.simSpeed;
+          if (state.transitPhase > 0.16) {
+            state.transitPhase = -0.16;
+          }
+          const tr = computeTransitPhysics();
+          dom.ttFluxNorm.textContent = fmt(tr.fluxNorm, 5);
+          dom.canvasLivePhaseBadge.textContent = `Fáze tranzitu: ${state.transitPhase >= 0 ? '+' : ''}${fmt(state.transitPhase, 3)}`;
+          if (chartInstance && state.mission === 'transit') {
+            chartInstance.data.datasets[0].data = [{ x: Number(state.transitPhase.toFixed(4)), y: Number((tr.fluxNorm * 100).toFixed(4)) }];
+            chartInstance.update('none');
+          }
+        } else {
+          dom.canvasLivePhaseBadge.textContent = `Odchylka zdroje β = ${fmt(state.sourceBetaArcsec, 2)}" | Zesílení μ = ${fmt(computeLensingPhysics().magnification, 2)}×`;
+        }
+      }
+
+      renderAstroCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ HLAVNÍHO PLÁTNA (MISE 1: TRANZIT EXOPLANETY | MISE 2: GRAVITAČNÍ ČOČKA)
+     */
+    function renderAstroCanvas() {
+      const canvas = dom.astroCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      // Hvězdné kosmické pozadí
+      ctx.fillStyle = '#04070f';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.45)';
+      for (let s = 0; s < 48; s++) {
+        const sx = ((s * 197 + 31) % 997) / 997 * width;
+        const sy = ((s * 311 + 67) % 991) / 991 * height;
+        ctx.fillRect(sx, sy, s % 4 === 0 ? 1.8 : 1.1, s % 4 === 0 ? 1.8 : 1.1);
+      }
+
+      if (state.mission === 'transit') {
+        renderExoplanetTransitScene(ctx, width, height);
+      } else {
+        renderGravitationalLensingScene(ctx, width, height);
+      }
+    }
+
+    /**
+     * Mise 1: Pohled dalekohledem na hvězdu s okrajovým ztemněním + přecházející exoplaneta + miniatura dráhy shora
+     */
+    function renderExoplanetTransitScene(ctx, width, height) {
+      const tr = computeTransitPhysics();
+      const miniMapW = Math.min(230, Math.max(185, width * 0.28));
+      const mainCenterX = (width - miniMapW) * 0.52;
+      const mainCenterY = height * 0.50;
+
+      // Poloměr disku hvězdy v pixelech
+      const starPxR = Math.min(138, Math.max(46, state.starRadiusRsun * 74));
+
+      ctx.save();
+      // 1. Zářící koróna a fotosféra mateřské hvězdy s volitelným okrajovým ztemněním
+      const outerGlow = ctx.createRadialGradient(mainCenterX, mainCenterY, starPxR * 0.85, mainCenterX, mainCenterY, starPxR * 1.45);
+      outerGlow.addColorStop(0, 'rgba(251, 191, 36, 0.32)');
+      outerGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = outerGlow;
+      ctx.beginPath();
+      ctx.arc(mainCenterX, mainCenterY, starPxR * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      const starGrad = ctx.createRadialGradient(mainCenterX, mainCenterY, starPxR * 0.08, mainCenterX, mainCenterY, starPxR);
+      if (state.limbDarkening) {
+        starGrad.addColorStop(0, '#fef9c3');
+        starGrad.addColorStop(0.55, '#fde047');
+        starGrad.addColorStop(0.85, '#f59e0b');
+        starGrad.addColorStop(1, '#b45309');
+      } else {
+        starGrad.addColorStop(0, '#fde047');
+        starGrad.addColorStop(1, '#facc15');
+      }
+      ctx.fillStyle = starGrad;
+      ctx.beginPath();
+      ctx.arc(mainCenterX, mainCenterY, starPxR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Trajektorie přechodu planety přes disk hvězdy
+      const chordY = mainCenterY + tr.impactB * starPxR;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(mainCenterX - starPxR * 1.5, chordY);
+      ctx.lineTo(mainCenterX + starPxR * 1.5, chordY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 3. Samotná exoplaneta (tmavý siluetní kotouč při přechodu před hvězdou)
+      const planetPxX = mainCenterX + tr.xProj * starPxR;
+      const planetPxY = mainCenterY + tr.yProj * starPxR;
+      const planetPxR = Math.max(3.2, tr.ratioR * starPxR);
+
+      if (tr.isInFront) {
+        ctx.fillStyle = '#030712';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(planetPxX, planetPxY, planetPxR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      drawTag(
+        ctx,
+        mainCenterX,
+        height - 22,
+        `Pohled dalekohledem: R* = ${fmt(state.starRadiusRsun, 2)} R☉ | Rp = ${fmt(tr.rpInRsun, 4)} R☉ | Pokles ΔF/F = ${fmt(tr.maxDepthPct, 3)} %`,
+        '#0f172a',
+        '#fde047'
+      );
+
+      // 4. Pravý panel: Miniatura oběžné dráhy exoplanety shora + směr k pozorovateli (Země)
+      const panelX = width - miniMapW;
+      ctx.fillStyle = '#090f1d';
+      ctx.fillRect(panelX, 0, miniMapW, height);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(panelX, 0);
+      ctx.lineTo(panelX, height);
+      ctx.stroke();
+
+      const mapCx = panelX + miniMapW * 0.5;
+      const mapCy = height * 0.44;
+      const orbitR = Math.min(miniMapW * 0.38, 76);
+
+      drawTag(ctx, mapCx, 22, 'POHLED SHORA NA DRÁHU', '#1e293b', '#7dd3fc');
+
+      // Kružnice oběžné dráhy
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(mapCx, mapCy, orbitR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Hvězda uprostřed
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(mapCx, mapCy, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Exoplaneta na oběžné dráze (dolní část kružnice je směrem k Zemi -> tranzit!)
+      const ang = state.transitPhase * 2 * Math.PI;
+      const orbPx = mapCx + Math.sin(ang) * orbitR;
+      const orbPy = mapCy + Math.cos(ang) * orbitR;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(orbPx, orbPy, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Šipka směru k pozemskému dalekohledu dole
+      drawTag(ctx, mapCx, mapCy + orbitR + 28, '↓ SMĚR K DALEKOHLEDU (ZEMĚ)', '#0f172a', '#6ee7b7');
+      ctx.restore();
+    }
+
+    /**
+     * Mise 2: Vlevo boční pohled na ohyb světla kolem hmotné galaxie/ČD, vpravo pohled dalekohledem na oblohu (Einsteinův prstenec/oblouky)
+     */
+    function renderGravitationalLensingScene(ctx, width, height) {
+      const ln = computeLensingPhysics();
+      const splitX = width * 0.54;
+
+      // =========================================================================
+      // LEVÁ ČÁST: BOČNÍ POHLED NA OHYB PAPRSKŮ V ZAKŘIVENÉM ČASOPROSTORU
+      // =========================================================================
+      const sourceX = 48;
+      const lensX = splitX * 0.52;
+      const obsX = splitX - 42;
+      const axisY = height * 0.50;
+
+      ctx.save();
+      drawTag(ctx, splitX * 0.5, 22, 'BOČNÍ POHLED: OHYB SVĚTLA KOLEM ČOČKY', '#1e293b', '#7dd3fc');
+
+      // Optická osa
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(sourceX, axisY);
+      ctx.lineTo(obsX, axisY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Vzdálený kvazar (zdroj světla) vlevo
+      const betaOffsetPx = (state.sourceBetaArcsec / 5.0) * 56;
+      const srcY = axisY - betaOffsetPx;
+      ctx.fillStyle = '#38bdf8';
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(sourceX, srcY, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      drawTag(ctx, sourceX + 12, srcY - 16, 'Kvazar', '#0f172a', '#7dd3fc');
+
+      // Hmotná galaxie / černá díra uprostřed
+      const lensRadiusPx = state.lensCategory === 'galaxy' ? 24 : 15;
+      if (state.lensCategory === 'galaxy') {
+        const gGrad = ctx.createRadialGradient(lensX, axisY, 2, lensX, axisY, lensRadiusPx * 1.4);
+        gGrad.addColorStop(0, '#fde047');
+        gGrad.addColorStop(0.5, 'rgba(245, 158, 11, 0.45)');
+        gGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = gGrad;
+        ctx.beginPath();
+        ctx.arc(lensX, axisY, lensRadiusPx * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#000000';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(lensX, axisY, lensRadiusPx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      drawTag(ctx, lensX, axisY + lensRadiusPx + 16, state.lensCategory === 'galaxy' ? 'Galaxie' : 'Černá díra', '#0f172a', '#fde047');
+
+      // Dva ohnuté světelné paprsky (horní + a dolní -) dopadající do dalekohledu na Zemi
+      const bendScale = Math.min(72, Math.max(22, ln.thetaEArcsec * 24));
+      const topBendY = axisY - bendScale - betaOffsetPx * 0.35;
+      const botBendY = axisY + bendScale - betaOffsetPx * 0.35;
+
+      // Horní paprsek
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(sourceX, srcY);
+      ctx.quadraticCurveTo(lensX, topBendY, obsX, axisY);
+      ctx.stroke();
+
+      // Dolní paprsek (slábne při velkém beta)
+      ctx.strokeStyle = state.sourceBetaArcsec > 3.2 ? 'rgba(56, 189, 248, 0.25)' : 'rgba(56, 189, 248, 0.78)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(sourceX, srcY);
+      ctx.quadraticCurveTo(lensX, botBendY, obsX, axisY);
+      ctx.stroke();
+
+      // Pozemský dalekohled vpravo
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(obsX, axisY, 7, 0, Math.PI * 2);
+      ctx.fill();
+      drawTag(ctx, obsX - 10, axisY + 18, 'Země', '#064e3b', '#6ee7b7');
+
+      // =========================================================================
+      // PRAVÁ ČÁST: POHLED DALEKOHLEDEM NA OBLOHU (EINSTEINŮV PRSTENEC / OBLOUKY)
+      // =========================================================================
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(splitX, 0);
+      ctx.lineTo(splitX, height);
+      ctx.stroke();
+
+      const skyCx = splitX + (width - splitX) * 0.5;
+      const skyCy = height * 0.50;
+      const pxPerArcsec = 26;
+      const rePx = Math.min(115, Math.max(24, ln.thetaEArcsec * pxPerArcsec));
+
+      drawTag(ctx, skyCx, 22, 'POHLED NA OBLOHU (táhni zdroj myší)', '#1e293b', '#fde047');
+
+      // Referenční kružnice Einsteinova poloměru theta_E
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.arc(skyCx, skyCy, rePx, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Čočka (galaxie / ČD) uprostřed zorného pole
+      ctx.fillStyle = state.lensCategory === 'galaxy' ? '#f59e0b' : '#000000';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(skyCx, skyCy, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Vznik Einsteinova prstence (při beta ~ 0) nebo dvou protilehlých gravitačních oblouků!
+      if (state.sourceBetaArcsec < 0.06) {
+        // Dokonalý zářící Einsteinův prstenec
+        ctx.strokeStyle = '#38bdf8';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(skyCx, skyCy, rePx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        drawTag(ctx, skyCx, height - 22, `DOKONALÝ EINSTEINŮV PRSTENEC (θ_E = ${fmt(ln.thetaEArcsec, 2)}")`, '#0c4a6e', '#7dd3fc');
+      } else {
+        // Hlavní oblouk nahoře (+theta_+) a protilehlý slabší oblouk dole (theta_-)
+        const rPlusPx = Math.min(155, ln.thetaPlusArcsec * pxPerArcsec);
+        const rMinusPx = Math.min(140, Math.abs(ln.thetaMinusArcsec) * pxPerArcsec);
+        const arcSpan = Math.max(0.18, 1.35 / (1 + ln.u * 1.4));
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(skyCx, skyCy, rPlusPx, -Math.PI * 0.5 - arcSpan, -Math.PI * 0.5 + arcSpan);
+        ctx.stroke();
+
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(skyCx, skyCy, rMinusPx, Math.PI * 0.5 - arcSpan * 0.75, Math.PI * 0.5 + arcSpan * 0.75);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Skutečná (neviditelná/referenční) poloha zdroje ve vzdálenosti beta
+        const rawSrcY = skyCy - state.sourceBetaArcsec * pxPerArcsec;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(skyCx, rawSrcY, 4, 0, Math.PI * 2);
+        ctx.stroke();
+
+        drawTag(ctx, skyCx, height - 22, `Gravitační oblouky (β = ${fmt(state.sourceBetaArcsec, 2)}" • μ = ${fmt(ln.magnification, 2)}×)`, '#0f172a', '#fde047');
+      }
+
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÝ GRAF (Chart.js): Světelná křivka F(t)/F0 v Misi 1 | Úhel ohybu a magnifikace v Misi 2
+     */
+    function initChart() {
+      const ctx = dom.astroChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: '#cbd5e1', font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+
+      if (state.mission === 'transit') {
+        const tr = computeTransitPhysics();
+        dom.chartMainTitle.textContent = 'Světelná křivka hvězdy F(t) / F₀ během přechodu exoplanety (tranzitní fotometrie)';
+        dom.chartMainSubtitle.textContent =
+          `Relativní pokles světelného toku ΔF/F = ${fmt(tr.maxDepthPct, 3)} % (${tr.maxDepthPpm.toLocaleString('cs-CZ')} ppm) během přechodu exoplanety`;
+        dom.chartRightTag.textContent = 'Živý fotometrický záznam';
+
+        const curvePts = [];
+        for (let ph = -0.15; ph <= 0.1501; ph += 0.004) {
+          const sample = computeTransitPhysics(ph);
+          curvePts.push({ x: Number(ph.toFixed(4)), y: Number((sample.fluxNorm * 100).toFixed(4)) });
+        }
+
+        const minY = Math.max(90, Number((100 - tr.maxDepthPct * 1.35 - 0.15).toFixed(2)));
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: -0.15,
+            max: 0.15,
+            grid: { color: '#1e293b' },
+            title: { display: true, text: 'Fáze oběhu kolem středu tranzitu (0 = střed zákrytu)', color: '#94a3b8', font: { size: 10.5, weight: 'bold' } },
+            ticks: { color: '#94a3b8', font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: minY,
+            max: 100.15,
+            grid: { color: '#1e293b' },
+            title: { display: true, text: 'Relativní světelný tok F / F₀ [%]', color: '#fbbf24', font: { size: 10.5, weight: 'bold' } },
+            ticks: { color: '#94a3b8', font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Aktuální poloha exoplanety',
+            data: [{ x: Number(state.transitPhase.toFixed(4)), y: Number((tr.fluxNorm * 100).toFixed(4)) }],
+            borderColor: '#38bdf8',
+            backgroundColor: '#38bdf8',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: `Světelná křivka F(t)/F₀ [%] (hloubka ${fmt(tr.maxDepthPct, 3)} %)`,
+            data: curvePts,
+            borderColor: '#fbbf24',
+            backgroundColor: 'rgba(251, 191, 36, 0.12)',
+            borderWidth: 2.6,
+            pointRadius: 0,
+            fill: true,
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Mise 2: Závislost zesílení jasnosti (magnifikace) mu(beta) na úhlové odchylce zdroje beta
+        const ln = computeLensingPhysics();
+        dom.chartMainTitle.textContent = 'Gravitační zesílení jasnosti (magnifikace) μ(β) v závislosti na odchylce zdroje β';
+        dom.chartMainSubtitle.textContent =
+          `Při přiblížení zdroje k optické ose (β → 0) prudce roste zesílení jasnosti μ = (u² + 2) / (u·√(u² + 4))`;
+        dom.chartRightTag.textContent = `θ_E = ${fmt(ln.thetaEArcsec, 2)}"`;
+
+        const magCurve = [];
+        for (let b = 0.08; b <= 5.0; b += 0.1) {
+          const sample = computeLensingPhysics(state.lensMassSolar, b, state.distDlGpc, state.distDsGpc);
+          magCurve.push({ x: Number(b.toFixed(2)), y: Number(Math.min(25, sample.magnification).toFixed(2)) });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 5.0,
+            grid: { color: '#1e293b' },
+            title: { display: true, text: 'Úhlová odchylka zdroje od optické osy β ["]', color: '#94a3b8', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 0.5, color: '#94a3b8', font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 1,
+            max: 25,
+            grid: { color: '#1e293b' },
+            title: { display: true, text: 'Zesílení jasnosti (magnifikace) μ [×]', color: '#38bdf8', font: { size: 10.5, weight: 'bold' } },
+            ticks: { color: '#94a3b8', font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální zdroj (β = ${fmt(state.sourceBetaArcsec, 2)}", μ = ${fmt(ln.magnification, 2)}×)`,
+            data: [{ x: state.sourceBetaArcsec, y: Number(Math.min(25, ln.magnification).toFixed(2)) }],
+            borderColor: '#fbbf24',
+            backgroundColor: '#fbbf24',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: 'Křivka gravitační magnifikace μ(β) [×]',
+            data: magCurve,
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56, 189, 248, 0.14)',
+            borderWidth: 2.8,
+            pointRadius: 0,
+            fill: true,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. FYZIKÁLNÍ KALKULAČKA (KaTeX) A KONTROLA OBOU BADATELSKÝCH ÚKOLŮ
+     */
+    function setupCalculatorListeners() {
+      const tabTr = document.getElementById('tabCalcTransit');
+      const tabLn = document.getElementById('tabCalcLensing');
+      const panelTr = document.getElementById('panelCalcTransit');
+      const panelLn = document.getElementById('panelCalcLensing');
+
+      tabTr.addEventListener('click', () => {
+        tabTr.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabLn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+        panelTr.classList.remove('hidden');
+        panelLn.classList.add('hidden');
+        updateTransitCalculator();
+      });
+
+      tabLn.addEventListener('click', () => {
+        tabLn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all';
+        tabTr.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+        panelLn.classList.remove('hidden');
+        panelTr.classList.add('hidden');
+        updateLensingCalculator();
+      });
+
+      ['ctRp', 'ctRs'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateTransitCalculator);
+      });
+
+      document.getElementById('btnApplyTransitCalc').addEventListener('click', () => {
+        state.planetRadiusRj = Math.max(0.05, Math.min(2.5, parseFloat(document.getElementById('ctRp').value) || 1.0));
+        state.starRadiusRsun = Math.max(0.5, Math.min(2.5, parseFloat(document.getElementById('ctRs').value) || 1.0));
+        syncTransitInputs();
+        setMissionMode('transit');
+        dom.astroCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      ['clMassKg', 'clImpactB'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateLensingCalculator);
+      });
+
+      document.getElementById('btnPresetEddington').addEventListener('click', () => {
+        document.getElementById('clMassKg').value = '1.989e30';
+        document.getElementById('clImpactB').value = '6.96e8';
+        updateLensingCalculator();
+      });
+    }
+
+    function updateTransitCalculator() {
+      const rpRj = Math.max(0.001, parseFloat(document.getElementById('ctRp').value) || 1.0);
+      const rsRsun = Math.max(0.05, parseFloat(document.getElementById('ctRs').value) || 1.0);
+      const rpRsun = rpRj * RJ_TO_RSUN;
+      const depthFrac = (rpRsun / rsRsun) ** 2;
+      const depthPct = depthFrac * 100;
+      const depthPpm = Math.round(depthFrac * 1e6);
+
+      const out = document.getElementById('calcTransitOutput');
+      out.innerHTML = `
+        <div>• Poměr poloměrů: $\\dfrac{R_p}{R_*} = \\dfrac{${fmt(rpRsun, 4)}\\,R_\\odot}{${fmt(rsRsun, 2)}\\,R_\\odot} = \\mathbf{${fmt(rpRsun / rsRsun, 4)}}$</div>
+        <div>• Hloubka tranzitu: $\\dfrac{\\Delta F}{F} = \\left(\\dfrac{R_p}{R_*}\\right)^2 = \\mathbf{${fmt(depthPct, 3)}\\,\\%}$ ($\\mathbf{${depthPpm.toLocaleString('cs-CZ')}\\text{ ppm}}$)</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateLensingCalculator() {
+      const mKg = Math.max(1e10, parseFloat(document.getElementById('clMassKg').value) || 1.989e30);
+      const bM = Math.max(100, parseFloat(document.getElementById('clImpactB').value) || 6.96e8);
+
+      const dphiRad = (4 * G_CONST * mKg) / (C_LIGHT * C_LIGHT * bM);
+      const dphiArcsec = dphiRad * RAD_TO_ARCSEC;
+
+      const out = document.getElementById('calcLensingOutput');
+      out.innerHTML = `
+        <div>• Úhel gravitačního ohybu (OTR): $\\Delta\\varphi = \\dfrac{4 G M}{c^2 b} = \\mathbf{${dphiRad.toExponential(2)}\\text{ rad}} = \\mathbf{${fmt(dphiArcsec, 2)}''}$</div>
+        <div>• Pozn.: Klasický Newtonův odhad dává přesně poloviční hodnotu ($\\Delta\\varphi_{\\text{Newt}} = \\mathbf{${fmt(dphiArcsec * 0.5, 2)}''}$).</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskCheckers() {
+      document.getElementById('btnToggleHints').addEventListener('click', () => {
+        const box = document.getElementById('allHintsBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      // Kontrola Úkolu 1
+      document.getElementById('btnCheckTask1').addEventListener('click', () => {
+        const val = parseFloat(document.getElementById('ansTask1Pct').value.replace(',', '.'));
+        const fb = document.getElementById('fbTask1');
+        fb.classList.remove('hidden');
+
+        if (isNaN(val)) {
+          fb.className = 'p-2 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30';
+          fb.textContent = 'Zadej prosím číselnou hodnotu relativního poklesu jasnosti v procentech.';
+          return;
+        }
+
+        if (Math.abs(val - 1.01) <= 0.06) {
+          fb.className = 'p-2 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
+          fb.textContent = '✓ VÝBORNĚ! Pokles jasnosti činí (0,1005)² ≈ 0,0101 = 1,01 % (přibližně 1,0 %). Nastavuji v simulaci!';
+          state.starRadiusRsun = 1.0;
+          state.planetRadiusRj = 1.0;
+          syncTransitInputs();
+          setMissionMode('transit');
+        } else {
+          fb.className = 'p-2 rounded-lg text-xs font-semibold bg-rose-500/20 text-rose-200 border border-rose-400/30';
+          fb.textContent = '✕ Zkus znovu: ΔF / F = (Rp / R*)² = (0,1005)² ≈ 0,0101 = 1,01 %.';
+        }
+      });
+
+      // Kontrola Úkolu 2
+      document.getElementById('btnCheckTask2').addEventListener('click', () => {
+        const val = parseFloat(document.getElementById('ansTask2Arcsec').value.replace(',', '.'));
+        const fb = document.getElementById('fbTask2');
+        fb.classList.remove('hidden');
+
+        if (isNaN(val)) {
+          fb.className = 'p-2 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30';
+          fb.textContent = 'Zadej prosím úhel ohybu Δφ v úhlových vteřinách (").';
+          return;
+        }
+
+        if (Math.abs(val - 1.75) <= 0.05) {
+          fb.className = 'p-2 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
+          fb.textContent = '✓ SKVĚLÉ! Einsteinova obecná teorie relativity předpovídá ohyb světla těsně u okraje Slunce Δφ = 1,75", což potvrdil Arthur Eddington při zatmění Slunce roku 1919!';
+        } else {
+          fb.className = 'p-2 rounded-lg text-xs font-semibold bg-rose-500/20 text-rose-200 border border-rose-400/30';
+          fb.textContent = '✕ Zkus znovu (klikni na „Odkrýt nápovědu“): Δφ = 4GM / (c²·R☉) = 8,49·10⁻⁶ rad ≈ 1,75".';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

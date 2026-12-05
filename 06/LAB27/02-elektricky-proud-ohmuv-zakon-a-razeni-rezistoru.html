@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Elektrický proud, Ohmův zákon a řazení rezistorů – Diagnostika palubní sítě elektromobilu a dělič napětí</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- KaTeX pro matematickou sazbu vzorců (s bezpečným textovým fallbackem) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro desktop i dotykové obrazovky */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1d4ed8;
+    }
+    input[type="range"]:disabled::-webkit-slider-thumb {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A LIŠTA 3 BADATELSKÝCH MISÍ -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0 text-blue-600 shadow-2xs">
+            <!-- SVG ikona elektrického obvodu a multimetru -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M3 12h3l2-4 3 8 3-8 2 4h5" class="text-blue-600" stroke="currentColor" />
+              <circle cx="12" cy="12" r="9" class="text-slate-300" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                Elektřina a magnetismus • Experiment #2
+              </span>
+              <span class="text-xs text-slate-500 font-mono">Ohmův zákon I = U/R • Kirchhoffovy zákony • Výkon P = U·I • R(t)</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Elektrický proud, Ohmův zákon a řazení rezistorů
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Diagnostika palubní sítě elektromobilu, tepelné zatížení vodičů a odporový dělič napětí
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač dvou pracovních režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Režim palubní sítě">
+          <button id="btnTopNetwork" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow-2xs">
+            🔌 Palubní síť – Sériové / Paralelní / Smíšené
+          </button>
+          <button id="btnTopDivider" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            🌡️ Odporový dělič napětí pro senzor teploty
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběh servisního technika -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold shrink-0">
+            SERVISNÍ DIAGNOSTIKA
+          </span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Servisní technik hledá závadu v nízkonapěťovém obvodu osvětlení a vyhřívání sedadel v automobilu. Pomocí digitálního multimetru měří napětí a proud v sériových, paralelních i smíšených větvích obvodu, hlídá tepelné zatížení rezistorů (limit <strong>50 W</strong> na prvek) a navrhuje odporový dělič napětí <strong>U<sub>out</sub></strong> pro senzor teploty.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>Pojistka větve: <strong class="text-amber-700">15,0 A</strong></div>
+          <div>Limit výkonu: <strong class="text-rose-700">50 W / rezistor</strong></div>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-blue-900">Mise 1: Vyhřívání sedadel v elektromobilu (Úkol)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">R1 || R2 • 12 V</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Paralelní zapojení R₁ = 4 Ω (36 W) a R₂ = 6 Ω (24 W) při U = 12 V. Ověř celkový proud <strong>I = 5,00 A</strong> (I₁ = 3,00 A, I₂ = 2,00 A)!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-rose-700">Mise 2: Závada v obvodu osvětlení</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Smíšené + Poruchy</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Smíšené zapojení R₁ + (R₂ || R₃) při U = 24 V. Otestuj přerušený vodič R₂ i zkrat R₂ (přepálení 15A pojistky a tepelné přetížení R₁!).
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-800">Mise 3: Odporový dělič napětí (Senzor teploty)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">U_out = 3,00 V</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Z palubního napětí U = 12 V vytvoř pomocí R₁ = 30 Ω a R₂ = 10 Ω přesné napětí U<sub>out</sub> = 3,00 V a sleduj vliv teploty t na měděné vodiče.
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL OBVODU, TEPLOTY A PORUCH -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              <span>Ovládání palubní sítě</span>
+            </h2>
+            <span id="fuseStatusPill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              POJISTKA 15 A: OK ✓
+            </span>
+          </div>
+
+          <!-- 1. Přepínač zapojení (5 režimů) -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-bold text-slate-700">Topologie zapojení rezistorů:</span>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]">
+              <button type="button" data-topo="series" class="topo-btn py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-center">
+                Sériové<br/><span class="font-mono text-[10px]">R₁ + R₂ + R₃</span>
+              </button>
+              <button type="button" data-topo="parallel2" class="topo-btn py-1.5 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-950 font-bold text-center">
+                Paralelní 2<br/><span class="font-mono text-[10px]">R₁ || R₂</span>
+              </button>
+              <button type="button" data-topo="parallel3" class="topo-btn py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-center">
+                Paralelní 3<br/><span class="font-mono text-[10px]">R₁ || R₂ || R₃</span>
+              </button>
+              <button type="button" data-topo="mixed" class="topo-btn py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-center">
+                Smíšené<br/><span class="font-mono text-[10px]">R₁ + (R₂||R₃)</span>
+              </button>
+              <button type="button" data-topo="divider" class="topo-btn col-span-2 py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-center">
+                Odporový dělič napětí<br/><span class="font-mono text-[10px]">R₁ + R₂ → výstup U_out</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Napětí zdroje U (1 V až 48 V) + rychlá tlačítka 12 V, 24 V, 48 V -->
+          <div class="bg-blue-50/75 border border-blue-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderU" class="font-bold text-blue-950">Napětí palubní baterie U</label>
+              <div class="flex items-center gap-1">
+                <input id="inputU" type="number" min="1" max="48" step="0.5" value="12.0"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-blue-300 bg-white rounded-lg text-blue-900" />
+                <span class="text-xs text-slate-600 w-5">V</span>
+              </div>
+            </div>
+            <input id="sliderU" type="range" min="1" max="48" step="0.5" value="12.0" class="w-full" />
+            <div class="grid grid-cols-3 gap-1.5 pt-0.5 text-xs font-mono">
+              <button type="button" data-u="12" class="u-preset-btn py-1 rounded-lg border-2 border-blue-600 bg-white text-blue-950 font-extrabold">12 V (Auto)</button>
+              <button type="button" data-u="24" class="u-preset-btn py-1 rounded-lg border border-blue-200 bg-white hover:bg-blue-100 text-slate-700 font-bold">24 V (Truck)</button>
+              <button type="button" data-u="48" class="u-preset-btn py-1 rounded-lg border border-blue-200 bg-white hover:bg-blue-100 text-slate-700 font-bold">48 V (EV)</button>
+            </div>
+          </div>
+
+          <!-- 3. Odpory rezistorů R1, R2, R3 při 20 °C (1 až 100 Ohm) -->
+          <div class="space-y-2.5">
+            <!-- R1 -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderR1" class="font-bold text-slate-700">Rezistor R₁ (při 20 °C)</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputR1" type="number" min="1" max="100" step="0.5" value="4.0"
+                    class="w-18 px-1.5 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                  <span class="text-slate-500">Ω</span>
+                  <span class="text-[10px] text-blue-700 ml-1">(akt: <strong id="lblR1Act">4,00</strong> Ω)</span>
+                </div>
+              </div>
+              <input id="sliderR1" type="range" min="1" max="100" step="0.5" value="4.0" class="w-full" />
+            </div>
+
+            <!-- R2 -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderR2" class="font-bold text-slate-700">Rezistor R₂ (při 20 °C)</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputR2" type="number" min="1" max="100" step="0.5" value="6.0"
+                    class="w-18 px-1.5 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                  <span class="text-slate-500">Ω</span>
+                  <span class="text-[10px] text-blue-700 ml-1">(akt: <strong id="lblR2Act">6,00</strong> Ω)</span>
+                </div>
+              </div>
+              <input id="sliderR2" type="range" min="1" max="100" step="0.5" value="6.0" class="w-full" />
+            </div>
+
+            <!-- R3 -->
+            <div id="r3ControlBox" class="space-y-1 transition-opacity">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderR3" class="font-bold text-slate-700">
+                  Rezistor R₃ (při 20 °C)
+                  <span id="r3DisabledNote" class="text-[10px] font-normal text-slate-400 ml-1">(vypnut v R₁||R₂)</span>
+                </label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputR3" type="number" min="1" max="100" step="0.5" value="12.0"
+                    class="w-18 px-1.5 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                  <span class="text-slate-500">Ω</span>
+                  <span class="text-[10px] text-blue-700 ml-1">(akt: <strong id="lblR3Act">12,00</strong> Ω)</span>
+                </div>
+              </div>
+              <input id="sliderR3" type="range" min="1" max="100" step="0.5" value="12.0" class="w-full" />
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 4. Teplota vodičů/rezistorů t (-30 až +120 °C) a volba materiálu (alpha) -->
+          <div class="bg-slate-50 border border-[#e2e8f0] rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <label for="selectMaterial" class="font-bold text-slate-800">Materiál prvků (součinitel &alpha;)</label>
+              <span class="font-mono text-[11px] font-bold text-slate-700">&alpha; = <span id="lblAlpha">0,0039</span> K⁻¹</span>
+            </div>
+            <select id="selectMaterial"
+              class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg text-slate-800">
+              <option value="0.00001" selected>Konstantan (α = 0,00001 K⁻¹ – stálý odpor)</option>
+              <option value="0.0039">Měď – vinutí a vodiče (α = 0,0039 K⁻¹)</option>
+              <option value="0.0045">Wolfram – vlákno žárovky (α = 0,0045 K⁻¹)</option>
+            </select>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderTemp" class="font-semibold text-slate-700">Teplota okolí / prvků t</label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputTemp" type="number" min="-30" max="120" step="1" value="20"
+                    class="w-18 px-1.5 py-0.5 text-right font-bold border border-slate-300 bg-white rounded-lg" />
+                  <span class="text-slate-500">°C</span>
+                </div>
+              </div>
+              <input id="sliderTemp" type="range" min="-30" max="120" step="1" value="20" class="w-full" />
+            </div>
+          </div>
+
+          <!-- 5. Simulace poruch v palubní síti -->
+          <div class="space-y-2">
+            <span class="block text-xs font-bold text-slate-700">Simulace poruchy v obvodu:</span>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+              <button type="button" data-fault="none" class="fault-btn py-1.5 px-1 rounded-lg border-2 border-emerald-600 bg-emerald-50 text-emerald-950 font-bold text-center">
+                Bez poruchy
+              </button>
+              <button type="button" data-fault="open_r2" class="fault-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-center">
+                Přerušené R₂
+              </button>
+              <button type="button" data-fault="short_r2" class="fault-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-center">
+                Zkrat R₂
+              </button>
+            </div>
+
+            <button id="btnResetFuse" type="button"
+              class="hidden w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow transition-all animate-pulse">
+              ⚡ Vyměnit / nahodit pojistku 15 A
+            </button>
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            <span>Přehled vzorců stejnosměrného obvodu</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Ohmův zákon a výkon:</strong> $I = \dfrac{U}{R}, \quad P = U \cdot I = \dfrac{U^2}{R} = R I^2$</div>
+            <div>• <strong>Sériové řazení:</strong> $R = R_1 + R_2 + R_3, \quad I = I_1 = I_2 = I_3$</div>
+            <div>• <strong>Paralelní řazení:</strong> $\dfrac{1}{R} = \dfrac{1}{R_1} + \dfrac{1}{R_2} + \dfrac{1}{R_3}, \quad I = I_1 + I_2 + I_3$</div>
+            <div>• <strong>Dělič napětí:</strong> $U_{\text{out}} = U \cdot \dfrac{R_2}{R_1 + R_2}$</div>
+            <div>• <strong>Teplotní závislost:</strong> $R(t) = R_{20}\left[1 + \alpha(t - 20\,^\circ\text{C})\right]$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): SCHÉMA OBVODU NA CANVASU, ŽIVÉ GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRICKÝ PANEL MULTIMETRU -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-amber-700">
+                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> Tok proudu I (dohodnutý směr + → −)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-rose-700">
+                <span class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></span> Tepelné zatížení P = U·I
+              </span>
+            </div>
+            <span id="circuitTitleBadge" class="text-xs font-mono font-bold text-blue-800 bg-blue-50 px-2.5 py-0.5 rounded-lg border border-blue-200">
+              Paralelní zapojení R₁ || R₂
+            </span>
+          </div>
+
+          <div class="canvas-container bg-slate-950">
+            <canvas id="circuitCanvas" class="block w-full h-[420px] sm:h-[470px] lg:h-[500px]"></canvas>
+
+            <!-- Výstražný banner při přepálení pojistky nebo tepelném přetížení -->
+            <div id="circuitAlertBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-lg rounded-2xl shadow-2xl border-2 border-rose-500 bg-rose-950/95 text-rose-100 px-4 py-2.5 backdrop-blur-md z-10">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-extrabold text-lg animate-pulse">⚡</span>
+                <div class="text-xs">
+                  <div id="alertBannerTitle" class="font-extrabold uppercase tracking-wide text-rose-200">POJISTKA 15 A PŘEPÁLENA (NADPROUD)!</div>
+                  <div id="alertBannerDesc" class="text-rose-100 mt-0.5 leading-snug">
+                    Celkový proud překročil 15,0 A! Pojistka odpojila obvod. Odstraň zkrat nebo zvyš odpor a klikni na „Nahodit pojistku“.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DIGITÁLNÍ MULTIMETR PALUBNÍ DIAGNOSTIKY POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Celkový odpor R<sub>celk</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5"><span id="telRtot">2,40</span> <span class="text-xs font-normal text-slate-500">Ω</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-emerald-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Celkový proud I</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5"><span id="telItot">5,00</span> <span class="text-xs font-normal text-emerald-700">A</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Větev 1 (I₁ / U₁)</div>
+              <div class="text-xs font-bold text-sky-900 mt-0.5"><span id="telB1">3,00 A / 12,0 V</span></div>
+              <div class="text-[10px] text-rose-600 font-semibold">P₁ = <span id="telP1">36,0</span> W</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Větev 2 (I₂ / U₂)</div>
+              <div class="text-xs font-bold text-indigo-900 mt-0.5"><span id="telB2">2,00 A / 12,0 V</span></div>
+              <div class="text-[10px] text-rose-600 font-semibold">P₂ = <span id="telP2">24,0</span> W</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold" id="telB3Title">Větev 3 (I₃ / U₃)</div>
+              <div class="text-xs font-bold text-slate-800 mt-0.5"><span id="telB3">—</span></div>
+              <div class="text-[10px] text-slate-500" id="telP3Wrap">P₃ = <span id="telP3">0,0</span> W</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-rose-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-rose-800 font-sans font-bold">Celkový příkon P</div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-950 mt-0.5"><span id="telPtot">60,0</span> <span class="text-xs font-normal text-rose-700">W</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Voltampérová charakteristika I(U) jednotlivých větví a celého obvodu
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Směrnice přímky I = (1/R)·U udává elektrickou vodivost G; oranžový bod vyznačuje aktuální pracovní bod baterie
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="va" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-2xs transition-all">
+                Voltampérová charakteristika I(U)
+              </button>
+              <button type="button" data-chart="barsAndTemp" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Rozdělení U, I, P a závislost R(t)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="circuitChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. KALKULAČKA ELEKTRICKÝCH OBVODŮ (KaTeX) + INTERAKTIVNÍ ÚKOL PRO ŽÁKY -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- DVOUREŽIMOVÁ KALKULAČKA (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kalkulačka elektrických obvodů</h2>
+                  <p class="text-[11px] text-slate-400">Analýza zapojení rezistorů nebo návrh topných těles a děliče napětí</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+                <button id="tabCalcA" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition-all">
+                  Režim A: Analýza obvodu
+                </button>
+                <button id="tabCalcB" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                  Režim B: Návrh P a děliče
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <!-- REŽIM A -->
+              <div id="panelCalcA" class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-700">Parametry obvodu</span>
+                  <button id="btnSyncCalcA" type="button"
+                    class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-semibold text-blue-800">
+                    ↓ Načíst ze simulace
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div class="col-span-2 sm:col-span-1">
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Zapojení</label>
+                    <select id="caTopo" class="w-full px-1.5 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                      <option value="series">Sériové</option>
+                      <option value="parallel2" selected>Paralelní 2</option>
+                      <option value="parallel3">Paralelní 3</option>
+                      <option value="mixed">Smíšené</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Napětí U [V]</label>
+                    <input id="caU" type="number" step="0.5" min="1" value="12"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">R₁ [Ω]</label>
+                    <input id="caR1" type="number" step="0.5" min="0.5" value="4"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">R₂ [Ω]</label>
+                    <input id="caR2" type="number" step="0.5" min="0.5" value="6"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">R₃ [Ω]</label>
+                    <input id="caR3" type="number" step="0.5" min="0.5" value="12"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcAOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyCalcAToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést zapojení do simulátoru →
+                </button>
+              </div>
+
+              <!-- REŽIM B: NÁVRH TOPNÉHO TĚLESA (Z PŘÍKONU P) A DĚLIČE NAPĚTÍ -->
+              <div id="panelCalcB" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-700">Konstrukční výpočet</span>
+                  <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px]">
+                    <button id="btnCalcBHeater" type="button" class="px-2 py-1 rounded font-bold bg-emerald-600 text-white">Topná tělesa (P₁, P₂)</button>
+                    <button id="btnCalcBDivider" type="button" class="px-2 py-1 rounded font-semibold text-slate-600">Dělič napětí (U_out)</button>
+                  </div>
+                </div>
+
+                <div id="cbHeaterInputs" class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Napětí baterie U [V]</label>
+                    <input id="cbHU" type="number" step="1" min="1" value="12"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-rose-800 mb-1">Příkon 1. tělesa P₁ [W]</label>
+                    <input id="cbHP1" type="number" step="1" min="1" value="36"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-rose-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-blue-800 mb-1">Příkon 2. tělesa P₂ [W]</label>
+                    <input id="cbHP2" type="number" step="1" min="1" value="24"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-blue-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="cbDividerInputs" class="hidden grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Vstupní napětí U [V]</label>
+                    <input id="cbDU" type="number" step="0.5" min="1" value="12"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-emerald-800 mb-1">Cílové U<sub>out</sub> [V]</label>
+                    <input id="cbDUout" type="number" step="0.1" min="0.1" value="3.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-emerald-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Zvolený dolní R₂ [Ω]</label>
+                    <input id="cbDR2" type="number" step="1" min="1" value="10"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcBOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyCalcBToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést návrh do simulátoru →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERAKTIVNÍ BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Vyhřívání sedadel (12 V)</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-blue-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Navrhněte paralelní zapojení dvou topných těles k autobaterii $12\text{ V}$, aby jedno mělo příkon $36\text{ W}$ a druhé $24\text{ W}$. Vypočítejte jejich odpory $R_1, R_2$ a celkový proud $I$ odebíraný z baterie.
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-emerald-50/80 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-950 space-y-1">
+              <div>• Odpor 1. tělesa ($36\text{ W}$): $R_1 = \dfrac{U^2}{P_1} = \dfrac{12^2}{36} = \mathbf{4{,}0\,\Omega}$ ($I_1 = 3{,}0\text{ A}$)</div>
+              <div>• Odpor 2. tělesa ($24\text{ W}$): $R_2 = \dfrac{U^2}{P_2} = \dfrac{12^2}{24} = \mathbf{6{,}0\,\Omega}$ ($I_2 = 2{,}0\text{ A}$)</div>
+              <div>• Celkový proud z baterie: $I = I_1 + I_2 = 3{,}0 + 2{,}0 = \mathbf{5{,}0\text{ A}}$ ($R_{\text{celk}} = 2{,}4\,\Omega$)</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansR1" class="block font-bold text-slate-800 mb-1">Odpor R₁ [Ω]</label>
+                <input id="ansR1" type="number" step="0.1" placeholder="4"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansR2" class="block font-bold text-slate-800 mb-1">Odpor R₂ [Ω]</label>
+                <input id="ansR2" type="number" step="0.1" placeholder="6"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansItot" class="block font-bold text-emerald-900 mb-1">Proud I [A]</label>
+                <input id="ansItot" type="number" step="0.1" placeholder="5"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-emerald-300 rounded-lg" />
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="col-span-3 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all">
+                Ověřit výpočet a nastavit obvod v simulaci
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Elektrický proud, Ohmův zákon a řazení rezistorů – Diagnostika palubní sítě elektromobilu a dělič napětí
+  </footer>
+
+  <!-- JAVASCRIPT ELEKTROTECHNICKÝ SOLVER, 60FPS ANIMACE NOSIČŮ NÁBOJE A MULTIMETRŮ, GRAFY A KALKULAČKA -->
+  <script>
+    const FUSE_RATING_A = 15.0;     // Jmenovitý proud automobilové pojistky [A]
+    const POWER_WARN_W = 50.0;      // Tepelný limit výkonu na jednom rezistoru [W]
+
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '∞';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Centrální stav laboratorní simulace
+     */
+    const state = {
+      topology: 'parallel2', // 'series' | 'parallel2' | 'parallel3' | 'mixed' | 'divider'
+      voltageU: 12.0,        // napětí zdroje U [V] (1..48)
+      r1Base: 4.0,           // odpor R1 při 20 °C [Ohm] (1..100)
+      r2Base: 6.0,           // odpor R2 při 20 °C [Ohm] (1..100)
+      r3Base: 12.0,          // odpor R3 při 20 °C [Ohm] (1..100)
+      tempC: 20,             // teplota vodičů a prvků [°C] (-30..120)
+      alpha: 0.00001,        // teplotní součinitel odporu alpha [K^-1]
+      fault: 'none',         // 'none' | 'open_r2' | 'short_r2'
+      fuseBlown: false,
+
+      // Animace nosičů náboje podél větví
+      chargePhase: 0.0,
+
+      // Grafy a kalkulačka
+      chartTab: 'va',        // 'va' | 'barsAndTemp'
+      calcBSubMode: 'heater',// 'heater' | 'divider'
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      circuitCanvas: document.getElementById('circuitCanvas'),
+      circuitChart: document.getElementById('circuitChart'),
+
+      btnTopNetwork: document.getElementById('btnTopNetwork'),
+      btnTopDivider: document.getElementById('btnTopDivider'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      fuseStatusPill: document.getElementById('fuseStatusPill'),
+      circuitTitleBadge: document.getElementById('circuitTitleBadge'),
+      circuitAlertBanner: document.getElementById('circuitAlertBanner'),
+      alertBannerTitle: document.getElementById('alertBannerTitle'),
+      alertBannerDesc: document.getElementById('alertBannerDesc'),
+
+      sliderU: document.getElementById('sliderU'),
+      inputU: document.getElementById('inputU'),
+      sliderR1: document.getElementById('sliderR1'),
+      inputR1: document.getElementById('inputR1'),
+      lblR1Act: document.getElementById('lblR1Act'),
+      sliderR2: document.getElementById('sliderR2'),
+      inputR2: document.getElementById('inputR2'),
+      lblR2Act: document.getElementById('lblR2Act'),
+      r3ControlBox: document.getElementById('r3ControlBox'),
+      r3DisabledNote: document.getElementById('r3DisabledNote'),
+      sliderR3: document.getElementById('sliderR3'),
+      inputR3: document.getElementById('inputR3'),
+      lblR3Act: document.getElementById('lblR3Act'),
+
+      selectMaterial: document.getElementById('selectMaterial'),
+      lblAlpha: document.getElementById('lblAlpha'),
+      sliderTemp: document.getElementById('sliderTemp'),
+      inputTemp: document.getElementById('inputTemp'),
+
+      btnResetFuse: document.getElementById('btnResetFuse'),
+
+      telRtot: document.getElementById('telRtot'),
+      telItot: document.getElementById('telItot'),
+      telB1: document.getElementById('telB1'),
+      telP1: document.getElementById('telP1'),
+      telB2: document.getElementById('telB2'),
+      telP2: document.getElementById('telP2'),
+      telB3Title: document.getElementById('telB3Title'),
+      telB3: document.getElementById('telB3'),
+      telP3Wrap: document.getElementById('telP3Wrap'),
+      telP3: document.getElementById('telP3'),
+      telPtot: document.getElementById('telPtot'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný elektrotechnický solver obvodu pro libovolnou topologii, teplotu i poruchu
+     */
+    function solveCircuit(
+      topo = state.topology,
+      uSrc = state.voltageU,
+      r1Base = state.r1Base,
+      r2Base = state.r2Base,
+      r3Base = state.r3Base,
+      tempC = state.tempC,
+      alpha = state.alpha,
+      fault = state.fault,
+      checkFuse = true
+    ) {
+      const tempFactor = Math.max(0.1, 1 + alpha * (tempC - 20));
+      const r1 = r1Base * tempFactor;
+      const r2 = r2Base * tempFactor;
+      const r3 = r3Base * tempFactor;
+
+      // Efektivní odpory větví při zohlednění poruch na R2 (přerušený vodič = Infinity, zkrat = 0,02 Ohm)
+      const r2Eff = fault === 'open_r2' ? Infinity : fault === 'short_r2' ? 0.02 : r2;
+
+      let rTotal = Infinity;
+      let iTotal = 0;
+      let i1 = 0, i2 = 0, i3 = 0;
+      let u1 = 0, u2 = 0, u3 = 0;
+      let uOut = 0;
+
+      if (topo === 'series') {
+        if (!isFinite(r2Eff)) {
+          rTotal = Infinity;
+          iTotal = 0;
+          u1 = 0;
+          u2 = uSrc; // celé napětí zdroje se objeví na přerušeném místě R2
+          u3 = 0;
+        } else {
+          rTotal = r1 + r2Eff + r3;
+          iTotal = uSrc / rTotal;
+          i1 = iTotal;
+          i2 = iTotal;
+          i3 = iTotal;
+          u1 = i1 * r1;
+          u2 = i2 * r2Eff;
+          u3 = i3 * r3;
+        }
+      } else if (topo === 'parallel2') {
+        const g1 = 1 / r1;
+        const g2 = isFinite(r2Eff) ? 1 / r2Eff : 0;
+        rTotal = 1 / (g1 + g2);
+        iTotal = uSrc / rTotal;
+        u1 = uSrc;
+        u2 = uSrc;
+        i1 = u1 / r1;
+        i2 = isFinite(r2Eff) ? u2 / r2Eff : 0;
+      } else if (topo === 'parallel3') {
+        const g1 = 1 / r1;
+        const g2 = isFinite(r2Eff) ? 1 / r2Eff : 0;
+        const g3 = 1 / r3;
+        rTotal = 1 / (g1 + g2 + g3);
+        iTotal = uSrc / rTotal;
+        u1 = uSrc;
+        u2 = uSrc;
+        u3 = uSrc;
+        i1 = u1 / r1;
+        i2 = isFinite(r2Eff) ? u2 / r2Eff : 0;
+        i3 = u3 / r3;
+      } else if (topo === 'mixed') {
+        // Sériově R1 + paralelní blok (R2 || R3)
+        const g2 = isFinite(r2Eff) ? 1 / r2Eff : 0;
+        const g3 = 1 / r3;
+        const rPar23 = 1 / (g2 + g3);
+        rTotal = r1 + rPar23;
+        iTotal = uSrc / rTotal;
+        i1 = iTotal;
+        u1 = i1 * r1;
+        const uPar = uSrc - u1;
+        u2 = uPar;
+        u3 = uPar;
+        i2 = isFinite(r2Eff) ? uPar / r2Eff : 0;
+        i3 = uPar / r3;
+      } else if (topo === 'divider') {
+        // Odporový dělič napětí R1 (horní) + R2 (dolní), výstup U_out na R2
+        if (!isFinite(r2Eff)) {
+          rTotal = Infinity;
+          iTotal = 0;
+          u1 = 0;
+          u2 = uSrc;
+          uOut = uSrc;
+        } else {
+          rTotal = r1 + r2Eff;
+          iTotal = uSrc / rTotal;
+          i1 = iTotal;
+          i2 = iTotal;
+          u1 = i1 * r1;
+          u2 = i2 * r2Eff;
+          uOut = u2;
+        }
+      }
+
+      // Kontrola přepálení pojistky 15 A (pokud iTotal > 15 A, pojistka odpojí obvod)
+      let fuseTrippedNow = false;
+      if (checkFuse) {
+        if (iTotal > FUSE_RATING_A + 1e-6) {
+          state.fuseBlown = true;
+        }
+        fuseTrippedNow = state.fuseBlown;
+      }
+
+      if (fuseTrippedNow) {
+        iTotal = 0;
+        i1 = 0;
+        i2 = 0;
+        i3 = 0;
+        u1 = 0;
+        u2 = 0;
+        u3 = 0;
+        uOut = 0;
+      }
+
+      const p1 = u1 * i1;
+      const p2 = u2 * i2;
+      const p3 = u3 * i3;
+      const pTotal = uSrc * iTotal;
+
+      const anyOverheated = p1 > POWER_WARN_W || p2 > POWER_WARN_W || p3 > POWER_WARN_W;
+
+      return {
+        r1,
+        r2,
+        r3,
+        r2Eff,
+        rTotal,
+        iTotal,
+        i1,
+        i2,
+        i3,
+        u1,
+        u2,
+        u3,
+        uOut,
+        p1,
+        p2,
+        p3,
+        pTotal,
+        fuseBlown: fuseTrippedNow,
+        anyOverheated,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateCalcA();
+      updateCalcB();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val.toFixed(digits);
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val.toFixed(digits);
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Horní přepínač režimu (Palubní síť vs. Odporový dělič napětí)
+      dom.btnTopNetwork.addEventListener('click', () => {
+        if (state.topology === 'divider') {
+          setTopology('parallel2');
+        }
+      });
+      dom.btnTopDivider.addEventListener('click', () => {
+        setTopology('divider');
+      });
+
+      // 3 badatelské mise
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Přepínač topologie
+      document.querySelectorAll('.topo-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.fuseBlown = false;
+          setTopology(btn.dataset.topo);
+        });
+      });
+
+      // Napětí zdroje U + předvolby 12 V, 24 V, 48 V
+      bindSliderPair(dom.sliderU, dom.inputU, 1, 48, 1, (v) => {
+        state.voltageU = v;
+        highlightUPreset(v);
+        refreshAll();
+      });
+
+      document.querySelectorAll('.u-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = parseFloat(btn.dataset.u);
+          state.voltageU = val;
+          dom.sliderU.value = val.toFixed(1);
+          dom.inputU.value = val.toFixed(1);
+          highlightUPreset(val);
+          refreshAll();
+        });
+      });
+
+      // Odpory R1, R2, R3
+      bindSliderPair(dom.sliderR1, dom.inputR1, 1, 100, 1, (v) => {
+        state.r1Base = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderR2, dom.inputR2, 1, 100, 1, (v) => {
+        state.r2Base = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderR3, dom.inputR3, 1, 100, 1, (v) => {
+        state.r3Base = v;
+        refreshAll();
+      });
+
+      // Materiál a teplota
+      dom.selectMaterial.addEventListener('change', () => {
+        state.alpha = parseFloat(dom.selectMaterial.value);
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderTemp, dom.inputTemp, -30, 120, 0, (v) => {
+        state.tempC = v;
+        refreshAll();
+      });
+
+      // Přepínač poruchy (Bez poruchy, Přerušené R2, Zkrat R2)
+      document.querySelectorAll('.fault-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.fault = btn.dataset.fault;
+          if (state.fault !== 'short_r2') {
+            state.fuseBlown = false;
+          }
+          highlightFaultButton(state.fault);
+          refreshAll();
+        });
+      });
+
+      dom.btnResetFuse.addEventListener('click', () => {
+        if (state.fault === 'short_r2') {
+          state.fault = 'none';
+          highlightFaultButton('none');
+        }
+        state.fuseBlown = false;
+        refreshAll();
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setTopology(topo) {
+      state.topology = topo;
+      const isDivider = topo === 'divider';
+      const usesR3 = topo === 'series' || topo === 'parallel3' || topo === 'mixed';
+
+      if (isDivider) {
+        dom.btnTopDivider.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-2xs';
+        dom.btnTopNetwork.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+      } else {
+        dom.btnTopNetwork.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow-2xs';
+        dom.btnTopDivider.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+      }
+
+      document.querySelectorAll('.topo-btn').forEach((btn) => {
+        const isSel = btn.dataset.topo === topo;
+        const spanClass = btn.dataset.topo === 'divider' ? 'col-span-2 ' : '';
+        btn.className = isSel
+          ? `topo-btn ${spanClass}py-1.5 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-950 font-bold text-center`
+          : `topo-btn ${spanClass}py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-center`;
+      });
+
+      dom.sliderR3.disabled = !usesR3;
+      dom.inputR3.disabled = !usesR3;
+      dom.r3ControlBox.classList.toggle('opacity-45', !usesR3);
+      dom.r3DisabledNote.classList.toggle('hidden', usesR3);
+
+      refreshAll();
+    }
+
+    function highlightUPreset(uVal) {
+      document.querySelectorAll('.u-preset-btn').forEach((btn) => {
+        const val = parseFloat(btn.dataset.u);
+        if (Math.abs(val - uVal) < 0.2) {
+          btn.className = 'u-preset-btn py-1 rounded-lg border-2 border-blue-600 bg-white text-blue-950 font-extrabold';
+        } else {
+          btn.className = 'u-preset-btn py-1 rounded-lg border border-blue-200 bg-white hover:bg-blue-100 text-slate-700 font-bold';
+        }
+      });
+    }
+
+    function highlightFaultButton(faultKey) {
+      document.querySelectorAll('.fault-btn').forEach((btn) => {
+        const isSel = btn.dataset.fault === faultKey;
+        if (isSel) {
+          const col = faultKey === 'none' ? 'border-emerald-600 bg-emerald-50 text-emerald-950' : 'border-rose-600 bg-rose-50 text-rose-950';
+          btn.className = `fault-btn py-1.5 px-1 rounded-lg border-2 ${col} font-bold text-center`;
+        } else {
+          btn.className = 'fault-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-center';
+        }
+      });
+    }
+
+    /**
+     * Aplikace 3 přednastavených misí
+     */
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      state.fuseBlown = false;
+      state.fault = 'none';
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 transition-all shadow-2xs';
+        state.voltageU = 12.0;
+        state.r1Base = 4.0;
+        state.r2Base = 6.0;
+        state.r3Base = 12.0;
+        state.tempC = 20;
+        state.alpha = 0.00001;
+        setTopology('parallel2');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-rose-600 bg-rose-50/70 transition-all shadow-2xs';
+        state.voltageU = 24.0;
+        state.r1Base = 4.0;
+        state.r2Base = 12.0;
+        state.r3Base = 12.0;
+        state.tempC = 20;
+        state.alpha = 0.0039;
+        setTopology('mixed');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 transition-all shadow-2xs';
+        state.voltageU = 12.0;
+        state.r1Base = 30.0;
+        state.r2Base = 10.0;
+        state.r3Base = 10.0;
+        state.tempC = 20;
+        state.alpha = 0.0039;
+        setTopology('divider');
+      }
+
+      syncInputsFromState();
+      highlightFaultButton('none');
+      refreshAll();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderU.value = state.voltageU.toFixed(1);
+      dom.inputU.value = state.voltageU.toFixed(1);
+      highlightUPreset(state.voltageU);
+
+      dom.sliderR1.value = state.r1Base.toFixed(1);
+      dom.inputR1.value = state.r1Base.toFixed(1);
+      dom.sliderR2.value = state.r2Base.toFixed(1);
+      dom.inputR2.value = state.r2Base.toFixed(1);
+      dom.sliderR3.value = state.r3Base.toFixed(1);
+      dom.inputR3.value = state.r3Base.toFixed(1);
+
+      dom.selectMaterial.value = String(state.alpha);
+      dom.sliderTemp.value = state.tempC;
+      dom.inputTemp.value = state.tempC;
+    }
+
+    /**
+     * Aktualizace všech textových štítků, digitálního multimetru a grafů
+     */
+    function refreshAll() {
+      const c = solveCircuit();
+
+      dom.lblR1Act.textContent = fmt(c.r1, 2);
+      dom.lblR2Act.textContent = fmt(c.r2, 2);
+      dom.lblR3Act.textContent = fmt(c.r3, 2);
+      dom.lblAlpha.textContent = fmt(state.alpha, 5);
+
+      const topoNames = {
+        series: 'Sériové zapojení R₁ + R₂ + R₃',
+        parallel2: 'Paralelní zapojení R₁ || R₂',
+        parallel3: 'Paralelní zapojení R₁ || R₂ || R₃',
+        mixed: 'Smíšené zapojení R₁ + (R₂ || R₃)',
+        divider: 'Odporový dělič napětí (U_out na R₂)',
+      };
+      dom.circuitTitleBadge.textContent = topoNames[state.topology];
+
+      // Digitální multimetr pod plátnem
+      dom.telRtot.textContent = isFinite(c.rTotal) ? fmt(c.rTotal, 2) : '∞';
+      dom.telItot.textContent = fmt(c.iTotal, 2);
+
+      dom.telB1.textContent = `${fmt(c.i1, 2)} A / ${fmt(c.u1, 1)} V`;
+      dom.telP1.textContent = fmt(c.p1, 1);
+
+      dom.telB2.textContent = `${fmt(c.i2, 2)} A / ${fmt(c.u2, 1)} V`;
+      dom.telP2.textContent = fmt(c.p2, 1);
+
+      if (state.topology === 'divider') {
+        dom.telB3Title.textContent = 'Výstup děliče U_out';
+        dom.telB3.textContent = `${fmt(c.uOut, 2)} V`;
+        dom.telP3Wrap.innerHTML = `poměr <span class="font-bold text-emerald-700">${fmt((c.uOut / state.voltageU) * 100, 1)} %</span>`;
+      } else if (state.topology === 'parallel2') {
+        dom.telB3Title.textContent = 'Větev 3 (neaktivní)';
+        dom.telB3.textContent = '—';
+        dom.telP3Wrap.innerHTML = 'P₃ = <span id="telP3">0,0</span> W';
+      } else {
+        dom.telB3Title.textContent = 'Větev 3 (I₃ / U₃)';
+        dom.telB3.textContent = `${fmt(c.i3, 2)} A / ${fmt(c.u3, 1)} V`;
+        dom.telP3Wrap.innerHTML = `P₃ = <span id="telP3">${fmt(c.p3, 1)}</span> W`;
+      }
+
+      dom.telPtot.textContent = fmt(c.pTotal, 1);
+
+      // Stav pojistky 15 A a tepelného zatížení
+      if (c.fuseBlown) {
+        dom.fuseStatusPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 animate-pulse';
+        dom.fuseStatusPill.textContent = 'POJISTKA PŘEPÁLENA ✕';
+        dom.btnResetFuse.classList.remove('hidden');
+
+        dom.circuitAlertBanner.classList.remove('hidden');
+        dom.alertBannerTitle.textContent = 'POJISTKA 15,0 A PŘEPÁLENA (NADPROUD)!';
+        dom.alertBannerDesc.textContent =
+          'Zkrat nebo příliš malý odpor způsobil nadproud > 15 A. Pojistka odpojila obvod! Odstraň poruchu a klikni na „Nahodit pojistku 15 A“.';
+      } else {
+        dom.fuseStatusPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        dom.fuseStatusPill.textContent = 'POJISTKA 15 A: OK ✓';
+        dom.btnResetFuse.classList.add('hidden');
+
+        if (c.anyOverheated) {
+          dom.circuitAlertBanner.classList.remove('hidden');
+          dom.alertBannerTitle.textContent = 'TEPELNÉ PŘETÍŽENÍ REZISTORU (P > 50 W)!';
+          dom.alertBannerDesc.textContent = `Ztrátový výkon překročil jmenovitý limit 50 W (P₁=${fmt(c.p1, 0)} W, P₂=${fmt(c.p2, 0)} W, P₃=${fmt(c.p3, 0)} W) — prvek se přehřívá!`;
+        } else {
+          dom.circuitAlertBanner.classList.add('hidden');
+        }
+      }
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka nosičů náboje
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      state.chargePhase += dt;
+      renderCircuitCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ SCHÉMATU OBVODU, POJISTKY, AMPÉRMETRŮ, VOLTMETRŮ A TEPLOTY REZISTORŮ NA CANVAS
+     */
+    function renderCircuitCanvas() {
+      const canvas = dom.circuitCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+      const c = solveCircuit();
+
+      // Pozadí diagnostického panelu
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < width; gx += 32) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      // Levý hlavní napájecí sloupec (Autobaterie U + Pojistka 15 A + Hlavní ampérmetr A)
+      const batX = Math.max(66, width * 0.10);
+      const topBusY = 58;
+      const botBusY = height - 48;
+      const midBusY = (topBusY + botBusY) * 0.5;
+
+      drawBatteryAndFuse(ctx, batX, topBusY, botBusY, state.voltageU, c.iTotal, c.fuseBlown);
+
+      // Vykreslení konkrétní topologie vpravo od baterie
+      const rightEdgeX = width - 48;
+
+      if (state.topology === 'series') {
+        drawSeriesCircuit(ctx, batX, rightEdgeX, topBusY, botBusY, c);
+      } else if (state.topology === 'parallel2') {
+        drawParallelCircuit(ctx, batX, rightEdgeX, topBusY, botBusY, c, false);
+      } else if (state.topology === 'parallel3') {
+        drawParallelCircuit(ctx, batX, rightEdgeX, topBusY, botBusY, c, true);
+      } else if (state.topology === 'mixed') {
+        drawMixedCircuit(ctx, batX, rightEdgeX, topBusY, botBusY, c);
+      } else {
+        drawVoltageDividerCircuit(ctx, batX, rightEdgeX, topBusY, botBusY, c);
+      }
+    }
+
+    function drawBatteryAndFuse(ctx, x, topY, botY, uVal, iTotal, fuseBlown) {
+      ctx.save();
+      const midY = (topY + botY) * 0.5;
+
+      // Svislý vodič od záporného pólu dolů a od kladného nahoru přes pojistku
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x, topY);
+      ctx.lineTo(x, midY - 22);
+      ctx.moveTo(x, midY + 22);
+      ctx.lineTo(x, botY);
+      ctx.stroke();
+
+      // Symbol autobaterie (dlouhá kladná čára nahoře, krátká tlustá záporná dole)
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(x - 20, midY - 12);
+      ctx.lineTo(x + 20, midY - 12);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(x - 11, midY + 12);
+      ctx.lineTo(x + 11, midY + 12);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f87171';
+      ctx.font = '800 12px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('+', x - 24, midY - 8);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('−', x - 24, midY + 16);
+
+      drawTag(ctx, x, midY + 36, `U = ${fmt(uVal, 1)} V`, '#1e293b', '#fde047');
+
+      // Tavná pojistka 15 A v horní části levého přívodu
+      const fuseY = topY + 34;
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = fuseBlown ? '#ef4444' : '#10b981';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x - 10, fuseY - 16, 20, 32, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      if (!fuseBlown) {
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, fuseY - 14);
+        ctx.quadraticCurveTo(x + 5, fuseY, x, fuseY + 14);
+        ctx.stroke();
+      } else {
+        // Přepálené vlákno pojistky
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, fuseY - 14);
+        ctx.lineTo(x - 4, fuseY - 3);
+        ctx.moveTo(x + 4, fuseY + 3);
+        ctx.lineTo(x, fuseY + 14);
+        ctx.stroke();
+      }
+
+      drawTag(
+        ctx,
+        x + 42,
+        fuseY,
+        fuseBlown ? 'POJISTKA ✕' : '15 A',
+        fuseBlown ? '#991b1b' : '#065f46',
+        '#ffffff'
+      );
+
+      ctx.restore();
+    }
+
+    /**
+     * Vykreslení vodiče s animovanými nosiči náboje (rychlost a hustota odpovídá proudu I)
+     */
+    function drawWireWithCurrent(ctx, pts, currentA) {
+      ctx.save();
+      ctx.strokeStyle = currentA > 0.01 ? '#94a3b8' : '#475569';
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.stroke();
+
+      if (currentA > 0.01) {
+        // Výpočet celkové délky dráhy v pixelech
+        let totalLen = 0;
+        const segs = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const d = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+          segs.push({ p1: pts[i], p2: pts[i + 1], len: d });
+          totalLen += d;
+        }
+
+        const spacing = currentA > 6 ? 26 : currentA > 2 ? 36 : 48;
+        const speedPxPerSec = Math.min(180, 18 + currentA * 18);
+        const offset = (state.chargePhase * speedPxPerSec) % spacing;
+
+        ctx.fillStyle = currentA > 10 ? '#fb7185' : '#facc15';
+        for (let dist = offset; dist < totalLen; dist += spacing) {
+          let rem = dist;
+          for (const seg of segs) {
+            if (rem <= seg.len) {
+              const frac = seg.len > 0 ? rem / seg.len : 0;
+              const cx = seg.p1.x + (seg.p2.x - seg.p1.x) * frac;
+              const cy = seg.p1.y + (seg.p2.y - seg.p1.y) * frac;
+              ctx.beginPath();
+              ctx.arc(cx, cy, currentA > 8 ? 4.2 : 3.4, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+            }
+            rem -= seg.len;
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    /**
+     * Vykreslení rezistoru se žhnutím podle výkonu P = U·I, voltmetrem V_i a štítky
+     */
+    function drawResistorBlock(ctx, cx, cy, isHorizontal, name, rOhm, uVolt, iAmp, pWatt, faultType = 'none') {
+      ctx.save();
+      const w = isHorizontal ? 76 : 30;
+      const h = isHorizontal ? 28 : 74;
+
+      // Tepelná záře při zahřívání rezistoru
+      const heatRatio = Math.min(1, pWatt / POWER_WARN_W);
+      if (heatRatio > 0.15) {
+        ctx.shadowColor = heatRatio > 0.95 ? '#ef4444' : '#f59e0b';
+        ctx.shadowBlur = 10 + heatRatio * 18;
+      }
+
+      // Výplň těla rezistoru podle tepelného zatížení
+      let fillCol = '#1e293b';
+      if (faultType === 'short_r2') fillCol = '#dc2626';
+      else if (heatRatio > 0.95) fillCol = '#b91c1c';
+      else if (heatRatio > 0.55) fillCol = '#d97706';
+      else if (heatRatio > 0.2) fillCol = '#0369a1';
+
+      ctx.fillStyle = fillCol;
+      ctx.strokeStyle = heatRatio > 0.95 ? '#fecaca' : '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(cx - w * 0.5, cy - h * 0.5, w, h, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Vizuální přerušení nebo zkrat přímo na prvku
+      if (faultType === 'open_r2') {
+        ctx.fillStyle = '#0b1120';
+        ctx.fillRect(cx - w * 0.3, cy - h * 0.6, w * 0.6, h * 1.2);
+        drawTag(ctx, cx, cy, 'PŘERUŠENO ✕', '#991b1b', '#ffffff');
+      } else if (faultType === 'short_r2') {
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        if (isHorizontal) {
+          ctx.moveTo(cx - w * 0.55, cy);
+          ctx.lineTo(cx + w * 0.55, cy);
+        } else {
+          ctx.moveTo(cx, cy - h * 0.55);
+          ctx.lineTo(cx, cy + h * 0.55);
+        }
+        ctx.stroke();
+        drawTag(ctx, cx, cy, 'ZKRAT! ⚡', '#fde047', '#0f172a');
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${name}=${fmt(rOhm, 1)}Ω`, cx, cy + 3.5);
+      }
+
+      // Připojený virtuální digitální voltmetr V_i a štítek výkonu P_i
+      if (isHorizontal) {
+        drawTag(ctx, cx, cy - 26, `V${name.slice(1)}: ${fmt(uVolt, 1)} V`, '#064e3b', '#6ee7b7');
+        drawTag(ctx, cx, cy + 26, `P${name.slice(1)} = ${fmt(pWatt, 1)} W`, heatRatio > 0.95 ? '#991b1b' : '#1e293b', '#fde047');
+      } else {
+        drawTag(ctx, cx + 48, cy - 12, `V${name.slice(1)}: ${fmt(uVolt, 1)} V`, '#064e3b', '#6ee7b7');
+        drawTag(ctx, cx + 48, cy + 12, `P${name.slice(1)}: ${fmt(pWatt, 1)} W`, heatRatio > 0.95 ? '#991b1b' : '#1e293b', '#fde047');
+      }
+
+      ctx.restore();
+    }
+
+    function drawAmmeterBadge(ctx, cx, cy, label, currentA) {
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '800 9.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, cx, cy - 2);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 8.5px JetBrains Mono, monospace';
+      ctx.fillText(`${fmt(currentA, 1)}A`, cx, cy + 8);
+      ctx.restore();
+    }
+
+    // 1. Sériové zapojení R1 + R2 + R3
+    function drawSeriesCircuit(ctx, batX, rightX, topY, botY, c) {
+      const span = rightX - batX;
+      const r1X = batX + span * 0.28;
+      const r2X = batX + span * 0.56;
+      const r3X = batX + span * 0.84;
+
+      drawWireWithCurrent(
+        ctx,
+        [
+          { x: batX, y: topY },
+          { x: rightX, y: topY },
+          { x: rightX, y: botY },
+          { x: batX, y: botY },
+        ],
+        c.iTotal
+      );
+
+      drawAmmeterBadge(ctx, batX + span * 0.12, topY, 'A', c.iTotal);
+      drawResistorBlock(ctx, r1X, topY, true, 'R₁', c.r1, c.u1, c.i1, c.p1);
+      drawResistorBlock(ctx, r2X, topY, true, 'R₂', c.r2, c.u2, c.i2, c.p2, state.fault);
+      drawResistorBlock(ctx, r3X, topY, true, 'R₃', c.r3, c.u3, c.i3, c.p3);
+    }
+
+    // 2. Paralelní zapojení R1 || R2 (nebo R1 || R2 || R3)
+    function drawParallelCircuit(ctx, batX, rightX, topY, botY, c, hasR3) {
+      const span = rightX - batX;
+      const b1X = batX + span * (hasR3 ? 0.30 : 0.38);
+      const b2X = batX + span * (hasR3 ? 0.58 : 0.74);
+      const b3X = batX + span * 0.86;
+      const midY = (topY + botY) * 0.5;
+
+      // Hlavní přívodní sběrnice
+      drawWireWithCurrent(ctx, [{ x: batX, y: topY }, { x: b1X, y: topY }], c.iTotal);
+      drawWireWithCurrent(ctx, [{ x: b1X, y: botY }, { x: batX, y: botY }], c.iTotal);
+      drawAmmeterBadge(ctx, batX + span * 0.14, topY, 'A', c.iTotal);
+
+      // Větev 1 (R1)
+      drawWireWithCurrent(ctx, [{ x: b1X, y: topY }, { x: b1X, y: botY }], c.i1);
+      drawAmmeterBadge(ctx, b1X, topY + 34, 'A₁', c.i1);
+      drawResistorBlock(ctx, b1X, midY + 18, false, 'R₁', c.r1, c.u1, c.i1, c.p1);
+
+      if (!hasR3) {
+        // Větev 2 (R2)
+        drawWireWithCurrent(
+          ctx,
+          [
+            { x: b1X, y: topY },
+            { x: b2X, y: topY },
+            { x: b2X, y: botY },
+            { x: b1X, y: botY },
+          ],
+          c.i2
+        );
+        drawAmmeterBadge(ctx, b2X, topY + 34, 'A₂', c.i2);
+        drawResistorBlock(ctx, b2X, midY + 18, false, 'R₂', c.r2, c.u2, c.i2, c.p2, state.fault);
+      } else {
+        // Větev 2 + 3
+        drawWireWithCurrent(ctx, [{ x: b1X, y: topY }, { x: b2X, y: topY }], c.i2 + c.i3);
+        drawWireWithCurrent(ctx, [{ x: b2X, y: botY }, { x: b1X, y: botY }], c.i2 + c.i3);
+
+        drawWireWithCurrent(ctx, [{ x: b2X, y: topY }, { x: b2X, y: botY }], c.i2);
+        drawAmmeterBadge(ctx, b2X, topY + 34, 'A₂', c.i2);
+        drawResistorBlock(ctx, b2X, midY + 18, false, 'R₂', c.r2, c.u2, c.i2, c.p2, state.fault);
+
+        drawWireWithCurrent(
+          ctx,
+          [
+            { x: b2X, y: topY },
+            { x: b3X, y: topY },
+            { x: b3X, y: botY },
+            { x: b2X, y: botY },
+          ],
+          c.i3
+        );
+        drawAmmeterBadge(ctx, b3X, topY + 34, 'A₃', c.i3);
+        drawResistorBlock(ctx, b3X, midY + 18, false, 'R₃', c.r3, c.u3, c.i3, c.p3);
+      }
+    }
+
+    // 3. Smíšené zapojení R1 + (R2 || R3)
+    function drawMixedCircuit(ctx, batX, rightX, topY, botY, c) {
+      const span = rightX - batX;
+      const r1X = batX + span * 0.28;
+      const b2X = batX + span * 0.56;
+      const b3X = batX + span * 0.85;
+      const midY = (topY + botY) * 0.5;
+
+      // Sériová větev s R1
+      drawWireWithCurrent(ctx, [{ x: batX, y: topY }, { x: b2X, y: topY }], c.i1);
+      drawWireWithCurrent(ctx, [{ x: b2X, y: botY }, { x: batX, y: botY }], c.i1);
+      drawAmmeterBadge(ctx, batX + span * 0.11, topY, 'A₁', c.i1);
+      drawResistorBlock(ctx, r1X, topY, true, 'R₁', c.r1, c.u1, c.i1, c.p1);
+
+      // Paralelní blok R2 || R3
+      drawWireWithCurrent(ctx, [{ x: b2X, y: topY }, { x: b2X, y: botY }], c.i2);
+      drawAmmeterBadge(ctx, b2X, topY + 34, 'A₂', c.i2);
+      drawResistorBlock(ctx, b2X, midY + 18, false, 'R₂', c.r2, c.u2, c.i2, c.p2, state.fault);
+
+      drawWireWithCurrent(
+        ctx,
+        [
+          { x: b2X, y: topY },
+          { x: b3X, y: topY },
+          { x: b3X, y: botY },
+          { x: b2X, y: botY },
+        ],
+        c.i3
+      );
+      drawAmmeterBadge(ctx, b3X, topY + 34, 'A₃', c.i3);
+      drawResistorBlock(ctx, b3X, midY + 18, false, 'R₃', c.r3, c.u3, c.i3, c.p3);
+    }
+
+    // 4. Odporový dělič napětí (R1 nahoře, R2 dole, výstup U_out pro senzor teploty)
+    function drawVoltageDividerCircuit(ctx, batX, rightX, topY, botY, c) {
+      const span = rightX - batX;
+      const divX = batX + span * 0.44;
+      const tapY = (topY + botY) * 0.5;
+      const sensorX = batX + span * 0.82;
+
+      drawWireWithCurrent(
+        ctx,
+        [
+          { x: batX, y: topY },
+          { x: divX, y: topY },
+          { x: divX, y: botY },
+          { x: batX, y: botY },
+        ],
+        c.iTotal
+      );
+
+      drawAmmeterBadge(ctx, batX + span * 0.20, topY, 'A', c.iTotal);
+      drawResistorBlock(ctx, divX, (topY + tapY) * 0.5, false, 'R₁', c.r1, c.u1, c.i1, c.p1);
+      drawResistorBlock(ctx, divX, (tapY + botY) * 0.5, false, 'R₂', c.r2, c.u2, c.i2, c.p2, state.fault);
+
+      // Odbočka výstupu U_out k palubnímu senzoru teploty vpravo
+      ctx.save();
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(divX, tapY);
+      ctx.lineTo(sensorX, tapY);
+      ctx.moveTo(divX, botY);
+      ctx.lineTo(sensorX, botY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Digitální voltmetr U_out na výstupu děliče
+      const meterY = (tapY + botY) * 0.5;
+      ctx.fillStyle = '#064e3b';
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(sensorX - 54, meterY - 26, 108, 52, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '800 9.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('VÝSTUP DĚLIČE U_out', sensorX, meterY - 7);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 14px JetBrains Mono, monospace';
+      ctx.fillText(`${fmt(c.uOut, 2)} V`, sensorX, meterY + 13);
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.circuitChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const c = solveCircuit();
+
+      if (state.chartTab === 'va') {
+        dom.chartMainTitle.textContent = 'Záložka 1: Voltampérová charakteristika I(U) jednotlivých větví a celého obvodu';
+        dom.chartMainSubtitle.textContent =
+          'Směrnice přímky I = (1/R)·U udává elektrickou vodivost G; oranžový bod vyznačuje aktuální pracovní bod baterie';
+
+        const voltages = [0, 6, 12, 18, 24, 30, 36, 42, 48];
+        const lineTot = voltages.map((u) => ({
+          x: u,
+          y: isFinite(c.rTotal) && !c.fuseBlown ? Number((u / c.rTotal).toFixed(2)) : 0,
+        }));
+        const lineR1 = voltages.map((u) => ({ x: u, y: Number((u / c.r1).toFixed(2)) }));
+        const lineR2 = voltages.map((u) => ({
+          x: u,
+          y: isFinite(c.r2Eff) ? Number((u / c.r2Eff).toFixed(2)) : 0,
+        }));
+
+        chartInstance.config.type = 'line';
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 48,
+            title: { display: true, text: 'Napětí U [V]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 6, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            suggestedMax: 16,
+            title: { display: true, text: 'Elektrický proud I [A]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální pracovní bod (U = ${fmt(state.voltageU, 1)} V, I = ${fmt(c.iTotal, 2)} A)`,
+            data: [{ x: state.voltageU, y: Number(c.iTotal.toFixed(2)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: `Celkový obvod I(U) (R_celk = ${isFinite(c.rTotal) ? fmt(c.rTotal, 2) + ' Ω' : '∞'})`,
+            data: lineTot,
+            borderColor: '#10b981',
+            borderWidth: 2.8,
+            pointRadius: 0,
+          },
+          {
+            label: `Rezistor R₁ (${fmt(c.r1, 2)} Ω)`,
+            data: lineR1,
+            borderColor: '#2563eb',
+            borderWidth: 2,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          },
+          {
+            label: `Rezistor R₂ (${isFinite(c.r2Eff) ? fmt(c.r2Eff, 2) + ' Ω' : 'přerušeno'})`,
+            data: lineR2,
+            borderColor: '#6366f1',
+            borderWidth: 2,
+            borderDash: [3, 3],
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Sloupcové porovnání U_i [V], I_i [A] a ztrátového výkonu P_i [W] na prvcích R1, R2, R3
+        dom.chartMainTitle.textContent = 'Záložka 2: Rozdělení napětí U_i [V], proudů I_i [A] a výkonů P_i [W]';
+        dom.chartMainSubtitle.textContent =
+          'Porovnání elektrických veličin na rezistorech R₁, R₂ a R₃ při aktuální teplotě t = ' + state.tempC + ' °C';
+
+        chartInstance.config.type = 'bar';
+        chartInstance.data.labels = ['Rezistor R₁', 'Rezistor R₂', 'Rezistor R₃'];
+        chartInstance.options.scales = {
+          x: {
+            type: 'category',
+            ticks: { font: { size: 11, weight: '700' } },
+            grid: { display: false },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            title: { display: true, text: 'Hodnota veličiny (V / A / W)', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Napětí U_i [V]',
+            data: [Number(c.u1.toFixed(2)), Number(c.u2.toFixed(2)), Number(c.u3.toFixed(2))],
+            backgroundColor: '#2563eb',
+            borderRadius: 6,
+          },
+          {
+            label: 'Proud I_i [A]',
+            data: [Number(c.i1.toFixed(2)), Number(c.i2.toFixed(2)), Number(c.i3.toFixed(2))],
+            backgroundColor: '#10b981',
+            borderRadius: 6,
+          },
+          {
+            label: 'Ztrátový výkon P_i [W]',
+            data: [Number(c.p1.toFixed(1)), Number(c.p2.toFixed(1)), Number(c.p3.toFixed(1))],
+            backgroundColor: '#f43f5e',
+            borderRadius: 6,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. KALKULAČKA ELEKTRICKÝCH OBVODŮ (KaTeX) A KONTROLA ÚKOLU ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition-all';
+        tabB.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+        updateCalcA();
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+        updateCalcB();
+      });
+
+      document.getElementById('btnSyncCalcA').addEventListener('click', () => {
+        document.getElementById('caTopo').value = state.topology === 'divider' ? 'series' : state.topology;
+        document.getElementById('caU').value = state.voltageU.toFixed(1);
+        document.getElementById('caR1').value = state.r1Base.toFixed(1);
+        document.getElementById('caR2').value = state.r2Base.toFixed(1);
+        document.getElementById('caR3').value = state.r3Base.toFixed(1);
+        updateCalcA();
+      });
+
+      ['caTopo', 'caU', 'caR1', 'caR2', 'caR3'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      document.getElementById('btnApplyCalcAToSim').addEventListener('click', () => {
+        const topo = document.getElementById('caTopo').value;
+        state.voltageU = Math.max(1, Math.min(48, Number((parseFloat(document.getElementById('caU').value) || 12).toFixed(1))));
+        state.r1Base = Math.max(1, Math.min(100, Number((parseFloat(document.getElementById('caR1').value) || 4).toFixed(1))));
+        state.r2Base = Math.max(1, Math.min(100, Number((parseFloat(document.getElementById('caR2').value) || 6).toFixed(1))));
+        state.r3Base = Math.max(1, Math.min(100, Number((parseFloat(document.getElementById('caR3').value) || 12).toFixed(1))));
+        state.fault = 'none';
+        state.fuseBlown = false;
+
+        setTopology(topo);
+        syncInputsFromState();
+        highlightFaultButton('none');
+        refreshAll();
+        dom.circuitCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Režim B: Přepínač Topná tělesa / Dělič napětí
+      const btnHeater = document.getElementById('btnCalcBHeater');
+      const btnDiv = document.getElementById('btnCalcBDivider');
+      btnHeater.addEventListener('click', () => {
+        state.calcBSubMode = 'heater';
+        btnHeater.className = 'px-2 py-1 rounded font-bold bg-emerald-600 text-white';
+        btnDiv.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('cbHeaterInputs').classList.remove('hidden');
+        document.getElementById('cbDividerInputs').classList.add('hidden');
+        updateCalcB();
+      });
+      btnDiv.addEventListener('click', () => {
+        state.calcBSubMode = 'divider';
+        btnDiv.className = 'px-2 py-1 rounded font-bold bg-blue-600 text-white';
+        btnHeater.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('cbDividerInputs').classList.remove('hidden');
+        document.getElementById('cbHeaterInputs').classList.add('hidden');
+        updateCalcB();
+      });
+
+      ['cbHU', 'cbHP1', 'cbHP2', 'cbDU', 'cbDUout', 'cbDR2'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+
+      document.getElementById('btnApplyCalcBToSim').addEventListener('click', () => {
+        state.fault = 'none';
+        state.fuseBlown = false;
+
+        if (state.calcBSubMode === 'heater') {
+          const u = Math.max(1, Math.min(48, parseFloat(document.getElementById('cbHU').value) || 12));
+          const p1 = Math.max(1, parseFloat(document.getElementById('cbHP1').value) || 36);
+          const p2 = Math.max(1, parseFloat(document.getElementById('cbHP2').value) || 24);
+          const r1Calc = (u * u) / p1;
+          const r2Calc = (u * u) / p2;
+
+          state.voltageU = Number(u.toFixed(1));
+          state.r1Base = Math.max(1, Math.min(100, Number(r1Calc.toFixed(1))));
+          state.r2Base = Math.max(1, Math.min(100, Number(r2Calc.toFixed(1))));
+          setTopology('parallel2');
+        } else {
+          const u = Math.max(1, Math.min(48, parseFloat(document.getElementById('cbDU').value) || 12));
+          const uOut = Math.max(0.1, Math.min(u - 0.1, parseFloat(document.getElementById('cbDUout').value) || 3.0));
+          const r2 = Math.max(1, Math.min(100, parseFloat(document.getElementById('cbDR2').value) || 10));
+          const r1Calc = r2 * (u / uOut - 1);
+
+          state.voltageU = Number(u.toFixed(1));
+          state.r2Base = Number(r2.toFixed(1));
+          state.r1Base = Math.max(1, Math.min(100, Number(r1Calc.toFixed(1))));
+          setTopology('divider');
+        }
+
+        syncInputsFromState();
+        highlightFaultButton('none');
+        refreshAll();
+        dom.circuitCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcA() {
+      const topo = document.getElementById('caTopo').value;
+      const u = Math.max(0.5, parseFloat(document.getElementById('caU').value) || 12);
+      const r1 = Math.max(0.1, parseFloat(document.getElementById('caR1').value) || 4);
+      const r2 = Math.max(0.1, parseFloat(document.getElementById('caR2').value) || 6);
+      const r3 = Math.max(0.1, parseFloat(document.getElementById('caR3').value) || 12);
+
+      const res = solveCircuit(topo, u, r1, r2, r3, 20, 0, 'none', false);
+      const out = document.getElementById('calcAOutput');
+
+      out.innerHTML = `
+        <div>• Celkový odpor a proud: $R_{\\text{celk}} = \\mathbf{${fmt(res.rTotal, 2)}\\,\\Omega}$, &nbsp; $I = \\dfrac{U}{R_{\\text{celk}}} = \\mathbf{${fmt(res.iTotal, 2)}\\text{ A}}$, &nbsp; $P_{\\text{celk}} = \\mathbf{${fmt(res.pTotal, 1)}\\text{ W}}$</div>
+        <div>• Větev 1: $I_1 = \\mathbf{${fmt(res.i1, 2)}\\text{ A}}$, $U_1 = \\mathbf{${fmt(res.u1, 1)}\\text{ V}}$, $P_1 = \\mathbf{${fmt(res.p1, 1)}\\text{ W}}$ &nbsp;|&nbsp; Větev 2: $I_2 = \\mathbf{${fmt(res.i2, 2)}\\text{ A}}$, $U_2 = \\mathbf{${fmt(res.u2, 1)}\\text{ V}}$, $P_2 = \\mathbf{${fmt(res.p2, 1)}\\text{ W}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateCalcB() {
+      const out = document.getElementById('calcBOutput');
+      if (state.calcBSubMode === 'heater') {
+        const u = Math.max(1, parseFloat(document.getElementById('cbHU').value) || 12);
+        const p1 = Math.max(0.5, parseFloat(document.getElementById('cbHP1').value) || 36);
+        const p2 = Math.max(0.5, parseFloat(document.getElementById('cbHP2').value) || 24);
+
+        const r1 = (u * u) / p1;
+        const r2 = (u * u) / p2;
+        const i1 = p1 / u;
+        const i2 = p2 / u;
+        const iTot = i1 + i2;
+
+        out.innerHTML = `
+          <div>• Odpory těles: $R_1 = \\dfrac{U^2}{P_1} = \\mathbf{${fmt(r1, 2)}\\,\\Omega}$, &nbsp; $R_2 = \\dfrac{U^2}{P_2} = \\mathbf{${fmt(r2, 2)}\\,\\Omega}$</div>
+          <div>• Proudy při paralelním zapojení: $I_1 = \\mathbf{${fmt(i1, 2)}\\text{ A}}$, $I_2 = \\mathbf{${fmt(i2, 2)}\\text{ A}} \\implies I_{\\text{celk}} = \\mathbf{${fmt(iTot, 2)}\\text{ A}}$</div>
+        `;
+      } else {
+        const u = Math.max(1, parseFloat(document.getElementById('cbDU').value) || 12);
+        const uOut = Math.max(0.1, Math.min(u - 0.1, parseFloat(document.getElementById('cbDUout').value) || 3.0));
+        const r2 = Math.max(0.5, parseFloat(document.getElementById('cbDR2').value) || 10);
+
+        const r1 = r2 * (u / uOut - 1);
+        const iDiv = u / (r1 + r2);
+
+        out.innerHTML = `
+          <div>• Horní rezistor děliče: $R_1 = R_2 \\left(\\dfrac{U}{U_{\\text{out}}} - 1\\right) = ${fmt(r2, 1)} \\cdot \\left(\\dfrac{${fmt(u, 1)}}{${fmt(uOut, 1)}} - 1\\right) = \\mathbf{${fmt(r1, 2)}\\,\\Omega}$</div>
+          <div>• Proud děličem: $I = \\dfrac{U}{R_1 + R_2} = \\mathbf{${fmt(iDiv, 3)}\\text{ A}}$</div>
+        `;
+      }
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const r1User = parseFloat(document.getElementById('ansR1').value.replace(',', '.'));
+        const r2User = parseFloat(document.getElementById('ansR2').value.replace(',', '.'));
+        const iUser = parseFloat(document.getElementById('ansItot').value.replace(',', '.'));
+
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if ([r1User, r2User, iUser].some((v) => isNaN(v))) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím všechny tři hodnoty (R₁ v Ω, R₂ v Ω a celkový proud I v A).';
+          return;
+        }
+
+        const okR1 = Math.abs(r1User - 4.0) <= 0.15;
+        const okR2 = Math.abs(r2User - 6.0) <= 0.15;
+        const okI = Math.abs(iUser - 5.0) <= 0.15;
+
+        if (okR1 && okR2 && okI) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ SKVĚLÉ! Odpor R₁ = 4,0 Ω (proud 3,0 A), odpor R₂ = 6,0 Ω (proud 2,0 A) a celkový proud odebíraný z 12V baterie je I = 5,00 A. Zapojení je nyní aktivní v simulátoru!';
+          applyMission(1);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Některá hodnota nesouhlasí (klikni na „Odkrýt postup“): R₁ = 12² / 36 = 4,0 Ω, R₂ = 12² / 24 = 6,0 Ω a celkový proud I = 3,0 + 2,0 = 5,0 A.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

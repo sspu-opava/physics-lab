@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Tenké čočky a optické přístroje – Projektor domácího kina, lupa a astronomický dalekohled</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- KaTeX pro matematickou sazbu vzorců (s bezpečným fallbackem) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Jemné stylování posuvníků pro desktop i dotykové obrazovky */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1d4ed8;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA, PŘEPÍNAČ REŽIMŮ A LIŠTA 3 BADATELSKÝCH MISÍ -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center shrink-0 text-indigo-600 shadow-2xs">
+            <!-- SVG ikona tenké spojky a paprsků -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M12 3v18M9 6l3-3 3 3M9 18l3 3 3-3" class="text-indigo-600" stroke="currentColor" />
+              <path stroke-linecap="round" d="M3 8h9l8 8" class="text-amber-500" stroke="currentColor" />
+              <path stroke-linecap="round" d="M3 16l9-8h8" class="text-sky-600" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Optika • Experiment #2
+              </span>
+              <span class="text-xs text-slate-500 font-mono">1/f = 1/a + 1/a' • Z = y'/y = −a'/a • φ = 1/f • Γ = f₁/f₂</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Tenké čočky a optické přístroje
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Projektor domácího kina, hodinářská lupa a Keplerův astronomický dalekohled
+            </p>
+          </div>
+        </div>
+
+        <!-- Hlavní přepínač pracovních režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group" aria-label="Režim optické soustavy">
+          <button id="btnModeSingle" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow-2xs">
+            1. Jedna čočka: Projektor, Lupa a Rozptylka
+          </button>
+          <button id="btnModeTelescope" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            2. Optická soustava: Keplerův astronomický dalekohled
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold shrink-0">
+            PŘÍBĚH Z PRAXE
+          </span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Technik staví domácí promítačku ze spojky a LED zdroje tak, aby byl obraz diapozitivu na plátně <strong>ostrý a dostatečně velký</strong> (skutečný, převrácený, zvětšený obraz při <strong>f &lt; a &lt; 2f</strong>). V dalších misích zkoumáme <strong>hodinářskou lupu</strong> (předmět uvnitř ohniskové vzdálenosti <strong>a &lt; f</strong>) a skládáme <strong>Keplerův hvězdářský dalekohled</strong> z objektivu a okuláru.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>Optická mohutnost: <strong id="headerDiopter" class="text-indigo-700">+6,67 D</strong></div>
+          <div>Zvětšení: <strong id="headerMag" class="text-amber-700">7,00×</strong></div>
+        </div>
+      </div>
+
+      <!-- Lišta 3 badatelských misí -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 transition-all shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-blue-950">Mise 1: Projektor domácího kina (Úkol)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">f = 15 cm</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Spojka f = 15 cm, promítací plátno ve vzdálenosti 120 cm. Najdi polohu diapozitivu <strong>a = 17,14 cm</strong> pro ostrý 7× zvětšený obraz!
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-indigo-900">Mise 2: Hodinářská lupa (a &lt; f)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold">f = 10 cm • a = 6 cm</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Spojka f = 10 cm (+10 D), předmět uvnitř ohniskové vzdálenosti (a = 6 cm). Vzniká zdánlivý, přímý a 2,5× zvětšený obraz!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-900">Mise 3: Keplerův hvězdářský dalekohled</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">Γ = f₁ / f₂ = 8×</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+            Objektiv f₁ = 40 cm + okulár f₂ = 5 cm v afokální poloze d = f₁ + f₂ = 45 cm. Pozoruj vzdálenou hvězdu s úhlovým zvětšením 8×!
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL + TEORETICKÝ TAHÁK -->
+      <aside class="xl:col-span-4 space-y-4">
+
+        <!-- OVLÁDÁNÍ PRO REŽIM 1: JEDNA ČOČKA (PROJEKTOR / LUPA / ROZPTYLKA) -->
+        <div id="controlsSingleLens" class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              <span>Parametry tenké čočky</span>
+            </h2>
+            <span id="diopterPill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900">
+              φ = +6,67 D
+            </span>
+          </div>
+
+          <!-- 1. Typ čočky: Spojka (f > 0) vs. Rozptylka (f < 0) -->
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+            <button id="btnLensConverging" type="button" class="py-2 px-2 rounded-lg font-bold bg-blue-600 text-white shadow-2xs text-center">
+              Spojka (f &gt; 0)
+            </button>
+            <button id="btnLensDiverging" type="button" class="py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center">
+              Rozptylka (f &lt; 0)
+            </button>
+          </div>
+
+          <!-- 2. Ohnisková vzdálenost |f| (5 až 40 cm) -->
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderF" class="font-bold text-indigo-950">Ohnisková vzdálenost |f|</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputF" type="number" min="5" max="40" step="0.5" value="15.0"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-indigo-300 bg-white rounded-lg text-indigo-950" />
+                <span class="text-xs text-slate-600 w-6">cm</span>
+              </div>
+            </div>
+            <input id="sliderF" type="range" min="5" max="40" step="0.5" value="15.0" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-indigo-900">
+              <span>Optická mohutnost φ = 1/f:</span>
+              <strong><span id="lblDiopterDetail">+6,67</span> D (m⁻¹)</strong>
+            </div>
+          </div>
+
+          <!-- 3. Předmětová vzdálenost a (2 až 100 cm) + předvolby oblastí -->
+          <div class="bg-amber-50/75 border border-amber-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderA" class="font-bold text-amber-950">Předmětová vzdálenost a</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputA" type="number" min="2" max="100" step="0.01" value="17.14"
+                  class="w-22 px-2 py-0.5 text-right font-bold border border-amber-300 bg-white rounded-lg text-amber-950" />
+                <span class="text-xs text-slate-600 w-6">cm</span>
+              </div>
+            </div>
+            <input id="sliderA" type="range" min="2" max="100" step="0.2" value="17.14" class="w-full" />
+
+            <!-- 4 rychlé přepínače klíčových oblastí -->
+            <div class="grid grid-cols-4 gap-1 pt-0.5 text-[10px] font-mono">
+              <button type="button" data-reg="gt2f" class="reg-btn py-1 px-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700 text-center">a &gt; 2f<br/><span class="font-sans font-normal">fotoaparát</span></button>
+              <button type="button" data-reg="eq2f" class="reg-btn py-1 px-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700 text-center">a = 2f<br/><span class="font-sans font-normal">|Z| = 1</span></button>
+              <button type="button" data-reg="proj" class="reg-btn py-1 px-1 rounded-lg border-2 border-blue-600 bg-blue-50 font-extrabold text-blue-950 text-center">f &lt; a &lt; 2f<br/><span class="font-sans font-normal">projektor</span></button>
+              <button type="button" data-reg="ltf" class="reg-btn py-1 px-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700 text-center">a &lt; f<br/><span class="font-sans font-normal">lupa</span></button>
+            </div>
+          </div>
+
+          <!-- 4. Výška předmětu y (1 až 10 cm) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderY" class="font-semibold text-slate-700">Výška předmětu (diapozitivu) y</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputY" type="number" min="1" max="10" step="0.5" value="2.0"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">cm</span>
+              </div>
+            </div>
+            <input id="sliderY" type="range" min="1" max="10" step="0.5" value="2.0" class="w-full" />
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 5. Projekční plátno (poloha a_plátno a tlačítko Automaticky zaostřit na a') -->
+          <div class="bg-slate-50 border border-[#e2e8f0] rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer select-none">
+                <input id="chkShowScreen" type="checkbox" checked class="w-4 h-4 rounded accent-blue-600" />
+                <span>Zobrazit promítací plátno</span>
+              </label>
+              <span id="sharpnessPill" class="text-[11px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                Ostrost: 100 %
+              </span>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderScreenA" class="font-semibold text-slate-700">Vzdálenost plátna a<sub>plátno</sub></label>
+                <div class="flex items-center gap-1 font-mono">
+                  <input id="inputScreenA" type="number" min="10" max="150" step="1" value="120"
+                    class="w-20 px-2 py-0.5 text-right font-bold border border-slate-300 bg-white rounded-lg" />
+                  <span class="text-slate-500 w-6">cm</span>
+                </div>
+              </div>
+              <input id="sliderScreenA" type="range" min="10" max="150" step="1" value="120" class="w-full" />
+            </div>
+
+            <button id="btnAutoFocusScreen" type="button"
+              class="w-full py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition-all">
+              🎯 Automaticky zaostřit plátno na a'
+            </button>
+          </div>
+        </div>
+
+        <!-- OVLÁDÁNÍ PRO REŽIM 2: KEPLERŮV ASTRONOMICKÝ DALEKOHLED -->
+        <div id="controlsTelescope" class="hidden bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <span>Parametry Keplerova dalekohledu</span>
+            </h2>
+            <span id="telescopeFocusPill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              AFOKÁLNÍ (ZAOSTŘENO ✓)
+            </span>
+          </div>
+
+          <!-- 1. Ohnisková vzdálenost objektivu f1 (20 až 60 cm) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderTelF1" class="font-bold text-sky-950">Objektiv: ohnisková vzdálenost f₁</label>
+              <span class="font-mono text-xs font-extrabold text-sky-900"><span id="lblTelF1">40,0</span> cm</span>
+            </div>
+            <input id="sliderTelF1" type="range" min="20" max="60" step="1" value="40" class="w-full" />
+          </div>
+
+          <!-- 2. Ohnisková vzdálenost okuláru f2 (2 až 15 cm) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderTelF2" class="font-bold text-indigo-950">Okulár: ohnisková vzdálenost f₂</label>
+              <span class="font-mono text-xs font-extrabold text-indigo-900"><span id="lblTelF2">5,0</span> cm</span>
+            </div>
+            <input id="sliderTelF2" type="range" min="2" max="15" step="0.5" value="5.0" class="w-full" />
+          </div>
+
+          <!-- 3. Délka tubusu d (vzájemná vzdálenost čoček kolem afokální polohy f1 + f2) -->
+          <div class="bg-amber-50/75 border border-amber-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderTelD" class="font-bold text-amber-950">Délka tubusu (vzdálenost d)</label>
+              <span class="font-mono text-xs font-extrabold text-amber-950"><span id="lblTelD">45,0</span> cm</span>
+            </div>
+            <input id="sliderTelD" type="range" min="25" max="75" step="0.5" value="45.0" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-amber-900">
+              <span>Afokální poloha f₁ + f₂:</span>
+              <strong><span id="lblTelIdealD">45,0</span> cm</strong>
+            </div>
+
+            <button id="btnFocusTelescope" type="button"
+              class="w-full py-1.5 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-2xs transition-all">
+              🔭 Zaostřit na nekonečno (d = f₁ + f₂)
+            </button>
+          </div>
+
+          <!-- 4. Úhel dopadu paprsků ze vzdálené hvězdy/planety alpha0 (1° až 10°) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderTelAlpha0" class="font-semibold text-slate-700">Zorný úhel hvězdy/planety &alpha;₀</label>
+              <span class="font-mono text-xs font-bold text-slate-800"><span id="lblTelAlpha0">3,0</span>°</span>
+            </div>
+            <input id="sliderTelAlpha0" type="range" min="1" max="10" step="0.5" value="3.0" class="w-full" />
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span>Teoretický tahák geometrické optiky</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Zobrazovací rovnice tenké čočky:</strong> $\dfrac{1}{f} = \dfrac{1}{a} + \dfrac{1}{a'}$</div>
+            <div>• <strong>Optická mohutnost:</strong> $\varphi = \dfrac{1}{f}\;[\text{D} = \text{m}^{-1}]$ ($f &gt; 0$ spojka, $f &lt; 0$ rozptylka)</div>
+            <div>• <strong>Příčné zvětšení:</strong> $Z = \dfrac{y'}{y} = -\dfrac{a'}{a}$ ($a' &gt; 0$ skutečný, $a' &lt; 0$ zdánlivý obraz)</div>
+            <div>• <strong>Keplerův dalekohled:</strong> $d = f_1 + f_2, \quad \Gamma = \dfrac{\alpha'}{\alpha_0} = \dfrac{f_1}{f_2}$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): OPTICKÁ LAVICE NA CANVASU, TELEMETRIE, GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRIE -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-amber-700">
+                <span class="w-3.5 h-1 rounded bg-amber-500 inline-block"></span> Předmět (y)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                <span class="w-3.5 h-1 rounded bg-emerald-500 inline-block"></span> Obraz (y')
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-sky-700">
+                <span class="w-3.5 h-1 rounded bg-sky-500 inline-block"></span> Význačné paprsky
+              </span>
+            </div>
+
+            <span id="imagePropertiesBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900">
+              SKUTEČNÝ • PŘEVRÁCENÝ • ZVĚTŠENÝ (7,00×)
+            </span>
+          </div>
+
+          <!-- HTML5 Canvas (HiDPI) -->
+          <div class="canvas-container bg-slate-950">
+            <canvas id="lensCanvas" class="block w-full h-[420px] sm:h-[470px] lg:h-[495px] cursor-grab"></canvas>
+          </div>
+
+          <!-- TELEMETRICKÝ PANEL PRO REŽIM 1 (JEDNA ČOČKA) -->
+          <div id="telSingleGrid" class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Ohnisková f / &varphi;</div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-950 mt-0.5"><span id="telF">+15,0</span> cm</div>
+              <div class="text-[10px] text-indigo-700"><span id="telDiopter">+6,67</span> D</div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Předmětová a</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telA">17,14</span> <span class="text-xs font-normal text-slate-500">cm</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-sky-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-sky-800 font-sans font-bold">Obrazová a'</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-950 mt-0.5"><span id="telAprime">+120,0</span> <span class="text-xs font-normal text-slate-500">cm</span></div>
+              <div class="text-[10px] text-sky-700">(<span id="telAprimeM">+1,20</span> m)</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-700 font-sans font-bold">Výška obrazu y'</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-900 mt-0.5"><span id="telYprime">−14,0</span> <span class="text-xs font-normal text-slate-500">cm</span></div>
+              <div class="text-[10px] text-slate-400">z y = <span id="telYorig">2,0</span> cm</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-purple-700 font-sans font-bold">Zvětšení Z / |Z|</div>
+              <div class="text-xs sm:text-sm font-extrabold text-purple-900 mt-0.5"><span id="telZ">−7,00</span> / <span id="telZabs">7,00×</span></div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-emerald-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Ostrost na plátně</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5" id="telSharpness">100 %</div>
+              <div class="text-[10px] text-emerald-700" id="telScreenNote">plátno v 120 cm</div>
+            </div>
+          </div>
+
+          <!-- TELEMETRICKÝ PANEL PRO REŽIM 2 (KEPLERŮV DALEKOHLED) -->
+          <div id="telTelescopeGrid" class="hidden grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Objektiv f₁</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-900 mt-0.5"><span id="ttF1">40,0</span> cm</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Okulár f₂</div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-900 mt-0.5"><span id="ttF2">5,0</span> cm</div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Úhlové zvětšení &Gamma;</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="ttGamma">8,00×</span></div>
+              <div class="text-[10px] text-amber-700">f₁ / f₂</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-700 font-sans font-bold">Výstupní úhel &alpha;'</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-900 mt-0.5"><span id="ttAlphaOut">24,0°</span></div>
+              <div class="text-[10px] text-slate-400">převrácený obraz</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Rozostření &Delta;d</div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5"><span id="ttDefocus">0,0</span> cm</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Závislost obrazové vzdálenosti a'(a) na předmětové vzdálenosti a
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Hyperbola zobrazovací rovnice a' = (a·f)/(a − f) se svislou asymptotou v ohnisku a = f (přechod ze skutečného do zdánlivého obrazu)
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex items-center shrink-0">
+              <button type="button" data-chart="aprimeOfA" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-2xs transition-all">
+                Obrazová vzdálenost a'(a)
+              </button>
+              <button type="button" data-chart="magOfA" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Velikost zvětšení |Z|(a)
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="lensChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. UNIVERZÁLNÍ KALKULAČKA (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- UNIVERZÁLNÍ KALKULAČKA ZOBRAZOVACÍ ROVNICE A DALEKOHLEDU (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Optická kalkulačka čočky a dalekohledu</h2>
+                  <p class="text-[11px] text-slate-400">Výpočet a', a, f nebo zvětšení Z a úhlového zvětšení Γ = f₁/f₂</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+                <button id="tabCalcLens" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition-all">
+                  Tenká čočka
+                </button>
+                <button id="tabCalcTel" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                  Dalekohled Γ
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <!-- KALKULAČKA TENKÉ ČOČKY (VÝBĚR HLEDANÉ NEZNÁMÉ a', a, nebo f) -->
+              <div id="panelCalcLens" class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px]">
+                    <button type="button" data-solve="aprime" class="lens-solve-btn px-2 py-1 rounded font-bold bg-blue-600 text-white">Hledám a'</button>
+                    <button type="button" data-solve="a" class="lens-solve-btn px-2 py-1 rounded font-semibold text-slate-600">Hledám a</button>
+                    <button type="button" data-solve="f" class="lens-solve-btn px-2 py-1 rounded font-semibold text-slate-600">Hledám f</button>
+                  </div>
+                  <button id="btnSyncCalcLens" type="button"
+                    class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-semibold text-blue-800">
+                    ↓ Načíst ze simulace
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div id="clFWrap">
+                    <label class="block text-[11px] font-semibold text-indigo-900 mb-1">Ohnisková f [cm]</label>
+                    <input id="clF" type="number" step="0.5" value="15.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+                  </div>
+                  <div id="clAWrap">
+                    <label class="block text-[11px] font-semibold text-amber-900 mb-1">Předmětová a [cm]</label>
+                    <input id="clA" type="number" step="0.1" min="0.5" value="17.14"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                  </div>
+                  <div id="clAprimeWrap" class="hidden">
+                    <label class="block text-[11px] font-semibold text-sky-900 mb-1">Obrazová a' [cm]</label>
+                    <input id="clAprime" type="number" step="1" value="120.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Výška y [cm]</label>
+                    <input id="clY" type="number" step="0.5" min="0.1" value="2.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcLensOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyLensCalcToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést do simulace →
+                </button>
+              </div>
+
+              <!-- KALKULAČKA DALEKOHLEDU -->
+              <div id="panelCalcTel" class="hidden space-y-3">
+                <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-sky-900 mb-1">Objektiv f₁ [cm]</label>
+                    <input id="ctF1" type="number" step="1" min="5" value="40"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-indigo-900 mb-1">Okulár f₂ [cm]</label>
+                    <input id="ctF2" type="number" step="0.5" min="0.5" value="5"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Zorný úhel &alpha;₀ [°]</label>
+                    <input id="ctAlpha0" type="number" step="0.5" min="0.1" value="3.0"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcTelOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyTelCalcToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition-all">
+                  Přenést do režimu Dalekohled →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Nastavení projektoru domácího kina</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-blue-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Určete, <strong>kam umístit diapozitiv</strong> před spojku o ohniskové vzdálenosti $f = 15\text{ cm}$, aby vznikl ostrý skutečný obraz na plátně vzdáleném $a' = 1{,}2\text{ m}$ ($120\text{ cm}$) od čočky, a vypočítejte <strong>velikost příčného zvětšení $|Z|$</strong>.
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-blue-50/85 border border-blue-200 rounded-xl p-2.5 text-xs text-blue-950 space-y-1">
+              <div>• Ze zobrazovací rovnice: $\dfrac{1}{a} = \dfrac{1}{f} - \dfrac{1}{a'} = \dfrac{1}{15} - \dfrac{1}{120} = \dfrac{8 - 1}{120} = \dfrac{7}{120} \implies a = \dfrac{120}{7} \approx \mathbf{17{,}14\text{ cm}}$</div>
+              <div>• Velikost příčného zvětšení: $|Z| = \dfrac{a'}{a} = \dfrac{120}{17{,}14} = \mathbf{7{,}00\times}$ (obraz je převrácený, $Z = -7$)</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansObjDist" class="block font-bold text-amber-900 mb-1">Vzdálenost a [cm]</label>
+                <input id="ansObjDist" type="number" step="0.01" placeholder="např. 17,14"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansMagAbs" class="block font-bold text-purple-900 mb-1">Zvětšení |Z| [×]</label>
+                <input id="ansMagAbs" type="number" step="0.1" placeholder="např. 7"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-purple-300 rounded-lg" />
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="col-span-2 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all">
+                Ověřit výsledek a nastavit projektor
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Tenké čočky a optické přístroje – Projektor domácího kina, lupa a astronomický dalekohled
+  </footer>
+
+  <!-- JAVASCRIPT OPTICKÝ ENGINE TENKÝCH ČOČEK A KEPLEROVA DALEKOHLEDU, 60FPS CANVAS, GRAFY A KALKULAČKA -->
+  <script>
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '∞';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function fmtSigned(num, digits = 2) {
+      if (!isFinite(num)) return '∞';
+      const sign = num > 0.0001 ? '+' : '';
+      return sign + fmt(num, digits);
+    }
+
+    /**
+     * Centrální stav simulace tenkých čoček a dalekohledu
+     */
+    const state = {
+      labMode: 'single',      // 'single' (Jedna čočka) | 'telescope' (Keplerův dalekohled)
+      lensType: 'converging', // 'converging' (spojka f > 0) | 'diverging' (rozptylka f < 0)
+      fAbsCm: 15.0,           // absolutní hodnota ohniskové vzdálenosti |f| [cm] (5..40)
+      aCm: 17.14,             // předmětová vzdálenost a [cm] (2..100)
+      yCm: 2.0,               // výška předmětu y [cm] (1..10)
+
+      showScreen: true,
+      screenACm: 120.0,       // poloha promítacího plátna za čočkou [cm] (10..150)
+
+      // Parametry Keplerova dalekohledu
+      telF1Cm: 40.0,          // objektiv f1 [cm] (20..60)
+      telF2Cm: 5.0,           // okulár f2 [cm] (2..15)
+      telDCm: 45.0,           // délka tubusu d [cm] (25..75)
+      telAlpha0Deg: 3.0,      // úhel dopadu paprsků ze vzdáleného objektu [°] (1..10)
+
+      // Přetahování na optické lavici ('object' | 'screen' | null)
+      draggingItem: null,
+
+      // Grafy a kalkulačka
+      chartTab: 'aprimeOfA',  // 'aprimeOfA' | 'magOfA'
+      calcSolveTarget: 'aprime', // 'aprime' | 'a' | 'f'
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      lensCanvas: document.getElementById('lensCanvas'),
+      lensChart: document.getElementById('lensChart'),
+
+      btnModeSingle: document.getElementById('btnModeSingle'),
+      btnModeTelescope: document.getElementById('btnModeTelescope'),
+
+      headerDiopter: document.getElementById('headerDiopter'),
+      headerMag: document.getElementById('headerMag'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      controlsSingleLens: document.getElementById('controlsSingleLens'),
+      diopterPill: document.getElementById('diopterPill'),
+      btnLensConverging: document.getElementById('btnLensConverging'),
+      btnLensDiverging: document.getElementById('btnLensDiverging'),
+
+      sliderF: document.getElementById('sliderF'),
+      inputF: document.getElementById('inputF'),
+      lblDiopterDetail: document.getElementById('lblDiopterDetail'),
+
+      sliderA: document.getElementById('sliderA'),
+      inputA: document.getElementById('inputA'),
+      sliderY: document.getElementById('sliderY'),
+      inputY: document.getElementById('inputY'),
+
+      chkShowScreen: document.getElementById('chkShowScreen'),
+      sharpnessPill: document.getElementById('sharpnessPill'),
+      sliderScreenA: document.getElementById('sliderScreenA'),
+      inputScreenA: document.getElementById('inputScreenA'),
+      btnAutoFocusScreen: document.getElementById('btnAutoFocusScreen'),
+
+      controlsTelescope: document.getElementById('controlsTelescope'),
+      telescopeFocusPill: document.getElementById('telescopeFocusPill'),
+      sliderTelF1: document.getElementById('sliderTelF1'),
+      lblTelF1: document.getElementById('lblTelF1'),
+      sliderTelF2: document.getElementById('sliderTelF2'),
+      lblTelF2: document.getElementById('lblTelF2'),
+      sliderTelD: document.getElementById('sliderTelD'),
+      lblTelD: document.getElementById('lblTelD'),
+      lblTelIdealD: document.getElementById('lblTelIdealD'),
+      btnFocusTelescope: document.getElementById('btnFocusTelescope'),
+      sliderTelAlpha0: document.getElementById('sliderTelAlpha0'),
+      lblTelAlpha0: document.getElementById('lblTelAlpha0'),
+
+      imagePropertiesBadge: document.getElementById('imagePropertiesBadge'),
+
+      telSingleGrid: document.getElementById('telSingleGrid'),
+      telF: document.getElementById('telF'),
+      telDiopter: document.getElementById('telDiopter'),
+      telA: document.getElementById('telA'),
+      telAprime: document.getElementById('telAprime'),
+      telAprimeM: document.getElementById('telAprimeM'),
+      telYprime: document.getElementById('telYprime'),
+      telYorig: document.getElementById('telYorig'),
+      telZ: document.getElementById('telZ'),
+      telZabs: document.getElementById('telZabs'),
+      telSharpness: document.getElementById('telSharpness'),
+      telScreenNote: document.getElementById('telScreenNote'),
+
+      telTelescopeGrid: document.getElementById('telTelescopeGrid'),
+      ttF1: document.getElementById('ttF1'),
+      ttF2: document.getElementById('ttF2'),
+      ttGamma: document.getElementById('ttGamma'),
+      ttAlphaOut: document.getElementById('ttAlphaOut'),
+      ttDefocus: document.getElementById('ttDefocus'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný výpočet zobrazovací rovnice tenké čočky 1/f = 1/a + 1/a' a vlastností obrazu
+     */
+    function computeSingleLensPhysics(
+      lensType = state.lensType,
+      fAbsCm = state.fAbsCm,
+      aCm = state.aCm,
+      yCm = state.yCm,
+      screenACm = state.screenACm
+    ) {
+      const fSignedCm = lensType === 'converging' ? fAbsCm : -fAbsCm;
+      const diopterD = 100 / fSignedCm;
+
+      let aPrimeCm, zMag, yPrimeCm;
+      const isAtFocus = lensType === 'converging' && Math.abs(aCm - fAbsCm) < 0.05;
+
+      if (isAtFocus) {
+        aPrimeCm = Infinity;
+        zMag = Infinity;
+        yPrimeCm = Infinity;
+      } else {
+        aPrimeCm = (aCm * fSignedCm) / (aCm - fSignedCm);
+        zMag = -aPrimeCm / aCm;
+        yPrimeCm = zMag * yCm;
+      }
+
+      const isReal = isFinite(aPrimeCm) && aPrimeCm > 0;
+      const isUpright = isFinite(zMag) && zMag > 0;
+      const absZ = Math.abs(zMag);
+
+      // Ostrost obrazu na promítacím plátně (0 až 100 %)
+      let sharpnessPct = 0;
+      if (isReal && isFinite(aPrimeCm)) {
+        const relErr = Math.abs(screenACm - aPrimeCm) / Math.max(10, aPrimeCm);
+        sharpnessPct = Math.max(0, Math.round(100 * Math.exp(-relErr * relErr * 14)));
+      }
+
+      // Slovní klasifikace obrazu
+      let descLabel = '';
+      if (isAtFocus) {
+        descLabel = 'OBRAZ V NEKONEČNU (ROVNOBĚŽNÝ SVAZEK)';
+      } else {
+        const typeStr = isReal ? 'SKUTEČNÝ' : 'ZDÁNLIÝ';
+        const orientStr = isUpright ? 'PŘÍMÝ' : 'PŘEVRÁCENÝ';
+        const sizeStr =
+          Math.abs(absZ - 1) < 0.03 ? 'STEJNĚ VELKÝ' : absZ > 1 ? `ZVĚTŠENÝ (${fmt(absZ, 2)}×)` : `ZMENŠENÝ (${fmt(absZ, 2)}×)`;
+        descLabel = `${typeStr} • ${orientStr} • ${sizeStr}`;
+      }
+
+      return {
+        fSignedCm,
+        diopterD,
+        aCm,
+        aPrimeCm,
+        zMag,
+        absZ,
+        yPrimeCm,
+        isAtFocus,
+        isReal,
+        isUpright,
+        sharpnessPct,
+        descLabel,
+      };
+    }
+
+    function computeTelescopePhysics() {
+      const f1 = state.telF1Cm;
+      const f2 = state.telF2Cm;
+      const idealD = f1 + f2;
+      const defocusCm = state.telDCm - idealD;
+      const gamma = f1 / f2;
+      const alphaOutDeg = state.telAlpha0Deg * gamma;
+      const isFocused = Math.abs(defocusCm) <= 0.3;
+
+      return { f1, f2, idealD, defocusCm, gamma, alphaOutDeg, isFocused };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      setupCanvasDragInteraction();
+      initChart();
+      applyMission(1);
+      updateLensCalculator();
+      updateTelescopeCalculator();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      renderOpticsBenchCanvas();
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val.toFixed(digits);
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val.toFixed(digits);
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Hlavní přepínač režimu
+      dom.btnModeSingle.addEventListener('click', () => setLabMode('single'));
+      dom.btnModeTelescope.addEventListener('click', () => setLabMode('telescope'));
+
+      // 3 badatelské mise
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Typ čočky (spojka vs. rozptylka)
+      dom.btnLensConverging.addEventListener('click', () => setLensType('converging'));
+      dom.btnLensDiverging.addEventListener('click', () => setLensType('diverging'));
+
+      // Ohnisková vzdálenost |f|, předmětová vzdálenost a, výška předmětu y
+      bindSliderPair(dom.sliderF, dom.inputF, 5, 40, 1, (v) => {
+        state.fAbsCm = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderA, dom.inputA, 2, 100, 2, (v) => {
+        state.aCm = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderY, dom.inputY, 1, 10, 1, (v) => {
+        state.yCm = v;
+        refreshAll();
+      });
+
+      // Rychlé přepínače oblastí předmětové vzdálenosti
+      document.querySelectorAll('.reg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const reg = btn.dataset.reg;
+          const f = state.fAbsCm;
+          if (reg === 'gt2f') state.aCm = Math.min(100, Number((2.6 * f).toFixed(1)));
+          else if (reg === 'eq2f') state.aCm = Math.min(100, Number((2.0 * f).toFixed(1)));
+          else if (reg === 'proj') state.aCm = Math.min(100, Number((1.25 * f).toFixed(1)));
+          else if (reg === 'ltf') state.aCm = Math.max(2, Number((0.6 * f).toFixed(1)));
+
+          syncInputsFromState();
+          refreshAll();
+        });
+      });
+
+      // Projekční plátno
+      dom.chkShowScreen.addEventListener('change', () => {
+        state.showScreen = dom.chkShowScreen.checked;
+        renderOpticsBenchCanvas();
+      });
+      bindSliderPair(dom.sliderScreenA, dom.inputScreenA, 10, 150, 0, (v) => {
+        state.screenACm = v;
+        refreshAll();
+      });
+      dom.btnAutoFocusScreen.addEventListener('click', () => {
+        const phys = computeSingleLensPhysics();
+        if (phys.isReal && isFinite(phys.aPrimeCm)) {
+          state.showScreen = true;
+          dom.chkShowScreen.checked = true;
+          state.screenACm = Math.max(10, Math.min(150, Number(phys.aPrimeCm.toFixed(1))));
+          dom.sliderScreenA.value = Math.round(state.screenACm);
+          dom.inputScreenA.value = Math.round(state.screenACm);
+          refreshAll();
+        }
+      });
+
+      // Ovládací prvky Keplerova dalekohledu
+      dom.sliderTelF1.addEventListener('input', () => {
+        state.telF1Cm = parseFloat(dom.sliderTelF1.value);
+        refreshAll();
+      });
+      dom.sliderTelF2.addEventListener('input', () => {
+        state.telF2Cm = parseFloat(dom.sliderTelF2.value);
+        refreshAll();
+      });
+      dom.sliderTelD.addEventListener('input', () => {
+        state.telDCm = parseFloat(dom.sliderTelD.value);
+        refreshAll();
+      });
+      dom.btnFocusTelescope.addEventListener('click', () => {
+        state.telDCm = state.telF1Cm + state.telF2Cm;
+        dom.sliderTelD.value = state.telDCm.toFixed(1);
+        refreshAll();
+      });
+      dom.sliderTelAlpha0.addEventListener('input', () => {
+        state.telAlpha0Deg = parseFloat(dom.sliderTelAlpha0.value);
+        refreshAll();
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        renderOpticsBenchCanvas();
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setLabMode(mode) {
+      state.labMode = mode;
+      if (mode === 'single') {
+        dom.btnModeSingle.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow-2xs';
+        dom.btnModeTelescope.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsSingleLens.classList.remove('hidden');
+        dom.controlsTelescope.classList.add('hidden');
+        dom.telSingleGrid.classList.remove('hidden');
+        dom.telTelescopeGrid.classList.add('hidden');
+      } else {
+        dom.btnModeTelescope.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-2xs';
+        dom.btnModeSingle.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+        dom.controlsTelescope.classList.remove('hidden');
+        dom.controlsSingleLens.classList.add('hidden');
+        dom.telTelescopeGrid.classList.remove('hidden');
+        dom.telSingleGrid.classList.add('hidden');
+      }
+      refreshAll();
+    }
+
+    function setLensType(type) {
+      state.lensType = type;
+      if (type === 'converging') {
+        dom.btnLensConverging.className = 'py-2 px-2 rounded-lg font-bold bg-blue-600 text-white shadow-2xs text-center';
+        dom.btnLensDiverging.className = 'py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center';
+      } else {
+        dom.btnLensDiverging.className = 'py-2 px-2 rounded-lg font-bold bg-indigo-600 text-white shadow-2xs text-center';
+        dom.btnLensConverging.className = 'py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center';
+      }
+      refreshAll();
+    }
+
+    /**
+     * Aplikace 3 klikacích badatelských misí
+     */
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-[#e2e8f0] bg-white hover:bg-slate-50 transition-all';
+      });
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 transition-all shadow-2xs';
+        state.lensType = 'converging';
+        state.fAbsCm = 15.0;
+        state.aCm = 17.14;
+        state.yCm = 2.0;
+        state.showScreen = true;
+        state.screenACm = 120.0;
+        setLabMode('single');
+        setLensType('converging');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all shadow-2xs';
+        state.lensType = 'converging';
+        state.fAbsCm = 10.0;
+        state.aCm = 6.0;
+        state.yCm = 2.5;
+        state.showScreen = false;
+        setLabMode('single');
+        setLensType('converging');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-amber-600 bg-amber-50/70 transition-all shadow-2xs';
+        state.telF1Cm = 40.0;
+        state.telF2Cm = 5.0;
+        state.telDCm = 45.0;
+        state.telAlpha0Deg = 3.0;
+        setLabMode('telescope');
+      }
+
+      syncInputsFromState();
+      refreshAll();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderF.value = state.fAbsCm.toFixed(1);
+      dom.inputF.value = state.fAbsCm.toFixed(1);
+      dom.sliderA.value = Math.min(100, state.aCm).toFixed(1);
+      dom.inputA.value = state.aCm.toFixed(2);
+      dom.sliderY.value = state.yCm.toFixed(1);
+      dom.inputY.value = state.yCm.toFixed(1);
+      dom.chkShowScreen.checked = state.showScreen;
+      dom.sliderScreenA.value = Math.round(state.screenACm);
+      dom.inputScreenA.value = Math.round(state.screenACm);
+
+      dom.sliderTelF1.value = state.telF1Cm;
+      dom.sliderTelF2.value = state.telF2Cm.toFixed(1);
+      dom.sliderTelD.value = state.telDCm.toFixed(1);
+      dom.sliderTelAlpha0.value = state.telAlpha0Deg.toFixed(1);
+    }
+
+    /**
+     * Interaktivní tažení předmětu (diapozitivu) nebo promítacího plátna myší/prstem na optické lavici
+     */
+    function getBenchScale(width) {
+      // Střed čočky je v 42 % šířky plátna; vlevo je prostor až 100 cm, vpravo až 150 cm
+      const lensX = width * 0.42;
+      const pxPerCm = Math.min(lensX / 105, (width - lensX) / 155);
+      return { lensX, pxPerCm };
+    }
+
+    function setupCanvasDragInteraction() {
+      const canvas = dom.lensCanvas;
+
+      const getCmAtX = (clientX) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const { lensX, pxPerCm } = getBenchScale(rect.width);
+        return (px - lensX) / pxPerCm; // < 0 vlevo od čočky (předmět), > 0 vpravo (plátno)
+      };
+
+      const startDrag = (clientX) => {
+        if (state.labMode !== 'single') return;
+        const xCm = getCmAtX(clientX);
+        const objXCm = -state.aCm;
+        if (Math.abs(xCm - objXCm) < 7) {
+          state.draggingItem = 'object';
+        } else if (state.showScreen && Math.abs(xCm - state.screenACm) < 7) {
+          state.draggingItem = 'screen';
+        }
+      };
+
+      const moveDrag = (clientX) => {
+        if (!state.draggingItem || state.labMode !== 'single') return;
+        const xCm = getCmAtX(clientX);
+        if (state.draggingItem === 'object') {
+          state.aCm = Math.max(2, Math.min(100, Number((-xCm).toFixed(1))));
+          syncInputsFromState();
+          refreshAll();
+        } else if (state.draggingItem === 'screen') {
+          state.screenACm = Math.max(10, Math.min(150, Math.round(xCm)));
+          syncInputsFromState();
+          refreshAll();
+        }
+      };
+
+      canvas.addEventListener('mousedown', (e) => startDrag(e.clientX));
+      window.addEventListener('mousemove', (e) => moveDrag(e.clientX));
+      window.addEventListener('mouseup', () => { state.draggingItem = null; });
+
+      canvas.addEventListener(
+        'touchstart',
+        (e) => {
+          if (state.labMode === 'single' && e.touches.length > 0) {
+            startDrag(e.touches[0].clientX);
+            if (state.draggingItem) e.preventDefault();
+          }
+        },
+        { passive: false }
+      );
+      window.addEventListener(
+        'touchmove',
+        (e) => {
+          if (state.draggingItem && e.touches.length > 0) {
+            moveDrag(e.touches[0].clientX);
+            e.preventDefault();
+          }
+        },
+        { passive: false }
+      );
+      window.addEventListener('touchend', () => { state.draggingItem = null; });
+    }
+
+    /**
+     * Aktualizace všech textů, odznaků, telemetrických karet a grafů
+     */
+    function refreshAll() {
+      const phys = computeSingleLensPhysics();
+      const tel = computeTelescopePhysics();
+
+      if (state.labMode === 'single') {
+        const dStr = `${fmtSigned(phys.diopterD, 2)} D`;
+        dom.headerDiopter.textContent = dStr;
+        dom.headerMag.textContent = isFinite(phys.absZ) ? `${fmt(phys.absZ, 2)}×` : '∞';
+        dom.diopterPill.textContent = `φ = ${dStr}`;
+        dom.lblDiopterDetail.textContent = fmtSigned(phys.diopterD, 2);
+
+        dom.imagePropertiesBadge.textContent = phys.descLabel;
+        dom.imagePropertiesBadge.className = phys.isReal
+          ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900'
+          : 'px-3 py-1 rounded-full text-xs font-extrabold bg-purple-100 text-purple-900';
+
+        // Telemetrie Režimu 1
+        dom.telF.textContent = fmtSigned(phys.fSignedCm, 1);
+        dom.telDiopter.textContent = fmtSigned(phys.diopterD, 2);
+        dom.telA.textContent = fmt(phys.aCm, 2);
+        dom.telAprime.textContent = isFinite(phys.aPrimeCm) ? fmtSigned(phys.aPrimeCm, 1) : '∞';
+        dom.telAprimeM.textContent = isFinite(phys.aPrimeCm) ? fmtSigned(phys.aPrimeCm / 100, 2) : '∞';
+        dom.telYprime.textContent = isFinite(phys.yPrimeCm) ? fmtSigned(phys.yPrimeCm, 1) : '∞';
+        dom.telYorig.textContent = fmt(state.yCm, 1);
+        dom.telZ.textContent = isFinite(phys.zMag) ? fmtSigned(phys.zMag, 2) : '∞';
+        dom.telZabs.textContent = isFinite(phys.absZ) ? `${fmt(phys.absZ, 2)}×` : '∞';
+
+        if (!phys.isReal || !state.showScreen) {
+          dom.telSharpness.textContent = phys.isReal ? 'Plátno skryto' : 'Zdánlivý obraz';
+          dom.telScreenNote.textContent = phys.isReal ? 'zapni plátno' : 'nelze zachytit na plátno';
+          dom.sharpnessPill.textContent = phys.isReal ? 'Plátno vypnuto' : 'Zdánlivý obraz';
+          dom.sharpnessPill.className = 'text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        } else {
+          dom.telSharpness.textContent = `${phys.sharpnessPct} %`;
+          dom.telScreenNote.textContent = `plátno v ${Math.round(state.screenACm)} cm`;
+          dom.sharpnessPill.textContent = `Ostrost: ${phys.sharpnessPct} %`;
+          dom.sharpnessPill.className =
+            phys.sharpnessPct >= 95
+              ? 'text-[11px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+              : 'text-[11px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900';
+        }
+      } else {
+        dom.headerDiopter.textContent = `${fmt(100 / tel.f1, 2)} D / ${fmt(100 / tel.f2, 1)} D`;
+        dom.headerMag.textContent = `Γ = ${fmt(tel.gamma, 2)}×`;
+
+        dom.lblTelF1.textContent = fmt(tel.f1, 1);
+        dom.lblTelF2.textContent = fmt(tel.f2, 1);
+        dom.lblTelD.textContent = fmt(state.telDCm, 1);
+        dom.lblTelIdealD.textContent = fmt(tel.idealD, 1);
+        dom.lblTelAlpha0.textContent = fmt(state.telAlpha0Deg, 1);
+
+        if (tel.isFocused) {
+          dom.telescopeFocusPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          dom.telescopeFocusPill.textContent = 'AFOKÁLNÍ (ZAOSTŘENO ✓)';
+          dom.imagePropertiesBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-950';
+          dom.imagePropertiesBadge.textContent = `KEPLERŮV DALEKOHLED • PŘEVRÁCENÝ • ZVĚTŠENÝ (${fmt(tel.gamma, 2)}×)`;
+        } else {
+          dom.telescopeFocusPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
+          dom.telescopeFocusPill.textContent = 'ROZOSTŘENO (UPRAV d)';
+          dom.imagePropertiesBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800';
+          dom.imagePropertiesBadge.textContent = `MIMO AFOKÁLNÍ POLOHU (Δd = ${fmtSigned(tel.defocusCm, 1)} cm)`;
+        }
+
+        dom.ttF1.textContent = fmt(tel.f1, 1);
+        dom.ttF2.textContent = fmt(tel.f2, 1);
+        dom.ttGamma.textContent = `${fmt(tel.gamma, 2)}×`;
+        dom.ttAlphaOut.textContent = `${fmt(tel.alphaOutDeg, 1)}°`;
+        dom.ttDefocus.textContent = fmtSigned(tel.defocusCm, 1);
+      }
+
+      renderOpticsBenchCanvas();
+      updateChart();
+    }
+
+    /**
+     * 2. VYKRESLENÍ OPTICKÉ LAVICE NEBO KEPLEROVA DALEKOHLEDU NA HTML5 CANVAS
+     */
+    function renderOpticsBenchCanvas() {
+      const canvas = dom.lensCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      // Tmavé laboratorní pozadí s jemným rastrem
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < width; gx += 32) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      if (state.labMode === 'single') {
+        renderSingleLensBench(ctx, width, height);
+      } else {
+        renderKeplerTelescopeBench(ctx, width, height);
+      }
+    }
+
+    /**
+     * Režim 1: Optická lavice se spojkou/rozptylkou, ohnisky F, F', 2F, 2F', třemi význačnými paprsky a plátnem
+     */
+    function renderSingleLensBench(ctx, width, height) {
+      const phys = computeSingleLensPhysics();
+      const { lensX, pxPerCm } = getBenchScale(width);
+      const axisY = height * 0.50;
+      const pxPerCmY = 12.5; // svislé měřítko výšky předmětu a obrazu [px/cm]
+
+      const cmToX = (xCm) => lensX + xCm * pxPerCm;
+
+      // 1. Optická osa a měřítko optické lavice dole
+      ctx.save();
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(12, axisY);
+      ctx.lineTo(width - 12, axisY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Lišta optické lavice v dolní části plátna
+      const railY = height - 28;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(14, railY, width - 28, 12);
+      ctx.font = '600 9.5px JetBrains Mono, monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'center';
+      for (let cm = -100; cm <= 150; cm += 20) {
+        const rx = cmToX(cm);
+        if (rx > 20 && rx < width - 20) {
+          ctx.fillRect(rx - 0.5, railY - 4, 1, 4);
+          ctx.fillText(`${Math.abs(cm)}`, rx, railY - 7);
+        }
+      }
+
+      // 2. Ohniska F, F' a dvojnásobné ohniskové vzdálenosti 2F, 2F'
+      const f = state.fAbsCm;
+      const focalMarks =
+        state.lensType === 'converging'
+          ? [
+              { xCm: -2 * f, lbl: '2F' },
+              { xCm: -f, lbl: 'F' },
+              { xCm: f, lbl: "F'" },
+              { xCm: 2 * f, lbl: "2F'" },
+            ]
+          : [
+              { xCm: -2 * f, lbl: "2F'" },
+              { xCm: -f, lbl: "F'" },
+              { xCm: f, lbl: 'F' },
+              { xCm: 2 * f, lbl: '2F' },
+            ];
+
+      focalMarks.forEach((fm) => {
+        const fx = cmToX(fm.xCm);
+        if (fx > 16 && fx < width - 16) {
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.arc(fx, axisY, 4, 0, Math.PI * 2);
+          ctx.fill();
+          drawTag(ctx, fx, axisY + 16, fm.lbl, '#0f172a', '#fda4af');
+        }
+      });
+
+      // 3. Tenká čočka (spojka vs. rozptylka) v optickém středu O
+      const lensHalfH = Math.min(165, height * 0.37);
+      drawThinLensSymbol(ctx, lensX, axisY, lensHalfH, state.lensType === 'converging');
+
+      // 4. Projekční plátno vpravo od čočky (volitelné)
+      if (state.showScreen) {
+        const scrX = cmToX(state.screenACm);
+        ctx.strokeStyle = phys.sharpnessPct >= 95 ? '#10b981' : '#f59e0b';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(scrX, axisY - lensHalfH);
+        ctx.lineTo(scrX, axisY + lensHalfH);
+        ctx.stroke();
+        drawTag(ctx, scrX, axisY - lensHalfH - 14, `Plátno (${Math.round(state.screenACm)} cm)`, '#064e3b', '#6ee7b7');
+      }
+
+      // 5. Předmět (diapozitiv / svítící šipka) ve vzdálenosti a vlevo od čočky
+      const objX = cmToX(-state.aCm);
+      const objTopY = axisY - state.yCm * pxPerCmY;
+      drawArrowObject(ctx, objX, axisY, objTopY, '#f59e0b', false, `Předmět y=${fmt(state.yCm, 1)}cm`);
+
+      // 6. Tři význačné paprsky a zpětné prodloužení (při vzniku zdánlivého obrazu)
+      const imgX = isFinite(phys.aPrimeCm) ? cmToX(phys.aPrimeCm) : null;
+      const imgTipY = isFinite(phys.yPrimeCm) ? axisY - phys.yPrimeCm * pxPerCmY : null;
+
+      drawThreePrincipalRays(ctx, lensX, axisY, objX, objTopY, imgX, imgTipY, phys, pxPerCm, width);
+
+      // 7. Vzniklý obraz (plná šipka pro skutečný obraz, čárkovaná pro zdánlivý obraz)
+      if (!phys.isAtFocus && imgX !== null && imgTipY !== null && imgX > -200 && imgX < width + 200) {
+        const clampedTipY = Math.max(24, Math.min(height - 42, imgTipY));
+        drawArrowObject(
+          ctx,
+          imgX,
+          axisY,
+          clampedTipY,
+          '#10b981',
+          !phys.isReal,
+          phys.isReal ? `Skutečný obraz y'=${fmt(phys.yPrimeCm, 1)}cm` : `Zdánlivý obraz y'=${fmt(phys.yPrimeCm, 1)}cm`
+        );
+      }
+
+      ctx.restore();
+    }
+
+    function drawThinLensSymbol(ctx, x, centerY, halfH, isConverging) {
+      ctx.save();
+      // Poloprůhledná skleněná čočka
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.beginPath();
+      if (isConverging) {
+        ctx.ellipse(x, centerY, 10, halfH, 0, 0, Math.PI * 2);
+      } else {
+        ctx.moveTo(x - 10, centerY - halfH);
+        ctx.quadraticCurveTo(x - 2, centerY, x - 10, centerY + halfH);
+        ctx.lineTo(x + 10, centerY + halfH);
+        ctx.quadraticCurveTo(x + 2, centerY, x + 10, centerY - halfH);
+        ctx.closePath();
+      }
+      ctx.fill();
+
+      // Svislá osa čočky se šipkami na koncích
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(x, centerY - halfH);
+      ctx.lineTo(x, centerY + halfH);
+      ctx.stroke();
+
+      const s = isConverging ? 1 : -1;
+      ctx.beginPath();
+      // Horní šipka
+      ctx.moveTo(x - 8, centerY - halfH + 10 * s);
+      ctx.lineTo(x, centerY - halfH);
+      ctx.lineTo(x + 8, centerY - halfH + 10 * s);
+      // Dolní šipka
+      ctx.moveTo(x - 8, centerY + halfH - 10 * s);
+      ctx.lineTo(x, centerY + halfH);
+      ctx.lineTo(x + 8, centerY + halfH - 10 * s);
+      ctx.stroke();
+
+      drawTag(ctx, x + 13, centerY + 12, 'O', '#0f172a', '#38bdf8');
+      ctx.restore();
+    }
+
+    function drawArrowObject(ctx, x, baseY, tipY, color, isDashed, label) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3.2;
+      if (isDashed) ctx.setLineDash([5, 4]);
+
+      ctx.beginPath();
+      ctx.moveTo(x, baseY);
+      ctx.lineTo(x, tipY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const dir = tipY < baseY ? -1 : 1;
+      ctx.beginPath();
+      ctx.moveTo(x, tipY);
+      ctx.lineTo(x - 6, tipY - dir * 10);
+      ctx.lineTo(x + 6, tipY - dir * 10);
+      ctx.closePath();
+      ctx.fill();
+
+      drawTag(ctx, x, tipY + dir * 16, label, '#0f172a', color);
+      ctx.restore();
+    }
+
+    function drawThreePrincipalRays(ctx, lensX, axisY, objX, objTopY, imgX, imgTipY, phys, pxPerCm, width) {
+      ctx.save();
+      const rightEdge = width;
+
+      // Pomocná funkce pro prodloužení polopřímky z (x1, y1) přes (x2, y2) až na pravý okraj plátna
+      const drawRayToRight = (x1, y1, x2, y2, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        if (Math.abs(dx) > 0.1) {
+          const tEnd = (rightEdge - x1) / dx;
+          ctx.lineTo(rightEdge, y1 + dy * tEnd);
+        } else {
+          ctx.lineTo(x2, y2);
+        }
+        ctx.stroke();
+      };
+
+      // 1. Paprsek rovnoběžný s optickou osou -> láme se do obrazového ohniska F'
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(objX, objTopY);
+      ctx.lineTo(lensX, objTopY);
+      ctx.stroke();
+
+      const fPrimeX = lensX + phys.fSignedCm * pxPerCm;
+      if (state.lensType === 'converging') {
+        drawRayToRight(lensX, objTopY, fPrimeX, axisY, '#38bdf8');
+      } else {
+        // U rozptylky se paprsek rozbíhá tak, jako by vycházel z předního ohniska F' (vlevo)
+        const slope = (objTopY - axisY) / (lensX - fPrimeX);
+        drawRayToRight(lensX, objTopY, lensX + 100, objTopY + slope * 100, '#38bdf8');
+      }
+
+      // 2. Paprsek procházející optickým středem O bez lomu
+      drawRayToRight(objX, objTopY, lensX, axisY, '#fbbf24');
+
+      // 3. Paprsek mířící přes předmětové ohnisko F -> láme se rovnoběžně s optickou osou
+      const fFrontX = lensX - phys.fSignedCm * pxPerCm;
+      if (Math.abs(fFrontX - objX) > 4) {
+        const slope3 = (axisY - objTopY) / (fFrontX - objX);
+        const hitLensY = objTopY + slope3 * (lensX - objX);
+        if (Math.abs(hitLensY - axisY) < 260) {
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(objX, objTopY);
+          ctx.lineTo(lensX, hitLensY);
+          ctx.lineTo(rightEdge, hitLensY);
+          ctx.stroke();
+        }
+      }
+
+      // 4. Čárkované zpětné prodloužení rozbíhavých paprsků při vzniku zdánlivého obrazu (a' < 0)
+      if (!phys.isReal && imgX !== null && imgTipY !== null) {
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.72)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(lensX, objTopY);
+        ctx.lineTo(imgX, imgTipY);
+        ctx.moveTo(lensX, axisY);
+        ctx.lineTo(imgX, imgTipY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.restore();
+    }
+
+    /**
+     * Režim 2: Keplerův hvězdářský dalekohled (objektiv f1, okulár f2, šikmý rovnoběžný svazek paprsků a oko pozorovatele)
+     */
+    function renderKeplerTelescopeBench(ctx, width, height) {
+      const tel = computeTelescopePhysics();
+      const axisY = height * 0.50;
+
+      // Optická osa
+      ctx.save();
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(16, axisY);
+      ctx.lineTo(width - 16, axisY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const objLensX = width * 0.24;
+      const pxPerCm = Math.min((width * 0.54) / 75, 6.2);
+      const eyeLensX = objLensX + state.telDCm * pxPerCm;
+
+      // Tubus dalekohledu
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(objLensX, axisY - 125, eyeLensX - objLensX, 250);
+
+      // Objektiv (velká spojka f1) a okulár (menší spojka f2)
+      drawThinLensSymbol(ctx, objLensX, axisY, 120, true);
+      drawTag(ctx, objLensX, axisY - 138, `Objektiv f₁ = ${fmt(tel.f1, 0)} cm`, '#0f172a', '#38bdf8');
+
+      drawThinLensSymbol(ctx, eyeLensX, axisY, 72, true);
+      drawTag(ctx, eyeLensX, axisY - 90, `Okulár f₂ = ${fmt(tel.f2, 1)} cm`, '#0f172a', '#a5b4fc');
+
+      // Společná ohnisková rovina objektivu F1'
+      const f1PrimeX = objLensX + tel.f1 * pxPerCm;
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(f1PrimeX, axisY, 4, 0, Math.PI * 2);
+      ctx.fill();
+      drawTag(ctx, f1PrimeX, axisY + 18, "F₁'", '#0f172a', '#fda4af');
+
+      // Šikmý rovnoběžný svazek 3 paprsků přicházejících ze vzdálené hvězdy pod úhlem alpha0
+      const tanA0 = Math.tan((state.telAlpha0Deg * Math.PI) / 180) * 3.2; // vizuální zvětšení úhlu pro čitelnost
+      const interImgY = axisY + (f1PrimeX - objLensX) * tanA0;
+
+      // Skutečný převrácený meziobraz v ohniskové rovině objektivu
+      drawArrowObject(ctx, f1PrimeX, axisY, interImgY, '#10b981', false, 'Meziobraz');
+
+      // Trasování 3 paprsků přes objektiv -> meziobraz -> okulár -> oko pozorovatele
+      [-55, 0, 55].forEach((hitOffsetY) => {
+        const yAtObj = axisY + hitOffsetY;
+        const xStart = 20;
+        const yStart = yAtObj - (objLensX - xStart) * tanA0;
+
+        // 1. Vstupní rovnoběžný paprsek na objektiv
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(xStart, yStart);
+        ctx.lineTo(objLensX, yAtObj);
+
+        // 2. Lomený paprsek z objektivu přes meziobraz až na okulár
+        const slopeMid = (interImgY - yAtObj) / (f1PrimeX - objLensX);
+        const yAtEye = yAtObj + slopeMid * (eyeLensX - objLensX);
+        ctx.lineTo(eyeLensX, yAtEye);
+
+        // 3. Výstupní paprsek z okuláru do oka (sklon určen ohniskem okuláru f2)
+        const f2Px = tel.f2 * pxPerCm;
+        const slopeOut = slopeMid - (yAtEye - axisY) / f2Px;
+        const xEnd = Math.min(width - 44, eyeLensX + 135);
+        const yEnd = yAtEye + slopeOut * (xEnd - eyeLensX);
+        ctx.lineTo(xEnd, yEnd);
+        ctx.stroke();
+      });
+
+      // Schematické oko pozorovatele vpravo za okulárem
+      const eyeX = Math.min(width - 28, eyeLensX + 145);
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(eyeX, axisY, 18, Math.PI * 0.7, Math.PI * 1.3);
+      ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(eyeX - 14, axisY, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawTag(
+        ctx,
+        width * 0.5,
+        height - 22,
+        `Úhlové zvětšení Γ = f₁ / f₂ = ${fmt(tel.gamma, 2)}× | Vstupní α₀ = ${fmt(state.telAlpha0Deg, 1)}° → Výstupní α' = ${fmt(tel.alphaOutDeg, 1)}°`,
+        '#0f172a',
+        '#fde047'
+      );
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.lensChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const phys = computeSingleLensPhysics();
+      const f = state.fAbsCm;
+
+      if (state.chartTab === 'aprimeOfA') {
+        dom.chartMainTitle.textContent = "Záložka 1: Závislost obrazové vzdálenosti a'(a) na předmětové vzdálenosti a";
+        dom.chartMainSubtitle.textContent =
+          "Hyperbola zobrazovací rovnice a' = (a·f)/(a − f) se svislou asymptotou v ohnisku a = f (přechod ze skutečného do zdánlivého obrazu)";
+
+        const branchLeft = [];
+        const branchRight = [];
+        for (let a = 2; a <= 100; a += 1) {
+          const p = computeSingleLensPhysics(state.lensType, f, a, state.yCm, state.screenACm);
+          if (!isFinite(p.aPrimeCm) || Math.abs(p.aPrimeCm) > 200) continue;
+          const pt = { x: a, y: Number(p.aPrimeCm.toFixed(1)) };
+          if (state.lensType === 'converging' && a < f) {
+            branchLeft.push(pt);
+          } else {
+            branchRight.push(pt);
+          }
+        }
+
+        const currPt =
+          isFinite(phys.aPrimeCm) && Math.abs(phys.aPrimeCm) <= 200
+            ? [{ x: Number(state.aCm.toFixed(2)), y: Number(phys.aPrimeCm.toFixed(1)) }]
+            : [];
+
+        const datasets = [
+          {
+            label: `Aktuální stav (a = ${fmt(state.aCm, 1)} cm, a' = ${isFinite(phys.aPrimeCm) ? fmt(phys.aPrimeCm, 1) + ' cm' : '∞'})`,
+            data: currPt,
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: state.lensType === 'converging' ? "Skutečný obraz a'(a) > 0 (a > f)" : "Zdánlivý obraz rozptylky a'(a) < 0",
+            data: branchRight,
+            borderColor: '#2563eb',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+        ];
+
+        if (state.lensType === 'converging') {
+          datasets.push({
+            label: "Zdánlivý obraz lupy a'(a) < 0 (a < f)",
+            data: branchLeft,
+            borderColor: '#9333ea',
+            borderWidth: 2.4,
+            pointRadius: 0,
+          });
+          datasets.push({
+            label: `Asymptota ohniska a = f = ${fmt(f, 1)} cm`,
+            data: [
+              { x: f, y: -200 },
+              { x: f, y: 200 },
+            ],
+            borderColor: '#e11d48',
+            borderWidth: 1.8,
+            borderDash: [6, 4],
+            pointRadius: 0,
+          });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 100,
+            title: { display: true, text: 'Předmětová vzdálenost a [cm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 10, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: -160,
+            max: 180,
+            title: { display: true, text: "Obrazová vzdálenost a' [cm]", font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+        chartInstance.data.datasets = datasets;
+        chartInstance.update();
+      } else {
+        // Záložka 2: Graf velikosti příčného zvětšení |Z|(a)
+        dom.chartMainTitle.textContent = 'Záložka 2: Velikost příčného zvětšení |Z|(a) v závislosti na předmětové vzdálenosti a';
+        dom.chartMainSubtitle.textContent =
+          'Oblast zvětšení (|Z| > 1) a zmenšení (|Z| < 1) s vyznačením bodu stejné velikosti |Z| = 1 při a = 2f';
+
+        const zLeft = [];
+        const zRight = [];
+        for (let a = 2; a <= 100; a += 1) {
+          const p = computeSingleLensPhysics(state.lensType, f, a, state.yCm, state.screenACm);
+          if (!isFinite(p.absZ) || p.absZ > 12) continue;
+          const pt = { x: a, y: Number(p.absZ.toFixed(2)) };
+          if (state.lensType === 'converging' && a < f) zLeft.push(pt);
+          else zRight.push(pt);
+        }
+
+        const currZPt =
+          isFinite(phys.absZ) && phys.absZ <= 12
+            ? [{ x: Number(state.aCm.toFixed(2)), y: Number(phys.absZ.toFixed(2)) }]
+            : [];
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 100,
+            title: { display: true, text: 'Předmětová vzdálenost a [cm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 10, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 10,
+            title: { display: true, text: 'Velikost příčného zvětšení |Z| [×]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální zvětšení |Z| = ${isFinite(phys.absZ) ? fmt(phys.absZ, 2) + '×' : '∞'}`,
+            data: currZPt,
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: 'Velikost zvětšení |Z|(a) (a > f)',
+            data: zRight,
+            borderColor: '#2563eb',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+          {
+            label: 'Zvětšení lupy |Z|(a) (a < f)',
+            data: zLeft,
+            borderColor: '#9333ea',
+            borderWidth: 2.4,
+            pointRadius: 0,
+          },
+          {
+            label: 'Hranice stejné velikosti |Z| = 1 (a = 2f)',
+            data: [
+              { x: 0, y: 1 },
+              { x: 100, y: 1 },
+            ],
+            borderColor: '#10b981',
+            borderWidth: 1.8,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. UNIVERZÁLNÍ OPTICKÁ KALKULAČKA (KaTeX) A KONTROLA BADATELSKÉHO ÚKOLU ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      const tabLens = document.getElementById('tabCalcLens');
+      const tabTel = document.getElementById('tabCalcTel');
+      const panelLens = document.getElementById('panelCalcLens');
+      const panelTel = document.getElementById('panelCalcTel');
+
+      tabLens.addEventListener('click', () => {
+        tabLens.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition-all';
+        tabTel.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelLens.classList.remove('hidden');
+        panelTel.classList.add('hidden');
+        updateLensCalculator();
+      });
+
+      tabTel.addEventListener('click', () => {
+        tabTel.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all';
+        tabLens.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelTel.classList.remove('hidden');
+        panelLens.classList.add('hidden');
+        updateTelescopeCalculator();
+      });
+
+      // Přepínač hledané neznámé v kalkulačce tenké čočky (a', a, nebo f)
+      document.querySelectorAll('.lens-solve-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.calcSolveTarget = btn.dataset.solve;
+          document.querySelectorAll('.lens-solve-btn').forEach((b) => {
+            b.className =
+              b.dataset.solve === state.calcSolveTarget
+                ? 'lens-solve-btn px-2 py-1 rounded font-bold bg-blue-600 text-white'
+                : 'lens-solve-btn px-2 py-1 rounded font-semibold text-slate-600';
+          });
+          document.getElementById('clFWrap').classList.toggle('hidden', state.calcSolveTarget === 'f');
+          document.getElementById('clAWrap').classList.toggle('hidden', state.calcSolveTarget === 'a');
+          document.getElementById('clAprimeWrap').classList.toggle('hidden', state.calcSolveTarget === 'aprime');
+          updateLensCalculator();
+        });
+      });
+
+      document.getElementById('btnSyncCalcLens').addEventListener('click', () => {
+        const phys = computeSingleLensPhysics();
+        document.getElementById('clF').value = phys.fSignedCm.toFixed(1);
+        document.getElementById('clA').value = state.aCm.toFixed(2);
+        if (isFinite(phys.aPrimeCm)) {
+          document.getElementById('clAprime').value = phys.aPrimeCm.toFixed(1);
+        }
+        document.getElementById('clY').value = state.yCm.toFixed(1);
+        updateLensCalculator();
+      });
+
+      ['clF', 'clA', 'clAprime', 'clY'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateLensCalculator);
+      });
+
+      document.getElementById('btnApplyLensCalcToSim').addEventListener('click', () => {
+        const res = solveLensCalculatorValues();
+        if (!res.isValid) return;
+
+        state.lensType = res.fVal >= 0 ? 'converging' : 'diverging';
+        state.fAbsCm = Math.max(5, Math.min(40, Number(Math.abs(res.fVal).toFixed(1))));
+        state.aCm = Math.max(2, Math.min(100, Number(res.aVal.toFixed(2))));
+        state.yCm = Math.max(1, Math.min(10, Number(res.yVal.toFixed(1))));
+
+        if (isFinite(res.aPrimeVal) && res.aPrimeVal > 0) {
+          state.showScreen = true;
+          state.screenACm = Math.max(10, Math.min(150, Number(res.aPrimeVal.toFixed(1))));
+        }
+
+        setLabMode('single');
+        setLensType(state.lensType);
+        syncInputsFromState();
+        refreshAll();
+        dom.lensCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      ['ctF1', 'ctF2', 'ctAlpha0'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateTelescopeCalculator);
+      });
+
+      document.getElementById('btnApplyTelCalcToSim').addEventListener('click', () => {
+        state.telF1Cm = Math.max(20, Math.min(60, parseFloat(document.getElementById('ctF1').value) || 40));
+        state.telF2Cm = Math.max(2, Math.min(15, parseFloat(document.getElementById('ctF2').value) || 5));
+        state.telDCm = state.telF1Cm + state.telF2Cm;
+        state.telAlpha0Deg = Math.max(1, Math.min(10, parseFloat(document.getElementById('ctAlpha0').value) || 3));
+
+        setLabMode('telescope');
+        syncInputsFromState();
+        refreshAll();
+        dom.lensCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function solveLensCalculatorValues() {
+      const fIn = parseFloat(document.getElementById('clF').value) || 15;
+      const aIn = Math.max(0.2, parseFloat(document.getElementById('clA').value) || 17.14);
+      const aPrimeIn = parseFloat(document.getElementById('clAprime').value) || 120;
+      const yVal = Math.max(0.1, parseFloat(document.getElementById('clY').value) || 2.0);
+
+      let fVal = fIn;
+      let aVal = aIn;
+      let aPrimeVal = aPrimeIn;
+
+      if (state.calcSolveTarget === 'aprime') {
+        if (Math.abs(aVal - fVal) < 1e-4) return { isValid: false };
+        aPrimeVal = (aVal * fVal) / (aVal - fVal);
+      } else if (state.calcSolveTarget === 'a') {
+        if (Math.abs(aPrimeVal - fVal) < 1e-4) return { isValid: false };
+        aVal = (aPrimeVal * fVal) / (aPrimeVal - fVal);
+      } else {
+        if (Math.abs(aVal + aPrimeVal) < 1e-4) return { isValid: false };
+        fVal = (aVal * aPrimeVal) / (aVal + aPrimeVal);
+      }
+
+      if (aVal <= 0 || !isFinite(fVal) || Math.abs(fVal) < 0.5) {
+        return { isValid: false };
+      }
+
+      const zMag = -aPrimeVal / aVal;
+      const yPrimeVal = zMag * yVal;
+      const diopter = 100 / fVal;
+
+      return { isValid: true, fVal, aVal, aPrimeVal, yVal, yPrimeVal, zMag, diopter };
+    }
+
+    function updateLensCalculator() {
+      const res = solveLensCalculatorValues();
+      const out = document.getElementById('calcLensOutput');
+
+      if (!res.isValid) {
+        out.innerHTML = `<div class="text-rose-700 font-semibold">Zadané hodnoty nemají reálné řešení (např. předmět v ohnisku a = f nebo a ≤ 0).</div>`;
+        return;
+      }
+
+      out.innerHTML = `
+        <div>• Optické vzdálenosti: $f = \\mathbf{${fmtSigned(res.fVal, 2)}\\text{ cm}}$ ($\\varphi = \\mathbf{${fmtSigned(res.diopter, 2)}\\text{ D}}$), &nbsp; $a = \\mathbf{${fmt(res.aVal, 2)}\\text{ cm}}$, &nbsp; $a' = \\mathbf{${fmtSigned(res.aPrimeVal, 2)}\\text{ cm}}$</div>
+        <div>• Příčné zvětšení a výška obrazu: $Z = -\\dfrac{a'}{a} = \\mathbf{${fmtSigned(res.zMag, 2)}}$ ($|Z| = \\mathbf{${fmt(Math.abs(res.zMag), 2)}\\times}$), &nbsp; $y' = \\mathbf{${fmtSigned(res.yPrimeVal, 2)}\\text{ cm}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateTelescopeCalculator() {
+      const f1 = Math.max(1, parseFloat(document.getElementById('ctF1').value) || 40);
+      const f2 = Math.max(0.2, parseFloat(document.getElementById('ctF2').value) || 5);
+      const alpha0 = Math.max(0.1, parseFloat(document.getElementById('ctAlpha0').value) || 3);
+
+      const d = f1 + f2;
+      const gamma = f1 / f2;
+      const alphaOut = alpha0 * gamma;
+
+      const out = document.getElementById('calcTelOutput');
+      out.innerHTML = `
+        <div>• Délka tubusu a úhlové zvětšení: $d = f_1 + f_2 = \\mathbf{${fmt(d, 1)}\\text{ cm}}$, &nbsp; $\\Gamma = \\dfrac{f_1}{f_2} = \\mathbf{${fmt(gamma, 2)}\\times}$</div>
+        <div>• Výstupní zorný úhel v okuláru: $\\alpha' = \\Gamma \\cdot \\alpha_0 = \\mathbf{${fmt(alphaOut, 1)}^\\circ}$ (obraz je převrácený)</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const aUser = parseFloat(document.getElementById('ansObjDist').value.replace(',', '.'));
+        const zUser = Math.abs(parseFloat(document.getElementById('ansMagAbs').value.replace(',', '.')));
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(aUser) || isNaN(zUser)) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím obě hodnoty (předmětovou vzdálenost a v cm i velikost příčného zvětšení |Z|).';
+          return;
+        }
+
+        const okA = Math.abs(aUser - 17.14) <= 0.15;
+        const okZ = Math.abs(zUser - 7.0) <= 0.15;
+
+        if (okA && okZ) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Diapozitiv musíme umístit do vzdálenosti a = 120/7 ≈ 17,14 cm před čočku a obraz na plátně ve vzdálenosti 1,2 m bude 7× zvětšený (Z = −7,00)! Nastavuji v simulaci.';
+          applyMission(1);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): 1/a = 1/15 − 1/120 = 7/120 ⇒ a = 17,14 cm a |Z| = 120 / 17,14 = 7×.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

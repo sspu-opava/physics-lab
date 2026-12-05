@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Teplotní roztažnost pevných látek a kapalin – Stavba horského viaduktu a chladicí okruh lokomotivy</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX pro matematickou sazbu vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Jemné stylování posuvníků pro plynulé ovládání na desktopu i dotykové tabuli */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HLAVIČKA, PŘEPÍNAČ REŽIMŮ, PŘÍBĚHOVÝ BOX A BADATELSKÉ MISE -->
+  <header class="bg-gradient-to-r from-slate-950 via-slate-900 to-sky-950 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+        <!-- Název a podtitul laboratoře -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0 text-sky-300 shadow-inner">
+            <!-- SVG ikona teploměru a mostního pilíře -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M3 10h8M13 10h8M6 10v9M18 10v9" />
+              <path stroke-linecap="round" d="M12 4v6" class="text-amber-400" stroke="currentColor" />
+              <circle cx="12" cy="15" r="2.2" class="text-rose-400" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                Termika a molekulová fyzika • Experiment #1
+              </span>
+              <span class="text-xs text-slate-400 font-mono">Δl = α · l₀ · Δt • ΔV = β · V₀ · Δt</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white mt-0.5">
+              Teplotní roztažnost pevných látek a kapalin
+            </h1>
+            <p class="text-xs sm:text-sm text-sky-200/90">
+              Stavba horského viaduktu a chladicí okruh lokomotivy
+            </p>
+          </div>
+        </div>
+
+        <!-- Přepínač dvou hlavních pracovních režimů (Režim A / Režim B) + Teorie -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="bg-slate-950/75 p-1 rounded-xl border border-slate-700 flex flex-wrap items-center gap-1" role="group" aria-label="Přepínač režimu laboratoře">
+            <button id="btnModeSolid" type="button"
+              class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow">
+              Režim A: Horský viadukt (Délková roztažnost)
+            </button>
+            <button id="btnModeLiquid" type="button"
+              class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+              Režim B: Chladicí okruh lokomotivy (Objemová)
+            </button>
+          </div>
+
+          <button id="btnToggleTheory" type="button"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs sm:text-sm transition-all">
+            📖 Vzorce
+          </button>
+        </div>
+      </div>
+
+      <!-- Sbalitelný / přehledný box s praktickým příběhem -->
+      <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3.5 sm:px-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-extrabold shrink-0">
+              PŘÍBĚH Z PRAXE
+            </span>
+            <p id="storySummaryText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              Stavitelé navrhují ocelový železniční viadukt v horském údolí, kde teploty kolísají od <strong>&minus;25 °C</strong> v zimě až po <strong>+45 °C</strong> na přímém letním slunci. Pokud ponechají dilatační spáry příliš úzké, konstrukce se v létě tlakem vyboulí; pokud příliš široké, dojde k poškození kolejového svršku. Současně v chladicím okruhu lokomotivy musí konstruktéři navrhnout objem vyrovnávací nádržky, aby ohřátá chladicí kapalina nepřetekla.
+            </p>
+          </div>
+          <button id="btnToggleStory" type="button"
+            class="text-xs font-semibold text-sky-300 hover:text-white shrink-0 px-2 py-1 rounded-lg bg-slate-800 border border-slate-700">
+            Sbalit
+          </button>
+        </div>
+      </div>
+
+      <!-- Sbalitelný přehled vzorců KaTeX -->
+      <div id="theoryDrawer" class="hidden bg-slate-950/95 border border-slate-700 rounded-2xl p-4 text-xs sm:text-sm text-slate-200">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3">
+          <h2 class="font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Fyzikální vzorce teplotní roztažnosti pevných látek a kapalin</span>
+          </h2>
+          <button id="btnCloseTheory" type="button" class="text-slate-400 hover:text-white font-bold px-2 py-0.5 rounded">✕ Zavřít</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-900 p-3 rounded-xl border border-sky-500/30 space-y-1">
+            <div class="font-bold text-sky-300">1. Délková teplotní roztažnost pevných látek</div>
+            <div class="text-xs space-y-1 pt-1">
+              <div>• Změna délky: $\Delta l = \alpha \cdot l_0 \cdot \Delta t$, kde $\Delta t = t - t_0$</div>
+              <div>• Výsledná délka: $l = l_0 \cdot (1 + \alpha \cdot \Delta t)$</div>
+              <div>• Součinitel $\alpha$ udává poměrné prodloužení při ohřátí o $1\text{ K}$ ($1\,^\circ\text{C}$).</div>
+            </div>
+          </div>
+          <div class="bg-slate-900 p-3 rounded-xl border border-amber-500/30 space-y-1">
+            <div class="font-bold text-amber-300">2. Dilatační spára a kritická teplota</div>
+            <div class="text-xs space-y-1 pt-1">
+              <div>• Zbývající šířka spáry: $d_{\text{akt}} = d_0 - \Delta l$</div>
+              <div>• Kritická teplota uzavření ($d_{\text{akt}} = 0$): $t_{\text{krit}} = t_0 + \dfrac{d_0}{\alpha \cdot l_0}$</div>
+              <div>• Při $t &gt; t_{\text{krit}}$ vzniká v nosníku obrovské tlakové napětí a vyboulení!</div>
+            </div>
+          </div>
+          <div class="bg-slate-900 p-3 rounded-xl border border-emerald-500/30 space-y-1">
+            <div class="font-bold text-emerald-300">3. Objemová teplotní roztažnost kapalin</div>
+            <div class="text-xs space-y-1 pt-1">
+              <div>• Změna objemu kapaliny: $\Delta V = \beta \cdot V_0 \cdot \Delta t$</div>
+              <div>• Výsledný objem: $V = V_0 \cdot (1 + \beta \cdot \Delta t)$</div>
+              <div>• Pozn.: Roztažnost kapalin ($\beta \sim 10^{-4}\text{ K}^{-1}$) je řádově větší než u kovů ($3\alpha \sim 10^{-5}\text{ K}^{-1}$).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 přednastavené badatelské mise jedním kliknutím -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-sky-400 bg-sky-500/15 transition-all shadow">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-300">Mise 1 (Hlavní úkol): Bezpečná spára viaduktu</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/25 text-sky-200">Režim A</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            Ocelový mostní díl l₀ = 120 m, montáž při t₀ = &minus;25 °C, ohřev na +45 °C (Δt = 70 °C). Urči minimální bezpečnou spáru (<strong>100,8 mm</strong>).
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-rose-300">Mise 2: Kritické vyboulení konstrukce</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Režim A</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            Ocelový most l₀ = 120 m, t₀ = &minus;25 °C, spára jen d₀ = 72 mm. Najdi teplotu úplného uzavření spáry (<strong>+25 °C</strong>) a sleduj vyboulení při +45 °C!
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-300">Mise 3: Chladicí okruh lokomotivy</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Režim B</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+            Chladicí směs Fridex o objemu V₀ = 250 l se zahřeje z t₀ = 10 °C na t = 90 °C. Urči potřebný objem vyrovnávací nádržky (<strong>12,4 l</strong>).
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- 2. INTERAKTIVNÍ SCÉNA (8 sloupců) + OVLÁDACÍ PANEL (4 sloupce) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ ČÁST: HTML5 CANVAS (60 FPS) + TELEMETRICKÁ LIŠTA + ŽIVÉ GRAFY -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta plátna s legendou a tlačítkem teplotního cyklu -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span id="canvasModeLabel" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 font-bold">
+                Pohled A: Dilatační spára horského viaduktu (měřítko 0–150 mm)
+              </span>
+              <label class="inline-flex items-center gap-1.5 text-slate-700 cursor-pointer select-none">
+                <input id="chkShowMicro" type="checkbox" checked class="w-4 h-4 rounded accent-sky-600" />
+                <span>Mikroskopická lupa (atomy / molekuly)</span>
+              </label>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btnToggleCycle" type="button"
+                class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs shadow-2xs transition-all flex items-center gap-1.5">
+                <span id="btnCycleText">▶ Simulovat teplotní cyklus</span>
+              </button>
+              <button id="btnResetCycle" type="button"
+                class="px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition-all">
+                ↺ Reset t
+              </button>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas -->
+          <div class="canvas-container bg-slate-900">
+            <canvas id="thermalCanvas" class="block w-full h-[420px] sm:h-[475px] lg:h-[505px]"></canvas>
+
+            <!-- Stavový odznak v levém horním rohu plátna -->
+            <div id="statusBadge"
+              class="absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-emerald-950/90 border-emerald-400 text-emerald-200">
+              <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span id="statusText">BEZPEČNÁ SPÁRA (rezerva 16,8 mm)</span>
+            </div>
+          </div>
+
+          <!-- PANEL OKAMŽITÝCH TELEMETRICKÝCH HODNOT POD PLÁTNEM -->
+          <div id="telemetryGridSolid" class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Změna teploty &Delta;t</div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5"><span id="telSolidDt">+70,0</span> <span class="text-xs font-normal text-slate-500">°C (K)</span></div>
+              <div class="text-[10px] text-slate-400">z <span id="telSolidT0">-25</span> na <span id="telSolidT">+45</span> °C</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Prodloužení &Delta;l</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-800 mt-0.5"><span id="telSolidDlMm">+100,8</span> <span class="text-xs font-normal text-slate-500">mm</span></div>
+              <div class="text-[10px] text-slate-400">(<span id="telSolidDlM">+0,1008</span> m)</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Výsledná délka l</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5"><span id="telSolidL">120,1008</span> <span class="text-xs font-normal text-slate-500">m</span></div>
+              <div class="text-[10px] text-slate-400">l₀ = <span id="telSolidL0">120</span> m</div>
+            </div>
+            <div class="p-2.5 text-center" id="telSolidGapBox">
+              <div class="text-[10px] uppercase tracking-wider font-sans font-bold opacity-80">Zbývající spára d<sub>akt</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold mt-0.5"><span id="telSolidGap">19,2</span> <span class="text-xs font-normal">mm</span></div>
+              <div class="text-[10px]" id="telSolidGapNote">ze d₀ = 120 mm</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-amber-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Kritická teplota t<sub>krit</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-900 mt-0.5"><span id="telSolidTkrit">+58,3</span> <span class="text-xs font-normal text-amber-700">°C</span></div>
+              <div class="text-[10px] text-amber-700/80">uzavření spáry</div>
+            </div>
+          </div>
+
+          <!-- TELEMETRIE PRO REŽIM B (KAPALINY V CHLADICÍM OKRUHU) -->
+          <div id="telemetryGridLiquid" class="hidden grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Ohřev kapaliny &Delta;t</div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5"><span id="telLiqDt">+80,0</span> <span class="text-xs font-normal text-slate-500">°C (K)</span></div>
+              <div class="text-[10px] text-slate-400">z <span id="telLiqT0">10</span> na <span id="telLiqT">90</span> °C</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Přírůstek objemu &Delta;V</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-800 mt-0.5"><span id="telLiqDvL">+12,40</span> <span class="text-xs font-normal text-slate-500">l</span></div>
+              <div class="text-[10px] text-slate-400">(<span id="telLiqDvCm3">+12 400</span> cm³)</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Výsledný objem V</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5"><span id="telLiqV">262,40</span> <span class="text-xs font-normal text-slate-500">l</span></div>
+              <div class="text-[10px] text-slate-400">V₀ = <span id="telLiqV0">250</span> l</div>
+            </div>
+            <div class="p-2.5 text-center" id="telLiqResBox">
+              <div class="text-[10px] uppercase tracking-wider font-sans font-bold opacity-80">Rezerva nádržky</div>
+              <div class="text-xs sm:text-sm font-extrabold mt-0.5"><span id="telLiqReserve">+2,60</span> <span class="text-xs font-normal">l</span></div>
+              <div class="text-[10px]" id="telLiqResNote">kapacita 15,0 l</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-amber-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Teplota přetečení t<sub>krit</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-900 mt-0.5"><span id="telLiqTkrit">+106,8</span> <span class="text-xs font-normal text-amber-700">°C</span></div>
+              <div class="text-[10px] text-amber-700/80">limit nádržky</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. ŽIVÉ GRAFY (CHART.JS) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Srovnání materiálů – závislost prodloužení &Delta;l(t) na teplotě
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Průsečík přímky zvoleného materiálu s vodorovnou čárkovanou hranicí spáry d₀ určuje kritickou teplotu t<sub>krit</sub>
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center shrink-0">
+              <button type="button" data-chart="materials" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all">
+                Srovnání materiálů &Delta;l(t) / &Delta;V(t)
+              </button>
+              <button type="button" data-chart="cycleTime" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Průběh teplotního cyklu v čase
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-64 relative">
+            <canvas id="thermalChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PRAVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL PRO REŽIM A I REŽIM B -->
+      <aside class="xl:col-span-4 space-y-4">
+        <!-- OVLÁDACÍ PANEL REŽIM A (HORSKÝ VIADUKT - PEVNÉ LÁTKY) -->
+        <div id="controlsPanelSolid" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+              <span>Parametry horského viaduktu</span>
+            </h2>
+            <span class="text-xs font-mono font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+              &alpha; = <span id="badgeAlpha">1,2 · 10⁻⁵</span> K⁻¹
+            </span>
+          </div>
+
+          <!-- Výběr materiálu konstrukce -->
+          <div class="space-y-1.5">
+            <label for="selectSolidMat" class="block text-xs sm:text-sm font-semibold text-slate-700">Materiál mostního dílu</label>
+            <select id="selectSolidMat"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+              <option value="steel" selected>Konstrukční ocel (α = 1,2 · 10⁻⁵ K⁻¹)</option>
+              <option value="aluminum">Hliníková slitina (α = 2,3 · 10⁻⁵ K⁻¹)</option>
+              <option value="copper">Měď (α = 1,7 · 10⁻⁵ K⁻¹)</option>
+              <option value="concrete">Železobeton (α = 1,0 · 10⁻⁵ K⁻¹)</option>
+            </select>
+          </div>
+
+          <!-- Počáteční délka l0 (20 až 200 m) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderL0" class="font-semibold text-slate-700">Počáteční délka dílu l₀</label>
+              <div class="flex items-center gap-1">
+                <input id="inputL0" type="number" min="20" max="200" step="1" value="120"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">m</span>
+              </div>
+            </div>
+            <input id="sliderL0" type="range" min="20" max="200" step="1" value="120" class="w-full" />
+          </div>
+
+          <!-- Montážní teplota t0 (-30 až +20 °C) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderSolidT0" class="font-semibold text-slate-700">Montážní teplota t₀</label>
+              <div class="flex items-center gap-1">
+                <input id="inputSolidT0" type="number" min="-30" max="20" step="1" value="-25"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">°C</span>
+              </div>
+            </div>
+            <input id="sliderSolidT0" type="range" min="-30" max="20" step="1" value="-25" class="w-full" />
+          </div>
+
+          <!-- Aktuální teplota okolí t (-30 až +60 °C) -->
+          <div class="space-y-1 bg-sky-50/75 border border-sky-200 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderSolidT" class="font-bold text-sky-950">Aktuální teplota okolí t</label>
+              <div class="flex items-center gap-1">
+                <input id="inputSolidT" type="number" min="-30" max="60" step="0.5" value="45"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-sky-300 bg-white rounded-lg text-sky-900" />
+                <span class="text-xs text-slate-600 w-6">°C</span>
+              </div>
+            </div>
+            <input id="sliderSolidT" type="range" min="-30" max="60" step="0.5" value="45" class="w-full" />
+          </div>
+
+          <!-- Šířka dilatační spáry d0 (10 až 160 mm) -->
+          <div class="space-y-1 bg-amber-50/75 border border-amber-200 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderGap0" class="font-bold text-amber-950">Šířka dilatační spáry d₀ (při t₀)</label>
+              <div class="flex items-center gap-1">
+                <input id="inputGap0" type="number" min="10" max="160" step="0.5" value="120"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-amber-300 bg-white rounded-lg text-amber-900" />
+                <span class="text-xs text-slate-600 w-6">mm</span>
+              </div>
+            </div>
+            <input id="sliderGap0" type="range" min="10" max="160" step="0.5" value="120" class="w-full" />
+          </div>
+        </div>
+
+        <!-- OVLÁDACÍ PANEL REŽIM B (CHLADICÍ OKRUH LOKOMOTIVY - KAPALINY) -->
+        <div id="controlsPanelLiquid" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <span>Chladicí okruh lokomotivy</span>
+            </h2>
+            <span class="text-xs font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+              &beta; = <span id="badgeBeta">6,2 · 10⁻⁴</span> K⁻¹
+            </span>
+          </div>
+
+          <!-- Výběr kapaliny -->
+          <div class="space-y-1.5">
+            <label for="selectLiquidMat" class="block text-xs sm:text-sm font-semibold text-slate-700">Chladicí kapalina</label>
+            <select id="selectLiquidMat"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              <option value="water">Destilovaná voda (β = 2,1 · 10⁻⁴ K⁻¹)</option>
+              <option value="fridex" selected>Chladicí směs Fridex (β = 6,2 · 10⁻⁴ K⁻¹)</option>
+              <option value="oil">Motorový / transformátorový olej (β = 7,0 · 10⁻⁴ K⁻¹)</option>
+              <option value="alcohol">Technický líh – ethanol (β = 1,1 · 10⁻³ K⁻¹)</option>
+            </select>
+          </div>
+
+          <!-- Počáteční objem V0 (50 až 500 l) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderV0" class="font-semibold text-slate-700">Objem chladicího okruhu V₀</label>
+              <div class="flex items-center gap-1">
+                <input id="inputV0" type="number" min="50" max="500" step="5" value="250"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-5">l</span>
+              </div>
+            </div>
+            <input id="sliderV0" type="range" min="50" max="500" step="5" value="250" class="w-full" />
+          </div>
+
+          <!-- Počáteční teplota t0 (0 až 30 °C) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderLiqT0" class="font-semibold text-slate-700">Počáteční teplota t₀</label>
+              <div class="flex items-center gap-1">
+                <input id="inputLiqT0" type="number" min="0" max="30" step="1" value="10"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-5">°C</span>
+              </div>
+            </div>
+            <input id="sliderLiqT0" type="range" min="0" max="30" step="1" value="10" class="w-full" />
+          </div>
+
+          <!-- Provozní teplota motoru t (0 až 100 °C) -->
+          <div class="space-y-1 bg-sky-50/75 border border-sky-200 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderLiqT" class="font-bold text-sky-950">Aktuální teplota kapaliny t</label>
+              <div class="flex items-center gap-1">
+                <input id="inputLiqT" type="number" min="0" max="100" step="0.5" value="90"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-sky-300 bg-white rounded-lg text-sky-900" />
+                <span class="text-xs text-slate-600 w-5">°C</span>
+              </div>
+            </div>
+            <input id="sliderLiqT" type="range" min="0" max="100" step="0.5" value="90" class="w-full" />
+          </div>
+
+          <!-- Objem vyrovnávací nádržky V_nadrzka (1 až 30 l) -->
+          <div class="space-y-1 bg-amber-50/75 border border-amber-200 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderTankV" class="font-bold text-amber-950">Objem vyrovnávací nádržky</label>
+              <div class="flex items-center gap-1">
+                <input id="inputTankV" type="number" min="1" max="30" step="0.5" value="15.0"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-amber-300 bg-white rounded-lg text-amber-900" />
+                <span class="text-xs text-slate-600 w-5">l</span>
+              </div>
+            </div>
+            <input id="sliderTankV" type="range" min="1" max="30" step="0.5" value="15.0" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Rychlá inženýrská diagnostika stavu -->
+        <div id="liveDiagnosticCard" class="rounded-2xl shadow-sm border p-4 transition-all bg-emerald-50 border-emerald-200 text-emerald-950">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-75">Konstruktérské vyhodnocení</div>
+          <div id="liveDiagnosticText" class="text-xs sm:text-sm font-bold mt-1 leading-snug">
+            BEZPEČNÝ NÁVRH: Prodloužení Δl = 100,8 mm se bezpečně vejde do spáry 120 mm (zbývá rezerva 19,2 mm).
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 5. INTERAKTIVNÍ FYZIKÁLNÍ KALKULAČKA SE SAZBOU KATEX A PŘENOSEM DO SIMULÁTORU -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-mono font-bold">
+            ∑
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">Fyzikální kalkulačka teplotní roztažnosti</h2>
+            <p class="text-xs text-slate-400">Výpočty délkové i objemové roztažnosti s dosazením do vzorců KaTeX a přenosem do simulátoru</p>
+          </div>
+        </div>
+
+        <!-- Přepínač Režimu 1 / Režimu 2 kalkulačky -->
+        <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex flex-wrap items-center gap-1">
+          <button id="tabCalc1" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+            1. Přímý výpočet roztažnosti (Δl a ΔV)
+          </button>
+          <button id="tabCalc2" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+            2. Návrh bezpečné spáry / nádržky a t<sub>krit</sub>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-4">
+        <!-- Podpřepínač v kalkulačce: Pevná látka (viadukt) vs. Kapalina (lokomotiva) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="font-bold text-slate-600">Typ látky v kalkulačce:</span>
+            <button id="calcSubSolid" type="button" class="px-3 py-1 rounded-lg font-bold bg-sky-100 text-sky-900 border border-sky-300">
+              Pevná látka (Délková roztažnost Δl)
+            </button>
+            <button id="calcSubLiquid" type="button" class="px-3 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">
+              Kapalina (Objemová roztažnost ΔV)
+            </button>
+          </div>
+
+          <button id="btnSyncFromSim" type="button"
+            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-semibold text-slate-800">
+            ↓ Načíst aktuální hodnoty ze simulace
+          </button>
+        </div>
+
+        <!-- REŽIM 1 KALKULAČKY: PŘÍMÝ VÝPOČET -->
+        <div id="panelCalc1" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div id="c1InputsSolid" class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div class="col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Materiál konstrukce</label>
+                <select id="c1SolidMat" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                  <option value="steel">Ocel (α = 1,2 · 10⁻⁵ K⁻¹)</option>
+                  <option value="aluminum">Hliník (α = 2,3 · 10⁻⁵ K⁻¹)</option>
+                  <option value="copper">Měď (α = 1,7 · 10⁻⁵ K⁻¹)</option>
+                  <option value="concrete">Beton (α = 1,0 · 10⁻⁵ K⁻¹)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Počáteční délka l₀ [m]</label>
+                <input id="c1L0" type="number" step="1" min="1" value="120" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Montážní t₀ [°C]</label>
+                <input id="c1SolidT0" type="number" step="1" value="-25" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Cílová teplota t [°C]</label>
+                <input id="c1SolidT" type="number" step="1" value="45" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <div id="c1InputsLiquid" class="hidden grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div class="col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Chladicí kapalina</label>
+                <select id="c1LiqMat" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                  <option value="water">Voda (β = 2,1 · 10⁻⁴ K⁻¹)</option>
+                  <option value="fridex" selected>Fridex (β = 6,2 · 10⁻⁴ K⁻¹)</option>
+                  <option value="oil">Motorový olej (β = 7,0 · 10⁻⁴ K⁻¹)</option>
+                  <option value="alcohol">Líh (β = 1,1 · 10⁻³ K⁻¹)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Počáteční objem V₀ [l]</label>
+                <input id="c1V0" type="number" step="5" min="1" value="250" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Počáteční t₀ [°C]</label>
+                <input id="c1LiqT0" type="number" step="1" value="10" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Cílová teplota t [°C]</label>
+                <input id="c1LiqT" type="number" step="1" value="90" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalc1ToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+              Přenést hodnoty do simulátoru →
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-800">Dosazené hodnoty ve vzorci a výsledky</h3>
+            <div id="calc1Output" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+              <!-- Vyplní JS + KaTeX -->
+            </div>
+          </div>
+        </div>
+
+        <!-- REŽIM 2 KALKULAČKY: NÁVRH BEZPEČNÉ SPÁRY / NÁDRŽKY A KRITICKÉ TEPLOTY -->
+        <div id="panelCalc2" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div id="c2InputsSolid" class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div class="col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Materiál konstrukce</label>
+                <select id="c2SolidMat" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                  <option value="steel">Ocel (α = 1,2 · 10⁻⁵ K⁻¹)</option>
+                  <option value="aluminum">Hliník (α = 2,3 · 10⁻⁵ K⁻¹)</option>
+                  <option value="copper">Měď (α = 1,7 · 10⁻⁵ K⁻¹)</option>
+                  <option value="concrete">Beton (α = 1,0 · 10⁻⁵ K⁻¹)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Délka dílu l₀ [m]</label>
+                <input id="c2L0" type="number" step="1" min="1" value="120" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Montážní t₀ [°C]</label>
+                <input id="c2SolidT0" type="number" step="1" value="-25" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-sky-800 mb-1">Max. letní teplota t<sub>max</sub> [°C]</label>
+                <input id="c2SolidTmax" type="number" step="1" value="45" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-sky-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-amber-800 mb-1">Zadaná spára d₀ [mm]</label>
+                <input id="c2Gap0" type="number" step="1" min="1" value="72" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+            </div>
+
+            <div id="c2InputsLiquid" class="hidden grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div class="col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Chladicí kapalina</label>
+                <select id="c2LiqMat" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                  <option value="water">Voda (β = 2,1 · 10⁻⁴ K⁻¹)</option>
+                  <option value="fridex" selected>Fridex (β = 6,2 · 10⁻⁴ K⁻¹)</option>
+                  <option value="oil">Motorový olej (β = 7,0 · 10⁻⁴ K⁻¹)</option>
+                  <option value="alcohol">Líh (β = 1,1 · 10⁻³ K⁻¹)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Objem okruhu V₀ [l]</label>
+                <input id="c2V0" type="number" step="5" min="1" value="250" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Počáteční t₀ [°C]</label>
+                <input id="c2LiqT0" type="number" step="1" value="10" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-sky-800 mb-1">Max. teplota t<sub>max</sub> [°C]</label>
+                <input id="c2LiqTmax" type="number" step="1" value="90" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-sky-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-amber-800 mb-1">Objem nádržky V<sub>n</sub> [l]</label>
+                <input id="c2TankV" type="number" step="0.5" min="0.5" value="10.0" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalc2ToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+              Přenést hodnoty do simulátoru →
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-800">Návrh bezpečné rezervy a kritická teplota t<sub>krit</sub></h3>
+            <div id="calc2Output" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+              <!-- Vyplní JS + KaTeX -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Teplotní roztažnost pevných látek a kapalin – Stavba horského viaduktu a chladicí okruh lokomotivy
+  </footer>
+
+  <!-- JAVASCRIPT FYZIKÁLNÍ ENGINE, 60FPS CANVAS (VIADUKT, LOKOMOTIVA, LUPA ATOMŮ), GRAFY A KALKULAČKA -->
+  <script>
+    // Materiálové konstanty pevných látek (součinitel délkové teplotní roztažnosti alpha [K^-1])
+    const SOLIDS = {
+      steel: { name: 'Ocel', alpha: 1.2e-5, alphaTex: '1{,}2 \\cdot 10^{-5}', color: '#0284c7', beamColor: '#475569' },
+      aluminum: { name: 'Hliník', alpha: 2.3e-5, alphaTex: '2{,}3 \\cdot 10^{-5}', color: '#f59e0b', beamColor: '#94a3b8' },
+      copper: { name: 'Měď', alpha: 1.7e-5, alphaTex: '1{,}7 \\cdot 10^{-5}', color: '#ea580c', beamColor: '#b45309' },
+      concrete: { name: 'Beton', alpha: 1.0e-5, alphaTex: '1{,}0 \\cdot 10^{-5}', color: '#10b981', beamColor: '#64748b' },
+    };
+
+    // Materiálové konstanty kapalin (součinitel objemové teplotní roztažnosti beta [K^-1])
+    const LIQUIDS = {
+      water: { name: 'Voda', beta: 2.1e-4, betaTex: '2{,}1 \\cdot 10^{-4}', color: '#0284c7', fluidHex: '#38bdf8' },
+      fridex: { name: 'Fridex', beta: 6.2e-4, betaTex: '6{,}2 \\cdot 10^{-4}', color: '#10b981', fluidHex: '#34d399' },
+      oil: { name: 'Motorový olej', beta: 7.0e-4, betaTex: '7{,}0 \\cdot 10^{-4}', color: '#d97706', fluidHex: '#f59e0b' },
+      alcohol: { name: 'Líh', beta: 1.1e-3, betaTex: '1{,}1 \\cdot 10^{-3}', color: '#e11d48', fluidHex: '#fb7185' },
+    };
+
+    // České formátování čísel s desetinnou čárkou
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function fmtSigned(num, digits = 1) {
+      const sign = num > 0.0001 ? '+' : '';
+      return sign + fmt(num, digits);
+    }
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      mode: 'solid', // 'solid' (Režim A: Horský viadukt) | 'liquid' (Režim B: Chladicí okruh lokomotivy)
+      showMicro: true,
+
+      // Parametry Režimu A (Pevná látka)
+      solidMat: 'steel',
+      l0: 120,        // počáteční délka [m] (20..200)
+      solidT0: -25,   // montážní teplota [°C] (-30..20)
+      solidT: 45,     // aktuální teplota okolí [°C] (-30..60)
+      gap0Mm: 120,    // počáteční šířka dilatační spáry při t0 [mm] (10..160)
+
+      // Parametry Režimu B (Kapalina)
+      liquidMat: 'fridex',
+      v0: 250,        // počáteční objem okruhu [l] (50..500)
+      liqT0: 10,      // počáteční teplota [°C] (0..30)
+      liqT: 90,       // aktuální teplota kapaliny [°C] (0..100)
+      tankVL: 15.0,   // objem vyrovnávací nádržky [l] (1..30)
+
+      // Automatický teplotní cyklus (Play/Pause)
+      cycleRunning: false,
+      cycleTime: 0.0,
+      cycleDir: 1,
+      cycleHistory: [],
+
+      // Grafy a kalkulačka
+      chartTab: 'materials', // 'materials' | 'cycleTime'
+      calcTab: 1,            // 1 | 2
+      calcSubMode: 'solid',  // 'solid' | 'liquid'
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      thermalCanvas: document.getElementById('thermalCanvas'),
+      thermalChart: document.getElementById('thermalChart'),
+
+      btnModeSolid: document.getElementById('btnModeSolid'),
+      btnModeLiquid: document.getElementById('btnModeLiquid'),
+      btnToggleTheory: document.getElementById('btnToggleTheory'),
+      btnCloseTheory: document.getElementById('btnCloseTheory'),
+      theoryDrawer: document.getElementById('theoryDrawer'),
+
+      storySummaryText: document.getElementById('storySummaryText'),
+      btnToggleStory: document.getElementById('btnToggleStory'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      canvasModeLabel: document.getElementById('canvasModeLabel'),
+      chkShowMicro: document.getElementById('chkShowMicro'),
+      btnToggleCycle: document.getElementById('btnToggleCycle'),
+      btnCycleText: document.getElementById('btnCycleText'),
+      btnResetCycle: document.getElementById('btnResetCycle'),
+
+      statusBadge: document.getElementById('statusBadge'),
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+
+      // Telemetrie Režim A
+      telemetryGridSolid: document.getElementById('telemetryGridSolid'),
+      telSolidDt: document.getElementById('telSolidDt'),
+      telSolidT0: document.getElementById('telSolidT0'),
+      telSolidT: document.getElementById('telSolidT'),
+      telSolidDlMm: document.getElementById('telSolidDlMm'),
+      telSolidDlM: document.getElementById('telSolidDlM'),
+      telSolidL: document.getElementById('telSolidL'),
+      telSolidL0: document.getElementById('telSolidL0'),
+      telSolidGapBox: document.getElementById('telSolidGapBox'),
+      telSolidGap: document.getElementById('telSolidGap'),
+      telSolidGapNote: document.getElementById('telSolidGapNote'),
+      telSolidTkrit: document.getElementById('telSolidTkrit'),
+
+      // Telemetrie Režim B
+      telemetryGridLiquid: document.getElementById('telemetryGridLiquid'),
+      telLiqDt: document.getElementById('telLiqDt'),
+      telLiqT0: document.getElementById('telLiqT0'),
+      telLiqT: document.getElementById('telLiqT'),
+      telLiqDvL: document.getElementById('telLiqDvL'),
+      telLiqDvCm3: document.getElementById('telLiqDvCm3'),
+      telLiqV: document.getElementById('telLiqV'),
+      telLiqV0: document.getElementById('telLiqV0'),
+      telLiqResBox: document.getElementById('telLiqResBox'),
+      telLiqReserve: document.getElementById('telLiqReserve'),
+      telLiqResNote: document.getElementById('telLiqResNote'),
+      telLiqTkrit: document.getElementById('telLiqTkrit'),
+
+      // Ovládací panely
+      controlsPanelSolid: document.getElementById('controlsPanelSolid'),
+      badgeAlpha: document.getElementById('badgeAlpha'),
+      selectSolidMat: document.getElementById('selectSolidMat'),
+      sliderL0: document.getElementById('sliderL0'),
+      inputL0: document.getElementById('inputL0'),
+      sliderSolidT0: document.getElementById('sliderSolidT0'),
+      inputSolidT0: document.getElementById('inputSolidT0'),
+      sliderSolidT: document.getElementById('sliderSolidT'),
+      inputSolidT: document.getElementById('inputSolidT'),
+      sliderGap0: document.getElementById('sliderGap0'),
+      inputGap0: document.getElementById('inputGap0'),
+
+      controlsPanelLiquid: document.getElementById('controlsPanelLiquid'),
+      badgeBeta: document.getElementById('badgeBeta'),
+      selectLiquidMat: document.getElementById('selectLiquidMat'),
+      sliderV0: document.getElementById('sliderV0'),
+      inputV0: document.getElementById('inputV0'),
+      sliderLiqT0: document.getElementById('sliderLiqT0'),
+      inputLiqT0: document.getElementById('inputLiqT0'),
+      sliderLiqT: document.getElementById('sliderLiqT'),
+      inputLiqT: document.getElementById('inputLiqT'),
+      sliderTankV: document.getElementById('sliderTankV'),
+      inputTankV: document.getElementById('inputTankV'),
+
+      liveDiagnosticCard: document.getElementById('liveDiagnosticCard'),
+      liveDiagnosticText: document.getElementById('liveDiagnosticText'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný fyzikální výpočet délkové roztažnosti (Režim A)
+     */
+    function computeSolidPhysics(
+      matKey = state.solidMat,
+      l0 = state.l0,
+      t0 = state.solidT0,
+      t = state.solidT,
+      gap0Mm = state.gap0Mm
+    ) {
+      const mat = SOLIDS[matKey];
+      const dt = t - t0;
+      const dlM = mat.alpha * l0 * dt;
+      const dlMm = dlM * 1000;
+      const lFinalM = l0 + dlM;
+
+      const gapCurrentMm = gap0Mm - dlMm;
+      const isBuckled = gapCurrentMm < -0.05;
+      const isTooWide = gapCurrentMm > 130;
+
+      // Kritická teplota úplného uzavření spáry (d_akt = 0)
+      const tCrit = t0 + gap0Mm / (mat.alpha * l0 * 1000);
+
+      return {
+        mat,
+        dt,
+        dlM,
+        dlMm,
+        lFinalM,
+        gapCurrentMm,
+        isBuckled,
+        isTooWide,
+        tCrit,
+      };
+    }
+
+    /**
+     * Přesný fyzikální výpočet objemové roztažnosti kapalin (Režim B)
+     */
+    function computeLiquidPhysics(
+      matKey = state.liquidMat,
+      v0 = state.v0,
+      t0 = state.liqT0,
+      t = state.liqT,
+      tankVL = state.tankVL
+    ) {
+      const mat = LIQUIDS[matKey];
+      const dt = t - t0;
+      const dvL = mat.beta * v0 * dt;
+      const dvCm3 = dvL * 1000;
+      const vFinalL = v0 + dvL;
+
+      const reserveL = tankVL - dvL;
+      const isOverflow = dvL > tankVL + 1e-6;
+      const overflowL = Math.max(0, dvL - tankVL);
+
+      // Kritická teplota přetečení nádržky
+      const tCrit = t0 + tankVL / (mat.beta * v0);
+
+      return {
+        mat,
+        dt,
+        dvL,
+        dvCm3,
+        vFinalL,
+        reserveL,
+        isOverflow,
+        overflowL,
+        tCrit,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace aplikace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission('m1');
+      updateCalc1();
+      updateCalc2();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Přepínač hlavních režimů A (Viadukt) / B (Lokomotiva)
+      dom.btnModeSolid.addEventListener('click', () => setLabMode('solid'));
+      dom.btnModeLiquid.addEventListener('click', () => setLabMode('liquid'));
+
+      // Teorie a příběh
+      dom.btnToggleTheory.addEventListener('click', () => {
+        dom.theoryDrawer.classList.toggle('hidden');
+        renderMathIn(dom.theoryDrawer);
+      });
+      dom.btnCloseTheory.addEventListener('click', () => dom.theoryDrawer.classList.add('hidden'));
+
+      let storyCollapsed = false;
+      dom.btnToggleStory.addEventListener('click', () => {
+        storyCollapsed = !storyCollapsed;
+        dom.storySummaryText.classList.toggle('line-clamp-1', storyCollapsed);
+        dom.btnToggleStory.textContent = storyCollapsed ? 'Rozbalit' : 'Sbalit';
+      });
+
+      // 3 přednastavené mise
+      dom.btnMission1.addEventListener('click', () => applyMission('m1'));
+      dom.btnMission2.addEventListener('click', () => applyMission('m2'));
+      dom.btnMission3.addEventListener('click', () => applyMission('m3'));
+
+      // Mikroskopická lupa a teplotní cyklus
+      dom.chkShowMicro.addEventListener('change', () => {
+        state.showMicro = dom.chkShowMicro.checked;
+      });
+      dom.btnToggleCycle.addEventListener('click', toggleTemperatureCycle);
+      dom.btnResetCycle.addEventListener('click', resetTemperatureCycle);
+
+      // Ovládací prvky Režimu A (Viadukt)
+      dom.selectSolidMat.addEventListener('change', () => {
+        state.solidMat = dom.selectSolidMat.value;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderL0, dom.inputL0, 20, 200, 0, (v) => {
+        state.l0 = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderSolidT0, dom.inputSolidT0, -30, 20, 0, (v) => {
+        state.solidT0 = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderSolidT, dom.inputSolidT, -30, 60, 1, (v) => {
+        state.solidT = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderGap0, dom.inputGap0, 10, 160, 1, (v) => {
+        state.gap0Mm = v;
+        refreshAll();
+      });
+
+      // Ovládací prvky Režimu B (Lokomotiva)
+      dom.selectLiquidMat.addEventListener('change', () => {
+        state.liquidMat = dom.selectLiquidMat.value;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderV0, dom.inputV0, 50, 500, 0, (v) => {
+        state.v0 = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderLiqT0, dom.inputLiqT0, 0, 30, 0, (v) => {
+        state.liqT0 = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderLiqT, dom.inputLiqT, 0, 100, 1, (v) => {
+        state.liqT = v;
+        refreshAll();
+      });
+      bindSliderPair(dom.sliderTankV, dom.inputTankV, 1, 30, 1, (v) => {
+        state.tankVL = v;
+        refreshAll();
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function setLabMode(newMode) {
+      state.mode = newMode;
+      stopTemperatureCycle();
+
+      if (newMode === 'solid') {
+        dom.btnModeSolid.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow';
+        dom.btnModeLiquid.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        dom.controlsPanelSolid.classList.remove('hidden');
+        dom.controlsPanelLiquid.classList.add('hidden');
+        dom.telemetryGridSolid.classList.remove('hidden');
+        dom.telemetryGridLiquid.classList.add('hidden');
+        dom.canvasModeLabel.textContent = 'Pohled A: Dilatační spára horského viaduktu (měřítko 0–150 mm)';
+        setCalcSubMode('solid');
+      } else {
+        dom.btnModeLiquid.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow';
+        dom.btnModeSolid.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        dom.controlsPanelLiquid.classList.remove('hidden');
+        dom.controlsPanelSolid.classList.add('hidden');
+        dom.telemetryGridLiquid.classList.remove('hidden');
+        dom.telemetryGridSolid.classList.add('hidden');
+        dom.canvasModeLabel.textContent = 'Pohled B: Chladicí okruh lokomotivy a kalibrovaná vyrovnávací nádržka';
+        setCalcSubMode('liquid');
+      }
+
+      refreshAll();
+    }
+
+    /**
+     * Aplikace 3 klikacích badatelských misí
+     */
+    function applyMission(id) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 transition-all';
+      });
+
+      if (id === 'm1') {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-sky-400 bg-sky-500/15 transition-all shadow';
+        state.solidMat = 'steel';
+        state.l0 = 120;
+        state.solidT0 = -25;
+        state.solidT = 45;
+        state.gap0Mm = 101;
+        setLabMode('solid');
+      } else if (id === 'm2') {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-rose-400 bg-rose-500/15 transition-all shadow';
+        state.solidMat = 'steel';
+        state.l0 = 120;
+        state.solidT0 = -25;
+        state.solidT = 45;
+        state.gap0Mm = 72;
+        setLabMode('solid');
+      } else if (id === 'm3') {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-amber-400 bg-amber-500/15 transition-all shadow';
+        state.liquidMat = 'fridex';
+        state.v0 = 250;
+        state.liqT0 = 10;
+        state.liqT = 90;
+        state.tankVL = 12.5;
+        setLabMode('liquid');
+      }
+
+      syncInputsFromState();
+      resetTemperatureCycle();
+    }
+
+    function syncInputsFromState() {
+      dom.selectSolidMat.value = state.solidMat;
+      dom.sliderL0.value = state.l0;
+      dom.inputL0.value = state.l0;
+      dom.sliderSolidT0.value = state.solidT0;
+      dom.inputSolidT0.value = state.solidT0;
+      dom.sliderSolidT.value = state.solidT.toFixed(1);
+      dom.inputSolidT.value = state.solidT.toFixed(1);
+      dom.sliderGap0.value = state.gap0Mm.toFixed(1);
+      dom.inputGap0.value = state.gap0Mm.toFixed(1);
+
+      dom.selectLiquidMat.value = state.liquidMat;
+      dom.sliderV0.value = state.v0;
+      dom.inputV0.value = state.v0;
+      dom.sliderLiqT0.value = state.liqT0;
+      dom.inputLiqT0.value = state.liqT0;
+      dom.sliderLiqT.value = state.liqT.toFixed(1);
+      dom.inputLiqT.value = state.liqT.toFixed(1);
+      dom.sliderTankV.value = state.tankVL.toFixed(1);
+      dom.inputTankV.value = state.tankVL.toFixed(1);
+    }
+
+    /**
+     * Ovládání automatického teplotního cyklu (ohřev a ochlazování)
+     */
+    function toggleTemperatureCycle() {
+      state.cycleRunning = !state.cycleRunning;
+      dom.btnCycleText.textContent = state.cycleRunning ? '⏸ Pozastavit cyklus' : '▶ Simulovat teplotní cyklus';
+    }
+
+    function stopTemperatureCycle() {
+      state.cycleRunning = false;
+      dom.btnCycleText.textContent = '▶ Simulovat teplotní cyklus';
+    }
+
+    function resetTemperatureCycle() {
+      stopTemperatureCycle();
+      state.cycleTime = 0;
+      state.cycleDir = 1;
+      if (state.mode === 'solid') {
+        state.solidT = state.solidT0;
+      } else {
+        state.liqT = state.liqT0;
+      }
+      state.cycleHistory = [];
+      recordCycleSample();
+      syncInputsFromState();
+      refreshAll();
+    }
+
+    function recordCycleSample() {
+      if (state.mode === 'solid') {
+        const p = computeSolidPhysics();
+        state.cycleHistory.push({
+          tau: Number(state.cycleTime.toFixed(1)),
+          temp: Number(state.solidT.toFixed(1)),
+          delta: Number(p.dlMm.toFixed(2)),
+        });
+      } else {
+        const p = computeLiquidPhysics();
+        state.cycleHistory.push({
+          tau: Number(state.cycleTime.toFixed(1)),
+          temp: Number(state.liqT.toFixed(1)),
+          delta: Number(p.dvL.toFixed(2)),
+        });
+      }
+      if (state.cycleHistory.length > 240) {
+        state.cycleHistory.shift();
+      }
+    }
+
+    function stepCycle(dt) {
+      state.cycleTime += dt;
+      if (state.mode === 'solid') {
+        state.solidT += state.cycleDir * 12.0 * dt;
+        if (state.solidT >= 60) {
+          state.solidT = 60;
+          state.cycleDir = -1;
+        } else if (state.solidT <= -30) {
+          state.solidT = -30;
+          state.cycleDir = 1;
+        }
+        dom.sliderSolidT.value = state.solidT.toFixed(1);
+        dom.inputSolidT.value = state.solidT.toFixed(1);
+      } else {
+        state.liqT += state.cycleDir * 14.0 * dt;
+        if (state.liqT >= 100) {
+          state.liqT = 100;
+          state.cycleDir = -1;
+        } else if (state.liqT <= 0) {
+          state.liqT = 0;
+          state.cycleDir = 1;
+        }
+        dom.sliderLiqT.value = state.liqT.toFixed(1);
+        dom.inputLiqT.value = state.liqT.toFixed(1);
+      }
+
+      recordCycleSample();
+      refreshAll();
+    }
+
+    /**
+     * Aktualizace všech textů, telemetrických karet, stavového štítku a grafů
+     */
+    function refreshAll() {
+      if (state.mode === 'solid') {
+        const p = computeSolidPhysics();
+        dom.badgeAlpha.textContent = `${fmt(p.mat.alpha * 1e5, 1)} · 10⁻⁵`;
+
+        dom.telSolidDt.textContent = fmtSigned(p.dt, 1);
+        dom.telSolidT0.textContent = state.solidT0;
+        dom.telSolidT.textContent = fmtSigned(state.solidT, 1);
+        dom.telSolidDlMm.textContent = fmtSigned(p.dlMm, 1);
+        dom.telSolidDlM.textContent = fmtSigned(p.dlM, 4);
+        dom.telSolidL.textContent = fmt(p.lFinalM, 4);
+        dom.telSolidL0.textContent = state.l0;
+
+        dom.telSolidGap.textContent = fmt(Math.max(0, p.gapCurrentMm), 1);
+        dom.telSolidGapNote.textContent = `ze d₀ = ${fmt(state.gap0Mm, 1)} mm`;
+        dom.telSolidTkrit.textContent = `${fmtSigned(p.tCrit, 1)}`;
+
+        if (p.isBuckled) {
+          const overlapMm = Math.abs(p.gapCurrentMm);
+          dom.statusBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-rose-950/95 border-rose-500 text-rose-200';
+          dom.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+          dom.statusText.textContent = `UZAVŘENÍ SPÁRY – RIZIKO VYBOULENÍ! (přesah ${fmt(overlapMm, 1)} mm)`;
+
+          dom.telSolidGapBox.className = 'p-2.5 text-center bg-rose-50 text-rose-900';
+          dom.liveDiagnosticCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-rose-50 border-rose-300 text-rose-950';
+          dom.liveDiagnosticText.textContent = `KRITICKÉ VYBOULENÍ: Prodloužení Δl = ${fmt(p.dlMm, 1)} mm překročilo spáru ${fmt(state.gap0Mm, 1)} mm (spára se uzavřela už při ${fmtSigned(p.tCrit, 1)} °C)!`;
+        } else if (p.isTooWide) {
+          dom.statusBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-amber-950/90 border-amber-400 text-amber-200';
+          dom.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+          dom.statusText.textContent = `NADMĚRNÁ MEZERA V KOLEJÍCH (${fmt(p.gapCurrentMm, 1)} mm)`;
+
+          dom.telSolidGapBox.className = 'p-2.5 text-center bg-amber-50 text-amber-900';
+          dom.liveDiagnosticCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-amber-50 border-amber-200 text-amber-950';
+          dom.liveDiagnosticText.textContent = `NADMĚRNÁ MEZERA: V chladu vznikla v kolejích mezera ${fmt(p.gapCurrentMm, 1)} mm (> 130 mm), což hrozí poškozením kol vlaků!`;
+        } else {
+          dom.statusBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-emerald-950/90 border-emerald-400 text-emerald-200';
+          dom.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+          dom.statusText.textContent = `BEZPEČNÁ SPÁRA (rezerva ${fmt(p.gapCurrentMm, 1)} mm)`;
+
+          dom.telSolidGapBox.className = 'p-2.5 text-center bg-emerald-50/70 text-emerald-900';
+          dom.liveDiagnosticCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-emerald-50 border-emerald-200 text-emerald-950';
+          dom.liveDiagnosticText.textContent = `BEZPEČNÝ NÁVRH: Zbývající šířka spáry je ${fmt(p.gapCurrentMm, 1)} mm (k uzavření dojde až při ${fmtSigned(p.tCrit, 1)} °C).`;
+        }
+      } else {
+        const p = computeLiquidPhysics();
+        dom.badgeBeta.textContent = `${fmt(p.mat.beta * 1e4, 1)} · 10⁻⁴`;
+
+        dom.telLiqDt.textContent = fmtSigned(p.dt, 1);
+        dom.telLiqT0.textContent = state.liqT0;
+        dom.telLiqT.textContent = fmt(state.liqT, 1);
+        dom.telLiqDvL.textContent = fmtSigned(p.dvL, 2);
+        dom.telLiqDvCm3.textContent = fmtSigned(p.dvCm3, 0);
+        dom.telLiqV.textContent = fmt(p.vFinalL, 2);
+        dom.telLiqV0.textContent = state.v0;
+
+        dom.telLiqReserve.textContent = fmtSigned(p.reserveL, 2);
+        dom.telLiqResNote.textContent = `kapacita ${fmt(state.tankVL, 1)} l`;
+        dom.telLiqTkrit.textContent = `${fmt(p.tCrit, 1)}`;
+
+        if (p.isOverflow) {
+          dom.statusBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-rose-950/95 border-rose-500 text-rose-200';
+          dom.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+          dom.statusText.textContent = `PŘETEČENÍ NÁDRŽKY! (uniklo ${fmt(p.overflowL, 2)} l kapaliny)`;
+
+          dom.telLiqResBox.className = 'p-2.5 text-center bg-rose-50 text-rose-900';
+          dom.liveDiagnosticCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-rose-50 border-rose-300 text-rose-950';
+          dom.liveDiagnosticText.textContent = `PŘETEČENÍ OKRUHU: Přírůstek objemu ΔV = ${fmt(p.dvL, 2)} l překročil objem vyrovnávací nádržky ${fmt(state.tankVL, 1)} l!`;
+        } else {
+          dom.statusBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-xl border shadow-md backdrop-blur-md text-xs font-extrabold tracking-wide flex items-center gap-2 bg-emerald-950/90 border-emerald-400 text-emerald-200';
+          dom.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+          dom.statusText.textContent = `HLADINA V LIMITU (rezerva ${fmt(p.reserveL, 2)} l)`;
+
+          dom.telLiqResBox.className = 'p-2.5 text-center bg-emerald-50/70 text-emerald-900';
+          dom.liveDiagnosticCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-emerald-50 border-emerald-200 text-emerald-950';
+          dom.liveDiagnosticText.textContent = `BEZPEČNÝ OKRUH: Přírůstek objemu ΔV = ${fmt(p.dvL, 2)} l se vejde do nádržky ${fmt(state.tankVL, 1)} l (rezerva ${fmt(p.reserveL, 2)} l).`;
+        }
+      }
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka (kmitání atomů krystalové mřížky / pohyb molekul + teplotní cyklus)
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.cycleRunning) {
+        stepCycle(dt);
+      }
+
+      renderCanvas(ts * 0.001);
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ HLAVNÍ SCÉNY NA HTML5 CANVAS (VYSOKÉ DPI)
+     */
+    function renderCanvas(timeSec) {
+      const canvas = dom.thermalCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      if (state.mode === 'solid') {
+        renderViaductScene(ctx, width, height, timeSec);
+      } else {
+        renderLocomotiveCoolantScene(ctx, width, height, timeSec);
+      }
+    }
+
+    /**
+     * REŽIM A: Horský železniční viadukt, detail dilatační spáry (0–150 mm), vyboulení a teploměr
+     */
+    function renderViaductScene(ctx, width, height, timeSec) {
+      const phys = computeSolidPhysics();
+
+      // 1. Horská obloha měnící nádech podle teploty (mrazivě modrá vs. letní slunečná)
+      const heatFrac = Math.min(1, Math.max(0, (state.solidT + 30) / 90));
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+      if (heatFrac < 0.45) {
+        skyGrad.addColorStop(0, '#0c4a6e');
+        skyGrad.addColorStop(1, '#bae6fd');
+      } else {
+        skyGrad.addColorStop(0, '#0369a1');
+        skyGrad.addColorStop(1, '#fef3c7');
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Siluety horských štítů v pozadí
+      ctx.fillStyle = heatFrac < 0.45 ? '#e2e8f0' : '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      ctx.lineTo(0, height * 0.48);
+      ctx.lineTo(width * 0.25, height * 0.16);
+      ctx.lineTo(width * 0.52, height * 0.46);
+      ctx.lineTo(width * 0.78, height * 0.14);
+      ctx.lineTo(width, height * 0.38);
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Kamenný pilíř viaduktu uprostřed údolí (na kterém se stýkají oba mostní nosníky)
+      const pierCenterX = width * 0.45;
+      const deckBaseY = height * 0.62;
+      const pierW = 136;
+
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pierCenterX - pierW * 0.5, deckBaseY + 26);
+      ctx.lineTo(pierCenterX + pierW * 0.5, deckBaseY + 26);
+      ctx.lineTo(pierCenterX + pierW * 0.66, height);
+      ctx.lineTo(pierCenterX - pierW * 0.66, height);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Ložisková deska pilíře
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(pierCenterX - pierW * 0.54, deckBaseY + 14, pierW * 1.08, 12);
+
+      // 3. Zvětšené milimetrové měřítko dilatační spáry (0 až 150 mm)
+      const pxPerMm = Math.min(2.1, (width * 0.34) / 150);
+      const leftBeamEndX = pierCenterX - 55; // pevný levý konec spáry = 0 mm na měřítku
+
+      // Měřítková lišta 0 až 150 mm pod spárou
+      drawMillimeterScale(ctx, leftBeamEndX, deckBaseY + 42, pxPerMm, state.gap0Mm, phys.dlMm);
+
+      // Výpočet polohy pravého nosníku (posouvá se doleva při zahřátí o dlMm)
+      const rawRightBeamStartX = leftBeamEndX + phys.gapCurrentMm * pxPerMm;
+      const actualRightBeamStartX = Math.max(leftBeamEndX, rawRightBeamStartX);
+
+      // 4. Levý pevný mostní nosník s kolejnicí
+      drawBridgeGirder(ctx, 0, leftBeamEndX, deckBaseY, 34, phys.mat.beamColor, 0, false);
+
+      // 5. Pravý dilatující mostní nosník s kolejnicí (při d_akt < 0 se viditelně vyboulí nahoru!)
+      const buckleHeightPx = phys.isBuckled ? Math.min(54, Math.abs(phys.gapCurrentMm) * 1.45) : 0;
+      drawBridgeGirder(
+        ctx,
+        actualRightBeamStartX,
+        width,
+        deckBaseY,
+        34,
+        phys.mat.beamColor,
+        buckleHeightPx,
+        phys.isBuckled
+      );
+
+      // Vyznačení aktuální šířky spáry d_akt nad kolejnicemi
+      if (!phys.isBuckled) {
+        drawGapDimension(ctx, leftBeamEndX, actualRightBeamStartX, deckBaseY - 48, phys.gapCurrentMm);
+      } else {
+        // Červené vektory obrovského tlakového napětí při uzavřené spáře
+        drawArrow(ctx, leftBeamEndX - 48, deckBaseY - 16, leftBeamEndX - 4, deckBaseY - 16, '#dc2626', 3.4);
+        drawArrow(ctx, leftBeamEndX + 48, deckBaseY - 16, leftBeamEndX + 4, deckBaseY - 16, '#dc2626', 3.4);
+        drawCanvasTag(ctx, leftBeamEndX, deckBaseY - 62 - buckleHeightPx * 0.5, 'TLAKOVÉ NAPĚTÍ → VYBOULENÍ!', '#dc2626', '#ffffff');
+      }
+
+      // 6. Svislý laboratorní teploměr vlevo
+      drawLaboratoryThermometer(ctx, 38, 54, height - 74, state.solidT, -30, 60);
+
+      // 7. Mikroskopický pohled (Lupa v pravém horním rohu: krystalová mřížka atomů)
+      if (state.showMicro) {
+        drawMicroscopeLens(ctx, width - 92, 92, 74, 'solid', state.solidT, -30, 60, timeSec);
+      }
+    }
+
+    function drawBridgeGirder(ctx, x1, x2, baseY, h, color, bucklePx, isBuckled) {
+      ctx.save();
+      const topY = baseY - h;
+
+      if (!isBuckled || bucklePx < 1) {
+        // Rovný nosník
+        ctx.fillStyle = color;
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.fillRect(x1, topY, x2 - x1, h);
+        ctx.strokeRect(x1, topY, x2 - x1, h);
+
+        // Ocelová kolejnice nahoře
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x1, topY - 7, x2 - x1, 7);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(x1, topY - 7, x2 - x1, 2);
+      } else {
+        // Vyboulený nosník a kolejnice směrem vzhůru (oblouk v délce 190 px od spáry)
+        const archLen = Math.min(x2 - x1, 210);
+        ctx.fillStyle = '#b91c1c';
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(x1, topY);
+        ctx.quadraticCurveTo(x1 + archLen * 0.5, topY - bucklePx * 1.6, x1 + archLen, topY);
+        ctx.lineTo(x2, topY);
+        ctx.lineTo(x2, baseY);
+        ctx.lineTo(x1 + archLen, baseY);
+        ctx.quadraticCurveTo(x1 + archLen * 0.5, baseY - bucklePx * 1.6, x1, baseY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Vyboulená kolejnice
+        ctx.strokeStyle = '#fecaca';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(x1, topY - 4);
+        ctx.quadraticCurveTo(x1 + archLen * 0.5, topY - 4 - bucklePx * 1.6, x1 + archLen, topY - 4);
+        ctx.lineTo(x2, topY - 4);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawMillimeterScale(ctx, zeroX, y, pxPerMm, gap0Mm, dlMm) {
+      ctx.save();
+      const maxMm = 150;
+      const scaleW = maxMm * pxPerMm;
+
+      // Podkladové pravítko
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(zeroX - 10, y, scaleW + 24, 42, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Zvýrazněný úsek počáteční spáry d0
+      const d0Px = Math.min(scaleW, gap0Mm * pxPerMm);
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.28)';
+      ctx.fillRect(zeroX, y + 4, d0Px, 16);
+
+      // Rysky po 10 mm
+      ctx.font = '600 9.5px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      for (let mm = 0; mm <= maxMm; mm += 10) {
+        const rx = zeroX + mm * pxPerMm;
+        const isMajor = mm % 50 === 0;
+        ctx.strokeStyle = isMajor ? '#f8fafc' : '#94a3b8';
+        ctx.lineWidth = isMajor ? 1.6 : 1;
+        ctx.beginPath();
+        ctx.moveTo(rx, y + 4);
+        ctx.lineTo(rx, y + (isMajor ? 16 : 11));
+        ctx.stroke();
+
+        if (isMajor) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(`${mm}mm`, rx, y + 29);
+        }
+      }
+
+      // Značka výchozí šířky spáry d0
+      const markX = zeroX + Math.min(scaleW, gap0Mm * pxPerMm);
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(markX, y + 2);
+      ctx.lineTo(markX - 5, y - 6);
+      ctx.lineTo(markX + 5, y - 6);
+      ctx.closePath();
+      ctx.fill();
+
+      drawCanvasTag(ctx, markX, y - 15, `d₀ = ${fmt(gap0Mm, 0)} mm`, '#b45309', '#ffffff');
+      ctx.restore();
+    }
+
+    function drawGapDimension(ctx, x1, x2, y, gapMm) {
+      ctx.save();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x1, y - 6);
+      ctx.lineTo(x1, y + 18);
+      ctx.moveTo(x2, y - 6);
+      ctx.lineTo(x2, y + 18);
+      ctx.moveTo(x1, y);
+      ctx.lineTo(x2, y);
+      ctx.stroke();
+
+      drawCanvasTag(ctx, (x1 + x2) * 0.5, y - 14, `d_akt = ${fmt(gapMm, 1)} mm`, '#0f172a', '#fde047');
+      ctx.restore();
+    }
+
+    /**
+     * REŽIM B: Chladicí okruh lokomotivy a kalibrovaná vyrovnávací nádržka (v litrech)
+     */
+    function renderLocomotiveCoolantScene(ctx, width, height, timeSec) {
+      const phys = computeLiquidPhysics();
+
+      // 1. Pozadí strojovny lokomotivy
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+      bgGrad.addColorStop(0, '#0f172a');
+      bgGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      const floorY = height - 34;
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, floorY, width, height - floorY);
+
+      // 2. Blok dieselového motoru lokomotivy vlevo
+      const engineX = Math.max(82, width * 0.14);
+      const engineW = Math.min(220, width * 0.28);
+      const engineH = 175;
+      const engineTopY = floorY - engineH - 18;
+
+      // Barva chladicí kapaliny měnící odstín podle teploty (modrá studená -> oranžovo-červená horká)
+      const heatFrac = Math.min(1, Math.max(0, state.liqT / 100));
+      const rCol = Math.round(14 + heatFrac * 225);
+      const gCol = Math.round(165 - heatFrac * 110);
+      const bCol = Math.round(233 - heatFrac * 195);
+      const coolantColor = `rgb(${rCol}, ${gCol}, ${bCol})`;
+
+      // Skříň motoru
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(engineX, engineTopY, engineW, engineH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Vnitřní chladicí plášť motoru s kapalinou
+      ctx.fillStyle = coolantColor;
+      ctx.beginPath();
+      ctx.roundRect(engineX + 14, engineTopY + 28, engineW - 28, engineH - 42, 6);
+      ctx.fill();
+
+      // Písty/válce motoru uvnitř bloku
+      ctx.fillStyle = '#1e293b';
+      for (let i = 0; i < 4; i++) {
+        const cx = engineX + 26 + i * ((engineW - 52) / 3);
+        ctx.fillRect(cx - 10, engineTopY + 36, 20, engineH - 58);
+      }
+
+      drawCanvasTag(ctx, engineX + engineW * 0.5, engineTopY + 14, `MOTOR LOKOMOTIVY (V₀ = ${state.v0} l)`, '#0f172a', '#f8fafc');
+
+      // 3. Kalibrovaná vyrovnávací (expanzní) nádržka vpravo (stupnice 0 až 30 l)
+      const tankX = engineX + engineW + Math.max(70, width * 0.10);
+      const tankW = 74;
+      const maxScaleL = 30.0;
+      const tankMaxPxH = 220;
+      const tankBotY = engineTopY + engineH * 0.65;
+      const tankTopY = tankBotY - tankMaxPxH;
+
+      // Spojovací potrubí z motoru do dna vyrovnávací nádržky
+      ctx.fillStyle = coolantColor;
+      ctx.fillRect(engineX + engineW, tankBotY - 14, tankX - (engineX + engineW), 14);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(engineX + engineW, tankBotY - 14, tankX - (engineX + engineW), 14);
+
+      // Skleněná kalibrovaná trubice nádržky
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(tankX, tankTopY, tankW, tankMaxPxH, [6, 6, 0, 0]);
+      ctx.fill();
+      ctx.stroke();
+
+      // Výška nastaveného limitu nádržky V_nadrzka
+      const limitY = tankBotY - (state.tankVL / maxScaleL) * tankMaxPxH;
+      // Aktuální výška hladiny přírůstku objemu dV
+      const clampedDvL = Math.max(0, Math.min(state.tankVL, phys.dvL));
+      const fluidTopY = tankBotY - (clampedDvL / maxScaleL) * tankMaxPxH;
+
+      // Výplň kapaliny v expanzní nádržce
+      if (clampedDvL > 0.05) {
+        ctx.fillStyle = coolantColor;
+        ctx.fillRect(tankX + 2, fluidTopY, tankW - 4, tankBotY - fluidTopY - 1);
+      }
+
+      // Plovák na hladině
+      ctx.fillStyle = '#fde047';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(tankX + 10, fluidTopY - 4, tankW - 20, 7);
+      ctx.strokeRect(tankX + 10, fluidTopY - 4, tankW - 20, 7);
+
+      // Čárkovaná ryska kapacity nádržky V_nadrzka + přepadová trubička do záchytné vany
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(tankX - 6, limitY);
+      ctx.lineTo(tankX + tankW + 10, limitY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Přepadová trubička z úrovně limitY do záchytné vany dole
+      const panX = tankX + tankW + 24;
+      const panY = floorY - 26;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(tankX + tankW, limitY);
+      ctx.lineTo(panX + 24, limitY);
+      ctx.lineTo(panX + 24, panY);
+      ctx.stroke();
+
+      // Záchytná vana
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(panX, panY, 56, 26);
+
+      // Animace přetékání kapaliny při překročení objemu nádržky (dV > V_nadrzka)
+      if (phys.isOverflow) {
+        ctx.fillStyle = coolantColor;
+        ctx.fillRect(panX + 22, limitY, 4, panY - limitY + 20);
+        ctx.fillRect(panX + 3, panY + 8, 50, 16);
+        drawCanvasTag(ctx, panX + 28, panY - 12, `PŘETEČENÍ +${fmt(phys.overflowL, 1)} l!`, '#dc2626', '#ffffff');
+      }
+
+      // Stupnice litrů vpravo od nádržky (0 až 30 l po 5 l)
+      ctx.font = '600 10px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      for (let l = 0; l <= maxScaleL; l += 5) {
+        const sy = tankBotY - (l / maxScaleL) * tankMaxPxH;
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(tankX + tankW, sy);
+        ctx.lineTo(tankX + tankW + 6, sy);
+        ctx.stroke();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(`${l}l`, tankX + tankW + 9, sy + 3.5);
+      }
+
+      drawCanvasTag(ctx, tankX + tankW * 0.5, tankTopY - 16, `EXPANZNÍ NÁDRŽKA (max ${fmt(state.tankVL, 1)} l)`, '#0f172a', '#fde047');
+
+      // 4. Svislý teploměr vlevo (0 °C až 100 °C)
+      drawLaboratoryThermometer(ctx, 38, 54, height - 74, state.liqT, 0, 100);
+
+      // 5. Mikroskopická lupa v pravém horním rohu (molekuly kapaliny)
+      if (state.showMicro) {
+        drawMicroscopeLens(ctx, width - 92, 92, 74, 'liquid', state.liqT, 0, 100, timeSec);
+      }
+    }
+
+    /**
+     * Laboratorní teploměr s rtuťovým/lihým sloupcem měnícím barvu podle teploty
+     */
+    function drawLaboratoryThermometer(ctx, x, topY, botY, tempC, minT, maxT) {
+      ctx.save();
+      const frac = Math.min(1, Math.max(0, (tempC - minT) / (maxT - minT)));
+      const bulbR = 12;
+      const tubeBotY = botY - bulbR - 2;
+      const tubeTopY = topY + 14;
+      const fillTopY = tubeBotY - frac * (tubeBotY - tubeTopY);
+
+      const col = frac < 0.4 ? '#0284c7' : frac < 0.7 ? '#f59e0b' : '#dc2626';
+
+      // Skleněné tělo teploměru
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x - 6, tubeTopY - 6, 12, tubeBotY - tubeTopY + 10, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Kapalina ve sloupci a baňce
+      ctx.fillStyle = col;
+      ctx.fillRect(x - 3, fillTopY, 6, tubeBotY - fillTopY + 4);
+      ctx.beginPath();
+      ctx.arc(x, botY, bulbR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      drawCanvasTag(ctx, x + 8, tubeTopY - 18, `${fmtSigned(tempC, 1)} °C`, col, '#ffffff');
+      ctx.restore();
+    }
+
+    /**
+     * Kruhová mikroskopická lupa v rohu plátna (krystalová mřížka atomů / molekuly kapaliny)
+     */
+    function drawMicroscopeLens(ctx, cx, cy, r, mode, tempC, minT, maxT, timeSec) {
+      ctx.save();
+      const heatFrac = Math.min(1, Math.max(0, (tempC - minT) / (maxT - minT)));
+
+      // Rámeček lupy
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+      ctx.clip();
+
+      if (mode === 'solid') {
+        // Krystalová mřížka 3×3 atomů spojených pružnými vazbami
+        const baseSpacing = 28 + heatFrac * 9; // střední meziatomová vzdálenost roste s teplotou
+        const amp = 1.2 + heatFrac * 4.2;      // amplituda tepelného kmitání roste s teplotou
+        const freq = 7 + heatFrac * 12;
+
+        const pts = [];
+        for (let row = -1; row <= 1; row++) {
+          const rowArr = [];
+          for (let col = -1; col <= 1; col++) {
+            const phase = (row + 2) * 1.7 + (col + 2) * 2.3;
+            const ax = cx + col * baseSpacing + Math.sin(timeSec * freq + phase) * amp;
+            const ay = cy + row * baseSpacing + Math.cos(timeSec * (freq * 0.9) + phase) * amp;
+            rowArr.push({ x: ax, y: ay });
+          }
+          pts.push(rowArr);
+        }
+
+        // Vazby mezi sousedními atomy
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = 1.6;
+        for (let row = 0; row < 3; row++) {
+          for (let col = 0; col < 3; col++) {
+            if (col < 2) {
+              ctx.beginPath();
+              ctx.moveTo(pts[row][col].x, pts[row][col].y);
+              ctx.lineTo(pts[row][col + 1].x, pts[row][col + 1].y);
+              ctx.stroke();
+            }
+            if (row < 2) {
+              ctx.beginPath();
+              ctx.moveTo(pts[row][col].x, pts[row][col].y);
+              ctx.lineTo(pts[row + 1][col].x, pts[row + 1][col].y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Samotné kmitající atomy
+        const atomCol = heatFrac < 0.45 ? '#38bdf8' : heatFrac < 0.75 ? '#f59e0b' : '#ef4444';
+        for (let row = 0; row < 3; row++) {
+          for (let col = 0; col < 3; col++) {
+            ctx.fillStyle = atomCol;
+            ctx.beginPath();
+            ctx.arc(pts[row][col].x, pts[row][col].y, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else {
+        // Molekuly kapaliny pohybující se rychleji a s většími rozestupy
+        const count = Math.round(18 - heatFrac * 6); // s rostoucí teplotou klesá hustota molekul
+        const speed = 1.5 + heatFrac * 4.5;
+        for (let i = 0; i < count; i++) {
+          const ang = i * 2.399 + timeSec * speed * (0.6 + (i % 3) * 0.25);
+          const dist = ((i * 19 + timeSec * speed * 18) % (r - 12));
+          const mx = cx + Math.cos(ang) * dist;
+          const my = cy + Math.sin(ang * 1.1) * dist;
+
+          ctx.fillStyle = heatFrac < 0.5 ? '#38bdf8' : '#fb923c';
+          ctx.beginPath();
+          ctx.arc(mx, my, 5.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+
+      // Popisek lupy
+      drawCanvasTag(
+        ctx,
+        cx,
+        cy + r + 11,
+        mode === 'solid' ? 'LUPA: Krystalová mřížka' : 'LUPA: Molekuly kapaliny',
+        '#0f172a',
+        '#7dd3fc'
+      );
+      ctx.restore();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 4) return;
+      const headLen = 8;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCanvasTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 10px ui-monospace, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 4. ŽIVÉ GRAFY (CHART.JS) SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.thermalChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+
+      if (state.chartTab === 'materials') {
+        if (state.mode === 'solid') {
+          dom.chartMainTitle.innerHTML = 'Záložka 1: Srovnání materiálů – závislost prodloužení &Delta;l(t) na teplotě';
+          dom.chartMainSubtitle.innerHTML = 'Průsečík přímky s vodorovnou čárkovanou hranicí spáry d₀ určuje kritickou teplotu uzavření t<sub>krit</sub>';
+
+          const temps = [];
+          for (let t = -30; t <= 60; t += 5) temps.push(t);
+
+          const datasets = Object.entries(SOLIDS).map(([key, mat]) => {
+            const isSelected = key === state.solidMat;
+            return {
+              label: `${mat.name} (α=${fmt(mat.alpha * 1e5, 1)}·10⁻⁵ K⁻¹)`,
+              data: temps.map((t) => ({
+                x: t,
+                y: Number((mat.alpha * state.l0 * (t - state.solidT0) * 1000).toFixed(1)),
+              })),
+              borderColor: mat.color,
+              borderWidth: isSelected ? 3.2 : 1.6,
+              borderDash: isSelected ? [] : [4, 3],
+              pointRadius: 0,
+            };
+          });
+
+          const currP = computeSolidPhysics();
+          datasets.unshift({
+            label: `Aktuální stav (${currP.mat.name}: ${fmtSigned(currP.dlMm, 1)} mm)`,
+            data: [{ x: state.solidT, y: Number(currP.dlMm.toFixed(1)) }],
+            borderColor: '#0f172a',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          });
+
+          datasets.push({
+            label: `Šířka dilatační spáry d₀ = ${fmt(state.gap0Mm, 0)} mm`,
+            data: temps.map((t) => ({ x: t, y: state.gap0Mm })),
+            borderColor: '#dc2626',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+          });
+
+          chartInstance.options.scales = {
+            x: {
+              type: 'linear',
+              min: -30,
+              max: 60,
+              title: { display: true, text: 'Teplota okolí t [°C]', font: { size: 10.5, weight: 'bold' } },
+              ticks: { stepSize: 10, font: { size: 10 } },
+            },
+            y: {
+              type: 'linear',
+              title: { display: true, text: 'Změna délky Δl [mm]', font: { size: 10.5, weight: 'bold' } },
+              ticks: { font: { size: 10 } },
+            },
+          };
+          chartInstance.data.datasets = datasets;
+          chartInstance.update();
+        } else {
+          // Srovnání kapalin dV(t)
+          dom.chartMainTitle.innerHTML = 'Záložka 1: Srovnání kapalin – závislost přírůstku objemu &Delta;V(t) na teplotě';
+          dom.chartMainSubtitle.innerHTML = 'Průsečík křivky s vodorovnou hranicí objemu vyrovnávací nádržky určuje teplotu přetečení t<sub>krit</sub>';
+
+          const temps = [];
+          for (let t = 0; t <= 100; t += 5) temps.push(t);
+
+          const datasets = Object.entries(LIQUIDS).map(([key, mat]) => {
+            const isSelected = key === state.liquidMat;
+            return {
+              label: `${mat.name} (β=${fmt(mat.beta * 1e4, 1)}·10⁻⁴ K⁻¹)`,
+              data: temps.map((t) => ({
+                x: t,
+                y: Number((mat.beta * state.v0 * (t - state.liqT0)).toFixed(2)),
+              })),
+              borderColor: mat.color,
+              borderWidth: isSelected ? 3.2 : 1.6,
+              borderDash: isSelected ? [] : [4, 3],
+              pointRadius: 0,
+            };
+          });
+
+          const currP = computeLiquidPhysics();
+          datasets.unshift({
+            label: `Aktuální stav (${currP.mat.name}: ${fmtSigned(currP.dvL, 2)} l)`,
+            data: [{ x: state.liqT, y: Number(currP.dvL.toFixed(2)) }],
+            borderColor: '#0f172a',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          });
+
+          datasets.push({
+            label: `Objem vyrovnávací nádržky = ${fmt(state.tankVL, 1)} l`,
+            data: temps.map((t) => ({ x: t, y: state.tankVL })),
+            borderColor: '#dc2626',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+          });
+
+          chartInstance.options.scales = {
+            x: {
+              type: 'linear',
+              min: 0,
+              max: 100,
+              title: { display: true, text: 'Teplota kapaliny t [°C]', font: { size: 10.5, weight: 'bold' } },
+              ticks: { stepSize: 10, font: { size: 10 } },
+            },
+            y: {
+              type: 'linear',
+              title: { display: true, text: 'Změna objemu ΔV [l]', font: { size: 10.5, weight: 'bold' } },
+              ticks: { font: { size: 10 } },
+            },
+          };
+          chartInstance.data.datasets = datasets;
+          chartInstance.update();
+        }
+      } else {
+        // Záložka 2: Průběh teplotního cyklu v čase
+        const isSolid = state.mode === 'solid';
+        dom.chartMainTitle.textContent = 'Záložka 2: Průběh teplotního cyklu v čase';
+        dom.chartMainSubtitle.innerHTML = isSolid
+          ? 'Živý průběh teploty t(&tau;) [°C] a prodloužení &Delta;l(&tau;) [mm] během simulovaného cyklu'
+          : 'Živý průběh teploty t(&tau;) [°C] a změny objemu &Delta;V(&tau;) [l] během simulovaného cyklu';
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            suggestedMax: 15,
+            title: { display: true, text: 'Čas cyklu τ [s]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            position: 'left',
+            title: { display: true, text: 'Teplota t(τ) [°C]', color: '#dc2626', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            grid: { drawOnChartArea: false },
+            title: {
+              display: true,
+              text: isSolid ? 'Prodloužení Δl(τ) [mm]' : 'Změna objemu ΔV(τ) [l]',
+              color: '#0284c7',
+              font: { size: 10.5, weight: 'bold' },
+            },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Teplota t(τ) [°C]',
+            data: state.cycleHistory.map((pt) => ({ x: pt.tau, y: pt.temp })),
+            borderColor: '#dc2626',
+            borderWidth: 2.4,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: isSolid ? 'Prodloužení Δl(τ) [mm]' : 'Změna objemu ΔV(τ) [l]',
+            data: state.cycleHistory.map((pt) => ({ x: pt.tau, y: pt.delta })),
+            borderColor: '#0284c7',
+            borderWidth: 2.4,
+            pointRadius: 0,
+            yAxisID: 'y1',
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 5. INTERAKTIVNÍ FYZIKÁLNÍ KALKULAČKA SE SAZBOU KATEX A PŘENOSEM DO SIMULÁTORU
+     */
+    function setupCalculatorListeners() {
+      const tab1 = document.getElementById('tabCalc1');
+      const tab2 = document.getElementById('tabCalc2');
+      const panel1 = document.getElementById('panelCalc1');
+      const panel2 = document.getElementById('panelCalc2');
+
+      tab1.addEventListener('click', () => {
+        state.calcTab = 1;
+        tab1.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tab2.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panel1.classList.remove('hidden');
+        panel2.classList.add('hidden');
+        updateCalc1();
+      });
+
+      tab2.addEventListener('click', () => {
+        state.calcTab = 2;
+        tab2.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tab1.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panel2.classList.remove('hidden');
+        panel1.classList.add('hidden');
+        updateCalc2();
+      });
+
+      document.getElementById('calcSubSolid').addEventListener('click', () => setCalcSubMode('solid'));
+      document.getElementById('calcSubLiquid').addEventListener('click', () => setCalcSubMode('liquid'));
+
+      // Načtení hodnot ze simulace do kalkulačky
+      document.getElementById('btnSyncFromSim').addEventListener('click', () => {
+        document.getElementById('c1SolidMat').value = state.solidMat;
+        document.getElementById('c1L0').value = state.l0;
+        document.getElementById('c1SolidT0').value = state.solidT0;
+        document.getElementById('c1SolidT').value = state.solidT;
+
+        document.getElementById('c1LiqMat').value = state.liquidMat;
+        document.getElementById('c1V0').value = state.v0;
+        document.getElementById('c1LiqT0').value = state.liqT0;
+        document.getElementById('c1LiqT').value = state.liqT;
+
+        document.getElementById('c2SolidMat').value = state.solidMat;
+        document.getElementById('c2L0').value = state.l0;
+        document.getElementById('c2SolidT0').value = state.solidT0;
+        document.getElementById('c2SolidTmax').value = state.solidT;
+        document.getElementById('c2Gap0').value = state.gap0Mm;
+
+        document.getElementById('c2LiqMat').value = state.liquidMat;
+        document.getElementById('c2V0').value = state.v0;
+        document.getElementById('c2LiqT0').value = state.liqT0;
+        document.getElementById('c2LiqTmax').value = state.liqT;
+        document.getElementById('c2TankV').value = state.tankVL;
+
+        updateCalc1();
+        updateCalc2();
+      });
+
+      // Vstupy Režimu 1
+      ['c1SolidMat', 'c1L0', 'c1SolidT0', 'c1SolidT', 'c1LiqMat', 'c1V0', 'c1LiqT0', 'c1LiqT'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalc1);
+      });
+
+      document.getElementById('btnApplyCalc1ToSim').addEventListener('click', () => {
+        if (state.calcSubMode === 'solid') {
+          state.solidMat = document.getElementById('c1SolidMat').value;
+          state.l0 = Math.max(20, Math.min(200, parseFloat(document.getElementById('c1L0').value) || 120));
+          state.solidT0 = Math.max(-30, Math.min(20, parseFloat(document.getElementById('c1SolidT0').value) || -25));
+          state.solidT = Math.max(-30, Math.min(60, parseFloat(document.getElementById('c1SolidT').value) || 45));
+          setLabMode('solid');
+        } else {
+          state.liquidMat = document.getElementById('c1LiqMat').value;
+          state.v0 = Math.max(50, Math.min(500, parseFloat(document.getElementById('c1V0').value) || 250));
+          state.liqT0 = Math.max(0, Math.min(30, parseFloat(document.getElementById('c1LiqT0').value) || 10));
+          state.liqT = Math.max(0, Math.min(100, parseFloat(document.getElementById('c1LiqT').value) || 90));
+          setLabMode('liquid');
+        }
+        syncInputsFromState();
+        refreshAll();
+        dom.thermalCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Vstupy Režimu 2
+      ['c2SolidMat', 'c2L0', 'c2SolidT0', 'c2SolidTmax', 'c2Gap0', 'c2LiqMat', 'c2V0', 'c2LiqT0', 'c2LiqTmax', 'c2TankV'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalc2);
+      });
+
+      document.getElementById('btnApplyCalc2ToSim').addEventListener('click', () => {
+        if (state.calcSubMode === 'solid') {
+          state.solidMat = document.getElementById('c2SolidMat').value;
+          state.l0 = Math.max(20, Math.min(200, parseFloat(document.getElementById('c2L0').value) || 120));
+          state.solidT0 = Math.max(-30, Math.min(20, parseFloat(document.getElementById('c2SolidT0').value) || -25));
+          state.solidT = Math.max(-30, Math.min(60, parseFloat(document.getElementById('c2SolidTmax').value) || 45));
+          state.gap0Mm = Math.max(10, Math.min(160, parseFloat(document.getElementById('c2Gap0').value) || 101));
+          setLabMode('solid');
+        } else {
+          state.liquidMat = document.getElementById('c2LiqMat').value;
+          state.v0 = Math.max(50, Math.min(500, parseFloat(document.getElementById('c2V0').value) || 250));
+          state.liqT0 = Math.max(0, Math.min(30, parseFloat(document.getElementById('c2LiqT0').value) || 10));
+          state.liqT = Math.max(0, Math.min(100, parseFloat(document.getElementById('c2LiqTmax').value) || 90));
+          state.tankVL = Math.max(1, Math.min(30, parseFloat(document.getElementById('c2TankV').value) || 12.5));
+          setLabMode('liquid');
+        }
+        syncInputsFromState();
+        refreshAll();
+        dom.thermalCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function setCalcSubMode(sub) {
+      state.calcSubMode = sub;
+      const btnS = document.getElementById('calcSubSolid');
+      const btnL = document.getElementById('calcSubLiquid');
+
+      if (sub === 'solid') {
+        btnS.className = 'px-3 py-1 rounded-lg font-bold bg-sky-100 text-sky-900 border border-sky-300';
+        btnL.className = 'px-3 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200';
+        document.getElementById('c1InputsSolid').classList.remove('hidden');
+        document.getElementById('c1InputsLiquid').classList.add('hidden');
+        document.getElementById('c2InputsSolid').classList.remove('hidden');
+        document.getElementById('c2InputsLiquid').classList.add('hidden');
+      } else {
+        btnL.className = 'px-3 py-1 rounded-lg font-bold bg-amber-100 text-amber-900 border border-amber-300';
+        btnS.className = 'px-3 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200';
+        document.getElementById('c1InputsLiquid').classList.remove('hidden');
+        document.getElementById('c1InputsSolid').classList.add('hidden');
+        document.getElementById('c2InputsLiquid').classList.remove('hidden');
+        document.getElementById('c2InputsSolid').classList.add('hidden');
+      }
+
+      updateCalc1();
+      updateCalc2();
+    }
+
+    function updateCalc1() {
+      const out = document.getElementById('calc1Output');
+      if (state.calcSubMode === 'solid') {
+        const matKey = document.getElementById('c1SolidMat').value;
+        const l0 = Math.max(0.1, parseFloat(document.getElementById('c1L0').value) || 120);
+        const t0 = parseFloat(document.getElementById('c1SolidT0').value) || 0;
+        const t = parseFloat(document.getElementById('c1SolidT').value) || 0;
+        const p = computeSolidPhysics(matKey, l0, t0, t, state.gap0Mm);
+
+        out.innerHTML = `
+          <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5">
+            <div><strong>1. Teplotní rozdíl:</strong> $\\Delta t = t - t_0 = ${fmt(t, 1)} - (${fmt(t0, 1)}) = \\mathbf{${fmtSigned(p.dt, 1)}\\text{ K}}$</div>
+            <div><strong>2. Změna délky:</strong> $\\Delta l = \\alpha \\cdot l_0 \\cdot \\Delta t = (${p.mat.alphaTex}\\text{ K}^{-1}) \\cdot ${fmt(l0, 1)}\\text{ m} \\cdot ${fmt(p.dt, 1)}\\text{ K} = \\mathbf{${fmtSigned(p.dlM, 4)}\\text{ m}} = \\mathbf{${fmtSigned(p.dlMm, 2)}\\text{ mm}}$</div>
+            <div><strong>3. Výsledná délka dílu:</strong> $l = l_0 + \\Delta l = \\mathbf{${fmt(p.lFinalM, 4)}\\text{ m}}$</div>
+          </div>
+        `;
+      } else {
+        const matKey = document.getElementById('c1LiqMat').value;
+        const v0 = Math.max(0.1, parseFloat(document.getElementById('c1V0').value) || 250);
+        const t0 = parseFloat(document.getElementById('c1LiqT0').value) || 0;
+        const t = parseFloat(document.getElementById('c1LiqT').value) || 0;
+        const p = computeLiquidPhysics(matKey, v0, t0, t, state.tankVL);
+
+        out.innerHTML = `
+          <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5">
+            <div><strong>1. Teplotní rozdíl:</strong> $\\Delta t = t - t_0 = ${fmt(t, 1)} - ${fmt(t0, 1)} = \\mathbf{${fmtSigned(p.dt, 1)}\\text{ K}}$</div>
+            <div><strong>2. Změna objemu kapaliny:</strong> $\\Delta V = \\beta \\cdot V_0 \\cdot \\Delta t = (${p.mat.betaTex}\\text{ K}^{-1}) \\cdot ${fmt(v0, 1)}\\text{ l} \\cdot ${fmt(p.dt, 1)}\\text{ K} = \\mathbf{${fmtSigned(p.dvL, 2)}\\text{ l}} = \\mathbf{${fmtSigned(p.dvCm3, 0)}\\text{ cm}^3}$</div>
+            <div><strong>3. Výsledný objem kapaliny:</strong> $V = V_0 + \\Delta V = \\mathbf{${fmt(p.vFinalL, 2)}\\text{ l}}$</div>
+          </div>
+        `;
+      }
+      renderMathIn(out);
+    }
+
+    function updateCalc2() {
+      const out = document.getElementById('calc2Output');
+      if (state.calcSubMode === 'solid') {
+        const matKey = document.getElementById('c2SolidMat').value;
+        const l0 = Math.max(0.1, parseFloat(document.getElementById('c2L0').value) || 120);
+        const t0 = parseFloat(document.getElementById('c2SolidT0').value) || -25;
+        const tMax = parseFloat(document.getElementById('c2SolidTmax').value) || 45;
+        const gap0Mm = Math.max(0.1, parseFloat(document.getElementById('c2Gap0').value) || 72);
+
+        const mat = SOLIDS[matKey];
+        const minSafeGapMm = mat.alpha * l0 * (tMax - t0) * 1000;
+        const tCrit = t0 + gap0Mm / (mat.alpha * l0 * 1000);
+
+        out.innerHTML = `
+          <div class="bg-sky-50 p-3 rounded-xl border border-sky-200 text-sky-950">
+            <strong>1. Minimální bezpečná šířka dilatační spáry pro $t_{\\max} = ${fmt(tMax, 1)}\\,^\\circ\\text{C}$:</strong><br/>
+            $d_{\\min} = \\alpha \\cdot l_0 \\cdot (t_{\\max} - t_0) = (${mat.alphaTex}) \\cdot ${fmt(l0, 0)} \\cdot ${fmt(tMax - t0, 1)} = \\mathbf{${fmt(minSafeGapMm, 2)}\\text{ mm}}$
+          </div>
+          <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-amber-950">
+            <strong>2. Kritická teplota úplného uzavření zadané spáry $d_0 = ${fmt(gap0Mm, 1)}\\text{ mm}$:</strong><br/>
+            $t_{\\text{krit}} = t_0 + \\dfrac{d_0}{\\alpha \\cdot l_0} = ${fmt(t0, 1)} + \\dfrac{${fmt(gap0Mm / 1000, 4)}}{(${mat.alphaTex}) \\cdot ${fmt(l0, 0)}} = \\mathbf{${fmtSigned(tCrit, 1)}\\,^\\circ\\text{C}}$
+          </div>
+        `;
+      } else {
+        const matKey = document.getElementById('c2LiqMat').value;
+        const v0 = Math.max(0.1, parseFloat(document.getElementById('c2V0').value) || 250);
+        const t0 = parseFloat(document.getElementById('c2LiqT0').value) || 10;
+        const tMax = parseFloat(document.getElementById('c2LiqTmax').value) || 90;
+        const tankVL = Math.max(0.1, parseFloat(document.getElementById('c2TankV').value) || 10);
+
+        const mat = LIQUIDS[matKey];
+        const minTankL = mat.beta * v0 * (tMax - t0);
+        const tCrit = t0 + tankVL / (mat.beta * v0);
+
+        out.innerHTML = `
+          <div class="bg-sky-50 p-3 rounded-xl border border-sky-200 text-sky-950">
+            <strong>1. Minimální objem vyrovnávací nádržky pro $t_{\\max} = ${fmt(tMax, 1)}\\,^\\circ\\text{C}$:</strong><br/>
+            $V_{n,\\min} = \\beta \\cdot V_0 \\cdot (t_{\\max} - t_0) = (${mat.betaTex}) \\cdot ${fmt(v0, 0)} \\cdot ${fmt(tMax - t0, 1)} = \\mathbf{${fmt(minTankL, 2)}\\text{ l}}$ (${fmt(minTankL * 1000, 0)} cm³)
+          </div>
+          <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-amber-950">
+            <strong>2. Kritická teplota přetečení zadané nádržky $V_n = ${fmt(tankVL, 1)}\\text{ l}$:</strong><br/>
+            $t_{\\text{krit}} = t_0 + \\dfrac{V_n}{\\beta \\cdot V_0} = ${fmt(t0, 1)} + \\dfrac{${fmt(tankVL, 1)}}{(${mat.betaTex}) \\cdot ${fmt(v0, 0)}} = \\mathbf{${fmt(tCrit, 1)}\\,^\\circ\\text{C}}$
+          </div>
+        `;
+      }
+      renderMathIn(out);
+    }
+  </script>
+</body>
+</html>

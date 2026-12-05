@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Postupné a stojaté vlnění na struně – Konstrukce kytary a flažolety</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #d97706;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #b45309;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. HORNÍ HLAVIČKA, TEORIE A BADATELSKÉ MISE -->
+  <header class="bg-gradient-to-r from-stone-950 via-stone-900 to-amber-950 text-white shadow-lg border-b border-stone-800">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Název a podtitul -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center shrink-0 text-amber-300 shadow-inner">
+            <!-- SVG ikona akustické kytary a stojaté vlny -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-3 5 0" class="text-amber-300" stroke="currentColor" />
+              <path stroke-linecap="round" d="M2 12c2.5 5 5 5 7.5 0s5-5 7.5 0 3.5 3 5 0" class="text-sky-300" stroke="currentColor" />
+              <circle cx="9.5" cy="12" r="1.4" fill="currentColor" class="text-rose-400" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                Mechanické kmitání a vlnění • Experiment #4
+              </span>
+              <span class="text-xs text-stone-300 font-mono">Stojaté a postupné vlnění • Harmonické frekvence • Odraz vlnění</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white mt-0.5">
+              Postupné a stojaté vlnění na struně – Konstrukce kytary a flažolety
+            </h1>
+            <p class="text-xs sm:text-sm text-amber-200/90">
+              Návrh menzury a ladění akustické kytary, uzly (N), kmitny (A) a odraz vlnění na pevném i volném konci
+            </p>
+          </div>
+        </div>
+
+        <!-- Tlačítko Teorie a vzorce -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnToggleTheory" type="button"
+            class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-100 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Fyzikální teorie a vzorce</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběh kytaráře -->
+      <div class="bg-stone-900/85 border border-stone-700/80 rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-extrabold shrink-0">
+            KYTARÁŘSKÁ DÍLNA
+          </span>
+          <p class="text-xs sm:text-sm text-stone-200 leading-relaxed">
+            Kytarář navrhuje menzuru (délku struny <strong>l</strong>) a napětí strun akustické kytary. Struna upevněná na obou koncích může kmitat v základním tónu (<strong>1. harmonická frekvence f₁</strong>), nebo při jemném dotyku prstem ve zlomcích délky (<strong>1/2, 1/3, 1/4, 1/5</strong>) vydává vysoké <strong>flažolety</strong> – vyšší harmonické tóny stojatého vlnění s pevně danými <strong>uzly (N)</strong> a <strong>kmitnami (A)</strong>. Přitlačením struny k pražci naopak kytarista zkracuje její kmitající délku <strong>l<sub>eff</sub></strong> a zvyšuje výšku tónu.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-stone-950/90 px-3 py-2 rounded-xl border border-stone-700 shrink-0 text-stone-300">
+          <div>Menzura: <strong class="text-amber-300">l = 65,0 cm</strong></div>
+          <div>Struna A2: <strong class="text-sky-300">f₁ = 110,0 Hz</strong></div>
+        </div>
+      </div>
+
+      <!-- Sbalitelný teoretický přehled vzorců KaTeX -->
+      <div id="theoryDrawer" class="bg-stone-950/95 border border-stone-700 rounded-2xl p-4 text-xs sm:text-sm text-stone-200">
+        <div class="flex items-center justify-between border-b border-stone-700 pb-2 mb-3">
+          <h2 class="font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Fyzikální zákony vlnění na napjaté struně</span>
+          </h2>
+          <button id="btnCloseTheory" type="button" class="text-stone-400 hover:text-white font-bold px-2 py-0.5 rounded">✕ Skrýt</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-stone-900 p-3 rounded-xl border border-amber-500/30 space-y-1">
+            <div class="font-bold text-amber-300">1. Rychlost šíření příčného vlnění na struně</div>
+            <div class="text-xs space-y-1 pt-1">
+              <div>• Rychlost vlny: $v = \sqrt{\dfrac{F}{\mu}}$, kde $\mu = \dfrac{m}{l}\;[\text{kg/m}]$</div>
+              <div>• Větší napínací síla $F$ rychlost zvyšuje; těžší opředená struna ($\mu$) ji zpomaluje.</div>
+            </div>
+          </div>
+          <div class="bg-stone-900 p-3 rounded-xl border border-sky-500/30 space-y-1">
+            <div class="font-bold text-sky-300">2. Stojaté vlnění a vyšší harmonické ($n = 1, 2, 3, \dots$)</div>
+            <div class="text-xs space-y-1 pt-1">
+              <div>• Vlnová délka $n$-té harmonické: $\lambda_n = \dfrac{2l}{n}$</div>
+              <div>• Harmonická frekvence: $f_n = n \cdot f_1 = \dfrac{n}{2l}\sqrt{\dfrac{F}{\mu}}$</div>
+              <div>• Základní tón ($n = 1$): $f_1 = \dfrac{v}{2l}$</div>
+            </div>
+          </div>
+          <div class="bg-stone-900 p-3 rounded-xl border border-emerald-500/30 space-y-1">
+            <div class="font-bold text-emerald-300">3. Uzly (N), kmitny (A) a odraz vlnění</div>
+            <div class="text-xs space-y-1 pt-1">
+              <div>• Počet uzlů (včetně konců): $N_{\text{uzlů}} = n + 1$, vzdálenost uzlů: $\dfrac{\lambda_n}{2} = \dfrac{l}{n}$</div>
+              <div>• Počet kmiten: $N_{\text{kmiten}} = n$</div>
+              <div>• Odraz na pevném konci mění fázi o $\pi$ (opačná výchylka); odraz na volném konci fázi nemění.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 badatelské mise jedním kliknutím -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btnMission1" type="button"
+          class="mission-btn text-left p-3 rounded-xl border-2 border-amber-400 bg-amber-500/15 transition-all shadow">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-300">Mise 1: Oktáva a 3. harmonická (Úkol)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/25 text-amber-200">l = 65 cm • 110 Hz</span>
+          </div>
+          <p class="text-[11px] text-stone-300 mt-1 leading-snug">
+            Struna l = 65 cm (F = 73,2 N, μ = 3,58 g/m, f₁ = 110 Hz). Zjisti polohu pražce pro oktávu 220 Hz (32,5 cm) a ověř uzly/kmitny při n = 3 (330 Hz).
+          </p>
+        </button>
+
+        <button id="btnMission2" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-stone-700 bg-stone-900/85 hover:bg-stone-800 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-300">Mise 2: Flažolet na 5. pražci (n = 4)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-200">Dotek v l/4</span>
+          </div>
+          <p class="text-[11px] text-stone-300 mt-1 leading-snug">
+            Napjatá ocelová struna (F = 95 N, μ = 1,80 g/m, l = 65 cm). Jemný dotek prstem ve vzdálenosti l/4 = 16,25 cm vybudí 4. harmonickou (5 uzlů, 4 kmitny).
+          </p>
+        </button>
+
+        <button id="btnMission3" type="button"
+          class="mission-btn text-left p-3 rounded-xl border border-stone-700 bg-stone-900/85 hover:bg-stone-800 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-300">Mise 3: Postupné vlnění a odraz</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">Pevný vs. volný</span>
+          </div>
+          <p class="text-[11px] text-stone-300 mt-1 leading-snug">
+            Sleduj šíření postupné vlny strunou a porovnej odraz s opačnou fází (Δφ = π) na pevném konci oproti odrazu se stejnou fází na volném konci.
+          </p>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- 2. INTERAKTIVNÍ SIMULACE STRŮNY (CANVAS) + TELEMETRIE + OVLÁDACÍ PANEL -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ ČÁST (8 sloupců): PŘEPÍNAČ REŽIMŮ, CANVAS KYTAROVÉHO KRKU / VLNOVÉ STOLICE, AUDIO A GRAFY -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta s přepínačem 3 režimů -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="bg-slate-200/80 p-1 rounded-xl border border-slate-300 flex flex-wrap items-center gap-1" role="group" aria-label="Režim vlnění">
+              <button id="btnModeStanding" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-amber-600 text-white shadow-2xs">
+                Stojaté vlnění (Kytara a flažolety)
+              </button>
+              <button id="btnModeFixed" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+                Postupné vlnění (Odraz na pevném konci)
+              </button>
+              <button id="btnModeFree" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+                Postupné vlnění (Odraz na volném konci)
+              </button>
+            </div>
+
+            <!-- Legenda uzlů a kmiten -->
+            <div class="flex items-center gap-3 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-rose-700">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Uzly (N)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Kmitny (A)
+              </span>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas (60 FPS, ostré HiDPI vykreslování) -->
+          <div class="canvas-container bg-stone-950">
+            <canvas id="stringCanvas" class="block w-full h-[415px] sm:h-[465px] lg:h-[495px]"></canvas>
+          </div>
+
+          <!-- Ovládací lišta zvuku (Web Audio API) a animace pod plátnem -->
+          <div class="p-3 sm:px-4 bg-stone-900 text-white flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnPluckSound" type="button"
+                class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-stone-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition-all flex items-center gap-1.5">
+                <span>🎸 Přehrát tón struny (Zvuk)</span>
+              </button>
+
+              <button id="btnPlayPause" type="button"
+                class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm transition-all">
+                <span id="btnPlayPauseText">⏸ Pauza</span>
+              </button>
+
+              <button id="btnSlowMo" type="button"
+                class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs font-mono font-semibold text-stone-200 transition-all">
+                Zpomalení: <strong id="lblSlowMo" class="text-amber-300">1× (vizuálně zpomaleno)</strong>
+              </button>
+            </div>
+
+            <div class="text-xs font-mono text-stone-300 bg-stone-950 px-3 py-1.5 rounded-xl border border-stone-700">
+              Znějící frekvence: <strong id="audioFreqDisplay" class="text-amber-300">110,0 Hz</strong> (<span id="audioNoteName" class="text-sky-300">A2</span>)
+            </div>
+          </div>
+
+          <!-- ŽIVÝ TELEMETRICKÝ PANEL POD PLÁTNEM -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-sans font-bold">Rychlost vlny v</div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5"><span id="telV">143,0</span> <span class="text-xs font-normal text-slate-500">m/s</span></div>
+              <div class="text-[10px] text-slate-400">√(F/μ)</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Základní f₁</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-900 mt-0.5"><span id="telF1">110,0</span> <span class="text-xs font-normal text-slate-500">Hz</span></div>
+              <div class="text-[10px] text-slate-400">v / (2l)</div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Harmonická f<sub>n</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telFn">110,0</span> <span class="text-xs font-normal text-amber-700">Hz</span></div>
+              <div class="text-[10px] text-amber-700">mód n = <span id="telModeN">1</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Vlnová délka &lambda;<sub>n</sub></div>
+              <div class="text-xs sm:text-sm font-bold text-indigo-900 mt-0.5"><span id="telLambda">130,0</span> <span class="text-xs font-normal text-slate-500">cm</span></div>
+              <div class="text-[10px] text-slate-400">2l / n</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Počet uzlů (N)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-rose-800 mt-0.5"><span id="telNodes">2</span> <span class="text-xs font-normal text-slate-500">uzly</span></div>
+              <div class="text-[10px] text-slate-400">včetně konců</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-emerald-50/50">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-700 font-sans font-bold">Počet kmiten (A)</div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-900 mt-0.5"><span id="telAntinodes">1</span> <span class="text-xs font-normal text-emerald-700">kmitna</span></div>
+              <div class="text-[10px] text-emerald-700/80">rozteč <span id="telNodeStep">65,0</span> cm</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (CHART.JS) SE DVĚMA ZÁLOŽKAMI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Záložka 1: Vlnový profil struny y(x) a obálka stojatého vlnění
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Okamžitá příčná výchylka struny y(x) [mm] a horní/dolní obálka ±y_max(x) podél délky struny x ∈ [0, l]
+              </p>
+            </div>
+
+            <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center shrink-0">
+              <button type="button" data-chart="profile" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white shadow-2xs transition-all">
+                Vlnový profil struny y(x)
+              </button>
+              <button type="button" data-chart="spectrum" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                Frekvenční spektrum f<sub>n</sub>
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-64 relative">
+            <canvas id="waveChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRAVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PANEL STRUNY, HARMONICKÝCH A PRAŽCE -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <span>Parametry kytarové struny</span>
+            </h2>
+            <span id="resonancePill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              REZONANCE n = 1 ✓
+            </span>
+          </div>
+
+          <!-- 1. Délka struny l (0,30 m až 1,00 m, výchozí 0,65 m) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderL" class="font-semibold text-slate-700">Délka struny (menzura) l</label>
+              <div class="flex items-center gap-1">
+                <input id="inputL" type="number" min="0.30" max="1.00" step="0.01" value="0.65"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-5">m</span>
+              </div>
+            </div>
+            <input id="sliderL" type="range" min="0.30" max="1.00" step="0.01" value="0.65" class="w-full" />
+            <div class="text-right text-[11px] font-mono text-slate-500">
+              V centimetrech: <strong class="text-slate-700"><span id="lblLCm">65,0</span> cm</strong>
+            </div>
+          </div>
+
+          <!-- 2. Napínací síla struny F (20 N až 180 N, výchozí 73,2 N) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderF" class="font-semibold text-slate-700">Napínací síla struny F</label>
+              <div class="flex items-center gap-1">
+                <input id="inputF" type="number" min="20" max="180" step="0.1" value="73.2"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-5">N</span>
+              </div>
+            </div>
+            <input id="sliderF" type="range" min="20" max="180" step="0.5" value="73.2" class="w-full" />
+          </div>
+
+          <!-- 3. Délková hustota struny mu (0,4 až 12,0 g/m) + 4 předvolby strun -->
+          <div class="space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderMu" class="font-bold text-slate-800">Délková hustota struny &mu;</label>
+              <div class="flex items-center gap-1">
+                <input id="inputMu" type="number" min="0.4" max="12.0" step="0.02" value="3.58"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 bg-white rounded-lg" />
+                <span class="text-xs text-slate-500 w-8">g/m</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-mu="0.40" data-f="72.0" class="mu-btn py-1.5 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold flex justify-between">
+                <span>Tenká ocel E1</span><span class="font-mono">0,40</span>
+              </button>
+              <button type="button" data-mu="2.10" data-f="78.0" class="mu-btn py-1.5 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold flex justify-between">
+                <span>Bronzová G3</span><span class="font-mono">2,10</span>
+              </button>
+              <button type="button" data-mu="3.58" data-f="73.2" class="mu-btn py-1.5 px-2 rounded-lg border-2 border-amber-500 bg-amber-50 text-amber-950 text-[11px] font-bold flex justify-between">
+                <span>Opředená A2</span><span class="font-mono">3,58</span>
+              </button>
+              <button type="button" data-mu="6.80" data-f="77.8" class="mu-btn py-1.5 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold flex justify-between">
+                <span>Hluboká E2</span><span class="font-mono">6,80</span>
+              </button>
+            </div>
+
+            <input id="sliderMu" type="range" min="0.4" max="12.0" step="0.05" value="3.58" class="w-full" />
+          </div>
+
+          <!-- 4. Harmonický mód n (1 až 5) a budicí frekvence f -->
+          <div class="space-y-2 bg-amber-50/75 border border-amber-200 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <span class="font-bold text-amber-950">Harmonický mód n (flažolety)</span>
+              <span class="font-mono text-xs font-bold text-amber-900">f<sub>n</sub> = n · f₁</span>
+            </div>
+
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-n="1" class="harm-btn py-1.5 rounded-lg border-2 border-amber-600 bg-amber-500 text-stone-950 font-mono text-xs font-extrabold">n = 1</button>
+              <button type="button" data-n="2" class="harm-btn py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-amber-950 font-mono text-xs font-bold">n = 2</button>
+              <button type="button" data-n="3" class="harm-btn py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-amber-950 font-mono text-xs font-bold">n = 3</button>
+              <button type="button" data-n="4" class="harm-btn py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-amber-950 font-mono text-xs font-bold">n = 4</button>
+              <button type="button" data-n="5" class="harm-btn py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-amber-950 font-mono text-xs font-bold">n = 5</button>
+            </div>
+
+            <div class="pt-1 space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderExciteF" class="font-semibold text-slate-700">Budicí frekvence f (ladění rezonance)</label>
+                <div class="flex items-center gap-1">
+                  <input id="inputExciteF" type="number" min="20" max="1500" step="0.5" value="110.0"
+                    class="w-20 px-2 py-0.5 text-right font-mono text-xs font-bold border border-amber-300 bg-white rounded-lg" />
+                  <span class="text-slate-600 w-6">Hz</span>
+                </div>
+              </div>
+              <input id="sliderExciteF" type="range" min="20" max="1200" step="0.5" value="110.0" class="w-full" />
+            </div>
+          </div>
+
+          <!-- 5. Poloha prstu na hmatníku x_prst (od kobylky v cm) + Přepínač Flažolet vs. Přitlačení k pražci -->
+          <div class="space-y-2 bg-sky-50/75 border border-sky-200 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderFingerCm" class="font-bold text-sky-950">Vzdálenost prstu od kobylky x</label>
+              <span class="font-mono text-xs font-bold text-sky-900"><span id="lblFingerCm">32,5</span> cm</span>
+            </div>
+
+            <input id="sliderFingerCm" type="range" min="10" max="65" step="0.5" value="32.5" class="w-full" />
+
+            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+              <button type="button" data-finger-mode="none" class="fmode-btn py-1.5 px-1 rounded-lg border-2 border-sky-600 bg-white text-sky-950 font-bold text-center">
+                Volná struna
+              </button>
+              <button type="button" data-finger-mode="harmonic" class="fmode-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-center">
+                Jemný dotek (flažolet)
+              </button>
+              <button type="button" data-finger-mode="fret" class="fmode-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-center">
+                Přitlačit k pražci
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 4 & 5. DVOUREŽIMOVÁ VĚDECKÁ KALKULAČKA (KaTeX) + INTERAKTIVNÍ KONTROLA ÚKOLU PRO ŽÁKY -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- DVOUREŽIMOVÁ KALKULAČKA (7 sloupců) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-stone-900 text-white px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300 font-mono font-bold text-sm">
+              ∑
+            </span>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold">Kytarářská a vlnová kalkulačka</h2>
+              <p class="text-[11px] text-stone-400">Výpočet parametrů struny a harmonických nebo návrh polohy pražce a tahu struny</p>
+            </div>
+          </div>
+
+          <div class="bg-stone-800 p-1 rounded-xl border border-stone-700 flex items-center">
+            <button id="tabCalcA" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-stone-950 transition-all">
+              Režim A: Parametry struny
+            </button>
+            <button id="tabCalcB" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-stone-300 hover:text-white transition-all">
+              Režim B: Návrh pražce / tahu
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-3.5">
+          <!-- REŽIM A: VÝPOČET PARAMETRŮ STRUNY A HARMONICKÝCH -->
+          <div id="panelCalcA" class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Vstupní údaje struny</span>
+              <button id="btnSyncCalcA" type="button"
+                class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-xs font-semibold text-amber-900">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Délka l [cm]</label>
+                <input id="caLcm" type="number" step="0.5" min="10" value="65.0"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tah F [N]</label>
+                <input id="caF" type="number" step="0.5" min="5" value="73.2"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hustota &mu; [g/m]</label>
+                <input id="caMu" type="number" step="0.05" min="0.1" value="3.58"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-amber-800 mb-1">Harmonická n [-]</label>
+                <input id="caN" type="number" step="1" min="1" max="10" value="3"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+            </div>
+
+            <div id="calcAOutput" class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-1.5 text-xs text-slate-700">
+              <!-- Vyplní JS + KaTeX -->
+            </div>
+
+            <button id="btnApplyCalcAToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-xs sm:text-sm shadow transition-all">
+              Přenést do simulace →
+            </button>
+          </div>
+
+          <!-- REŽIM B: NÁVRH MENZURY, PRAŽCE NEBO TAHU STRUNY -->
+          <div id="panelCalcB" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Konstrukční zadání kytaráře</span>
+              <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px]">
+                <button id="btnSolveFret" type="button" class="px-2 py-1 rounded font-bold bg-sky-600 text-white">Poloha pražce l₂</button>
+                <button id="btnSolveTension" type="button" class="px-2 py-1 rounded font-semibold text-slate-600">Napínací síla F</button>
+              </div>
+            </div>
+
+            <div id="cbFretInputs" class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Menzura l₁ [cm]</label>
+                <input id="cbL1" type="number" step="0.5" min="10" value="65.0"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Základní tón f₁ [Hz]</label>
+                <input id="cbF1" type="number" step="1" min="20" value="110"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-sky-800 mb-1">Cílový tón f₂ [Hz]</label>
+                <input id="cbF2" type="number" step="1" min="20" value="220"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-sky-300 rounded-lg" />
+              </div>
+            </div>
+
+            <div id="cbTensionInputs" class="hidden grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Menzura l [cm]</label>
+                <input id="cbTensL" type="number" step="0.5" min="10" value="65.0"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hustota &mu; [g/m]</label>
+                <input id="cbTensMu" type="number" step="0.05" min="0.1" value="3.58"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-emerald-800 mb-1">Požadovaný tón f₁ [Hz]</label>
+                <input id="cbTensF1" type="number" step="1" min="20" value="110"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-emerald-300 rounded-lg" />
+              </div>
+            </div>
+
+            <div id="calcBOutput" class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-1.5 text-xs text-slate-700">
+              <!-- Vyplní JS + KaTeX -->
+            </div>
+
+            <button id="btnApplyCalcBToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+              Přenést do simulace →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERAKTIVNÍ ÚKOL PRO ŽÁKY (5 sloupců) -->
+      <div class="lg:col-span-5 bg-amber-50/90 rounded-2xl shadow-sm border border-amber-200 p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-amber-200/80 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-500 text-stone-950 font-extrabold text-xs">ÚKOL PRO ŽÁKY</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-amber-950">Oktáva a 3. harmonická frekvence</h2>
+          </div>
+          <button id="btnToggleHint" type="button"
+            class="text-xs font-bold text-amber-900 underline hover:text-amber-700">
+            Nápověda
+          </button>
+        </div>
+
+        <p class="text-xs text-amber-950 leading-relaxed">
+          Určete, <strong>v jaké vzdálenosti od kobylky</strong> musí kytarista stisknout strunu dlouhou $65\text{ cm}$ (naladěnou na $110\text{ Hz}$), aby vydala tón o oktávu vyšší ($220\text{ Hz}$), a ověřte v simulaci, <strong>kolik uzlů a kmiten</strong> vznikne na struně při 3. harmonické frekvenci ($n = 3$).
+        </p>
+
+        <div id="taskHintBox" class="hidden bg-white/90 border border-amber-300 rounded-xl p-2.5 text-xs text-slate-700 space-y-1">
+          <div>• Pro tón o oktávu vyšší ($f_2 = 2 f_1 = 220\text{ Hz}$) je třeba zkrátit kmitající délku na polovinu: $l_2 = l_1 \cdot \frac{f_1}{f_2} = 65 \cdot \frac{110}{220} = 32{,}5\text{ cm}$ od kobylky (12. pražec).</div>
+          <div>• Při 3. harmonické frekvenci ($n = 3$) se struna rozdělí na <strong>$3$ kmitny (A)</strong> a <strong>$4$ uzly (N)</strong> (včetně obou pevných konců).</div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 bg-white p-3 rounded-xl border border-amber-200/90 text-xs">
+          <div>
+            <label for="ansFretCm" class="block font-bold text-slate-800 mb-1">Od kobylky [cm]</label>
+            <input id="ansFretCm" type="number" step="0.5" placeholder="32,5"
+              class="w-full px-2 py-1.5 font-mono text-sm font-bold bg-slate-50 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label for="ansNodes" class="block font-bold text-slate-800 mb-1">Uzly (n = 3)</label>
+            <input id="ansNodes" type="number" step="1" placeholder="4"
+              class="w-full px-2 py-1.5 font-mono text-sm font-bold bg-slate-50 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label for="ansAntinodes" class="block font-bold text-slate-800 mb-1">Kmitny (n = 3)</label>
+            <input id="ansAntinodes" type="number" step="1" placeholder="3"
+              class="w-full px-2 py-1.5 font-mono text-sm font-bold bg-slate-50 border border-slate-300 rounded-lg" />
+          </div>
+
+          <button id="btnCheckTask" type="button"
+            class="col-span-3 py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-xs sm:text-sm transition-all">
+            Zkontrolovat řešení úkolu
+          </button>
+        </div>
+
+        <div id="taskFeedback" class="hidden p-2.5 rounded-lg text-xs font-semibold leading-snug"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Postupné a stojaté vlnění na struně – Konstrukce kytary a flažolety
+  </footer>
+
+  <!-- JAVASCRIPT ENGINE VLNĚNÍ NA STRUNĚ, WEB AUDIO API KYTARA, CANVAS HMATNÍK, GRAFY A KALKULAČKA -->
+  <script>
+    function fmt(num, digits = 1) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Centrální stav simulace kytarové struny
+     */
+    const state = {
+      simMode: 'standing', // 'standing' | 'traveling_fixed' | 'traveling_free'
+      lengthM: 0.65,       // délka struny l [m] (0,30..1,00)
+      tensionF: 73.2,      // napínací síla F [N] (20..180)
+      muGm: 3.58,          // délková hustota struny mu [g/m] (0,4..12,0)
+      harmonicN: 1,        // harmonický mód n (1..5)
+      exciteFreq: 110.0,   // budicí frekvence f [Hz]
+
+      // Poloha prstu na hmatníku (vzdálenost od kobylky v cm) a režim dotyku
+      fingerCm: 32.5,
+      fingerMode: 'none',  // 'none' | 'harmonic' (flažolet) | 'fret' (přitlačení k pražci)
+
+      // Animace
+      isRunning: true,
+      slowMo: false,
+      animTime: 0.0,
+      pluckDecay: 0.0,
+
+      // Grafy a kalkulačka
+      chartTab: 'profile', // 'profile' | 'spectrum'
+      calcBMode: 'fret',   // 'fret' | 'tension'
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      stringCanvas: document.getElementById('stringCanvas'),
+      waveChart: document.getElementById('waveChart'),
+
+      btnToggleTheory: document.getElementById('btnToggleTheory'),
+      btnCloseTheory: document.getElementById('btnCloseTheory'),
+      theoryDrawer: document.getElementById('theoryDrawer'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+
+      btnModeStanding: document.getElementById('btnModeStanding'),
+      btnModeFixed: document.getElementById('btnModeFixed'),
+      btnModeFree: document.getElementById('btnModeFree'),
+
+      btnPluckSound: document.getElementById('btnPluckSound'),
+      btnPlayPause: document.getElementById('btnPlayPause'),
+      btnPlayPauseText: document.getElementById('btnPlayPauseText'),
+      btnSlowMo: document.getElementById('btnSlowMo'),
+      lblSlowMo: document.getElementById('lblSlowMo'),
+      audioFreqDisplay: document.getElementById('audioFreqDisplay'),
+      audioNoteName: document.getElementById('audioNoteName'),
+
+      telV: document.getElementById('telV'),
+      telF1: document.getElementById('telF1'),
+      telFn: document.getElementById('telFn'),
+      telModeN: document.getElementById('telModeN'),
+      telLambda: document.getElementById('telLambda'),
+      telNodes: document.getElementById('telNodes'),
+      telAntinodes: document.getElementById('telAntinodes'),
+      telNodeStep: document.getElementById('telNodeStep'),
+
+      resonancePill: document.getElementById('resonancePill'),
+      sliderL: document.getElementById('sliderL'),
+      inputL: document.getElementById('inputL'),
+      lblLCm: document.getElementById('lblLCm'),
+      sliderF: document.getElementById('sliderF'),
+      inputF: document.getElementById('inputF'),
+      sliderMu: document.getElementById('sliderMu'),
+      inputMu: document.getElementById('inputMu'),
+      sliderExciteF: document.getElementById('sliderExciteF'),
+      inputExciteF: document.getElementById('inputExciteF'),
+
+      sliderFingerCm: document.getElementById('sliderFingerCm'),
+      lblFingerCm: document.getElementById('lblFingerCm'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+    let audioCtx = null;
+
+    /**
+     * Fyzikální výpočet parametrů struny, harmonických frekvencí a rezonanční odezvy
+     */
+    function computeStringPhysics(
+      lM = state.lengthM,
+      fN = state.tensionF,
+      muGm = state.muGm,
+      n = state.harmonicN,
+      exciteF = state.exciteFreq,
+      fingerCm = state.fingerCm,
+      fingerMode = state.fingerMode
+    ) {
+      const muKgM = muGm / 1000;
+      const waveSpeedV = Math.sqrt(fN / muKgM);
+
+      // Pokud je struna přitlačena k pražci, zkrátí se její efektivní kmitající délka l_eff
+      const effLengthM =
+        fingerMode === 'fret'
+          ? Math.max(0.08, Math.min(lM, fingerCm / 100))
+          : lM;
+
+      const f1 = waveSpeedV / (2 * effLengthM);
+      const activeMode = fingerMode === 'fret' ? 1 : n;
+      const fn = activeMode * f1;
+      const lambdaN = (2 * effLengthM) / activeMode;
+
+      // Rezonanční zesílení při shodě budicí frekvence f s některou z harmonických fn
+      let nearestHarmonic = 1;
+      let minFreqDiff = Infinity;
+      for (let h = 1; h <= 8; h++) {
+        const diff = Math.abs(exciteF - h * f1);
+        if (diff < minFreqDiff) {
+          minFreqDiff = diff;
+          nearestHarmonic = h;
+        }
+      }
+
+      const relDetune = Math.abs(exciteF - fn) / Math.max(1, fn);
+      const isResonant = relDetune <= 0.025;
+      // Lorentzova rezonanční obálka amplitudy (v mm)
+      const resonanceAmpMm = Math.min(18.0, 2.2 / Math.sqrt(relDetune * relDetune * 45 + 0.015));
+
+      const nodesCount = activeMode + 1;
+      const antinodesCount = activeMode;
+      const nodeSpacingCm = (lambdaN * 100) / 2;
+
+      return {
+        muKgM,
+        waveSpeedV,
+        effLengthM,
+        f1,
+        activeMode,
+        fn,
+        lambdaN,
+        nodesCount,
+        antinodesCount,
+        nodeSpacingCm,
+        isResonant,
+        resonanceAmpMm,
+        nearestHarmonic,
+      };
+    }
+
+    function getNoteNameFromFreq(freq) {
+      if (!isFinite(freq) || freq <= 0) return '—';
+      const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+      const note = notes[((midi % 12) + 12) % 12];
+      const octave = Math.floor(midi / 12) - 1;
+      return `${note}${octave}`;
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateCalcA();
+      updateCalcB();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, digits, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = digits > 0 ? val.toFixed(digits) : val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Teoretický přehled
+      dom.btnToggleTheory.addEventListener('click', () => {
+        dom.theoryDrawer.classList.toggle('hidden');
+        renderMathIn(dom.theoryDrawer);
+      });
+      dom.btnCloseTheory.addEventListener('click', () => dom.theoryDrawer.classList.add('hidden'));
+
+      // 3 badatelské mise
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Přepínač 3 režimů simulace
+      dom.btnModeStanding.addEventListener('click', () => setSimMode('standing'));
+      dom.btnModeFixed.addEventListener('click', () => setSimMode('traveling_fixed'));
+      dom.btnModeFree.addEventListener('click', () => setSimMode('traveling_free'));
+
+      // Web Audio API zvuk + Play/Pause + Zpomalení
+      dom.btnPluckSound.addEventListener('click', pluckGuitarStringSound);
+      dom.btnPlayPause.addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        dom.btnPlayPauseText.textContent = state.isRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+      dom.btnSlowMo.addEventListener('click', () => {
+        state.slowMo = !state.slowMo;
+        dom.lblSlowMo.textContent = state.slowMo ? '0,25× (super zpomaleno)' : '1× (vizuálně zpomaleno)';
+      });
+
+      // Délka struny l
+      bindSliderPair(dom.sliderL, dom.inputL, 0.30, 1.00, 2, (v) => {
+        state.lengthM = v;
+        dom.sliderFingerCm.max = (v * 100).toFixed(1);
+        if (state.fingerCm > v * 100) {
+          state.fingerCm = Number((v * 50).toFixed(1));
+          dom.sliderFingerCm.value = state.fingerCm;
+        }
+        syncExciteFreqToCurrentHarmonic();
+        refreshAll();
+      });
+
+      // Napínací síla F
+      bindSliderPair(dom.sliderF, dom.inputF, 20, 180, 1, (v) => {
+        state.tensionF = v;
+        syncExciteFreqToCurrentHarmonic();
+        refreshAll();
+      });
+
+      // Délková hustota mu
+      bindSliderPair(dom.sliderMu, dom.inputMu, 0.4, 12.0, 2, (v) => {
+        state.muGm = v;
+        highlightMuPreset(v);
+        syncExciteFreqToCurrentHarmonic();
+        refreshAll();
+      });
+
+      document.querySelectorAll('.mu-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.muGm = parseFloat(btn.dataset.mu);
+          state.tensionF = parseFloat(btn.dataset.f);
+          syncInputsFromState();
+          highlightMuPreset(state.muGm);
+          syncExciteFreqToCurrentHarmonic();
+          refreshAll();
+        });
+      });
+
+      // Harmonický mód n (1..5)
+      document.querySelectorAll('.harm-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.harmonicN = parseInt(btn.dataset.n, 10);
+          if (state.fingerMode === 'fret') {
+            state.fingerMode = 'none';
+            highlightFingerMode('none');
+          }
+          highlightHarmonicButton(state.harmonicN);
+          syncExciteFreqToCurrentHarmonic();
+          refreshAll();
+        });
+      });
+
+      // Budicí frekvence f
+      bindSliderPair(dom.sliderExciteF, dom.inputExciteF, 20, 1500, 1, (v) => {
+        state.exciteFreq = v;
+        const phys = computeStringPhysics();
+        state.harmonicN = Math.min(5, phys.nearestHarmonic);
+        highlightHarmonicButton(state.harmonicN);
+        refreshAll();
+      });
+
+      // Poloha prstu na hmatníku a režim dotyku
+      dom.sliderFingerCm.addEventListener('input', () => {
+        state.fingerCm = parseFloat(dom.sliderFingerCm.value);
+        if (state.fingerMode === 'harmonic') {
+          snapFingerToNearestHarmonicNode();
+        }
+        syncExciteFreqToCurrentHarmonic();
+        refreshAll();
+      });
+
+      document.querySelectorAll('.fmode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.fingerMode = btn.dataset.fingerMode;
+          highlightFingerMode(state.fingerMode);
+          if (state.fingerMode === 'harmonic') {
+            snapFingerToNearestHarmonicNode();
+          }
+          syncExciteFreqToCurrentHarmonic();
+          refreshAll();
+        });
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white shadow-2xs transition-all';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function snapFingerToNearestHarmonicNode() {
+      const lCm = state.lengthM * 100;
+      const ratio = state.fingerCm / lCm;
+      // Nejbližší uzel pro flažolet: 1/2 (n=2), 1/3 (n=3), 1/4 (n=4), 1/5 (n=5)
+      const candidates = [
+        { n: 2, frac: 1 / 2 },
+        { n: 3, frac: 1 / 3 },
+        { n: 4, frac: 1 / 4 },
+        { n: 5, frac: 1 / 5 },
+      ];
+      let best = candidates[0];
+      let minD = Infinity;
+      candidates.forEach((c) => {
+        const d = Math.abs(ratio - c.frac);
+        if (d < minD) {
+          minD = d;
+          best = c;
+        }
+      });
+      state.harmonicN = best.n;
+      state.fingerCm = Number((lCm * best.frac).toFixed(2));
+      dom.sliderFingerCm.value = state.fingerCm;
+      highlightHarmonicButton(state.harmonicN);
+    }
+
+    function syncExciteFreqToCurrentHarmonic() {
+      const phys = computeStringPhysics();
+      state.exciteFreq = Number(phys.fn.toFixed(1));
+      dom.sliderExciteF.value = Math.min(1200, state.exciteFreq);
+      dom.inputExciteF.value = state.exciteFreq.toFixed(1);
+    }
+
+    function setSimMode(mode) {
+      state.simMode = mode;
+      const map = {
+        standing: dom.btnModeStanding,
+        traveling_fixed: dom.btnModeFixed,
+        traveling_free: dom.btnModeFree,
+      };
+      [dom.btnModeStanding, dom.btnModeFixed, dom.btnModeFree].forEach((b) => {
+        b.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+      });
+      map[mode].className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-amber-600 text-white shadow-2xs';
+      refreshAll();
+    }
+
+    function highlightMuPreset(muVal) {
+      document.querySelectorAll('.mu-btn').forEach((btn) => {
+        const val = parseFloat(btn.dataset.mu);
+        if (Math.abs(val - muVal) < 0.03) {
+          btn.className = 'mu-btn py-1.5 px-2 rounded-lg border-2 border-amber-500 bg-amber-50 text-amber-950 text-[11px] font-bold flex justify-between';
+        } else {
+          btn.className = 'mu-btn py-1.5 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold flex justify-between';
+        }
+      });
+    }
+
+    function highlightHarmonicButton(n) {
+      document.querySelectorAll('.harm-btn').forEach((btn) => {
+        const val = parseInt(btn.dataset.n, 10);
+        if (val === n) {
+          btn.className = 'harm-btn py-1.5 rounded-lg border-2 border-amber-600 bg-amber-500 text-stone-950 font-mono text-xs font-extrabold';
+        } else {
+          btn.className = 'harm-btn py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-amber-950 font-mono text-xs font-bold';
+        }
+      });
+    }
+
+    function highlightFingerMode(fMode) {
+      document.querySelectorAll('.fmode-btn').forEach((btn) => {
+        if (btn.dataset.fingerMode === fMode) {
+          btn.className = 'fmode-btn py-1.5 px-1 rounded-lg border-2 border-sky-600 bg-white text-sky-950 font-bold text-center';
+        } else {
+          btn.className = 'fmode-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-center';
+        }
+      });
+    }
+
+    /**
+     * Aplikace jedné ze 3 badatelských misí
+     */
+    function applyMission(num) {
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b) => {
+        b.className = 'mission-btn text-left p-3 rounded-xl border border-stone-700 bg-stone-900/85 hover:bg-stone-800 transition-all';
+      });
+
+      if (num === 1) {
+        dom.btnMission1.className = 'mission-btn text-left p-3 rounded-xl border-2 border-amber-400 bg-amber-500/15 transition-all shadow';
+        state.lengthM = 0.65;
+        state.tensionF = 73.2;
+        state.muGm = 3.58;
+        state.harmonicN = 1;
+        state.fingerCm = 32.5;
+        state.fingerMode = 'none';
+        setSimMode('standing');
+      } else if (num === 2) {
+        dom.btnMission2.className = 'mission-btn text-left p-3 rounded-xl border-2 border-sky-400 bg-sky-500/15 transition-all shadow';
+        state.lengthM = 0.65;
+        state.tensionF = 95.0;
+        state.muGm = 1.80;
+        state.harmonicN = 4;
+        state.fingerCm = 16.25;
+        state.fingerMode = 'harmonic';
+        setSimMode('standing');
+      } else if (num === 3) {
+        dom.btnMission3.className = 'mission-btn text-left p-3 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 transition-all shadow';
+        state.lengthM = 0.65;
+        state.tensionF = 73.2;
+        state.muGm = 3.58;
+        state.harmonicN = 2;
+        state.fingerMode = 'none';
+        setSimMode('traveling_fixed');
+      }
+
+      syncInputsFromState();
+      highlightMuPreset(state.muGm);
+      highlightHarmonicButton(state.harmonicN);
+      highlightFingerMode(state.fingerMode);
+      syncExciteFreqToCurrentHarmonic();
+      refreshAll();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderL.value = state.lengthM.toFixed(2);
+      dom.inputL.value = state.lengthM.toFixed(2);
+      dom.sliderF.value = state.tensionF.toFixed(1);
+      dom.inputF.value = state.tensionF.toFixed(1);
+      dom.sliderMu.value = state.muGm.toFixed(2);
+      dom.inputMu.value = state.muGm.toFixed(2);
+      dom.sliderFingerCm.max = (state.lengthM * 100).toFixed(1);
+      dom.sliderFingerCm.value = state.fingerCm;
+    }
+
+    /**
+     * WEB AUDIO API – SYNTÉZA ZVUKU BRNKNUTÉ KYTAROVÉ STRUNY (ADITIVNÍ HARMONICKÁ SYNTÉZA S DOZNÍVÁNÍM)
+     */
+    function pluckGuitarStringSound() {
+      state.pluckDecay = 1.0;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const phys = computeStringPhysics();
+      const baseFreq = Math.max(40, Math.min(2400, phys.fn));
+      const now = audioCtx.currentTime;
+      const duration = 2.1;
+
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.001, now);
+      masterGain.gain.linearRampToValueAtTime(0.28, now + 0.012);
+      masterGain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+      masterGain.connect(audioCtx.destination);
+
+      // Aditivní syntéza s přirozenými alikvotními tóny kytary (1f, 2f, 3f, 4f)
+      const harmonics = [
+        { mult: 1, amp: 1.0, dec: 2.1 },
+        { mult: 2, amp: 0.42, dec: 1.4 },
+        { mult: 3, amp: 0.22, dec: 0.95 },
+        { mult: 4, amp: 0.10, dec: 0.65 },
+      ];
+
+      harmonics.forEach((h) => {
+        const f = baseFreq * h.mult;
+        if (f > 6000) return;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = h.mult === 1 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(f, now);
+
+        g.gain.setValueAtTime(h.amp, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + h.dec);
+
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + duration);
+      });
+    }
+
+    /**
+     * Aktualizace všech textů, telemetrických karet a grafů
+     */
+    function refreshAll() {
+      const phys = computeStringPhysics();
+
+      dom.lblLCm.textContent = fmt(state.lengthM * 100, 1);
+      dom.lblFingerCm.textContent = fmt(state.fingerCm, 1);
+
+      dom.audioFreqDisplay.textContent = `${fmt(phys.fn, 1)} Hz`;
+      dom.audioNoteName.textContent = getNoteNameFromFreq(phys.fn);
+
+      // Telemetrické karty pod plátnem
+      dom.telV.textContent = fmt(phys.waveSpeedV, 1);
+      dom.telF1.textContent = fmt(phys.f1, 1);
+      dom.telFn.textContent = fmt(phys.fn, 1);
+      dom.telModeN.textContent = phys.activeMode;
+      dom.telLambda.textContent = fmt(phys.lambdaN * 100, 1);
+      dom.telNodes.textContent = phys.nodesCount;
+      dom.telAntinodes.textContent = phys.antinodesCount;
+      dom.telNodeStep.textContent = fmt(phys.nodeSpacingCm, 1);
+
+      if (phys.isResonant) {
+        dom.resonancePill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        dom.resonancePill.textContent = `REZONANCE n = ${phys.activeMode} ✓`;
+      } else {
+        dom.resonancePill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        dom.resonancePill.textContent = 'MIMO REZONANCI';
+      }
+
+      updateChart();
+    }
+
+    /**
+     * 60 FPS animační smyčka
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.isRunning) {
+        const speedFactor = state.slowMo ? 0.25 : 1.0;
+        state.animTime += dt * speedFactor;
+      }
+
+      if (state.pluckDecay > 0) {
+        state.pluckDecay = Math.max(0, state.pluckDecay - dt * 0.7);
+      }
+
+      renderStringCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * 2. VYKRESLENÍ KYTAROVÉHO HMATNÍKU / VLNOVÉ STOLICE NA HTML5 CANVAS
+     */
+    function renderStringCanvas() {
+      const canvas = dom.stringCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+      const phys = computeStringPhysics();
+
+      // Pozadí dílny / laboratoře
+      ctx.fillStyle = '#0c0a09';
+      ctx.fillRect(0, 0, width, height);
+
+      const padL = 62;
+      const padR = 62;
+      const spanPx = Math.max(180, width - padL - padR);
+      const stringCenterY = height * 0.48;
+      const lCm = state.lengthM * 100;
+
+      // Vlevo: Nultý pražec (Nut, x = l), Vpravo: Kobylka (Bridge, x = 0 cm od kobylky)
+      // Souřadnice x od nultého pražce (0) k kobylce (l):
+      const xToPx = (xFromNutM) => padL + (xFromNutM / state.lengthM) * spanPx;
+
+      // 1. Dřevěný hmatník kytary a ozvučný otvor (v režimu stojatého vlnění)
+      if (state.simMode === 'standing') {
+        drawGuitarFretboardBackground(ctx, padL, stringCenterY, spanPx, state.lengthM, state.fingerCm, state.fingerMode);
+      } else {
+        drawLabWaveBenchBackground(ctx, padL, stringCenterY, spanPx, state.simMode === 'traveling_free');
+      }
+
+      // 2. Pravítko v cm dole pod strunou (měřeno od kobylky vpravo, nebo od nultého pražce)
+      drawCentimeterRuler(ctx, padL, stringCenterY + 118, spanPx, lCm);
+
+      // 3. Kmitající struna a obálka vlnění
+      const boost = 1 + state.pluckDecay * 0.45;
+      const maxAmpPx = Math.min(78, phys.resonanceAmpMm * 4.2 * boost);
+
+      if (state.simMode === 'standing') {
+        drawStandingWaveOnString(ctx, padL, stringCenterY, spanPx, maxAmpPx, phys);
+      } else {
+        drawTravelingWaveWithReflection(
+          ctx,
+          padL,
+          stringCenterY,
+          spanPx,
+          54,
+          phys,
+          state.simMode === 'traveling_free'
+        );
+      }
+
+      // 4. Vykreslení prstu kytaristy (flažolet nebo přitlačení k pražci)
+      if (state.simMode === 'standing' && state.fingerMode !== 'none') {
+        const fingerFromNutM = Math.max(0, state.lengthM - state.fingerCm / 100);
+        const fx = xToPx(fingerFromNutM);
+        drawFingerTouchMarker(ctx, fx, stringCenterY, state.fingerMode === 'harmonic', state.fingerCm);
+      }
+
+      // 5. Vyznačení vlnové délky lambda_n nahoře nad strunou
+      drawWavelengthBracket(ctx, padL, stringCenterY - 98, spanPx, phys);
+    }
+
+    function drawGuitarFretboardBackground(ctx, leftX, centerY, spanPx, lM, fingerCm, fingerMode) {
+      ctx.save();
+      // Rezonanční deska těla kytary vpravo u kobylky
+      const bodyStartX = leftX + spanPx * 0.62;
+      ctx.fillStyle = '#451a03';
+      ctx.beginPath();
+      ctx.roundRect(bodyStartX, centerY - 102, spanPx * 0.38 + 38, 204, [36, 12, 12, 36]);
+      ctx.fill();
+
+      // Ozvučný otvor (Soundhole)
+      const holeX = leftX + spanPx * 0.80;
+      ctx.fillStyle = '#090d16';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(holeX, centerY, 54, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Dřevěný hmatník krku kytary (palisandr)
+      const neckEndX = leftX + spanPx * 0.72;
+      ctx.fillStyle = '#291509';
+      ctx.fillRect(leftX, centerY - 34, neckEndX - leftX, 68);
+
+      // Kovové pražce (1. až 19. pražec podle rovnoměrně temperovaného ladění x_k = l * (1 - 2^(-k/12)))
+      for (let fret = 1; fret <= 19; fret++) {
+        const fracFromNut = 1 - Math.pow(2, -fret / 12);
+        const fx = leftX + fracFromNut * spanPx;
+        if (fx <= neckEndX) {
+          ctx.strokeStyle = fret === 12 || fret === 5 || fret === 7 ? '#fbbf24' : '#78716c';
+          ctx.lineWidth = fret === 12 ? 2.2 : 1.3;
+          ctx.beginPath();
+          ctx.moveTo(fx, centerY - 32);
+          ctx.lineTo(fx, centerY + 32);
+          ctx.stroke();
+
+          if ([3, 5, 7, 9, 12, 15].includes(fret)) {
+            ctx.fillStyle = 'rgba(254, 243, 199, 0.35)';
+            ctx.beginPath();
+            ctx.arc(fx - 7, centerY, fret === 12 ? 3.5 : 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Levý nultý pražec (Nut)
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(leftX - 5, centerY - 36, 7, 72);
+
+      // Pravá kobylka (Bridge)
+      const bridgeX = leftX + spanPx;
+      ctx.fillStyle = '#1c1917';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      ctx.fillRect(bridgeX - 4, centerY - 42, 14, 84);
+      ctx.strokeRect(bridgeX - 4, centerY - 42, 14, 84);
+
+      drawTag(ctx, leftX, centerY - 50, 'NULTÝ PRAŽEC', '#1e293b', '#e2e8f0');
+      drawTag(ctx, bridgeX, centerY - 54, 'KOBYLKA (0 cm)', '#78350f', '#fef3c7');
+      ctx.restore();
+    }
+
+    function drawLabWaveBenchBackground(ctx, leftX, centerY, spanPx, isFreeEnd) {
+      ctx.save();
+      // Levý generátor kmitů
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(leftX - 28, centerY - 32, 28, 64, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Pravý konec: Pevný svěrák vs. Volný kroužek na svislé tyči
+      const rightX = leftX + spanPx;
+      if (!isFreeEnd) {
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(rightX, centerY - 42, 14, 84);
+        drawTag(ctx, rightX, centerY - 54, 'PEVNÝ KONEC (odraz Δφ = π)', '#991b1b', '#ffffff');
+      } else {
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(rightX + 4, centerY - 72);
+        ctx.lineTo(rightX + 4, centerY + 72);
+        ctx.stroke();
+        drawTag(ctx, rightX, centerY - 84, 'VOLNÝ KONEC (odraz Δφ = 0)', '#065f46', '#ecfdf5');
+      }
+      ctx.restore();
+    }
+
+    function drawCentimeterRuler(ctx, leftX, y, spanPx, lCm) {
+      ctx.save();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(leftX, y);
+      ctx.lineTo(leftX + spanPx, y);
+      ctx.stroke();
+
+      // Stupnice vzdálenosti od kobylky v cm (0 cm vpravo u kobylky, l cm vlevo u nultého pražce)
+      ctx.font = '600 10px JetBrains Mono, monospace';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.textAlign = 'center';
+      for (let cm = 0; cm <= lCm + 0.1; cm += 5) {
+        const px = leftX + spanPx - (cm / lCm) * spanPx;
+        const isMajor = cm % 10 === 0;
+        ctx.beginPath();
+        ctx.moveTo(px, y);
+        ctx.lineTo(px, y + (isMajor ? 8 : 4));
+        ctx.stroke();
+        if (isMajor) {
+          ctx.fillText(`${cm}`, px, y + 20);
+        }
+      }
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('Vzdálenost od kobylky x [cm]', leftX + spanPx * 0.5, y + 34);
+      ctx.restore();
+    }
+
+    /**
+     * Vykreslení stojatého vlnění na struně se zvýrazněnou obálkou, uzly (N) a kmitnami (A)
+     */
+    function drawStandingWaveOnString(ctx, leftX, centerY, spanPx, maxAmpPx, phys) {
+      ctx.save();
+      const n = phys.activeMode;
+      const effSpanPx = (phys.effLengthM / state.lengthM) * spanPx;
+      const activeStartX = leftX + (spanPx - effSpanPx); // kmitající část od prstu/pražce ke kobylce vpravo
+
+      // Pokud je struna přitlačena k pražci, levá část od nultého pražce k prstu je v klidu
+      if (activeStartX > leftX + 2) {
+        ctx.strokeStyle = '#78716c';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(leftX, centerY);
+        ctx.lineTo(activeStartX, centerY);
+        ctx.stroke();
+      }
+
+      // Horní a dolní obálka stojatého vlnění (čárkovaně)
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.42)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      [1, -1].forEach((sign) => {
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const u = i / 140;
+          const px = activeStartX + u * effSpanPx;
+          const py = centerY - sign * maxAmpPx * Math.sin(n * Math.PI * u);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Okamžitý tvar kmitající struny
+      const omegaVis = 2 * Math.PI * (1.2 + n * 0.45);
+      const timeFactor = Math.cos(omegaVis * state.animTime);
+
+      ctx.strokeStyle = '#fbbf24';
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const u = i / 160;
+        const px = activeStartX + u * effSpanPx;
+        const py = centerY - maxAmpPx * Math.sin(n * Math.PI * u) * timeFactor;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Vyznačení všech UZLŮ (N - červené body)
+      for (let k = 0; k <= n; k++) {
+        const ux = activeStartX + (k / n) * effSpanPx;
+        ctx.fillStyle = '#ef4444';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(ux, centerY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        drawTag(ctx, ux, centerY + 20, `N${k + 1}`, '#991b1b', '#ffffff');
+      }
+
+      // Vyznačení všech KMITEN (A - smaragdové šipky a popisky)
+      for (let k = 0; k < n; k++) {
+        const ax = activeStartX + ((k + 0.5) / n) * effSpanPx;
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.arc(ax, centerY - maxAmpPx, 4, 0, Math.PI * 2);
+        ctx.arc(ax, centerY + maxAmpPx, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawTag(ctx, ax, centerY - maxAmpPx - 14, `A${k + 1}`, '#065f46', '#ecfdf5');
+      }
+
+      ctx.restore();
+    }
+
+    /**
+     * Vykreslení postupného vlnění a jeho odrazu na pevném (opačná fáze) vs. volném konci (stejná fáze)
+     */
+    function drawTravelingWaveWithReflection(ctx, leftX, centerY, spanPx, ampPx, phys, isFreeEnd) {
+      ctx.save();
+      const kWave = (phys.activeMode * Math.PI) / spanPx;
+      const omegaVis = 5.5;
+      const phase = omegaVis * state.animTime;
+
+      // 1. Přímá postupná vlna zleva doprava (modrá čárkovaná)
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const xLocal = (i / 160) * spanPx;
+        const yInc = 0.5 * ampPx * Math.sin(kWave * xLocal - phase);
+        if (i === 0) ctx.moveTo(leftX + xLocal, centerY - yInc);
+        else ctx.lineTo(leftX + xLocal, centerY - yInc);
+      }
+      ctx.stroke();
+
+      // 2. Odražená vlna zprava doleva (růžová čárkovaná: pevný konec obrací fázi, volný konec zachovává)
+      const reflectSign = isFreeEnd ? 1 : -1;
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.65)';
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const xLocal = (i / 160) * spanPx;
+        const distFromRight = spanPx - xLocal;
+        const phaseAtRight = kWave * spanPx - phase;
+        const yRef = 0.5 * ampPx * reflectSign * Math.sin(phaseAtRight - kWave * distFromRight);
+        if (i === 0) ctx.moveTo(leftX + xLocal, centerY - yRef);
+        else ctx.lineTo(leftX + xLocal, centerY - yRef);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 3. Výsledná superpozice přímé a odražené vlny (zlatá plná čára)
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const xLocal = (i / 160) * spanPx;
+        const distFromRight = spanPx - xLocal;
+        const yInc = 0.5 * ampPx * Math.sin(kWave * xLocal - phase);
+        const phaseAtRight = kWave * spanPx - phase;
+        const yRef = 0.5 * ampPx * reflectSign * Math.sin(phaseAtRight - kWave * distFromRight);
+        const yTot = yInc + yRef;
+        if (i === 0) ctx.moveTo(leftX + xLocal, centerY - yTot);
+        else ctx.lineTo(leftX + xLocal, centerY - yTot);
+      }
+      ctx.stroke();
+
+      // Volný kroužek na pravém konci (pohybuje se svisle s maximální kmitnou!)
+      if (isFreeEnd) {
+        const yEnd = ampPx * Math.sin(kWave * spanPx - phase);
+        ctx.fillStyle = '#10b981';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(leftX + spanPx + 4, centerY - yEnd, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawFingerTouchMarker(ctx, fx, centerY, isHarmonicTouch, cmFromBridge) {
+      ctx.save();
+      if (isHarmonicTouch) {
+        // Jemný dotek prstem shora (vynucený uzel flažoletu)
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(fx - 7, centerY - 34, 14, 26, 6);
+        ctx.fill();
+        ctx.stroke();
+        drawTag(ctx, fx, centerY - 46, `Flažolet (${fmt(cmFromBridge, 1)} cm)`, '#0284c7', '#ffffff');
+      } else {
+        // Pevné přitlačení struny k pražci
+        ctx.fillStyle = '#10b981';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(fx - 8, centerY - 26, 16, 30, 6);
+        ctx.fill();
+        ctx.stroke();
+        drawTag(ctx, fx, centerY - 38, `Pražec (${fmt(cmFromBridge, 1)} cm)`, '#065f46', '#ffffff');
+      }
+      ctx.restore();
+    }
+
+    function drawWavelengthBracket(ctx, leftX, y, spanPx, phys) {
+      ctx.save();
+      const effSpanPx = (phys.effLengthM / state.lengthM) * spanPx;
+      const activeStartX = leftX + (spanPx - effSpanPx);
+      const lambdaPx = Math.min(effSpanPx, (phys.lambdaN / phys.effLengthM) * effSpanPx);
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(activeStartX, y - 5);
+      ctx.lineTo(activeStartX, y + 5);
+      ctx.moveTo(activeStartX + lambdaPx, y - 5);
+      ctx.lineTo(activeStartX + lambdaPx, y + 5);
+      ctx.moveTo(activeStartX, y);
+      ctx.lineTo(activeStartX + lambdaPx, y);
+      ctx.stroke();
+
+      drawTag(
+        ctx,
+        activeStartX + lambdaPx * 0.5,
+        y - 12,
+        `λ${phys.activeMode} = ${fmt(phys.lambdaN * 100, 1)} cm`,
+        '#0f172a',
+        '#7dd3fc'
+      );
+      ctx.restore();
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * 3. ŽIVÉ GRAFY POMOCÍ CHART.JS SE DVĚMA ZÁLOŽKAMI
+     */
+    function initChart() {
+      const ctx = dom.waveChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+      const phys = computeStringPhysics();
+
+      if (state.chartTab === 'profile') {
+        dom.chartMainTitle.textContent = 'Záložka 1: Vlnový profil struny y(x) a obálka stojatého vlnění';
+        dom.chartMainSubtitle.textContent =
+          'Okamžitá výchylka struny y(x) [mm] a horní/dolní obálka ±y_max(x) podél délky struny x ∈ [0, l]';
+
+        const lCm = phys.effLengthM * 100;
+        const n = phys.activeMode;
+        const ampMm = phys.resonanceAmpMm;
+        const timeCos = Math.cos(2 * Math.PI * (1.2 + n * 0.45) * state.animTime);
+
+        const instPts = [];
+        const envUpPts = [];
+        const envDownPts = [];
+        const steps = 100;
+
+        for (let i = 0; i <= steps; i++) {
+          const x = (lCm * i) / steps;
+          const env = ampMm * Math.sin((n * Math.PI * x) / lCm);
+          instPts.push({ x: Number(x.toFixed(2)), y: Number((env * timeCos).toFixed(2)) });
+          envUpPts.push({ x: Number(x.toFixed(2)), y: Number(env.toFixed(2)) });
+          envDownPts.push({ x: Number(x.toFixed(2)), y: Number((-env).toFixed(2)) });
+        }
+
+        chartInstance.config.type = 'line';
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: Number(lCm.toFixed(1)),
+            title: { display: true, text: 'Poloha podél kmitající části struny x [cm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: -20,
+            max: 20,
+            title: { display: true, text: 'Příčná výchylka y(x) [mm]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Okamžitý tvar struny y(x) (mód n = ${n})`,
+            data: instPts,
+            borderColor: '#d97706',
+            borderWidth: 2.8,
+            pointRadius: 0,
+          },
+          {
+            label: 'Horní obálka stojatého vlnění +ymax(x)',
+            data: envUpPts,
+            borderColor: '#0284c7',
+            borderWidth: 1.8,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          },
+          {
+            label: 'Dolní obálka stojatého vlnění −ymax(x)',
+            data: envDownPts,
+            borderColor: '#0284c7',
+            borderWidth: 1.8,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Záložka 2: Sloupcové frekvenční spektrum f1 až f6 se zvýrazněním aktivního módu
+        dom.chartMainTitle.innerHTML = 'Záložka 2: Frekvenční spektrum harmonických tónů f<sub>1</sub> až f<sub>6</sub>';
+        dom.chartMainSubtitle.textContent =
+          'Jednotlivé harmonické frekvence fn = n · f₁ [Hz] (aktivní harmonický mód je zvýrazněn oranžově)';
+
+        const labels = [];
+        const freqs = [];
+        const colors = [];
+
+        for (let h = 1; h <= 6; h++) {
+          labels.push(`n = ${h} (${getNoteNameFromFreq(h * phys.f1)})`);
+          freqs.push(Number((h * phys.f1).toFixed(1)));
+          colors.push(h === phys.activeMode ? '#f59e0b' : 'rgba(2, 132, 199, 0.45)');
+        }
+
+        chartInstance.config.type = 'bar';
+        chartInstance.data.labels = labels;
+        chartInstance.options.scales = {
+          x: {
+            type: 'category',
+            ticks: { font: { size: 10.5, weight: '700' } },
+            grid: { display: false },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            title: { display: true, text: 'Frekvence fn [Hz]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Harmonická frekvence fn [Hz]',
+            data: freqs,
+            backgroundColor: colors,
+            borderRadius: 8,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * 4. DVOUREŽIMOVÁ VĚDECKÁ KALKULAČKA (KaTeX) A KONTROLA ÚKOLU PRO ŽÁKY
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-stone-950 transition-all';
+        tabB.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-stone-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+        updateCalcA();
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabA.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-stone-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+        updateCalcB();
+      });
+
+      document.getElementById('btnSyncCalcA').addEventListener('click', () => {
+        document.getElementById('caLcm').value = (state.lengthM * 100).toFixed(1);
+        document.getElementById('caF').value = state.tensionF.toFixed(1);
+        document.getElementById('caMu').value = state.muGm.toFixed(2);
+        document.getElementById('caN').value = state.harmonicN;
+        updateCalcA();
+      });
+
+      ['caLcm', 'caF', 'caMu', 'caN'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      document.getElementById('btnApplyCalcAToSim').addEventListener('click', () => {
+        const lM = Math.max(0.3, Math.min(1.0, (parseFloat(document.getElementById('caLcm').value) || 65) / 100));
+        const fN = Math.max(20, Math.min(180, parseFloat(document.getElementById('caF').value) || 73.2));
+        const mu = Math.max(0.4, Math.min(12.0, parseFloat(document.getElementById('caMu').value) || 3.58));
+        const n = Math.max(1, Math.min(5, Math.round(parseFloat(document.getElementById('caN').value) || 1)));
+
+        state.lengthM = Number(lM.toFixed(2));
+        state.tensionF = Number(fN.toFixed(1));
+        state.muGm = Number(mu.toFixed(2));
+        state.harmonicN = n;
+        state.fingerMode = 'none';
+
+        setSimMode('standing');
+        syncInputsFromState();
+        highlightHarmonicButton(n);
+        highlightFingerMode('none');
+        syncExciteFreqToCurrentHarmonic();
+        refreshAll();
+        dom.stringCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Režim B: Přepínač Poloha pražce / Napínací síla
+      const btnFret = document.getElementById('btnSolveFret');
+      const btnTens = document.getElementById('btnSolveTension');
+      btnFret.addEventListener('click', () => {
+        state.calcBMode = 'fret';
+        btnFret.className = 'px-2 py-1 rounded font-bold bg-sky-600 text-white';
+        btnTens.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('cbFretInputs').classList.remove('hidden');
+        document.getElementById('cbTensionInputs').classList.add('hidden');
+        updateCalcB();
+      });
+      btnTens.addEventListener('click', () => {
+        state.calcBMode = 'tension';
+        btnTens.className = 'px-2 py-1 rounded font-bold bg-emerald-600 text-white';
+        btnFret.className = 'px-2 py-1 rounded font-semibold text-slate-600';
+        document.getElementById('cbTensionInputs').classList.remove('hidden');
+        document.getElementById('cbFretInputs').classList.add('hidden');
+        updateCalcB();
+      });
+
+      ['cbL1', 'cbF1', 'cbF2', 'cbTensL', 'cbTensMu', 'cbTensF1'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+
+      document.getElementById('btnApplyCalcBToSim').addEventListener('click', () => {
+        if (state.calcBMode === 'fret') {
+          const l1Cm = Math.max(30, Math.min(100, parseFloat(document.getElementById('cbL1').value) || 65));
+          const f1 = Math.max(20, parseFloat(document.getElementById('cbF1').value) || 110);
+          const f2 = Math.max(f1, parseFloat(document.getElementById('cbF2').value) || 220);
+          const l2Cm = l1Cm * (f1 / f2);
+
+          state.lengthM = Number((l1Cm / 100).toFixed(2));
+          state.fingerCm = Number(l2Cm.toFixed(1));
+          state.fingerMode = 'fret';
+          setSimMode('standing');
+          syncInputsFromState();
+          highlightFingerMode('fret');
+          syncExciteFreqToCurrentHarmonic();
+          refreshAll();
+        } else {
+          const lCm = Math.max(30, Math.min(100, parseFloat(document.getElementById('cbTensL').value) || 65));
+          const mu = Math.max(0.4, Math.min(12.0, parseFloat(document.getElementById('cbTensMu').value) || 3.58));
+          const f1 = Math.max(20, parseFloat(document.getElementById('cbTensF1').value) || 110);
+          const lM = lCm / 100;
+          const fReq = (mu / 1000) * Math.pow(2 * lM * f1, 2);
+
+          state.lengthM = Number(lM.toFixed(2));
+          state.muGm = Number(mu.toFixed(2));
+          state.tensionF = Math.max(20, Math.min(180, Number(fReq.toFixed(1))));
+          state.fingerMode = 'none';
+          state.harmonicN = 1;
+          setSimMode('standing');
+          syncInputsFromState();
+          highlightFingerMode('none');
+          highlightHarmonicButton(1);
+          syncExciteFreqToCurrentHarmonic();
+          refreshAll();
+        }
+        dom.stringCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateCalcA() {
+      const lCm = Math.max(5, parseFloat(document.getElementById('caLcm').value) || 65);
+      const fN = Math.max(1, parseFloat(document.getElementById('caF').value) || 73.2);
+      const mu = Math.max(0.05, parseFloat(document.getElementById('caMu').value) || 3.58);
+      const n = Math.max(1, Math.round(parseFloat(document.getElementById('caN').value) || 3));
+
+      const p = computeStringPhysics(lCm / 100, fN, mu, n, 110, 32.5, 'none');
+      const out = document.getElementById('calcAOutput');
+
+      out.innerHTML = `
+        <div>• Rychlost šíření vlny na struně: $v = \\sqrt{\\dfrac{F}{\\mu}} = \\sqrt{\\dfrac{${fmt(fN, 1)}}{${fmt(p.muKgM, 5)}}} = \\mathbf{${fmt(p.waveSpeedV, 2)}\\text{ m/s}}$</div>
+        <div>• Základní a $n$-tá harmonická frekvence: $f_1 = \\dfrac{v}{2l} = \\mathbf{${fmt(p.f1, 2)}\\text{ Hz}}$, &nbsp; $f_${n} = ${n} f_1 = \\mathbf{${fmt(p.fn, 2)}\\text{ Hz}}$</div>
+        <div>• Vlnová délka a uzly: $\\lambda_${n} = \\dfrac{2l}{${n}} = \\mathbf{${fmt(p.lambdaN * 100, 2)}\\text{ cm}}$, &nbsp; uzly: $\\mathbf{${p.nodesCount}}$, &nbsp; kmitny: $\\mathbf{${p.antinodesCount}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateCalcB() {
+      const out = document.getElementById('calcBOutput');
+      if (state.calcBMode === 'fret') {
+        const l1Cm = Math.max(5, parseFloat(document.getElementById('cbL1').value) || 65);
+        const f1 = Math.max(10, parseFloat(document.getElementById('cbF1').value) || 110);
+        const f2 = Math.max(10, parseFloat(document.getElementById('cbF2').value) || 220);
+
+        const l2Cm = l1Cm * (f1 / f2);
+        const fromNutCm = l1Cm - l2Cm;
+
+        out.innerHTML = `
+          <div>• Znějící délka od kobylky: $l_2 = l_1 \\cdot \\dfrac{f_1}{f_2} = ${fmt(l1Cm, 1)} \\cdot \\dfrac{${fmt(f1, 0)}}{${fmt(f2, 0)}} = \\mathbf{${fmt(l2Cm, 2)}\\text{ cm}}$</div>
+          <div>• Vzdálenost pražce od nultého pražce: $\\Delta x = l_1 - l_2 = \\mathbf{${fmt(fromNutCm, 2)}\\text{ cm}}$</div>
+        `;
+      } else {
+        const lCm = Math.max(5, parseFloat(document.getElementById('cbTensL').value) || 65);
+        const mu = Math.max(0.05, parseFloat(document.getElementById('cbTensMu').value) || 3.58);
+        const f1 = Math.max(10, parseFloat(document.getElementById('cbTensF1').value) || 110);
+
+        const lM = lCm / 100;
+        const muKg = mu / 1000;
+        const fReq = muKg * Math.pow(2 * lM * f1, 2);
+
+        out.innerHTML = `
+          <div>• Potřebná napínací síla struny: $F = \\mu \\cdot (2 l f_1)^2 = ${fmt(muKg, 5)} \\cdot (2 \\cdot ${fmt(lM, 2)} \\cdot ${fmt(f1, 0)})^2 = \\mathbf{${fmt(fReq, 2)}\\text{ N}}$</div>
+        `;
+      }
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const fretCm = parseFloat(document.getElementById('ansFretCm').value.replace(',', '.'));
+        const nodes = parseInt(document.getElementById('ansNodes').value, 10);
+        const antinodes = parseInt(document.getElementById('ansAntinodes').value, 10);
+
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(fretCm) || isNaN(nodes) || isNaN(antinodes)) {
+          fb.className = 'p-2.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím všechna tři pole (vzdálenost od kobylky, počet uzlů i počet kmiten).';
+          return;
+        }
+
+        const okFret = Math.abs(fretCm - 32.5) <= 0.3;
+        const okNodes = nodes === 4;
+        const okAnti = antinodes === 3;
+
+        if (okFret && okNodes && okAnti) {
+          fb.className = 'p-2.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Pro tón o oktávu vyšší (220 Hz) musí kytarista stisknout strunu v polovině délky (32,5 cm od kobylky) a při 3. harmonické frekvenci vzniknou 4 uzly a 3 kmitny.';
+        } else {
+          fb.className = 'p-2.5 rounded-lg text-xs font-semibold bg-rose-100 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Některý údaj není přesný. Zkontroluj poměr l₂ = 65 · (110 / 220) = 32,5 cm a pro n = 3 platí: počet uzlů = n + 1 = 4, počet kmiten = n = 3.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

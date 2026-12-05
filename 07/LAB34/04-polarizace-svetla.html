@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Polarizace světla – Protisluneční brýle pro řidiče a LCD displeje</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- HORNÍ HLAVIČKA A PŘEPÍNAČ 3 MISÍ -->
+  <header class="bg-white border-b border-[#e2e8f0] shadow-xs">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center shrink-0 text-indigo-600">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path stroke-linecap="round" d="M12 3v18M8 5v14M16 5v14" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Vlnová optika • Experiment #4
+              </span>
+              <span class="text-xs text-slate-500 font-mono">Malusův zákon: I = I₀·cos²(ϑ) • Brewsterův úhel: tg(α_B) = n₂/n₁</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              Polarizace světla – Protisluneční brýle pro řidiče a LCD displeje
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Příčný charakter elektromagnetického vlnění, polarizační filtry a potlačení odlesků
+            </p>
+          </div>
+        </div>
+
+        <!-- Přepínač 3 misí / režimů -->
+        <div class="bg-slate-100 p-1 rounded-xl border border-[#e2e8f0] flex flex-wrap items-center gap-1 self-start lg:self-auto" role="group">
+          <button id="btnMission1" type="button"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs">
+            Mise 1: Analyzátor a Malusův zákon (LCD displej)
+          </button>
+          <button id="btnMission2" type="button"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            Mise 2: Odlesky od mokré vozovky (Brewsterův úhel)
+          </button>
+          <button id="btnMission3" type="button"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950">
+            Mise 3: Soustava tří polarizátorů
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="bg-slate-50 border border-[#e2e8f0] rounded-2xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold shrink-0">
+            PŘÍBĚH Z PRAXE
+          </span>
+          <p id="missionStoryText" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Řidič v autě si nasazuje polarizační brýle, aby potlačil oslňující odlesky slunce od mokré vozovky, a všimne si, že při pootočení displeje navigace obraz ztmavne. Experiment dokazuje, že světlo je <strong>příčná elektromagnetická vlna</strong>.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-white px-3 py-2 rounded-xl border border-[#e2e8f0] shrink-0 text-slate-700">
+          <div>Propustnost I/I₀: <strong id="headerTransPct" class="text-indigo-700">25,0 %</strong></div>
+          <div>Brewsterův α<sub>B</sub>: <strong id="headerBrewster" class="text-amber-700">53,1°</strong></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ DVOUSLOUPCOVÁ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÝ SLOUPEC (4 sloupce): OVLÁDACÍ PRVKY A TEORIE -->
+      <aside class="xl:col-span-4 space-y-4">
+
+        <!-- OVLÁDÁNÍ PRO REŽIM 1 A REŽIM 3 (MALUSŮV ZÁKON A TŘI POLARIZÁTORY) -->
+        <div id="controlsMalus" class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              <span>Ovládání polarizačních filtrů</span>
+            </h2>
+            <span id="malusStatusBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900">
+              I = 0,25 I₀
+            </span>
+          </div>
+
+          <!-- Přepínač vstupního světla -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-bold text-slate-700">Vstupní světelný svazek:</span>
+            <div class="grid grid-cols-1 gap-1.5 text-xs">
+              <button id="btnInputLinear" type="button"
+                class="py-2 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-950 font-bold text-left transition-all">
+                1. Již lineárně polarizované světlo (např. z LCD displeje, vstupní intenzita I₀)
+              </button>
+              <button id="btnInputUnpolarized" type="button"
+                class="py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-left transition-all">
+                2. Nepřirozené světlo (slunce/žárovka → po 1. polarizátoru I₁ = 0,5·I_vstup)
+              </button>
+            </div>
+          </div>
+
+          <!-- Úhel natočení analyzátoru theta (0° až 360°) -->
+          <div class="bg-amber-50/75 border border-amber-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderTheta" class="font-bold text-amber-950">Úhel natočení analyzátoru &vartheta;</label>
+              <div class="flex items-center gap-1 font-mono">
+                <input id="inputTheta" type="number" min="0" max="360" step="1" value="60"
+                  class="w-20 px-2 py-0.5 text-right font-bold border border-amber-300 bg-white rounded-lg text-amber-950" />
+                <span class="text-xs text-slate-600 w-4">°</span>
+              </div>
+            </div>
+            <input id="sliderTheta" type="range" min="0" max="360" step="1" value="60" class="w-full" />
+
+            <!-- Rychlé volby úhlu -->
+            <div class="grid grid-cols-6 gap-1 pt-0.5 text-[10px] font-mono">
+              <button type="button" data-th="0" class="th-btn py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700">0°</button>
+              <button type="button" data-th="30" class="th-btn py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700">30°</button>
+              <button type="button" data-th="45" class="th-btn py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700">45°</button>
+              <button type="button" data-th="60" class="th-btn py-1 rounded-lg border-2 border-indigo-600 bg-indigo-50 font-extrabold text-indigo-950">60°</button>
+              <button type="button" data-th="90" class="th-btn py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700">90°</button>
+              <button type="button" data-th="180" class="th-btn py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700">180°</button>
+            </div>
+
+            <button id="btnAutoRotate" type="button"
+              class="w-full py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-2xs transition-all">
+              ▶ Plynule otáčet analyzátorem
+            </button>
+          </div>
+
+          <!-- Ovládání prostředního filtru (aktivní v Misi 3) -->
+          <div id="middleFilterBox" class="hidden bg-emerald-50/75 border border-emerald-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-950 cursor-pointer select-none">
+                <input id="chkMiddleFilter" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-600" />
+                <span>Vložit prostřední polarizátor (&vartheta;₂)</span>
+              </label>
+              <span class="font-mono text-xs font-extrabold text-emerald-900"><span id="lblTheta2">45</span>°</span>
+            </div>
+            <input id="sliderTheta2" type="range" min="0" max="180" step="1" value="45" class="w-full" />
+            <p class="text-[11px] text-emerald-900 leading-snug">
+              Mezi zkříženými filtry (0° a 90°) neprojde žádné světlo. Vložení prostředního filtru pod úhlem 45° stočí rovinu polarizace a propustí 25 % světla I₁!
+            </p>
+          </div>
+        </div>
+
+        <!-- OVLÁDÁNÍ PRO REŽIM 2: BREWSTERŮV ÚHEL A ODLESKY VOZOVKY -->
+        <div id="controlsBrewster" class="hidden bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <span>Odraz světla a Brewsterův úhel</span>
+            </h2>
+            <span id="brewsterMatchPill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950">
+              α_B = 53,1°
+            </span>
+          </div>
+
+          <!-- Volba povrchu vozovky / skla -->
+          <div class="space-y-1.5">
+            <label for="selectSurface" class="block text-xs font-bold text-slate-700">Odrazný povrch (index lomu n₂):</label>
+            <select id="selectSurface"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl text-slate-800">
+              <option value="1.333" selected>Mokrá vozovka / vodní hladina (n₂ = 1,333)</option>
+              <option value="1.470">Olejový film na asfaltu (n₂ = 1,470)</option>
+              <option value="1.500">Skleněná tabule / čelní sklo (n₂ = 1,500)</option>
+            </select>
+          </div>
+
+          <!-- Úhel dopadu slunečních paprsků alpha (0° až 85°) -->
+          <div class="bg-sky-50/75 border border-sky-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderBrewAlpha" class="font-bold text-sky-950">Úhel dopadu paprsků &alpha;</label>
+              <span class="font-mono text-xs font-extrabold text-sky-900"><span id="lblBrewAlpha">53,1</span>°</span>
+            </div>
+            <input id="sliderBrewAlpha" type="range" min="0" max="85" step="0.5" value="53.1" class="w-full" />
+
+            <button id="btnSetBrewsterAngle" type="button"
+              class="w-full py-1.5 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-2xs transition-all">
+              🎯 Nastavit Brewsterův úhel α_B = arctg(n₂)
+            </button>
+          </div>
+
+          <!-- Přepínač pohledu řidiče: Bez brýlí vs. S polarizačními brýlemi -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-bold text-slate-700">Pohled řidiče na vozovku:</span>
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+              <button id="btnDriverNoGlasses" type="button" class="py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center">
+                👀 Bez brýlí (oslňující odlesk)
+              </button>
+              <button id="btnDriverWithGlasses" type="button" class="py-2 px-2 rounded-lg font-bold bg-indigo-600 text-white shadow-2xs text-center">
+                🕶️ S polarizačními brýlemi
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEORETICKÝ TAHÁK (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-2 text-xs text-slate-700">
+          <div class="font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span>Teoretický základ polarizace (KaTeX)</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>• <strong>Malusův zákon:</strong> $I = I_0 \cos^2\vartheta, \quad E = E_0 |\cos\vartheta|$</div>
+            <div>• <strong>Nepřirozené světlo přes 1. filtr:</strong> $I_1 = \dfrac{1}{2} I_{\text{vstup}}$</div>
+            <div>• <strong>Brewsterův úhel (úplná polarizace odrazem):</strong> $\text{tg}\,\alpha_B = \dfrac{n_2}{n_1}$, platí $\alpha_B + \beta = 90^\circ$</div>
+            <div>• <strong>Soustava 3 polarizátorů (0°, &vartheta;₂, 90°):</strong> $I = I_1 \cos^2\vartheta_2 \sin^2\vartheta_2 = \dfrac{I_1}{4}\sin^2(2\vartheta_2)$</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRAVÝ SLOUPEC (8 sloupců): PLÁTNO, TELEMETRIE, ŽIVÉ GRAFY A KALKULAČKA + ÚKOL -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- 2. HLAVNÍ INTERAKTIVNÍ PLÁTNO (HTML5 CANVAS) + TELEMETRIE -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span id="canvasModeBadge" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-bold">
+                3D perspektivní šíření příčné vlny E(z,t) přes polarizátor, analyzátor a náhled LCD displeje
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btnWavePlayPause" type="button"
+                class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all">
+                <span id="btnWavePlayPauseText">⏸ Pauza</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap bg-slate-950">
+            <canvas id="polarCanvas" class="block w-full h-[420px] sm:h-[470px] lg:h-[495px]"></canvas>
+          </div>
+
+          <!-- TELEMETRICKÁ LIŠTA POD PLÁTNEM -->
+          <div id="telMalusGrid" class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-amber-700 font-sans font-bold">Úhel analyzátoru &vartheta;</div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="telTheta">60</span>°</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Amplituda E / E₀</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-900 mt-0.5"><span id="telAmpRatio">0,500</span></div>
+              <div class="text-[10px] text-slate-400">|cos ϑ|</div>
+            </div>
+            <div class="p-2.5 text-center bg-indigo-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-800 font-sans font-bold">Poměr intenzit I / I₀</div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-950 mt-0.5"><span id="telIntRatio">0,250</span> (<span id="telIntPct">25,0 %</span>)</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-700 font-sans font-bold">Z celkového vstupu</div>
+              <div class="text-xs sm:text-sm font-bold text-emerald-900 mt-0.5"><span id="telTotalPct">25,0 %</span></div>
+              <div class="text-[10px] text-slate-400" id="telInputNote">lineární vstup</div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-slate-50">
+              <div class="text-[10px] uppercase tracking-wider text-slate-500 font-sans font-bold">Jas LCD displeje</div>
+              <div class="text-xs font-extrabold text-slate-900 mt-0.5 font-sans" id="telLcdStatus">Ztlumený (25 %)</div>
+            </div>
+          </div>
+
+          <!-- TELEMETRIE PRO BREWSTERŮV ÚHEL -->
+          <div id="telBrewsterGrid" class="hidden grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200 font-mono">
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-sky-700 font-sans font-bold">Úhel dopadu &alpha; / lomu &beta;</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-950 mt-0.5"><span id="tbAlpha">53,1°</span> / <span id="tbBeta">36,9°</span></div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-amber-800 font-sans font-bold">Brewsterův úhel &alpha;<sub>B</sub></div>
+              <div class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5"><span id="tbBrewster">53,13°</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-700 font-sans font-bold">Odrazivost R<sub>s</sub> / R<sub>p</sub></div>
+              <div class="text-xs sm:text-sm font-bold text-rose-900 mt-0.5"><span id="tbRs">13,4 %</span> / <span id="tbRp">0,0 %</span></div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-700 font-sans font-bold">Stupeň polarizace odlesku</div>
+              <div class="text-xs sm:text-sm font-extrabold text-indigo-950 mt-0.5"><span id="tbPolDeg">100,0 %</span></div>
+            </div>
+            <div class="p-2.5 text-center col-span-2 sm:col-span-1 bg-emerald-50/60">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-800 font-sans font-bold">Potlačení brýlemi</div>
+              <div class="text-xs font-extrabold text-emerald-950 mt-0.5 font-sans" id="tbGlareCut">100 % odlesku pryč</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ŽIVÉ GRAFY (Chart.js) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Malusův zákon: Závislost intenzity světla I(ϑ) = I₀·cos²(ϑ) a amplitudy E(ϑ) = E₀·|cos(ϑ)|
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Oranžový bod vyznačuje aktuální nastavení analyzátoru (0° a 180° = maximum, 90° a 270° = úplné zhasnutí)
+              </p>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="polarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. KALKULAČKA (KaTeX) + BADATELSKÝ ÚKOL ZE ZADÁNÍ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- KALKULAČKA MALUSOVA ZÁKONA A BREWSTEROVA ÚHLU (7 sloupců) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 font-mono font-bold text-sm">
+                  ∑
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold">Kalkulačka polarizace světla</h2>
+                  <p class="text-[11px] text-slate-400">Malusův zákon I = I₀·cos²(ϑ) a Brewsterův úhel α_B = arctg(n₂/n₁)</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+                <button id="tabCalcMalus" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all">
+                  Malusův zákon
+                </button>
+                <button id="tabCalcBrew" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                  Brewsterův úhel
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <!-- KALKULAČKA MALUSOVA ZÁKONA -->
+              <div id="panelCalcMalus" class="space-y-3">
+                <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Vstupní I₀ [W/m²]</label>
+                    <input id="cmI0" type="number" step="1" min="0.1" value="100"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-amber-900 mb-1">Úhel &vartheta; [°]</label>
+                    <input id="cmTheta" type="number" step="1" min="0" max="360" value="60"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Typ vstupu</label>
+                    <select id="cmType" class="w-full px-2 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg">
+                      <option value="linear" selected>Polarizované (I₀)</option>
+                      <option value="unpol">Nepřirozené (0,5·I₀)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="calcMalusOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyMalusToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow transition-all">
+                  Přenést úhel ϑ do simulace →
+                </button>
+              </div>
+
+              <!-- KALKULAČKA BREWSTEROVA ÚHLU -->
+              <div id="panelCalcBrew" class="hidden space-y-3">
+                <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-[#e2e8f0]">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">1. prostředí n₁</label>
+                    <input id="cbN1" type="number" step="0.01" min="1.0" max="2.5" value="1.00"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-amber-900 mb-1">2. prostředí n₂</label>
+                    <input id="cbN2" type="number" step="0.001" min="1.0" max="2.5" value="1.333"
+                      class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div id="calcBrewOutput" class="bg-slate-50 rounded-xl border border-[#e2e8f0] p-3 space-y-1 text-xs text-slate-700">
+                  <!-- Vyplní JS + KaTeX -->
+                </div>
+
+                <button id="btnApplyBrewToSim" type="button"
+                  class="w-full py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition-all">
+                  Přenést do režimu Odlesky vozovky →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BADATELSKÝ ÚKOL ZE ZADÁNÍ (5 sloupců) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold text-xs">BADATELSKÝ ÚKOL</span>
+                <h2 class="text-sm font-extrabold text-slate-900">Propustnost analyzátoru při 60°</h2>
+              </div>
+              <button id="btnToggleHint" type="button"
+                class="text-xs font-bold text-indigo-700 hover:underline">
+                Odkrýt postup
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Na lineárně polarizovaný svazek o intenzitě $I_0$ dopadá analyzátor pootočený o úhel $\vartheta = 60^\circ$. Vypočítejte, <strong>jaký zlomek (desetinné číslo)</strong> a <strong>kolik procent</strong> původní intenzity projde analyzátorem.
+            </p>
+
+            <div id="taskHintBox" class="hidden bg-indigo-50/85 border border-indigo-200 rounded-xl p-2.5 text-xs text-indigo-950 space-y-1">
+              <div>• Dosadíme do Malusova zákona: $\dfrac{I}{I_0} = \cos^2(60^\circ) = \left(\dfrac{1}{2}\right)^2 = \mathbf{\dfrac{1}{4}} = \mathbf{0{,}25} = \mathbf{25\,\%}$</div>
+              <div>• Amplituda elektrické intenzity klesne na $E = E_0 \cos(60^\circ) = 0{,}5\,E_0$.</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#e2e8f0] text-xs">
+              <div>
+                <label for="ansRatio" class="block font-bold text-indigo-900 mb-1">Poměr I / I₀ (zlomek)</label>
+                <input id="ansRatio" type="text" placeholder="např. 1/4 nebo 0,25"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-indigo-300 rounded-lg" />
+              </div>
+              <div>
+                <label for="ansPercent" class="block font-bold text-amber-900 mb-1">Procento [%]</label>
+                <input id="ansPercent" type="number" step="0.5" placeholder="např. 25"
+                  class="w-full px-2 py-1.5 font-mono text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+
+              <button id="btnCheckTask" type="button"
+                class="col-span-2 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-all">
+                Ověřit výsledek a nastavit ϑ = 60° v simulaci
+              </button>
+            </div>
+
+            <div id="taskFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold leading-snug"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-[#e2e8f0] py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální laboratoř fyziky • Polarizace světla – Protisluneční brýle pro řidiče a LCD displeje
+  </footer>
+
+  <!-- JAVASCRIPT OPTICKÝ ENGINE MALUSOVA ZÁKONA A BREWSTEROVA ÚHLU, 60FPS CANVAS A GRAFY -->
+  <script>
+    function fmt(num, digits = 2) {
+      if (!isFinite(num)) return '—';
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    /**
+     * Centrální stav simulace polarizace světla
+     */
+    const state = {
+      mission: 1,           // 1 (Malus/LCD) | 2 (Brewsterův úhel) | 3 (Tři polarizátory)
+      inputLinear: true,    // true = již lineárně polarizované I0, false = nepřirozené světlo (po 1. filtru 0,5)
+      thetaDeg: 60,         // úhel analyzátoru [°] (0..360)
+      autoRotate: false,
+
+      // Mise 3: Prostřední filtr
+      middleFilterOn: true,
+      theta2Deg: 45,
+
+      // Mise 2: Brewsterův úhel a odlesky vozovky
+      surfaceN2: 1.333,     // index lomu povrchu
+      brewAlphaDeg: 53.1,   // úhel dopadu [°] (0..85)
+      driverHasGlasses: true,
+
+      // Animace
+      waveRunning: true,
+      wavePhase: 0.0,
+    };
+
+    const dom = {
+      polarCanvas: document.getElementById('polarCanvas'),
+      polarChart: document.getElementById('polarChart'),
+
+      btnMission1: document.getElementById('btnMission1'),
+      btnMission2: document.getElementById('btnMission2'),
+      btnMission3: document.getElementById('btnMission3'),
+      missionStoryText: document.getElementById('missionStoryText'),
+      headerTransPct: document.getElementById('headerTransPct'),
+      headerBrewster: document.getElementById('headerBrewster'),
+
+      controlsMalus: document.getElementById('controlsMalus'),
+      malusStatusBadge: document.getElementById('malusStatusBadge'),
+      btnInputLinear: document.getElementById('btnInputLinear'),
+      btnInputUnpolarized: document.getElementById('btnInputUnpolarized'),
+      sliderTheta: document.getElementById('sliderTheta'),
+      inputTheta: document.getElementById('inputTheta'),
+      btnAutoRotate: document.getElementById('btnAutoRotate'),
+
+      middleFilterBox: document.getElementById('middleFilterBox'),
+      chkMiddleFilter: document.getElementById('chkMiddleFilter'),
+      sliderTheta2: document.getElementById('sliderTheta2'),
+      lblTheta2: document.getElementById('lblTheta2'),
+
+      controlsBrewster: document.getElementById('controlsBrewster'),
+      brewsterMatchPill: document.getElementById('brewsterMatchPill'),
+      selectSurface: document.getElementById('selectSurface'),
+      sliderBrewAlpha: document.getElementById('sliderBrewAlpha'),
+      lblBrewAlpha: document.getElementById('lblBrewAlpha'),
+      btnSetBrewsterAngle: document.getElementById('btnSetBrewsterAngle'),
+      btnDriverNoGlasses: document.getElementById('btnDriverNoGlasses'),
+      btnDriverWithGlasses: document.getElementById('btnDriverWithGlasses'),
+
+      canvasModeBadge: document.getElementById('canvasModeBadge'),
+      btnWavePlayPause: document.getElementById('btnWavePlayPause'),
+      btnWavePlayPauseText: document.getElementById('btnWavePlayPauseText'),
+
+      telMalusGrid: document.getElementById('telMalusGrid'),
+      telTheta: document.getElementById('telTheta'),
+      telAmpRatio: document.getElementById('telAmpRatio'),
+      telIntRatio: document.getElementById('telIntRatio'),
+      telIntPct: document.getElementById('telIntPct'),
+      telTotalPct: document.getElementById('telTotalPct'),
+      telInputNote: document.getElementById('telInputNote'),
+      telLcdStatus: document.getElementById('telLcdStatus'),
+
+      telBrewsterGrid: document.getElementById('telBrewsterGrid'),
+      tbAlpha: document.getElementById('tbAlpha'),
+      tbBeta: document.getElementById('tbBeta'),
+      tbBrewster: document.getElementById('tbBrewster'),
+      tbRs: document.getElementById('tbRs'),
+      tbRp: document.getElementById('tbRp'),
+      tbPolDeg: document.getElementById('tbPolDeg'),
+      tbGlareCut: document.getElementById('tbGlareCut'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Výpočet propustnosti pro Misi 1 (Malusův zákon) i Misi 3 (Soustava tří polarizátorů)
+     */
+    function computeMalusMetrics() {
+      const firstStageFactor = state.inputLinear ? 1.0 : 0.5;
+      const thRad = (state.thetaDeg * Math.PI) / 180;
+
+      if (state.mission === 3) {
+        if (!state.middleFilterOn) {
+          // Zkřížené filtry 0° a 90° bez prostředního filtru -> úplná tma
+          return {
+            firstStageFactor,
+            ampRatio: 0,
+            relToPolarized: 0,
+            totalRatio: 0,
+          };
+        }
+        const th2Rad = (state.theta2Deg * Math.PI) / 180;
+        const th3Rad = (state.thetaDeg * Math.PI) / 180;
+        const amp12 = Math.abs(Math.cos(th2Rad));
+        const amp23 = Math.abs(Math.cos(th3Rad - th2Rad));
+        const ampRatio = amp12 * amp23;
+        const relToPolarized = ampRatio * ampRatio;
+        return {
+          firstStageFactor,
+          ampRatio,
+          relToPolarized,
+          totalRatio: firstStageFactor * relToPolarized,
+        };
+      }
+
+      const ampRatio = Math.abs(Math.cos(thRad));
+      const relToPolarized = ampRatio * ampRatio;
+      return {
+        firstStageFactor,
+        ampRatio,
+        relToPolarized,
+        totalRatio: firstStageFactor * relToPolarized,
+      };
+    }
+
+    /**
+     * Výpočet Fresnelovy odrazivosti Rs (horizontální s-polarizace) a Rp (p-polarizace) a Brewsterova úhlu
+     */
+    function computeBrewsterMetrics(alphaDeg = state.brewAlphaDeg, n2 = state.surfaceN2) {
+      const n1 = 1.0;
+      const brewsterRad = Math.atan(n2 / n1);
+      const brewsterDeg = (brewsterRad * 180) / Math.PI;
+
+      const aRad = (alphaDeg * Math.PI) / 180;
+      const sinA = Math.sin(aRad);
+      const cosA = Math.cos(aRad);
+      const sinB = (n1 / n2) * sinA;
+      const bRad = Math.asin(Math.min(1, sinB));
+      const betaDeg = (bRad * 180) / Math.PI;
+      const cosB = Math.cos(bRad);
+
+      const rs = Math.pow((n1 * cosA - n2 * cosB) / Math.max(1e-9, n1 * cosA + n2 * cosB), 2);
+      const rp = Math.pow((n2 * cosA - n1 * cosB) / Math.max(1e-9, n2 * cosA + n1 * cosB), 2);
+
+      const polDegreePct = rs + rp > 1e-9 ? ((rs - rp) / (rs + rp)) * 100 : 0;
+
+      return {
+        brewsterDeg,
+        alphaDeg,
+        betaDeg,
+        rsPct: rs * 100,
+        rpPct: rp * 100,
+        polDegreePct,
+      };
+    }
+
+    function renderMathIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindControls();
+      initChart();
+      applyMission(1);
+      updateMalusCalc();
+      updateBrewsterCalc();
+      setupTaskChecker();
+      renderMathIn(document.body);
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindControls() {
+      dom.btnMission1.addEventListener('click', () => applyMission(1));
+      dom.btnMission2.addEventListener('click', () => applyMission(2));
+      dom.btnMission3.addEventListener('click', () => applyMission(3));
+
+      // Přepínač vstupního světla
+      dom.btnInputLinear.addEventListener('click', () => {
+        state.inputLinear = true;
+        syncInputTypeButtons();
+        refreshAll();
+      });
+      dom.btnInputUnpolarized.addEventListener('click', () => {
+        state.inputLinear = false;
+        syncInputTypeButtons();
+        refreshAll();
+      });
+
+      // Úhel analyzátoru theta
+      dom.sliderTheta.addEventListener('input', () => {
+        state.autoRotate = false;
+        dom.btnAutoRotate.textContent = '▶ Plynule otáčet analyzátorem';
+        state.thetaDeg = parseInt(dom.sliderTheta.value, 10);
+        dom.inputTheta.value = state.thetaDeg;
+        highlightThetaPreset(state.thetaDeg);
+        refreshAll();
+      });
+      dom.inputTheta.addEventListener('change', () => {
+        let v = parseInt(dom.inputTheta.value, 10);
+        if (isNaN(v)) v = 0;
+        v = ((v % 360) + 360) % 360;
+        state.thetaDeg = v;
+        dom.inputTheta.value = v;
+        dom.sliderTheta.value = v;
+        highlightThetaPreset(v);
+        refreshAll();
+      });
+
+      document.querySelectorAll('.th-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.autoRotate = false;
+          dom.btnAutoRotate.textContent = '▶ Plynule otáčet analyzátorem';
+          state.thetaDeg = parseInt(btn.dataset.th, 10);
+          dom.sliderTheta.value = state.thetaDeg;
+          dom.inputTheta.value = state.thetaDeg;
+          highlightThetaPreset(state.thetaDeg);
+          refreshAll();
+        });
+      });
+
+      dom.btnAutoRotate.addEventListener('click', () => {
+        state.autoRotate = !state.autoRotate;
+        dom.btnAutoRotate.textContent = state.autoRotate ? '⏸ Zastavit otáčení' : '▶ Plynule otáčet analyzátorem';
+      });
+
+      // Prostřední filtr (Mise 3)
+      dom.chkMiddleFilter.addEventListener('change', () => {
+        state.middleFilterOn = dom.chkMiddleFilter.checked;
+        dom.sliderTheta2.disabled = !state.middleFilterOn;
+        refreshAll();
+      });
+      dom.sliderTheta2.addEventListener('input', () => {
+        state.theta2Deg = parseInt(dom.sliderTheta2.value, 10);
+        refreshAll();
+      });
+
+      // Brewsterův úhel (Mise 2)
+      dom.selectSurface.addEventListener('change', () => {
+        state.surfaceN2 = parseFloat(dom.selectSurface.value);
+        refreshAll();
+      });
+      dom.sliderBrewAlpha.addEventListener('input', () => {
+        state.brewAlphaDeg = parseFloat(dom.sliderBrewAlpha.value);
+        refreshAll();
+      });
+      dom.btnSetBrewsterAngle.addEventListener('click', () => {
+        const b = computeBrewsterMetrics();
+        state.brewAlphaDeg = Number(b.brewsterDeg.toFixed(1));
+        dom.sliderBrewAlpha.value = state.brewAlphaDeg;
+        refreshAll();
+      });
+      dom.btnDriverNoGlasses.addEventListener('click', () => {
+        state.driverHasGlasses = false;
+        syncDriverGlassesButtons();
+        refreshAll();
+      });
+      dom.btnDriverWithGlasses.addEventListener('click', () => {
+        state.driverHasGlasses = true;
+        syncDriverGlassesButtons();
+        refreshAll();
+      });
+
+      // Pauza / Spustit animaci vlny
+      dom.btnWavePlayPause.addEventListener('click', () => {
+        state.waveRunning = !state.waveRunning;
+        dom.btnWavePlayPauseText.textContent = state.waveRunning ? '⏸ Pauza' : '▶ Spustit';
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    function syncInputTypeButtons() {
+      if (state.inputLinear) {
+        dom.btnInputLinear.className = 'py-2 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-950 font-bold text-left transition-all';
+        dom.btnInputUnpolarized.className = 'py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-left transition-all';
+      } else {
+        dom.btnInputUnpolarized.className = 'py-2 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-950 font-bold text-left transition-all';
+        dom.btnInputLinear.className = 'py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-left transition-all';
+      }
+    }
+
+    function syncDriverGlassesButtons() {
+      if (state.driverHasGlasses) {
+        dom.btnDriverWithGlasses.className = 'py-2 px-2 rounded-lg font-bold bg-indigo-600 text-white shadow-2xs text-center';
+        dom.btnDriverNoGlasses.className = 'py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center';
+      } else {
+        dom.btnDriverNoGlasses.className = 'py-2 px-2 rounded-lg font-bold bg-amber-500 text-slate-950 shadow-2xs text-center';
+        dom.btnDriverWithGlasses.className = 'py-2 px-2 rounded-lg font-semibold text-slate-700 hover:text-slate-950 text-center';
+      }
+    }
+
+    function highlightThetaPreset(th) {
+      document.querySelectorAll('.th-btn').forEach((btn) => {
+        const val = parseInt(btn.dataset.th, 10);
+        btn.className =
+          val === th
+            ? 'th-btn py-1 rounded-lg border-2 border-indigo-600 bg-indigo-50 font-extrabold text-indigo-950'
+            : 'th-btn py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 font-bold text-slate-700';
+      });
+    }
+
+    function applyMission(num) {
+      state.mission = num;
+      state.autoRotate = false;
+      dom.btnAutoRotate.textContent = '▶ Plynule otáčet analyzátorem';
+
+      [dom.btnMission1, dom.btnMission2, dom.btnMission3].forEach((b, idx) => {
+        b.className =
+          idx + 1 === num
+            ? 'px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-2xs'
+            : 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-slate-950';
+      });
+
+      const isBrewster = num === 2;
+      dom.controlsMalus.classList.toggle('hidden', isBrewster);
+      dom.controlsBrewster.classList.toggle('hidden', !isBrewster);
+      dom.telMalusGrid.classList.toggle('hidden', isBrewster);
+      dom.telBrewsterGrid.classList.toggle('hidden', !isBrewster);
+      dom.middleFilterBox.classList.toggle('hidden', num !== 3);
+
+      if (num === 1) {
+        state.inputLinear = true;
+        state.thetaDeg = 60;
+        dom.canvasModeBadge.textContent = '3D perspektivní šíření příčné vlny E(z,t) přes polarizátor, analyzátor a náhled LCD displeje';
+      } else if (num === 2) {
+        state.surfaceN2 = 1.333;
+        state.brewAlphaDeg = 53.1;
+        state.driverHasGlasses = true;
+        dom.canvasModeBadge.textContent = 'Odraz slunce od mokré vozovky pod Brewsterovým úhlem a filtrace brýlemi řidiče';
+      } else if (num === 3) {
+        state.inputLinear = false;
+        state.thetaDeg = 90;
+        state.middleFilterOn = true;
+        state.theta2Deg = 45;
+        dom.chkMiddleFilter.checked = true;
+        dom.sliderTheta2.disabled = false;
+        dom.canvasModeBadge.textContent = 'Soustava tří polarizátorů (0°, ϑ₂, 90°) – Paradox prostředního filtru';
+      }
+
+      dom.sliderTheta.value = state.thetaDeg;
+      dom.inputTheta.value = state.thetaDeg;
+      highlightThetaPreset(state.thetaDeg);
+      dom.sliderTheta2.value = state.theta2Deg;
+      dom.selectSurface.value = state.surfaceN2.toFixed(3);
+      dom.sliderBrewAlpha.value = state.brewAlphaDeg;
+
+      syncInputTypeButtons();
+      syncDriverGlassesButtons();
+      refreshAll();
+    }
+
+    function refreshAll() {
+      const m = computeMalusMetrics();
+      const b = computeBrewsterMetrics();
+
+      dom.headerTransPct.textContent = `${fmt(m.relToPolarized * 100, 1)} %`;
+      dom.headerBrewster.textContent = `${fmt(b.brewsterDeg, 1)}°`;
+
+      dom.malusStatusBadge.textContent = `I = ${fmt(m.relToPolarized, 2)} I₀`;
+      dom.lblTheta2.textContent = state.theta2Deg;
+
+      // Telemetrie Malus
+      dom.telTheta.textContent = state.thetaDeg;
+      dom.telAmpRatio.textContent = fmt(m.ampRatio, 3);
+      dom.telIntRatio.textContent = fmt(m.relToPolarized, 3);
+      dom.telIntPct.textContent = `${fmt(m.relToPolarized * 100, 1)} %`;
+      dom.telTotalPct.textContent = `${fmt(m.totalRatio * 100, 1)} %`;
+      dom.telInputNote.textContent = state.inputLinear ? 'lineární vstup (I₀)' : 'nepřirozené (0,5·I_vstup)';
+
+      const lcdPct = Math.round(m.relToPolarized * 100);
+      dom.telLcdStatus.textContent =
+        lcdPct >= 85 ? `Jasný (${lcdPct} %)` : lcdPct <= 3 ? 'Zcela černý (0 %)' : `Ztlumený (${lcdPct} %)`;
+
+      // Telemetrie Brewster
+      dom.lblBrewAlpha.textContent = fmt(state.brewAlphaDeg, 1);
+      dom.brewsterMatchPill.textContent = `α_B = ${fmt(b.brewsterDeg, 1)}°`;
+      dom.tbAlpha.textContent = `${fmt(b.alphaDeg, 1)}°`;
+      dom.tbBeta.textContent = `${fmt(b.betaDeg, 1)}°`;
+      dom.tbBrewster.textContent = `${fmt(b.brewsterDeg, 2)}°`;
+      dom.tbRs.textContent = `${fmt(b.rsPct, 1)} %`;
+      dom.tbRp.textContent = `${fmt(b.rpPct, 1)} %`;
+      dom.tbPolDeg.textContent = `${fmt(b.polDegreePct, 1)} %`;
+      dom.tbGlareCut.textContent = state.driverHasGlasses
+        ? `${fmt(b.polDegreePct, 0)} % odlesku pryč`
+        : 'Vypnuto (oslňuje)';
+
+      updateChart();
+    }
+
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.waveRunning) {
+        state.wavePhase += dt * 4.5;
+        if (state.autoRotate && state.mission !== 2) {
+          state.thetaDeg = (state.thetaDeg + dt * 36) % 360;
+          const rounded = Math.round(state.thetaDeg);
+          dom.sliderTheta.value = rounded;
+          dom.inputTheta.value = rounded;
+          dom.telTheta.textContent = rounded;
+          const m = computeMalusMetrics();
+          dom.telAmpRatio.textContent = fmt(m.ampRatio, 3);
+          dom.telIntRatio.textContent = fmt(m.relToPolarized, 3);
+          dom.telIntPct.textContent = `${fmt(m.relToPolarized * 100, 1)} %`;
+          dom.telTotalPct.textContent = `${fmt(m.totalRatio * 100, 1)} %`;
+          dom.headerTransPct.textContent = `${fmt(m.relToPolarized * 100, 1)} %`;
+          dom.malusStatusBadge.textContent = `I = ${fmt(m.relToPolarized, 2)} I₀`;
+          updateChart();
+        }
+      }
+
+      renderPolarizationCanvas();
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * VYKRESLENÍ 3D VLNY NEBO ODLESKU NA SILNICI NA HTML5 CANVAS
+     */
+    function renderPolarizationCanvas() {
+      const canvas = dom.polarCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      if (state.mission === 2) {
+        renderBrewsterRoadScene(ctx, width, height);
+      } else {
+        render3DWavePolarizersScene(ctx, width, height);
+      }
+    }
+
+    /**
+     * Režim 1 & 3: 3D perspektivní šíření příčné elektromagnetické vlny přes polarizátory + náhled LCD displeje
+     */
+    function render3DWavePolarizersScene(ctx, width, height) {
+      const m = computeMalusMetrics();
+      const lcdAreaW = Math.min(185, Math.max(150, width * 0.25));
+      const waveAreaW = width - lcdAreaW;
+
+      // Perspektivní osa z zleva zdola doprava nahoru
+      const zStart = { x: 46, y: height * 0.68 };
+      const zEnd = { x: waveAreaW - 26, y: height * 0.34 };
+
+      const ptOnZ = (u) => ({
+        x: zStart.x + u * (zEnd.x - zStart.x),
+        y: zStart.y + u * (zEnd.y - zStart.y),
+      });
+
+      // Směry příčných kmitů v 3D izometrické projekci:
+      // Vertikální osa (0°) = (0, -1), Horizontální osa (90°) = (0.72, 0.42)
+      const dirVec = (angleDeg) => {
+        const rad = (angleDeg * Math.PI) / 180;
+        const c = Math.cos(rad);
+        const s = Math.sin(rad);
+        return {
+          dx: s * 0.72,
+          dy: -c + s * 0.42,
+        };
+      };
+
+      // Osa šíření z
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(zStart.x, zStart.y);
+      ctx.lineTo(zEnd.x, zEnd.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const uPol1 = 0.28;
+      const uMid = 0.54;
+      const uAnal = state.mission === 3 ? 0.78 : 0.68;
+      const maxAmpPx = 56;
+
+      // 1. Vstupní úsek [0 .. uPol1]: Nepřirozené světlo (více rovin) nebo lineární (0°)
+      const drawWaveSegment = (u1, u2, anglesDeg, ampScale, color) => {
+        const steps = 42;
+        anglesDeg.forEach((ang, idx) => {
+          const dv = dirVec(ang);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = idx === 0 ? 2.6 : 1.5;
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const u = u1 + ((u2 - u1) * i) / steps;
+            const base = ptOnZ(u);
+            const waveVal = Math.sin(u * 26 - state.wavePhase + idx * 1.1) * maxAmpPx * ampScale;
+            const px = base.x + dv.dx * waveVal;
+            const py = base.y + dv.dy * waveVal;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+
+            // Příčné vektory E každých 6 kroků
+            if (i % 6 === 0 && idx === 0 && ampScale > 0.04) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(base.x, base.y);
+              ctx.lineTo(px, py);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+          ctx.stroke();
+        });
+      };
+
+      // Úsek 1: před prvním polarizátorem
+      if (state.inputLinear) {
+        drawWaveSegment(0.03, uPol1, [0], 1.0, '#f43f5e');
+      } else {
+        drawWaveSegment(0.03, uPol1, [0, 45, 90, 135], 0.85, 'rgba(244, 63, 94, 0.75)');
+      }
+
+      // Deska 1. polarizátoru (osa propustnosti 0° - svislá)
+      drawPolarizerPlate(ctx, ptOnZ(uPol1), 0, state.inputLinear ? 'Zdroj LCD (0°)' : '1. Polarizátor (0°)', '#38bdf8');
+
+      // Úsek 2: za 1. polarizátorem (lineárně polarizovaná vlna 0°)
+      if (state.mission === 3) {
+        drawWaveSegment(uPol1, uMid, [0], 1.0, '#38bdf8');
+        if (state.middleFilterOn) {
+          drawPolarizerPlate(ctx, ptOnZ(uMid), state.theta2Deg, `2. Filtr (${state.theta2Deg}°)`, '#10b981');
+          const amp2 = Math.abs(Math.cos((state.theta2Deg * Math.PI) / 180));
+          drawWaveSegment(uMid, uAnal, [state.theta2Deg], amp2, '#10b981');
+        } else {
+          drawWaveSegment(uMid, uAnal, [0], 1.0, '#38bdf8');
+        }
+      } else {
+        drawWaveSegment(uPol1, uAnal, [0], 1.0, '#38bdf8');
+      }
+
+      // Deska otočného analyzátoru (osa propustnosti theta)
+      drawPolarizerPlate(ctx, ptOnZ(uAnal), state.thetaDeg, `Analyzátor (${Math.round(state.thetaDeg)}°)`, '#f59e0b');
+
+      // Úsek 3: za analyzátorem (amplituda E0 * cos(theta))
+      if (m.ampRatio > 0.02) {
+        drawWaveSegment(uAnal, 0.98, [state.thetaDeg], m.ampRatio, '#fbbf24');
+      } else {
+        const pEnd = ptOnZ(0.90);
+        drawTag(ctx, pEnd.x, pEnd.y, 'TMA (I = 0)', '#991b1b', '#ffffff');
+      }
+
+      // 2. Pravý panel: Pohled řidiče na obrazovku LCD navigace
+      drawLcdDriverPreview(ctx, waveAreaW, 0, lcdAreaW, height, m.relToPolarized);
+      ctx.restore();
+    }
+
+    function drawPolarizerPlate(ctx, center, axisAngleDeg, label, borderColor) {
+      ctx.save();
+      const w = 44;
+      const h = 86;
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(center.x - w * 0.5, center.y - h * 0.5, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Mřížka osy propustnosti na desce filtru
+      const rad = (axisAngleDeg * Math.PI) / 180;
+      const ux = Math.sin(rad) * 0.7;
+      const uy = -Math.cos(rad);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1.4;
+      for (let off = -10; off <= 10; off += 10) {
+        ctx.beginPath();
+        ctx.moveTo(center.x + off - ux * 28, center.y - uy * 28);
+        ctx.lineTo(center.x + off + ux * 28, center.y + uy * 28);
+        ctx.stroke();
+      }
+
+      drawTag(ctx, center.x, center.y + h * 0.5 + 14, label, '#0f172a', borderColor);
+      ctx.restore();
+    }
+
+    function drawLcdDriverPreview(ctx, x, y, w, h, relIntensity) {
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+
+      const cx = x + w * 0.5;
+      drawTag(ctx, cx, 24, 'POHLED PŘES BRÝLE', '#1e293b', '#fde047');
+
+      // Displej palubní navigace v autě
+      const scrW = w - 28;
+      const scrH = 140;
+      const scrX = x + 14;
+      const scrY = h * 0.34;
+
+      ctx.fillStyle = '#020617';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(scrX, scrY, scrW, scrH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Obsah obrazovky navigace vykreslený s jasem úměrným I / I0 = cos^2(theta)
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.02, relIntensity);
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.roundRect(scrX + 4, scrY + 4, scrW - 8, scrH - 8, 7);
+      ctx.fill();
+
+      // Trasa na navigaci
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(scrX + scrW * 0.3, scrY + scrH - 16);
+      ctx.lineTo(scrX + scrW * 0.5, scrY + scrH * 0.5);
+      ctx.lineTo(scrX + scrW * 0.72, scrY + 24);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('NAVIGACE GPS', cx, scrY + 22);
+      ctx.restore();
+
+      const pct = Math.round(relIntensity * 100);
+      drawTag(ctx, cx, scrY + scrH + 22, `Jas displeje: ${pct} %`, '#1e293b', pct > 10 ? '#34d399' : '#fb7185');
+      ctx.restore();
+    }
+
+    /**
+     * Režim 2: Scéna silnice po dešti, dopad slunečních paprsků pod úhlem alpha (Brewsterův úhel) a brýle řidiče
+     */
+    function renderBrewsterRoadScene(ctx, width, height) {
+      const b = computeBrewsterMetrics();
+      const roadY = height * 0.58;
+      const hitX = width * 0.44;
+
+      // 1. Obloha a mokrá vozovka dole
+      ctx.fillStyle = '#0c4a6e';
+      ctx.fillRect(0, 0, width, roadY);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, roadY, width, height - roadY);
+
+      // Tenký vodní film na asfaltu
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.fillRect(0, roadY, width, 14);
+
+      // Kolmice dopadu v bodě odrazu
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.5)';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(hitX, 34);
+      ctx.lineTo(hitX, height - 24);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 2. Dopadající nepřirozený sluneční paprsek zleva nahoře (obsahuje s- i p-složku)
+      const aRad = (state.brewAlphaDeg * Math.PI) / 180;
+      const rayLen = 175;
+      const sunX = hitX - rayLen * Math.sin(aRad);
+      const sunY = roadY - rayLen * Math.cos(aRad);
+
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(sunX, sunY);
+      ctx.lineTo(hitX, roadY);
+      ctx.stroke();
+
+      // Slunce vlevo nahoře
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 18, 0, Math.PI * 2);
+      ctx.fill();
+      drawTag(ctx, sunX, sunY - 26, 'Slunce (nepřirozené s + p)', '#0f172a', '#fde047');
+
+      // 3. Lomený paprsek do vodní vrstvy (úhel beta)
+      const bRad = (b.betaDeg * Math.PI) / 180;
+      const refrX = hitX + 130 * Math.sin(bRad);
+      const refrY = roadY + 130 * Math.cos(bRad);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(hitX, roadY);
+      ctx.lineTo(refrX, refrY);
+      ctx.stroke();
+
+      // 4. Odražený paprsek (při Brewsterově úhlu je 100 % horizontálně polarizovaný — tečky s-polarizace)
+      const glassesX = hitX + 125 * Math.sin(aRad);
+      const glassesY = roadY - 125 * Math.cos(aRad);
+      const eyeX = hitX + 215 * Math.sin(aRad);
+      const eyeY = roadY - 215 * Math.cos(aRad);
+
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.moveTo(hitX, roadY);
+      ctx.lineTo(glassesX, glassesY);
+      ctx.stroke();
+
+      // Tečky s-polarizace na odraženém paprsku
+      for (let f = 0.25; f <= 0.85; f += 0.2) {
+        const dx = hitX + (glassesX - hitX) * f;
+        const dy = roadY + (glassesY - roadY) * f;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(dx, dy, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 5. Polarizační brýle řidiče (vertikální osa propustnosti blokuje horizontální odlesk!)
+      ctx.fillStyle = state.driverHasGlasses ? 'rgba(79, 70, 229, 0.85)' : 'rgba(148, 163, 184, 0.25)';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(glassesX - 10, glassesY - 24, 20, 48, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Paprsek za brýlemi do oka řidiče
+      const passFrac = state.driverHasGlasses ? b.rpPct / 100 : 1.0;
+      if (passFrac > 0.005) {
+        ctx.strokeStyle = `rgba(251, 113, 133, ${Math.max(0.25, passFrac)})`;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(glassesX, glassesY);
+        ctx.lineTo(eyeX, eyeY);
+        ctx.stroke();
+        drawTag(ctx, eyeX + 22, eyeY - 12, 'OSLNĚNÍ!', '#991b1b', '#ffffff');
+      } else {
+        drawTag(ctx, glassesX + 58, glassesY - 16, 'ODLESK ZABLOKOVÁN (0 %)', '#065f46', '#6ee7b7');
+      }
+
+      drawTag(
+        ctx,
+        width * 0.5,
+        height - 20,
+        `Úhel α = ${fmt(b.alphaDeg, 1)}° | Brewsterův úhel α_B = ${fmt(b.brewsterDeg, 1)}° | Polarizace odlesku: ${fmt(b.polDegreePct, 1)} %`,
+        '#0f172a',
+        '#fde047'
+      );
+    }
+
+    function drawTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      const w = ctx.measureText(text).width + 10;
+      const h = 15;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3.5);
+      ctx.restore();
+    }
+
+    /**
+     * ŽIVÉ GRAFY POMOCÍ CHART.JS
+     */
+    function initChart() {
+      const ctx = dom.polarChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+
+      if (state.mission !== 2) {
+        dom.chartMainTitle.textContent =
+          'Malusův zákon: Závislost intenzity světla I(ϑ) = I₀·cos²(ϑ) a amplitudy E(ϑ) = E₀·|cos(ϑ)|';
+        dom.chartMainSubtitle.textContent =
+          'Oranžový bod vyznačuje aktuální nastavení analyzátoru (0° a 180° = maximum, 90° a 270° = úplné zhasnutí)';
+
+        const intCurve = [];
+        const ampCurve = [];
+        for (let deg = 0; deg <= 360; deg += 5) {
+          const rad = (deg * Math.PI) / 180;
+          const amp = Math.abs(Math.cos(rad));
+          const inten = amp * amp * 100;
+          intCurve.push({ x: deg, y: Number(inten.toFixed(1)) });
+          ampCurve.push({ x: deg, y: Number((amp * 100).toFixed(1)) });
+        }
+
+        const currRad = (state.thetaDeg * Math.PI) / 180;
+        const currIntPct = Math.pow(Math.cos(currRad), 2) * 100;
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 360,
+            title: { display: true, text: 'Úhel natočení analyzátoru ϑ [°]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 45, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 105,
+            title: { display: true, text: 'Relativní hodnota [%]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální úhel (ϑ = ${Math.round(state.thetaDeg)}°, I/I₀ = ${fmt(currIntPct, 1)} %)`,
+            data: [{ x: Math.round(state.thetaDeg), y: Number(currIntPct.toFixed(1)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: 'Intenzita I(ϑ) / I₀ = cos²(ϑ) [%]',
+            data: intCurve,
+            borderColor: '#4f46e5',
+            backgroundColor: 'rgba(79, 70, 229, 0.12)',
+            borderWidth: 2.8,
+            pointRadius: 0,
+            fill: true,
+          },
+          {
+            label: 'Amplituda E(ϑ) / E₀ = |cos(ϑ)| [%]',
+            data: ampCurve,
+            borderColor: '#0284c7',
+            borderWidth: 2,
+            borderDash: [5, 4],
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      } else {
+        // Graf 2: Fresnelova odrazivost Rs(alpha) a Rp(alpha) s Brewsterovým úhlem
+        const b = computeBrewsterMetrics();
+        dom.chartMainTitle.textContent =
+          'Fresnelovy křivky odrazivosti Rs(α) (horizontální) a Rp(α) (v rovině dopadu)';
+        dom.chartMainSubtitle.textContent =
+          `V Brewsterově úhlu α_B = ${fmt(b.brewsterDeg, 1)}° je odrazivost Rp = 0 % → odražené světlo je 100 % lineárně polarizované`;
+
+        const rsPts = [];
+        const rpPts = [];
+        for (let a = 0; a <= 85; a += 2) {
+          const m = computeBrewsterMetrics(a, state.surfaceN2);
+          rsPts.push({ x: a, y: Number(m.rsPct.toFixed(2)) });
+          rpPts.push({ x: a, y: Number(m.rpPct.toFixed(2)) });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 85,
+            title: { display: true, text: 'Úhel dopadu slunečních paprsků α [°]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { stepSize: 15, font: { size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            min: 0,
+            max: 100,
+            title: { display: true, text: 'Odrazivost R [%]', font: { size: 10.5, weight: 'bold' } },
+            ticks: { font: { size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: `Aktuální dopad (α = ${fmt(state.brewAlphaDeg, 1)}°, Rs = ${fmt(b.rsPct, 1)} %, Rp = ${fmt(b.rpPct, 1)} %)`,
+            data: [{ x: state.brewAlphaDeg, y: Number(b.rpPct.toFixed(2)) }],
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+          },
+          {
+            label: 'Horizontální složka Rs(α) [%] (potlačí brýle)',
+            data: rsPts,
+            borderColor: '#e11d48',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+          {
+            label: 'Složka v rovině dopadu Rp(α) [%] (nula v α_B)',
+            data: rpPts,
+            borderColor: '#0284c7',
+            borderWidth: 2.6,
+            pointRadius: 0,
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * KALKULAČKA A BADATELSKÝ ÚKOL ZE ZADÁNÍ
+     */
+    function setupCalculatorListeners() {
+      const tabM = document.getElementById('tabCalcMalus');
+      const tabB = document.getElementById('tabCalcBrew');
+      const panelM = document.getElementById('panelCalcMalus');
+      const panelB = document.getElementById('panelCalcBrew');
+
+      tabM.addEventListener('click', () => {
+        tabM.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all';
+        tabB.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelM.classList.remove('hidden');
+        panelB.classList.add('hidden');
+        updateMalusCalc();
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all';
+        tabM.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelM.classList.add('hidden');
+        updateBrewsterCalc();
+      });
+
+      ['cmI0', 'cmTheta', 'cmType'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateMalusCalc);
+      });
+
+      document.getElementById('btnApplyMalusToSim').addEventListener('click', () => {
+        const th = Math.max(0, Math.min(360, Math.round(parseFloat(document.getElementById('cmTheta').value) || 60)));
+        const isLin = document.getElementById('cmType').value === 'linear';
+        state.thetaDeg = th;
+        state.inputLinear = isLin;
+        applyMission(1);
+        state.thetaDeg = th;
+        state.inputLinear = isLin;
+        dom.sliderTheta.value = th;
+        dom.inputTheta.value = th;
+        syncInputTypeButtons();
+        highlightThetaPreset(th);
+        refreshAll();
+        dom.polarCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      ['cbN1', 'cbN2'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateBrewsterCalc);
+      });
+
+      document.getElementById('btnApplyBrewToSim').addEventListener('click', () => {
+        const n1 = Math.max(1.0, parseFloat(document.getElementById('cbN1').value) || 1.0);
+        const n2 = Math.max(1.05, parseFloat(document.getElementById('cbN2').value) || 1.333);
+        const brewDeg = (Math.atan(n2 / n1) * 180) / Math.PI;
+        applyMission(2);
+        state.surfaceN2 = [1.333, 1.470, 1.500].reduce((p, c) => (Math.abs(c - n2) < Math.abs(p - n2) ? c : p));
+        state.brewAlphaDeg = Number(brewDeg.toFixed(1));
+        dom.selectSurface.value = state.surfaceN2.toFixed(3);
+        dom.sliderBrewAlpha.value = state.brewAlphaDeg;
+        refreshAll();
+        dom.polarCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function updateMalusCalc() {
+      const i0 = Math.max(0, parseFloat(document.getElementById('cmI0').value) || 100);
+      const th = parseFloat(document.getElementById('cmTheta').value) || 0;
+      const isLin = document.getElementById('cmType').value === 'linear';
+
+      const rad = (th * Math.PI) / 180;
+      const cosVal = Math.abs(Math.cos(rad));
+      const cos2 = cosVal * cosVal;
+      const baseFactor = isLin ? 1.0 : 0.5;
+      const iOut = i0 * baseFactor * cos2;
+      const pct = baseFactor * cos2 * 100;
+
+      const out = document.getElementById('calcMalusOutput');
+      out.innerHTML = `
+        <div>• Malusův zákon: $I = ${isLin ? 'I_0' : '0{,}5 I_0'} \\cos^2(${th}^\\circ) = \\mathbf{${fmt(iOut, 2)}\\text{ W/m}^2}$ ($\\mathbf{${fmt(pct, 1)}\\,\\%}$ vstupu)</div>
+        <div>• Pokles amplitudy elektrické intenzity: $\\dfrac{E}{E_0} = |\\cos(${th}^\\circ)| = \\mathbf{${fmt(cosVal, 3)}}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateBrewsterCalc() {
+      const n1 = Math.max(0.5, parseFloat(document.getElementById('cbN1').value) || 1.0);
+      const n2 = Math.max(0.5, parseFloat(document.getElementById('cbN2').value) || 1.333);
+      const brewRad = Math.atan(n2 / n1);
+      const brewDeg = (brewRad * 180) / Math.PI;
+      const betaDeg = 90 - brewDeg;
+
+      const out = document.getElementById('calcBrewOutput');
+      out.innerHTML = `
+        <div>• Brewsterův úhel: $\\text{tg}\\,\\alpha_B = \\dfrac{n_2}{n_1} = \\dfrac{${fmt(n2, 3)}}{${fmt(n1, 2)}} = ${fmt(n2 / n1, 3)} \\implies \\alpha_B = \\mathbf{${fmt(brewDeg, 2)}^\\circ}$</div>
+        <div>• Úhel lomu v Brewsterově úhlu: $\\beta = 90^\\circ - \\alpha_B = \\mathbf{${fmt(betaDeg, 2)}^\\circ}$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function setupTaskChecker() {
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        const box = document.getElementById('taskHintBox');
+        box.classList.toggle('hidden');
+        renderMathIn(box);
+      });
+
+      document.getElementById('btnCheckTask').addEventListener('click', () => {
+        const rawRatio = document.getElementById('ansRatio').value.trim().replace(',', '.');
+        let ratioVal = NaN;
+        if (rawRatio.includes('/')) {
+          const parts = rawRatio.split('/');
+          if (parts.length === 2 && parseFloat(parts[1]) !== 0) {
+            ratioVal = parseFloat(parts[0]) / parseFloat(parts[1]);
+          }
+        } else {
+          ratioVal = parseFloat(rawRatio);
+        }
+
+        const pctVal = parseFloat(document.getElementById('ansPercent').value.replace(',', '.'));
+        const fb = document.getElementById('taskFeedback');
+        fb.classList.remove('hidden');
+
+        if (isNaN(ratioVal) || isNaN(pctVal)) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+          fb.textContent = 'Vyplň prosím jak zlomek (např. 1/4 nebo 0,25), tak procento propuštěné intenzity.';
+          return;
+        }
+
+        const okRatio = Math.abs(ratioVal - 0.25) <= 0.01;
+        const okPct = Math.abs(pctVal - 25.0) <= 0.5;
+
+        if (okRatio && okPct) {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-950 border border-emerald-300';
+          fb.textContent =
+            '✓ VÝBORNĚ! Analyzátorem pootočeným o 60° projde přesně 1/4 (0,25), tedy 25 % původní intenzity světla. Nastavuji v simulaci!';
+          applyMission(1);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-950 border border-rose-300';
+          fb.textContent =
+            '✕ Zkus výpočet ještě překontrolovat (klikni na „Odkrýt postup“): cos²(60°) = (1/2)² = 1/4 = 0,25 = 25 %.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

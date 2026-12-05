@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtuální laboratoř fyziky: Zásobování horské chaty lanovkou – Mechanická práce, výkon a účinnost</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js pro živé grafy -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- KaTeX pro matematickou sazbu vzorců -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Stylování posuvníků pro desktop i dotyková zařízení */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- HORNÍ HLAVIČKA A VÝBĚR BADATELSKÝCH MISÍ -->
+  <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-sky-950 text-white shadow-lg border-b border-slate-700">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Název a podtitul -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0 text-sky-300 shadow-inner">
+            <!-- SVG ikona horské chaty a lanovky -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 19L21 7" class="text-sky-300" stroke="currentColor" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 14.3v2.7h4v-5.3" />
+              <rect x="9" y="16" width="6" height="4" rx="1" class="text-amber-400" stroke="currentColor" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 6l2-2 2 2v3h-4V6z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                Mechanická práce, energie a hybnost • Experiment #3
+              </span>
+              <span class="text-xs text-slate-400">Tíhová práce • Výkon a příkon • Účinnost a tepelné ztráty (g = 9,81 m/s²)</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+              Zásobování horské chaty lanovkou
+            </h1>
+            <p class="text-xs sm:text-sm text-sky-200/90 font-medium">Mechanická práce, výkon a účinnost v energetické bilanci pohonu</p>
+          </div>
+        </div>
+
+        <!-- Tlačítko Teorie a vzorce -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnToggleTheory" type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Teorie a vzorce</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Přepínač 3 badatelských misí -->
+      <div class="mt-3.5 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-400 mr-1">Badatelské mise:</span>
+        <button type="button" data-mission="m1"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow">
+          Mise 1: Zimní zásobování pod 2 minuty
+        </button>
+        <button type="button" data-mission="m2"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Mise 2: Maximální nosnost pro limit 120 s
+        </button>
+        <button type="button" data-mission="m3"
+          class="mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Mise 3: Modernizace pohonu a úspora
+        </button>
+      </div>
+
+      <!-- Motivační příběhový banner -->
+      <div class="mt-3 bg-slate-800/85 border border-slate-700/80 rounded-xl p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span id="missionTag" class="mt-0.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold shrink-0">
+            MISE 1 • LIMIT 2 MIN
+          </span>
+          <p id="missionStoryText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Vysokohorská chata potřebuje před zimou vyvézt zásoby dřeva a potravin nákladní lanovkou (<strong>h = 150 m</strong>, <strong>s = 400 m</strong>). Ověř, zda elektromotor s příkonem <strong>P<sub>0</sub> = 15 kW</strong> a účinností <strong>&eta; = 75 %</strong> dokáže vyvézt náklad o hmotnosti <strong>m = 800 kg</strong> na chatu do <strong>120 s (2 minut)</strong>!
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0 text-xs font-mono bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-700">
+          <span class="text-slate-400">Limit jízdy:</span>
+          <span class="text-amber-300 font-bold">t<sub>max</sub> = 120 s</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">Tarif:</span>
+          <span class="text-emerald-300 font-bold"><span id="badgeTariff">6,50</span> Kč/kWh</span>
+        </div>
+      </div>
+
+      <!-- Teoretický přehled vzorců vysázený pomocí KaTeX -->
+      <div id="theoryDrawer" class="hidden mt-3 bg-slate-900/95 border border-slate-700 rounded-xl p-4 text-xs sm:text-sm text-slate-200">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3">
+          <h2 class="font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Přehled teorie a fyzikálních vzorců (g = 9,81 m/s²)</span>
+          </h2>
+          <button id="btnCloseTheory" type="button" class="text-slate-400 hover:text-white font-bold px-2 py-0.5 rounded">✕ Zavřít</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-emerald-300">1. Mechanická práce, výkon a doba jízdy</div>
+            <p class="text-xs text-slate-300">Při rovnoměrném stoupání do výšky $h$ vykoná lanovka užitečnou práci proti tíhové síle:</p>
+            <div class="text-xs space-y-1 text-slate-100 pt-1">
+              <div>• Užitečná práce: $W = m \cdot g \cdot h$</div>
+              <div>• Užitečný výkon: $P = \eta \cdot P_0$</div>
+              <div>• Doba výjezdu: $t = \dfrac{W}{P} = \dfrac{m \cdot g \cdot h}{\eta \cdot P_0}$</div>
+            </div>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-sky-300">2. Rychlost jízdy a síly na nakloněné dráze</div>
+            <p class="text-xs text-slate-300">Délka nakloněné dráhy $s$ určuje sklon $\sin\alpha = \frac{h}{s}$, rychlost jízdy i velikost tažné síly:</p>
+            <div class="text-xs space-y-1 text-slate-100 pt-1">
+              <div>• Rychlost vozíku: $v = \dfrac{s}{t}$</div>
+              <div>• Tažná síla lana: $F_{\text{tah}} = F_p = \dfrac{P}{v} = m \cdot g \cdot \dfrac{h}{s}$</div>
+              <div>• Tíhová síla nákladu: $F_G = m \cdot g$</div>
+            </div>
+          </div>
+          <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700/70 space-y-1.5">
+            <div class="font-bold text-rose-300">3. Spotřeba elektřiny a tepelné ztráty</div>
+            <p class="text-xs text-slate-300">Část dodané elektrické energie $E_{\text{el}}$ se v motoru a převodovce přemění v teplo $E_{\text{ztr}}$:</p>
+            <div class="text-xs space-y-1 text-slate-100 pt-1">
+              <div>• Dodaná elektřina: $E_{\text{el}} = P_0 \cdot t = \dfrac{W}{\eta}$</div>
+              <div>• Tepelné ztráty: $E_{\text{ztr}} = E_{\text{el}} - W = W \cdot \left(\dfrac{1}{\eta} - 1\right)$</div>
+              <div>• Převod jednotek: $1\text{ kWh} = 3\,600\text{ kJ} = 3{,}6\text{ MJ}$</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- HORNÍ SEKCE: SIMULAČNÍ HORSKÁ SCÉNA (8 sloupců) + OVLÁDACÍ PANEL (4 sloupce) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- LEVÁ / HLAVNÍ ČÁST: CANVAS LANOVKY, OVLÁDÁNÍ, DIGITÁLNÍ STOPKY A GRAFY -->
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Horní lišta plátna s legendou a přepínačem vektorů sil -->
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-blue-700">
+                <span class="w-3.5 h-1 rounded bg-blue-600 inline-block"></span> F<sub>G</sub> (tíhová síla)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-orange-600">
+                <span class="w-3.5 h-1 rounded bg-orange-500 inline-block"></span> F<sub>p</sub> (pohybová složka)
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                <span class="w-3.5 h-1 rounded bg-emerald-600 inline-block"></span> F<sub>tah</sub> (tažná síla lana)
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkShowVectors" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4" />
+                <span>Zobrazit vektory sil</span>
+              </label>
+              <span id="motorThermalBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">
+                Účinnost &eta; = 75 %
+              </span>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas se scénou lanovky a integrovaným ukazatelem energetického toku -->
+          <div class="canvas-container bg-sky-100">
+            <canvas id="ropewayCanvas" class="block w-full h-[380px] sm:h-[435px] lg:h-[465px]"></canvas>
+
+            <!-- Plovoucí karta vyhodnocení po dojezdu do horní stanice -->
+            <div id="arrivalVerdictBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-xl rounded-2xl shadow-2xl border-2 px-4 py-3 backdrop-blur-md transition-all z-10">
+              <div class="flex items-start gap-3">
+                <div id="verdictIcon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-xl"></div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 id="verdictTitle" class="font-extrabold text-xs sm:text-sm uppercase tracking-wide"></h3>
+                    <button id="btnCloseVerdict" type="button" class="text-slate-500 hover:text-slate-800 text-xs font-bold px-1.5 py-0.5 rounded">✕</button>
+                  </div>
+                  <p id="verdictDesc" class="text-xs sm:text-sm mt-0.5 leading-snug"></p>
+                  <div id="verdictStats" class="mt-2 pt-2 border-t border-current/15 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono font-semibold"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ovládací lišta přehrávání -->
+          <div class="p-3 sm:px-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnStartPause" type="button"
+                class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span id="btnStartPauseText">Spustit výjezd</span>
+              </button>
+
+              <button id="btnReset" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm transition-all flex items-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5" />
+                </svg>
+                <span>Reset</span>
+              </button>
+
+              <button id="btnSaveRunGhost" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5"
+                title="Uloží průběh aktuální jízdy do grafu E(t) jako čárkovanou křivku pro porovnání">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                </svg>
+                <span>Uložit jízdu do grafu</span>
+              </button>
+            </div>
+
+            <!-- Přepínač rychlosti časosběru (1x, 5x, 10x) -->
+            <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
+              <span class="text-xs text-slate-400 px-1.5 hidden sm:inline">Časosběr:</span>
+              <button type="button" data-speed="1" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white">1×</button>
+              <button type="button" data-speed="5" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white">5×</button>
+              <button type="button" data-speed="10" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-sky-600 text-white">10×</button>
+            </div>
+          </div>
+
+          <!-- ŽIVÉ DIGITÁLNÍ STOPKY, VÝŠKOMĚR A ENERGETICKÁ TELEMETRIE -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white border-t border-slate-200">
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Stopky t</div>
+              <div class="font-mono font-extrabold text-sm sm:text-base text-slate-900"><span id="telT">0,0</span> <span class="text-xs font-normal text-slate-500">s</span></div>
+              <div class="font-mono text-[10px] text-slate-400">z <span id="telTTotal">104,6</span> s</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Výškoměr y</div>
+              <div class="font-mono font-bold text-sm sm:text-base text-slate-800"><span id="telY">0,0</span> <span class="text-xs font-normal text-slate-500">m</span></div>
+              <div class="font-mono text-[10px] text-slate-400">cíl <span id="telHTotal">150</span> m</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-sky-700 font-semibold">Rychlost v</div>
+              <div class="font-mono font-bold text-sm sm:text-base text-sky-800"><span id="telV">3,82</span> <span class="text-xs font-normal text-slate-500">m/s</span></div>
+              <div class="font-mono text-[10px] text-slate-400"><span id="telVKmh">13,8</span> km/h</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-emerald-700 font-semibold">Práce W</div>
+              <div class="font-mono font-bold text-sm sm:text-base text-emerald-800"><span id="telW">0,0</span> <span class="text-xs font-normal text-slate-500">kJ</span></div>
+              <div class="font-mono text-[10px] text-slate-400">celkem <span id="telWTotal">1177,2</span> kJ</div>
+            </div>
+            <div class="p-2.5 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-indigo-700 font-semibold">Elektřina E<sub>el</sub></div>
+              <div class="font-mono font-bold text-sm sm:text-base text-indigo-800"><span id="telEel">0,000</span> <span class="text-xs font-normal text-slate-500">kWh</span></div>
+              <div class="font-mono text-[10px] text-slate-400">celkem <span id="telEelTotal">0,436</span> kWh</div>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50/60">
+              <div class="text-[11px] uppercase tracking-wider text-amber-700 font-semibold">Cena jízdy</div>
+              <div class="font-mono font-extrabold text-sm sm:text-base text-amber-800"><span id="telCost">0,00</span> <span class="text-xs font-normal text-amber-700">Kč</span></div>
+              <div class="font-mono text-[10px] text-amber-700/80">celkem <span id="telCostTotal">2,83</span> Kč</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEKCE ŽIVÝCH GRAFŮ (Chart.js se dvěma záložkami) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 id="chartMainTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+                Časový průběh energií E<sub>el</sub>(t), W(t) a ztrát E<sub>ztr</sub>(t) v kJ
+              </h2>
+              <p id="chartMainSubtitle" class="text-xs text-slate-500">
+                Dodaná elektrická energie E<sub>el</sub>(t) se dělí na užitečnou mechanickou práci W(t) a tepelné ztráty E<sub>ztr</sub>(t)
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center">
+                <button type="button" data-chart="energyTime" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm">
+                  Časový průběh E(t)
+                </button>
+                <button type="button" data-chart="massAnalysis" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">
+                  Závislost t(m) a v(m)
+                </button>
+              </div>
+
+              <button id="btnClearGhost" type="button" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">
+                Smazat uloženou jízdu
+              </button>
+            </div>
+          </div>
+
+          <!-- Info lišta pro uloženou srovnávací křivku -->
+          <div id="ghostInfoBar" class="hidden mb-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="font-semibold text-slate-700">Uložená srovnávací jízda (čárkovaně):</span>
+              <span id="ghostLabelText" class="font-mono font-bold text-indigo-700"></span>
+            </div>
+          </div>
+
+          <div class="w-full h-60 relative">
+            <canvas id="analyticsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRAVÝ SLOUPEC (4 sloupce): PARAMETRY LANOVKY A POHONU -->
+      <aside class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <svg class="w-5 h-5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span>Parametry lanovky a motoru</span>
+            </h2>
+            <span class="text-xs font-mono font-semibold text-slate-500">g = 9,81 m/s²</span>
+          </div>
+
+          <!-- 1. Hmotnost nákladu m (200–1500 kg) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderMass" class="font-semibold text-slate-700">Hmotnost nákladu m</label>
+              <div class="flex items-center gap-1">
+                <input id="inputMass" type="number" min="200" max="1500" step="1" value="800"
+                  class="w-24 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">kg</span>
+              </div>
+            </div>
+            <input id="sliderMass" type="range" min="200" max="1500" step="10" value="800" class="w-full" />
+          </div>
+
+          <!-- 2. Převýšení h (50–300 m) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderHeight" class="font-semibold text-slate-700">Převýšení chaty h</label>
+              <div class="flex items-center gap-1">
+                <input id="inputHeight" type="number" min="50" max="300" step="5" value="150"
+                  class="w-24 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">m</span>
+              </div>
+            </div>
+            <input id="sliderHeight" type="range" min="50" max="300" step="5" value="150" class="w-full" />
+          </div>
+
+          <!-- 3. Délka nakloněné dráhy s (200–800 m, s automatickou kontrolou s > h) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderLength" class="font-semibold text-slate-700">Délka nakloněné dráhy s</label>
+              <div class="flex items-center gap-1">
+                <input id="inputLength" type="number" min="200" max="800" step="10" value="400"
+                  class="w-24 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">m</span>
+              </div>
+            </div>
+            <input id="sliderLength" type="range" min="200" max="800" step="10" value="400" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+              <span>Sklon tratě &alpha;: <strong id="lblSlopeDeg" class="text-slate-700">22,0°</strong></span>
+              <span>Tažná síla F<sub>tah</sub>: <strong id="lblPullForce" class="text-emerald-700">2 943 N</strong></span>
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 4. Elektrický příkon motoru P0 (5–35 kW) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderPower" class="font-semibold text-slate-700">Elektrický příkon P<sub>0</sub></label>
+              <div class="flex items-center gap-1">
+                <input id="inputPower" type="number" min="5" max="35" step="0.5" value="15"
+                  class="w-24 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-6">kW</span>
+              </div>
+            </div>
+            <input id="sliderPower" type="range" min="5" max="35" step="0.5" value="15" class="w-full" />
+          </div>
+
+          <!-- 5. Celková účinnost eta (40–95 %) -->
+          <div class="space-y-1.5 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderEff" class="font-bold text-slate-800">Celková účinnost &eta;</label>
+              <div class="flex items-center gap-1">
+                <input id="inputEff" type="number" min="40" max="95" step="1" value="75"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 bg-white rounded-lg" />
+                <span class="text-xs text-slate-500 w-4">%</span>
+              </div>
+            </div>
+            <input id="sliderEff" type="range" min="40" max="95" step="1" value="75" class="w-full" />
+            <div class="grid grid-cols-2 gap-2 text-[11px] font-mono pt-1">
+              <div class="text-emerald-700">Užitečný P: <strong id="lblUsefulP">11,25 kW</strong></div>
+              <div class="text-rose-600 text-right">Ztráty P<sub>ztr</sub>: <strong id="lblLossP">3,75 kW</strong></div>
+            </div>
+          </div>
+
+          <!-- 6. Cena elektřiny (3,00–12,00 Kč/kWh) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderPrice" class="font-semibold text-slate-700">Cena elektřiny</label>
+              <div class="flex items-center gap-1">
+                <input id="inputPrice" type="number" min="3" max="12" step="0.1" value="6.50"
+                  class="w-20 px-2 py-0.5 text-right font-mono text-xs sm:text-sm font-bold border border-slate-300 rounded-lg" />
+                <span class="text-xs text-slate-500 w-12">Kč/kWh</span>
+              </div>
+            </div>
+            <input id="sliderPrice" type="range" min="3" max="12" step="0.1" value="6.50" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Předběžná kontrola 2minutového limitu (120 s) -->
+        <div id="liveTimeCheckCard" class="rounded-2xl shadow-sm border p-4 transition-all bg-emerald-50 border-emerald-200 text-emerald-950">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-75">Předběžná kontrola 2minutového limitu</div>
+          <div id="liveTimeCheckText" class="text-xs sm:text-sm font-bold mt-1 leading-snug">
+            SPLŇUJE LIMIT: Výjezd potrvá 104,6 s (1:45 min) &le; 120 s.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- SPODNÍ SEKCE: DVOUREŽIMOVÁ INTERAKTIVNÍ KALKULAČKA S PŘÍMÝM PŘENOSEM DO SIMULACE -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="8" y2="10.01" />
+              <line x1="12" y1="10" x2="12" y2="10.01" />
+              <line x1="16" y1="10" x2="16" y2="10.01" />
+              <line x1="8" y1="14" x2="8" y2="14.01" />
+              <line x1="12" y1="14" x2="12" y2="14.01" />
+              <line x1="16" y1="14" x2="16" y2="14.01" />
+              <line x1="8" y1="18" x2="12" y2="18" />
+              <line x1="16" y1="18" x2="16" y2="18.01" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">Fyzikální kalkulačka lanovky</h2>
+            <p class="text-xs text-slate-400">Vypočítej parametry jízdy a cenu elektřiny nebo navrhni max. nosnost a příkon motoru</p>
+          </div>
+        </div>
+
+        <!-- Přepínač Režimu A / Režimu B -->
+        <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center">
+          <button id="tabCalcA" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all">
+            Režim A: Výpočet parametrů jízdy
+          </button>
+          <button id="tabCalcB" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+            Režim B: Návrh pohonu nebo max. hmotnosti
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6">
+        <!-- REŽIM A: VÝPOČET PARAMETRŮ JÍZDY -->
+        <div id="panelCalcA" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Vstupní parametry jízdy</h3>
+              <button id="btnSyncToCalcA" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg">
+                ↓ Načíst aktuální ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Náklad m [kg]</label>
+                <input id="caM" type="number" step="10" min="50" value="800" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Převýšení h [m]</label>
+                <input id="caH" type="number" step="5" min="10" value="150" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Délka dráhy s [m]</label>
+                <input id="caS" type="number" step="10" min="20" value="400" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Příkon P<sub>0</sub> [kW]</label>
+                <input id="caP0" type="number" step="0.5" min="1" value="15" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Účinnost &eta; [%]</label>
+                <input id="caEff" type="number" step="1" min="10" max="100" value="75" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Cena [Kč/kWh]</label>
+                <input id="caPrice" type="number" step="0.1" min="0.5" value="6.50" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <button id="btnApplyCalcAToSim" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+              <span>Přenést parametry do simulace</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Výsledky Režimu A -->
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-800">Vypočtené veličiny jízdy</h3>
+            <div id="calcAOutput" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs font-mono">
+              <!-- Vyplní JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- REŽIM B: NÁVRH POHONU NEBO MAXIMÁLNÍ HMOTNOSTI -->
+        <div id="panelCalcB" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Zadání pro časový limit t<sub>max</sub></h3>
+              <button id="btnSyncToCalcB" type="button" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                ↓ Načíst ze simulace
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-amber-800 mb-1">Limit času t<sub>max</sub> [s]</label>
+                <input id="cbTmax" type="number" step="5" min="15" value="120" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Převýšení h [m]</label>
+                <input id="cbH" type="number" step="5" min="10" value="150" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Účinnost &eta; [%]</label>
+                <input id="cbEff" type="number" step="1" min="10" max="100" value="75" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Příkon motoru P<sub>0</sub> [kW]</label>
+                <input id="cbP0" type="number" step="0.5" min="1" value="15" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Testovací náklad m<sub>test</sub> [kg]</label>
+                <input id="cbMtest" type="number" step="25" min="50" value="1000" class="w-full px-2.5 py-1.5 font-mono text-sm font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Výsledky Režimu B + tlačítka pro okamžitý přenos do simulace -->
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-800">Výsledek návrhu nosnosti m<sub>max</sub> a příkonu P<sub>0,min</sub></h3>
+            <div id="calcBOutput" class="space-y-3 text-xs sm:text-sm font-mono text-slate-700">
+              <!-- Vyplní JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PATIČKA -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-auto">
+    Virtuální fyzikální laboratoř • Mechanická práce, energie a hybnost: Zásobování horské chaty lanovkou • Vytvořeno pro interaktivní výuku fyziky
+  </footer>
+
+  <!-- JAVASCRIPT LOGIKA SIMULACE LANOVKY, VEKTORŮ SIL, ENERGETICKÉHO TOKU, GRAFŮ A KALKULAČKY -->
+  <script>
+    const G = 9.81;             // Tíhové zrychlení [m/s^2]
+    const TIME_LIMIT_S = 120.0; // Časový limit 2 minuty [s]
+
+    // České formátování čísel s desetinnou čárkou
+    function fmt(num, digits = 2) {
+      return Number(num).toLocaleString('cs-CZ', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function formatMinSec(seconds) {
+      const totalSec = Math.round(seconds);
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${mins}:${secs.toString().padStart(2, '0')} min`;
+    }
+
+    /**
+     * Centrální stav simulace
+     */
+    const state = {
+      mission: 'm1',
+      mass: 800,       // hmotnost nákladu m [kg] (200–1500 kg)
+      height: 150,     // převýšení chaty h [m] (50–300 m)
+      length: 400,     // délka nakloněné dráhy s [m] (200–800 m, s > h)
+      powerKw: 15.0,   // elektrický příkon motoru P0 [kW] (5–35 kW)
+      efficiency: 75,  // celková účinnost eta [%] (40–95 %)
+      priceKwh: 6.5,   // cena elektřiny [Kč/kWh] (3,00–12,00 Kč/kWh)
+
+      // Stav přehrávání
+      status: 'idle',  // 'idle' | 'running' | 'paused' | 'finished'
+      timeScale: 10.0, // rychlost časosběru (1x, 5x, 10x)
+      simTime: 0.0,
+      pulleyAngle: 0.0,
+      showVectors: true,
+
+      // Grafy
+      chartTab: 'energyTime', // 'energyTime' | 'massAnalysis'
+      history: [],
+      ghostHistory: null,
+      ghostLabel: '',
+    };
+
+    // Odkazy na DOM prvky
+    const dom = {
+      ropewayCanvas: document.getElementById('ropewayCanvas'),
+      analyticsChart: document.getElementById('analyticsChart'),
+
+      btnToggleTheory: document.getElementById('btnToggleTheory'),
+      btnCloseTheory: document.getElementById('btnCloseTheory'),
+      theoryDrawer: document.getElementById('theoryDrawer'),
+
+      missionTag: document.getElementById('missionTag'),
+      missionStoryText: document.getElementById('missionStoryText'),
+      badgeTariff: document.getElementById('badgeTariff'),
+      motorThermalBadge: document.getElementById('motorThermalBadge'),
+      chkShowVectors: document.getElementById('chkShowVectors'),
+
+      arrivalVerdictBanner: document.getElementById('arrivalVerdictBanner'),
+      verdictIcon: document.getElementById('verdictIcon'),
+      verdictTitle: document.getElementById('verdictTitle'),
+      verdictDesc: document.getElementById('verdictDesc'),
+      verdictStats: document.getElementById('verdictStats'),
+      btnCloseVerdict: document.getElementById('btnCloseVerdict'),
+
+      btnStartPause: document.getElementById('btnStartPause'),
+      btnStartPauseText: document.getElementById('btnStartPauseText'),
+      btnReset: document.getElementById('btnReset'),
+      btnSaveRunGhost: document.getElementById('btnSaveRunGhost'),
+      btnClearGhost: document.getElementById('btnClearGhost'),
+      ghostInfoBar: document.getElementById('ghostInfoBar'),
+      ghostLabelText: document.getElementById('ghostLabelText'),
+
+      sliderMass: document.getElementById('sliderMass'),
+      inputMass: document.getElementById('inputMass'),
+      sliderHeight: document.getElementById('sliderHeight'),
+      inputHeight: document.getElementById('inputHeight'),
+      sliderLength: document.getElementById('sliderLength'),
+      inputLength: document.getElementById('inputLength'),
+      lblSlopeDeg: document.getElementById('lblSlopeDeg'),
+      lblPullForce: document.getElementById('lblPullForce'),
+
+      sliderPower: document.getElementById('sliderPower'),
+      inputPower: document.getElementById('inputPower'),
+      sliderEff: document.getElementById('sliderEff'),
+      inputEff: document.getElementById('inputEff'),
+      lblUsefulP: document.getElementById('lblUsefulP'),
+      lblLossP: document.getElementById('lblLossP'),
+
+      sliderPrice: document.getElementById('sliderPrice'),
+      inputPrice: document.getElementById('inputPrice'),
+
+      liveTimeCheckCard: document.getElementById('liveTimeCheckCard'),
+      liveTimeCheckText: document.getElementById('liveTimeCheckText'),
+
+      telT: document.getElementById('telT'),
+      telTTotal: document.getElementById('telTTotal'),
+      telY: document.getElementById('telY'),
+      telHTotal: document.getElementById('telHTotal'),
+      telV: document.getElementById('telV'),
+      telVKmh: document.getElementById('telVKmh'),
+      telW: document.getElementById('telW'),
+      telWTotal: document.getElementById('telWTotal'),
+      telEel: document.getElementById('telEel'),
+      telEelTotal: document.getElementById('telEelTotal'),
+      telCost: document.getElementById('telCost'),
+      telCostTotal: document.getElementById('telCostTotal'),
+
+      chartMainTitle: document.getElementById('chartMainTitle'),
+      chartMainSubtitle: document.getElementById('chartMainSubtitle'),
+    };
+
+    let chartInstance = null;
+
+    /**
+     * Přesný fyzikální výpočet parametrů lanovky pro daný vstup
+     */
+    function computeRopewayPhysics(
+      m = state.mass,
+      h = state.height,
+      s = state.length,
+      p0Kw = state.powerKw,
+      effPct = state.efficiency,
+      price = state.priceKwh
+    ) {
+      const eta = effPct / 100;
+      const p0W = p0Kw * 1000;
+      const usefulPowerW = eta * p0W;
+      const lossPowerW = p0W - usefulPowerW;
+
+      const fgN = m * G;
+      const workJ = fgN * h;
+      const workKJ = workJ / 1000;
+      const workKwh = workJ / 3.6e6;
+
+      const totalTimeS = workJ / usefulPowerW;
+      const velocityMs = s / totalTimeS;
+      const velocityKmh = velocityMs * 3.6;
+
+      const slopeRad = Math.asin(Math.min(0.99, h / s));
+      const slopeDeg = (slopeRad * 180) / Math.PI;
+      const pullForceN = (usefulPowerW) / velocityMs; // F_tah = P / v = m * g * h / s = F_p
+
+      const elecJ = p0W * totalTimeS; // = workJ / eta
+      const elecKJ = elecJ / 1000;
+      const elecKwh = elecJ / 3.6e6;
+
+      const heatLossJ = elecJ - workJ;
+      const heatLossKJ = heatLossJ / 1000;
+
+      const costCzk = elecKwh * price;
+      const withinLimit = totalTimeS <= TIME_LIMIT_S + 1e-6;
+
+      return {
+        eta,
+        p0Kw,
+        usefulPowerKw: usefulPowerW / 1000,
+        lossPowerKw: lossPowerW / 1000,
+        fgN,
+        workKJ,
+        workKwh,
+        totalTimeS,
+        velocityMs,
+        velocityKmh,
+        slopeDeg,
+        pullForceN,
+        elecKJ,
+        elecKwh,
+        heatLossKJ,
+        costCzk,
+        withinLimit,
+      };
+    }
+
+    /**
+     * Inicializace po načtení stránky
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+
+      bindControls();
+      initChart();
+      applyMission('m1');
+      updateCalcA();
+      updateCalcB();
+      requestAnimationFrame(animationLoop);
+    });
+
+    function bindSliderPair(slider, input, min, max, onChange) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        input.value = val;
+        onChange(val);
+      });
+      input.addEventListener('change', () => {
+        let val = parseFloat(input.value);
+        if (isNaN(val)) val = min;
+        val = Math.max(min, Math.min(max, val));
+        input.value = val;
+        slider.value = val;
+        onChange(val);
+      });
+    }
+
+    function bindControls() {
+      // Teorie
+      dom.btnToggleTheory.addEventListener('click', () => dom.theoryDrawer.classList.toggle('hidden'));
+      dom.btnCloseTheory.addEventListener('click', () => dom.theoryDrawer.classList.add('hidden'));
+
+      // Badatelské mise
+      document.querySelectorAll('.mission-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyMission(btn.dataset.mission));
+      });
+
+      // Zobrazení vektorů sil
+      dom.chkShowVectors.addEventListener('change', () => {
+        state.showVectors = dom.chkShowVectors.checked;
+        renderRopewayScene();
+      });
+
+      // Posuvníky parametrů
+      bindSliderPair(dom.sliderMass, dom.inputMass, 200, 1500, (val) => {
+        state.mass = val;
+        resetSimulation();
+      });
+
+      bindSliderPair(dom.sliderHeight, dom.inputHeight, 50, 300, (val) => {
+        state.height = val;
+        // Automatická kontrola s > h (minimálně o 10 m delší než převýšení)
+        if (state.length <= state.height) {
+          state.length = Math.min(800, Math.max(200, state.height + 10));
+          dom.sliderLength.value = state.length;
+          dom.inputLength.value = state.length;
+        }
+        resetSimulation();
+      });
+
+      bindSliderPair(dom.sliderLength, dom.inputLength, 200, 800, (val) => {
+        // Automatická kontrola s > h
+        const safeS = Math.max(200, Math.max(state.height + 10, val));
+        state.length = safeS;
+        dom.sliderLength.value = safeS;
+        dom.inputLength.value = safeS;
+        resetSimulation();
+      });
+
+      bindSliderPair(dom.sliderPower, dom.inputPower, 5, 35, (val) => {
+        state.powerKw = val;
+        resetSimulation();
+      });
+
+      bindSliderPair(dom.sliderEff, dom.inputEff, 40, 95, (val) => {
+        state.efficiency = val;
+        resetSimulation();
+      });
+
+      bindSliderPair(dom.sliderPrice, dom.inputPrice, 3, 12, (val) => {
+        state.priceKwh = val;
+        updateAllDisplays();
+      });
+
+      // Ovládání jízdy
+      dom.btnStartPause.addEventListener('click', toggleStartPause);
+      dom.btnReset.addEventListener('click', resetSimulation);
+      dom.btnSaveRunGhost.addEventListener('click', saveRunForComparison);
+      dom.btnClearGhost.addEventListener('click', () => {
+        state.ghostHistory = null;
+        dom.ghostInfoBar.classList.add('hidden');
+        dom.btnClearGhost.classList.add('hidden');
+        updateChart();
+      });
+      dom.btnCloseVerdict.addEventListener('click', () => dom.arrivalVerdictBanner.classList.add('hidden'));
+
+      // Rychlost časosběru (1x, 5x, 10x)
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            b.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-white';
+          });
+          btn.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-sky-600 text-white';
+          state.timeScale = parseFloat(btn.dataset.speed);
+        });
+      });
+
+      // Záložky grafů
+      document.querySelectorAll('.chart-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.chart-tab-btn').forEach((b) => {
+            b.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+          });
+          btn.className = 'chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm';
+          state.chartTab = btn.dataset.chart;
+          updateChart();
+        });
+      });
+
+      // Kalkulačka
+      setupCalculatorListeners();
+
+      window.addEventListener('resize', () => {
+        renderRopewayScene();
+        if (chartInstance) chartInstance.resize();
+      });
+    }
+
+    /**
+     * Aplikace 3 badatelských misí jedním kliknutím
+     */
+    function applyMission(missionId) {
+      state.mission = missionId;
+      document.querySelectorAll('.mission-btn').forEach((btn) => {
+        if (btn.dataset.mission === missionId) {
+          btn.className = 'mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow';
+        } else {
+          btn.className = 'mission-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700';
+        }
+      });
+
+      if (missionId === 'm1') {
+        state.mass = 800;
+        state.height = 150;
+        state.length = 400;
+        state.powerKw = 15.0;
+        state.efficiency = 75;
+        state.priceKwh = 6.5;
+        dom.missionTag.textContent = 'MISE 1 • ZIMNÍ ZÁSOBOVÁNÍ';
+        dom.missionStoryText.innerHTML =
+          '<strong>Mise 1 (Zimní zásobování pod 2 minuty):</strong> Horská chata leží o <strong>h = 150 m</strong> výše než údolní stanice, délka tratě je <strong>s = 400 m</strong>. Elektromotor má příkon <strong>P<sub>0</sub> = 15 kW</strong> a účinnost <strong>&eta; = 75 %</strong>. Spusť výjezd s nákladem <strong>m = 800 kg</strong> a ověř, zda stihne dorazit pod limit <strong>120 s</strong>!';
+      } else if (missionId === 'm2') {
+        state.mass = 978;
+        state.height = 150;
+        state.length = 400;
+        state.powerKw = 15.0;
+        state.efficiency = 75;
+        state.priceKwh = 6.5;
+        dom.missionTag.textContent = 'MISE 2 • MAX. NOSNOST';
+        dom.missionStoryText.innerHTML =
+          '<strong>Mise 2 (Maximální nosnost pro limit 120 s):</strong> Při příkonu <strong>P<sub>0</sub> = 15 kW</strong>, účinnosti <strong>&eta; = 75 %</strong> a převýšení <strong>h = 150 m</strong> vychází mezní hmotnost nákladu přesně <strong>m<sub>max</sub> = 978 kg</strong>. Otestuj tuto hraniční nosnost na stopkách i v grafu <em>Závislost t(m) a v(m)</em>!';
+      } else if (missionId === 'm3') {
+        state.mass = 1000;
+        state.height = 150;
+        state.length = 400;
+        state.powerKw = 18.0;
+        state.efficiency = 88;
+        state.priceKwh = 6.5;
+        dom.missionTag.textContent = 'MISE 3 • MODERNIZACE POHONU';
+        dom.missionStoryText.innerHTML =
+          '<strong>Mise 3 (Modernizace pohonu a úspora):</strong> Provozovatel vyměnil starý pohon za moderní motor (<strong>P<sub>0</sub> = 18 kW</strong>, <strong>&eta; = 88 %</strong>), aby mohl vozit <strong>1 000 kg</strong> najednou. Porovnej v grafu <em>Časový průběh E(t)</em> pokles tepelných ztrát E<sub>ztr</sub> i cenu jedné jízdy v Kč!';
+      }
+
+      syncInputsFromState();
+      resetSimulation();
+    }
+
+    function syncInputsFromState() {
+      dom.sliderMass.value = state.mass;
+      dom.inputMass.value = state.mass;
+      dom.sliderHeight.value = state.height;
+      dom.inputHeight.value = state.height;
+      dom.sliderLength.value = state.length;
+      dom.inputLength.value = state.length;
+      dom.sliderPower.value = state.powerKw;
+      dom.inputPower.value = state.powerKw;
+      dom.sliderEff.value = state.efficiency;
+      dom.inputEff.value = state.efficiency;
+      dom.sliderPrice.value = state.priceKwh.toFixed(2);
+      dom.inputPrice.value = state.priceKwh.toFixed(2);
+    }
+
+    /**
+     * Reset simulace do dolní stanice v údolí
+     */
+    function resetSimulation() {
+      state.status = 'idle';
+      state.simTime = 0;
+      state.pulleyAngle = 0;
+
+      dom.btnStartPauseText.textContent = 'Spustit výjezd';
+      dom.arrivalVerdictBanner.classList.add('hidden');
+
+      state.history = [{ t: 0, eel: 0, w: 0, eztr: 0 }];
+
+      updateAllDisplays();
+      renderRopewayScene();
+      updateChart();
+    }
+
+    function toggleStartPause() {
+      if (state.status === 'finished') {
+        resetSimulation();
+      }
+      if (state.status === 'idle' || state.status === 'paused') {
+        state.status = 'running';
+        dom.btnStartPauseText.textContent = 'Pozastavit';
+      } else if (state.status === 'running') {
+        state.status = 'paused';
+        dom.btnStartPauseText.textContent = 'Pokračovat';
+      }
+    }
+
+    /**
+     * Uložení průběhu aktuální jízdy jako čárkované křivky pro porovnání v grafu E(t)
+     */
+    function saveRunForComparison() {
+      const phys = computeRopewayPhysics();
+      const pts = [];
+      const steps = 40;
+      for (let i = 0; i <= steps; i++) {
+        const frac = i / steps;
+        const t = phys.totalTimeS * frac;
+        pts.push({
+          t: Number(t.toFixed(2)),
+          eel: Number((phys.elecKJ * frac).toFixed(1)),
+          w: Number((phys.workKJ * frac).toFixed(1)),
+          eztr: Number((phys.heatLossKJ * frac).toFixed(1)),
+        });
+      }
+      state.ghostHistory = pts;
+      state.ghostLabel = `m=${state.mass} kg, P₀=${state.powerKw} kW, η=${state.efficiency} % (${fmt(phys.totalTimeS, 1)} s, ${fmt(phys.costCzk, 2)} Kč)`;
+
+      dom.ghostLabelText.textContent = state.ghostLabel;
+      dom.ghostInfoBar.classList.remove('hidden');
+      dom.btnClearGhost.classList.remove('hidden');
+      updateChart();
+    }
+
+    /**
+     * Aktualizace všech textových štítků a digitálního počítadla telemetrie
+     */
+    function updateAllDisplays() {
+      const phys = computeRopewayPhysics();
+      const progress = Math.min(1, Math.max(0, state.simTime / phys.totalTimeS));
+
+      dom.badgeTariff.textContent = fmt(state.priceKwh, 2);
+
+      // Tepelný stav pohonu v hlavičce plátna
+      const lossPct = 100 - state.efficiency;
+      if (state.efficiency >= 82) {
+        dom.motorThermalBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900';
+        dom.motorThermalBadge.textContent = `Účinnost η = ${state.efficiency} % (úsporný pohon, ztráty ${lossPct} %)`;
+      } else if (state.efficiency >= 65) {
+        dom.motorThermalBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900';
+        dom.motorThermalBadge.textContent = `Účinnost η = ${state.efficiency} % (tepelné ztráty ${lossPct} %)`;
+      } else {
+        dom.motorThermalBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-900';
+        dom.motorThermalBadge.textContent = `Nízká účinnost η = ${state.efficiency} % (ztráty teplem ${lossPct} %)`;
+      }
+
+      // Pomocné údaje v ovládacím panelu
+      dom.lblSlopeDeg.textContent = `${fmt(phys.slopeDeg, 1)}°`;
+      dom.lblPullForce.textContent = `${Math.round(phys.pullForceN).toLocaleString('cs-CZ')} N`;
+      dom.lblUsefulP.textContent = `${fmt(phys.usefulPowerKw, 2)} kW`;
+      dom.lblLossP.textContent = `${fmt(phys.lossPowerKw, 2)} kW`;
+
+      // Předběžná kontrola 2minutového limitu
+      if (phys.withinLimit) {
+        dom.liveTimeCheckCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-emerald-50 border-emerald-200 text-emerald-950';
+        dom.liveTimeCheckText.textContent = `SPLŇUJE LIMIT 2 MIN: Výjezd potrvá ${fmt(phys.totalTimeS, 1)} s (${formatMinSec(phys.totalTimeS)}) ≤ 120 s.`;
+      } else {
+        const overS = phys.totalTimeS - TIME_LIMIT_S;
+        dom.liveTimeCheckCard.className = 'rounded-2xl shadow-sm border p-4 transition-all bg-rose-50 border-rose-200 text-rose-950';
+        dom.liveTimeCheckText.textContent = `PŘEKROČEN LIMIT 2 MIN: Výjezd potrvá ${fmt(phys.totalTimeS, 1)} s (${formatMinSec(phys.totalTimeS)}), tj. o ${fmt(overS, 1)} s déle než 120 s!`;
+      }
+
+      // Živé digitální stopky, výškoměr a energetická telemetrie
+      dom.telT.textContent = fmt(state.simTime, 1);
+      dom.telTTotal.textContent = fmt(phys.totalTimeS, 1);
+
+      dom.telY.textContent = fmt(state.height * progress, 1);
+      dom.telHTotal.textContent = state.height;
+
+      dom.telV.textContent = fmt(phys.velocityMs, 2);
+      dom.telVKmh.textContent = fmt(phys.velocityKmh, 1);
+
+      dom.telW.textContent = fmt(phys.workKJ * progress, 1);
+      dom.telWTotal.textContent = fmt(phys.workKJ, 1);
+
+      dom.telEel.textContent = fmt(phys.elecKwh * progress, 3);
+      dom.telEelTotal.textContent = fmt(phys.elecKwh, 3);
+
+      dom.telCost.textContent = fmt(phys.costCzk * progress, 2);
+      dom.telCostTotal.textContent = fmt(phys.costCzk, 2);
+    }
+
+    /**
+     * Krok simulace v čase
+     */
+    function stepSimulation(dt) {
+      const phys = computeRopewayPhysics();
+      const nextT = state.simTime + dt;
+
+      if (nextT >= phys.totalTimeS) {
+        const remDt = Math.max(0, phys.totalTimeS - state.simTime);
+        state.simTime = phys.totalTimeS;
+        state.pulleyAngle += (phys.velocityMs * remDt) / 1.1;
+        state.status = 'finished';
+        dom.btnStartPauseText.textContent = 'Spustit znovu';
+
+        state.history.push({
+          t: Number(phys.totalTimeS.toFixed(2)),
+          eel: Number(phys.elecKJ.toFixed(1)),
+          w: Number(phys.workKJ.toFixed(1)),
+          eztr: Number(phys.heatLossKJ.toFixed(1)),
+        });
+
+        updateAllDisplays();
+        showArrivalBanner(phys);
+      } else {
+        state.simTime = nextT;
+        state.pulleyAngle += (phys.velocityMs * dt) / 1.1;
+
+        const progress = state.simTime / phys.totalTimeS;
+        state.history.push({
+          t: Number(state.simTime.toFixed(2)),
+          eel: Number((phys.elecKJ * progress).toFixed(1)),
+          w: Number((phys.workKJ * progress).toFixed(1)),
+          eztr: Number((phys.heatLossKJ * progress).toFixed(1)),
+        });
+
+        updateAllDisplays();
+      }
+    }
+
+    function showArrivalBanner(phys) {
+      dom.arrivalVerdictBanner.classList.remove('hidden');
+
+      if (phys.withinLimit) {
+        dom.arrivalVerdictBanner.className =
+          'absolute top-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-xl rounded-2xl shadow-2xl border-2 border-emerald-400 bg-emerald-50/95 text-emerald-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+        dom.verdictIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-xl bg-emerald-600 text-white';
+        dom.verdictIcon.textContent = '✓';
+        dom.verdictTitle.textContent = `SPLNĚNO! Zásoby na chatě včas (${fmt(phys.totalTimeS, 1)} s ≤ 120 s)`;
+        dom.verdictDesc.textContent = `Náklad ${state.mass} kg dorazil do výšky ${state.height} m rychlostí ${fmt(phys.velocityMs, 2)} m/s (${fmt(phys.velocityKmh, 1)} km/h).`;
+      } else {
+        dom.arrivalVerdictBanner.className =
+          'absolute top-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-xl rounded-2xl shadow-2xl border-2 border-rose-500 bg-rose-50/95 text-rose-950 px-4 py-3 backdrop-blur-md transition-all z-10';
+        dom.verdictIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-xl bg-rose-600 text-white';
+        dom.verdictIcon.textContent = '!';
+        dom.verdictTitle.textContent = `PŘEKROČEN LIMIT! Doba výjezdu ${fmt(phys.totalTimeS, 1)} s > 120 s`;
+        dom.verdictDesc.textContent = `Výjezd trval ${formatMinSec(phys.totalTimeS)}, což překračuje 2minutový limit. Uprav hmotnost nákladu nebo výkon motoru.`;
+      }
+
+      dom.verdictStats.innerHTML = `
+        <div><span class="opacity-70">Práce W:</span> <strong>${fmt(phys.workKJ, 1)} kJ</strong></div>
+        <div><span class="opacity-70">Elektřina:</span> <strong>${fmt(phys.elecKwh, 3)} kWh</strong></div>
+        <div><span class="opacity-70">Ztráty Eztr:</span> <strong>${fmt(phys.heatLossKJ, 1)} kJ</strong></div>
+        <div><span class="opacity-70">Cena jízdy:</span> <strong>${fmt(phys.costCzk, 2)} Kč</strong></div>
+      `;
+    }
+
+    /**
+     * Hlavní animační smyčka (60 FPS)
+     */
+    let lastTs = null;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.status === 'running') {
+        stepSimulation(rawDt * state.timeScale);
+        renderRopewayScene();
+        if (state.chartTab === 'energyTime') updateChart();
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * VYKRESLENÍ HORSKÉHO SVAHU, LANOVKY, VEKTORŮ SIL A UKAZATELE ENERGETICKÉHO TOKU NA HTML5 CANVAS
+     */
+    function renderRopewayScene() {
+      const canvas = dom.ropewayCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+      const phys = computeRopewayPhysics();
+      const progress = Math.min(1, Math.max(0, state.simTime / phys.totalTimeS));
+
+      // Pravý sloupcový ukazatel energetického toku (E_el = W + E_ztr)
+      const energyPanelW = 148;
+      const sceneW = width - energyPanelW;
+
+      // 1. Alpská obloha
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+      skyGrad.addColorStop(0, '#bae6fd');
+      skyGrad.addColorStop(0.65, '#e0f2fe');
+      skyGrad.addColorStop(1, '#f8fafc');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, sceneW, height);
+
+      // Siluety alpských štítů v pozadí
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      ctx.lineTo(0, height * 0.62);
+      ctx.lineTo(sceneW * 0.28, height * 0.24);
+      ctx.lineTo(sceneW * 0.52, height * 0.56);
+      ctx.lineTo(sceneW * 0.78, height * 0.16);
+      ctx.lineTo(sceneW, height * 0.42);
+      ctx.lineTo(sceneW, height);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Geometrie horského svahu podle převýšení h (50..300 m) a délky tratě s (200..800 m)
+      const valleyFloorY = height - 42;
+      const maxTopY = 62;
+      const maxRisePx = valleyFloorY - maxTopY;
+
+      const hFrac = state.height / 300;
+      const risePx = Math.max(45, hFrac * maxRisePx);
+
+      const horMeters = Math.sqrt(Math.max(100, state.length * state.length - state.height * state.height));
+      const maxHorSpanPx = sceneW - 155;
+      const runPx = Math.max(120, Math.min(maxHorSpanPx, (horMeters / 760) * maxHorSpanPx));
+
+      const startX = 68;
+      const startY = valleyFloorY;
+      const topX = startX + runPx;
+      const topY = valleyFloorY - risePx;
+
+      // Horský masiv pod lanovkou
+      const mountainGrad = ctx.createLinearGradient(0, topY, 0, height);
+      mountainGrad.addColorStop(0, '#475569');
+      mountainGrad.addColorStop(0.45, '#15803d');
+      mountainGrad.addColorStop(1, '#14532d');
+      ctx.fillStyle = mountainGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, valleyFloorY);
+      ctx.lineTo(startX, startY);
+      ctx.lineTo(topX, topY);
+      ctx.lineTo(sceneW, topY);
+      ctx.lineTo(sceneW, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      ctx.fill();
+
+      // 3. Kótovací čáry pro převýšení h, délku dráhy s a sklon α
+      drawSlopeDimensions(ctx, startX, startY, topX, topY, state.height, state.length, phys.slopeDeg);
+
+      // 4. Podpěrné sloupy lanovky podél trasy
+      const pylonCount = state.length > 520 ? 3 : 2;
+      for (let i = 1; i <= pylonCount; i++) {
+        const f = i / (pylonCount + 1);
+        const px = startX + f * (topX - startX);
+        const groundPy = startY + f * (topY - startY);
+        drawRopewayPylon(ctx, px, groundPy, 26);
+      }
+
+      // 5. Nosné a tažné ocelové lano (ve výšce 26 px nad svahem)
+      const ropeOffsetY = -26;
+      const ropeStartX = startX;
+      const ropeStartY = startY + ropeOffsetY;
+      const ropeTopX = topX;
+      const ropeTopY = topY + ropeOffsetY;
+
+      // Nosné lano
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(ropeStartX, ropeStartY);
+      ctx.lineTo(ropeTopX, ropeTopY);
+      ctx.stroke();
+
+      // Tažné lano (animované podle otáčení hnací kladky)
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([8, 8]);
+      ctx.lineDashOffset = -state.pulleyAngle * 14;
+      ctx.beginPath();
+      ctx.moveTo(ropeStartX, ropeStartY + 3.5);
+      ctx.lineTo(ropeTopX, ropeTopY + 3.5);
+      ctx.stroke();
+      ctx.restore();
+
+      // 6. Dolní údolní nástupní stanice vlevo
+      drawValleyStation(ctx, ropeStartX - 18, valleyFloorY, ropeStartY);
+
+      // 7. Horní stanice u horské chaty s otáčející se hnací kladkou
+      drawTopStationAndPulley(
+        ctx,
+        topX + 6,
+        topY,
+        ropeTopX,
+        ropeTopY + 2,
+        state.pulleyAngle,
+        state.efficiency,
+        phys.lossPowerKw,
+        state.status === 'running'
+      );
+
+      // 8. Pohybující se nákladní plošina lanovky se dřevem a bednami
+      const cartX = ropeStartX + progress * (ropeTopX - ropeStartX);
+      const cartY = ropeStartY + progress * (ropeTopY - ropeStartY);
+      const slopeRadCanvas = Math.atan2(ropeTopY - ropeStartY, ropeTopX - ropeStartX);
+
+      drawCargoCarrier(ctx, cartX, cartY, slopeRadCanvas, state.mass);
+
+      // 9. Přepínatelné vektory sil na vozíku (tíhová síla FG, pohybová složka Fp, tažná síla lana Ftah)
+      if (state.showVectors) {
+        drawForcesOnCarrier(ctx, cartX, cartY + 20, slopeRadCanvas, phys);
+      }
+
+      // 10. Pravý panel: Živý ukazatel energetického toku (E_el = W + E_ztr)
+      drawEnergyFlowPanel(ctx, sceneW, 0, energyPanelW, height, phys, progress);
+    }
+
+    function drawSlopeDimensions(ctx, x1, y1, x2, y2, hMeters, sMeters, alphaDeg) {
+      ctx.save();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      drawCanvasTag(ctx, x2 - 4, (y1 + y2) * 0.5, `h = ${hMeters} m`, 'rgba(255,255,255,0.92)', '#0f172a');
+
+      const midX = (x1 + x2) * 0.5;
+      const midY = (y1 + y2) * 0.5 + 15;
+      drawCanvasTag(ctx, midX, midY, `s = ${sMeters} m (α = ${fmt(alphaDeg, 1)}°)`, 'rgba(15, 23, 42, 0.82)', '#f8fafc');
+
+      const arcR = 34;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(x1, y1, arcR, ang, 0, false);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawRopewayPylon(ctx, x, groundY, hPx) {
+      ctx.save();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, groundY + 4);
+      ctx.lineTo(x, groundY - hPx);
+      ctx.lineTo(x + 6, groundY + 4);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x - 7, groundY - hPx - 3, 14, 4);
+      ctx.restore();
+    }
+
+    function drawValleyStation(ctx, centerX, groundY, ropeY) {
+      ctx.save();
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(centerX - 24, groundY - 34, 48, 34, [5, 5, 0, 0]);
+      ctx.fill();
+      ctx.stroke();
+
+      // Vratná kladka v dolní stanici
+      ctx.fillStyle = '#64748b';
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(centerX + 16, ropeY + 2, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      drawCanvasTag(ctx, centerX, groundY - 43, 'ÚDOLÍ', 'rgba(15, 23, 42, 0.82)', '#e2e8f0');
+      ctx.restore();
+    }
+
+    /**
+     * Horní horská chata a strojovna s otáčející se hnací kladkou
+     */
+    function drawTopStationAndPulley(ctx, x, groundY, pulleyX, pulleyY, angle, effPct, lossKw, isRunning) {
+      ctx.save();
+      // Kamenný základ
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(x, groundY - 10, 64, 10);
+
+      // Dřevěné roubení horské chaty
+      ctx.fillStyle = '#92400e';
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(x + 6, groundY - 32, 54, 22);
+      ctx.strokeRect(x + 6, groundY - 32, 54, 22);
+
+      // Osvětlená okna
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(x + 14, groundY - 25, 9, 8);
+      ctx.fillRect(x + 40, groundY - 25, 9, 8);
+
+      // Sedlová střecha se sněhem
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.moveTo(x, groundY - 32);
+      ctx.lineTo(x + 33, groundY - 50);
+      ctx.lineTo(x + 66, groundY - 32);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x, groundY - 32);
+      ctx.lineTo(x + 33, groundY - 50);
+      ctx.lineTo(x + 66, groundY - 32);
+      ctx.stroke();
+
+      // Otáčející se hnací kladka v horní stanici (žhne podle tepelných ztrát)
+      const heatRatio = Math.min(1, Math.max(0, (95 - effPct) / 55));
+      const r = Math.round(56 + heatRatio * 195);
+      const g = Math.round(115 - heatRatio * 65);
+      const b = Math.round(165 - heatRatio * 110);
+
+      if (heatRatio > 0.35 && isRunning) {
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 14 * heatRatio;
+      }
+
+      ctx.save();
+      ctx.translate(pulleyX, pulleyY);
+      ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Rotující paprsky hnací kladky
+      ctx.rotate(angle);
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * 11, Math.sin(a) * 11);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      drawCanvasTag(ctx, x + 34, groundY - 59, 'HORSKÁ CHATA', '#065f46', '#ecfdf5');
+      ctx.restore();
+    }
+
+    /**
+     * Nákladní plošina lanovky se dřevem a bednami potravin
+     */
+    function drawCargoCarrier(ctx, ropeX, ropeY, slopeRad, mass) {
+      ctx.save();
+      ctx.translate(ropeX, ropeY);
+
+      // Závěsný běhoun na laně
+      ctx.save();
+      ctx.rotate(slopeRad);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-13, -5, 26, 5);
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(-8, -2.5, 2.5, 0, Math.PI * 2);
+      ctx.arc(8, -2.5, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Svislé závěsné rameno
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, 18);
+      ctx.stroke();
+
+      // Plošina nákladního vozíku
+      const platW = 42;
+      const platY = 18;
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(-platW / 2, platY, platW, 5);
+
+      // Náklad (dřevo + bedny potravin – velikost podle hmotnosti m)
+      const loadRatio = Math.min(1, Math.max(0.15, (mass - 180) / 1320));
+      const cargoH = 6 + loadRatio * 17;
+
+      ctx.fillStyle = '#b45309';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-platW / 2 + 3, platY - cargoH, platW * 0.52, cargoH, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.roundRect(2, platY - cargoH * 0.85, platW * 0.42, cargoH * 0.85, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      drawCanvasTag(ctx, 0, platY + 14, `${mass} kg`, 'rgba(15, 23, 42, 0.85)', '#fef08a');
+      ctx.restore();
+    }
+
+    /**
+     * Přepínatelné vektory sil na vozíku: tíhová FG, pohybová složka Fp a tažná síla lana Ftah
+     */
+    function drawForcesOnCarrier(ctx, cx, cy, slopeRadCanvas, phys) {
+      // Měřítko šipek sil (max ~68 px)
+      const scale = 64 / Math.max(phys.fgN, 15000);
+      const fgLen = Math.max(22, phys.fgN * scale);
+      const fpLen = Math.max(14, phys.pullForceN * scale);
+
+      // Jednotkový vektor podél dráhy vzhůru (slopeRadCanvas je záporný, protože Y jde na plátně dolů)
+      const ux = Math.cos(slopeRadCanvas);
+      const uy = Math.sin(slopeRadCanvas);
+
+      // 1. Tíhová síla FG (modrá, svisle dolů)
+      drawArrow(ctx, cx, cy, cx, cy + fgLen, '#2563eb', 2.5);
+      drawCanvasTag(ctx, cx, cy + fgLen + 10, `FG=${Math.round(phys.fgN)}N`, 'rgba(219, 234, 254, 0.92)', '#1e3a8a');
+
+      // 2. Pohybová složka Fp (oranžová, po dráze dolů)
+      const fpEndX = cx - ux * fpLen;
+      const fpEndY = cy - uy * fpLen;
+      drawArrow(ctx, cx, cy, fpEndX, fpEndY, '#f97316', 2.4);
+      drawCanvasTag(ctx, fpEndX - 14, fpEndY + 12, `Fp=${Math.round(phys.pullForceN)}N`, 'rgba(255, 237, 213, 0.92)', '#9a3412');
+
+      // 3. Tažná síla lana Ftah (zelená, po dráze vzhůru)
+      const ftEndX = cx + ux * fpLen;
+      const ftEndY = cy + uy * fpLen;
+      drawArrow(ctx, cx, cy, ftEndX, ftEndY, '#059669', 2.6);
+      drawCanvasTag(ctx, ftEndX + 16, ftEndY - 12, `Ftah=${Math.round(phys.pullForceN)}N`, 'rgba(209, 250, 229, 0.92)', '#065f46');
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 4) return;
+      const headLen = 7.5;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCanvasTag(ctx, cx, cy, text, bg, fg) {
+      ctx.save();
+      ctx.font = '700 9.5px "JetBrains Mono", monospace';
+      const w = ctx.measureText(text).width + 9;
+      const h = 14;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, cx, cy + 3);
+      ctx.restore();
+    }
+
+    /**
+     * Živý ukazatel energetického toku (E_el = W + E_ztr) na pravém okraji plátna
+     */
+    function drawEnergyFlowPanel(ctx, x, y, w, h, phys, progress) {
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 10px "Inter", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TOK ENERGIE [kJ]', x + w * 0.5, 20);
+
+      const barTop = 36;
+      const barMaxH = h * 0.43;
+      const leftBarX = x + 15;
+      const rightBarX = x + w - 51;
+      const barW = 34;
+
+      // Aktuální kumulovaná energie (při idle ukážeme celkovou bilanci jízdy pro přehlednost)
+      const scaleFactor = state.status === 'idle' ? 1 : progress;
+      const currBarH = Math.max(10, barMaxH * Math.max(0.08, scaleFactor));
+      const currTop = barTop + (barMaxH - currBarH);
+
+      // Rámeček celkové energie jízdy
+      ctx.strokeStyle = '#334155';
+      ctx.setLineDash([3, 3]);
+      ctx.strokeRect(leftBarX, barTop, barW, barMaxH);
+      ctx.strokeRect(rightBarX, barTop, barW, barMaxH);
+      ctx.setLineDash([]);
+
+      // Levý sloupec: Dodaná elektrická energie Eel
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.roundRect(leftBarX, currTop, barW, currBarH, 4);
+      ctx.fill();
+
+      // Pravý sloupec: Rozdělení na užitečnou práci W (zelená) a tepelné ztráty Eztr (červená)
+      const usefulH = Math.max(4, phys.eta * currBarH);
+      const lossH = Math.max(3, currBarH - usefulH);
+
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.roundRect(rightBarX, currTop, barW, usefulH - 1, 4);
+      ctx.fill();
+
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.roundRect(rightBarX, currTop + usefulH + 1, barW, lossH - 1, 4);
+      ctx.fill();
+
+      // Sankey proudnice mezi sloupci
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(leftBarX + barW, currTop);
+      ctx.lineTo(rightBarX, currTop);
+      ctx.lineTo(rightBarX, currTop + usefulH);
+      ctx.lineTo(leftBarX + barW, currTop + usefulH);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(leftBarX + barW, currTop + usefulH);
+      ctx.lineTo(rightBarX, currTop + usefulH);
+      ctx.lineTo(rightBarX, currTop + currBarH);
+      ctx.lineTo(leftBarX + barW, currTop + currBarH);
+      ctx.closePath();
+      ctx.fill();
+
+      // Číselný výpis hodnot toku energie
+      const infoY = barTop + barMaxH + 18;
+      ctx.textAlign = 'left';
+      ctx.font = '700 9.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(`Eel: ${fmt(phys.elecKJ * scaleFactor, 0)} kJ`, x + 12, infoY);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`W:   ${fmt(phys.workKJ * scaleFactor, 0)} kJ (${state.efficiency}%)`, x + 12, infoY + 15);
+      ctx.fillStyle = '#fb7185';
+      ctx.fillText(`Eztr:${fmt(phys.heatLossKJ * scaleFactor, 0)} kJ (${100 - state.efficiency}%)`, x + 12, infoY + 30);
+
+      // Ukazatel průběhu jízdy v %
+      const barProgY = h - 38;
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 9.5px "Inter", sans-serif';
+      ctx.fillText(`Výjezd: ${Math.round(progress * 100)} %`, x + 12, barProgY - 6);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(x + 12, barProgY, w - 24, 9, 4.5);
+      ctx.fill();
+
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.roundRect(x + 12, barProgY, Math.max(4, (w - 24) * progress), 9, 4.5);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    /**
+     * ŽIVÉ GRAFY POMOCÍ CHART.JS (animation: false)
+     */
+    function initChart() {
+      const ctx = dom.analyticsChart.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { family: 'Inter', size: 11, weight: '600' }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: { type: 'linear', grid: { color: '#f1f5f9' }, ticks: { font: { family: 'JetBrains Mono', size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { family: 'JetBrains Mono', size: 10 } } },
+          },
+        },
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!chartInstance) return;
+
+      if (state.chartTab === 'energyTime') {
+        dom.chartMainTitle.innerHTML = 'Časový průběh energií E<sub>el</sub>(t), W(t) a ztrát E<sub>ztr</sub>(t) v kJ';
+        dom.chartMainSubtitle.innerHTML = 'Dodaná elektrická energie E<sub>el</sub>(t) se dělí na užitečnou mechanickou práci W(t) a tepelné ztráty E<sub>ztr</sub>(t)';
+
+        const datasets = [
+          {
+            label: 'Dodaná elektřina Eel(t) [kJ]',
+            data: state.history.map((p) => ({ x: p.t, y: p.eel })),
+            borderColor: '#0284c7',
+            borderWidth: 2.5,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Užitečná práce W(t) [kJ]',
+            data: state.history.map((p) => ({ x: p.t, y: p.w })),
+            borderColor: '#10b981',
+            borderWidth: 2.5,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Tepelné ztráty Eztr(t) [kJ]',
+            data: state.history.map((p) => ({ x: p.t, y: p.eztr })),
+            borderColor: '#f43f5e',
+            borderWidth: 2.2,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+        ];
+
+        if (state.ghostHistory && state.ghostHistory.length > 1) {
+          datasets.push({
+            label: 'Uloženo Eel(t) [kJ]',
+            data: state.ghostHistory.map((p) => ({ x: p.t, y: p.eel })),
+            borderColor: '#6366f1',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            yAxisID: 'y',
+          });
+          datasets.push({
+            label: 'Uloženo Eztr(t) [kJ]',
+            data: state.ghostHistory.map((p) => ({ x: p.t, y: p.eztr })),
+            borderColor: '#fb7185',
+            borderWidth: 1.8,
+            borderDash: [4, 4],
+            pointRadius: 0,
+            yAxisID: 'y',
+          });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 0,
+            title: { display: true, text: 'Čas výjezdu t [s]', font: { size: 10, weight: 'bold' } },
+            ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            beginAtZero: true,
+            title: { display: true, text: 'Energie [kJ]', font: { size: 10, weight: 'bold' } },
+            ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+          },
+        };
+        chartInstance.data.datasets = datasets;
+        chartInstance.update();
+      } else {
+        // Záložka 2: Závislost doby výjezdu t(m) a rychlosti v(m) na hmotnosti (200–1500 kg)
+        dom.chartMainTitle.innerHTML = 'Závislost doby výjezdu t(m) a rychlosti v(m) na hmotnosti nákladu';
+        dom.chartMainSubtitle.innerHTML = 'Vodorovná červená linie vyznačuje časový limit 120 s (2 min); oranžový bod ukazuje aktuální pracovní bod lanovky';
+
+        const tCurve = [];
+        const vCurve = [];
+        const limitLine = [];
+        const currPhys = computeRopewayPhysics();
+        const currentPoint = [{ x: state.mass, y: Number(currPhys.totalTimeS.toFixed(1)) }];
+
+        for (let m = 200; m <= 1500; m += 25) {
+          const p = computeRopewayPhysics(m, state.height, state.length, state.powerKw, state.efficiency, state.priceKwh);
+          tCurve.push({ x: m, y: Number(p.totalTimeS.toFixed(1)) });
+          vCurve.push({ x: m, y: Number(p.velocityMs.toFixed(2)) });
+          limitLine.push({ x: m, y: TIME_LIMIT_S });
+        }
+
+        chartInstance.options.scales = {
+          x: {
+            type: 'linear',
+            min: 200,
+            max: 1500,
+            title: { display: true, text: 'Hmotnost nákladu m [kg]', font: { size: 10, weight: 'bold' } },
+            ticks: { stepSize: 100, font: { family: 'JetBrains Mono', size: 10 } },
+          },
+          y: {
+            type: 'linear',
+            position: 'left',
+            beginAtZero: true,
+            title: { display: true, text: 'Doba výjezdu t [s]', color: '#0284c7', font: { size: 10, weight: 'bold' } },
+            ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            beginAtZero: true,
+            grid: { drawOnChartArea: false },
+            title: { display: true, text: 'Rychlost v [m/s]', color: '#059669', font: { size: 10, weight: 'bold' } },
+            ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+          },
+        };
+
+        chartInstance.data.datasets = [
+          {
+            label: 'Aktuální pracovní bod (t)',
+            data: currentPoint,
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            pointRadius: 7,
+            showLine: false,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Doba výjezdu t(m) [s]',
+            data: tCurve,
+            borderColor: '#0284c7',
+            borderWidth: 2.5,
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Časový limit 120 s (2 min)',
+            data: limitLine,
+            borderColor: '#ef4444',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Rychlost jízdy v(m) [m/s]',
+            data: vCurve,
+            borderColor: '#10b981',
+            borderWidth: 2.2,
+            pointRadius: 0,
+            yAxisID: 'y1',
+          },
+        ];
+        chartInstance.update();
+      }
+    }
+
+    /**
+     * DVOUREŽIMOVÁ KALKULAČKA S PŘÍMÝM PŘENOSEM PARAMETRŮ DO SIMULACE
+     */
+    function setupCalculatorListeners() {
+      const tabA = document.getElementById('tabCalcA');
+      const tabB = document.getElementById('tabCalcB');
+      const panelA = document.getElementById('panelCalcA');
+      const panelB = document.getElementById('panelCalcB');
+
+      tabA.addEventListener('click', () => {
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition-all';
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+      });
+
+      tabB.addEventListener('click', () => {
+        tabB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all';
+        tabA.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+      });
+
+      // Režim A: Načtení ze simulace a přenos do simulace
+      document.getElementById('btnSyncToCalcA').addEventListener('click', () => {
+        document.getElementById('caM').value = state.mass;
+        document.getElementById('caH').value = state.height;
+        document.getElementById('caS').value = state.length;
+        document.getElementById('caP0').value = state.powerKw;
+        document.getElementById('caEff').value = state.efficiency;
+        document.getElementById('caPrice').value = state.priceKwh.toFixed(2);
+        updateCalcA();
+      });
+
+      ['caM', 'caH', 'caS', 'caP0', 'caEff', 'caPrice'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcA);
+      });
+
+      document.getElementById('btnApplyCalcAToSim').addEventListener('click', () => {
+        const m = Math.max(200, Math.min(1500, Math.round(parseFloat(document.getElementById('caM').value) || 800)));
+        const h = Math.max(50, Math.min(300, Math.round((parseFloat(document.getElementById('caH').value) || 150) / 5) * 5));
+        const sRaw = Math.round((parseFloat(document.getElementById('caS').value) || 400) / 10) * 10;
+        const s = Math.max(200, Math.max(h + 10, Math.min(800, sRaw)));
+        const p0 = Math.max(5, Math.min(35, Number((parseFloat(document.getElementById('caP0').value) || 15).toFixed(1))));
+        const eff = Math.max(40, Math.min(95, Math.round(parseFloat(document.getElementById('caEff').value) || 75)));
+        const price = Math.max(3, Math.min(12, Number((parseFloat(document.getElementById('caPrice').value) || 6.5).toFixed(2))));
+
+        state.mass = m;
+        state.height = h;
+        state.length = s;
+        state.powerKw = p0;
+        state.efficiency = eff;
+        state.priceKwh = price;
+
+        syncInputsFromState();
+        resetSimulation();
+        dom.ropewayCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Režim B: Načtení ze simulace
+      document.getElementById('btnSyncToCalcB').addEventListener('click', () => {
+        document.getElementById('cbH').value = state.height;
+        document.getElementById('cbEff').value = state.efficiency;
+        document.getElementById('cbP0').value = state.powerKw;
+        document.getElementById('cbMtest').value = state.mass;
+        updateCalcB();
+      });
+
+      ['cbTmax', 'cbH', 'cbEff', 'cbP0', 'cbMtest'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalcB);
+      });
+    }
+
+    function updateCalcA() {
+      const m = Math.max(10, parseFloat(document.getElementById('caM').value) || 800);
+      const h = Math.max(1, parseFloat(document.getElementById('caH').value) || 150);
+      const s = Math.max(h + 1, parseFloat(document.getElementById('caS').value) || 400);
+      const p0 = Math.max(0.5, parseFloat(document.getElementById('caP0').value) || 15);
+      const eff = Math.max(1, Math.min(100, parseFloat(document.getElementById('caEff').value) || 75));
+      const price = Math.max(0, parseFloat(document.getElementById('caPrice').value) || 6.5);
+
+      const res = computeRopewayPhysics(m, h, s, p0, eff, price);
+
+      document.getElementById('calcAOutput').innerHTML = `
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+          <span class="text-slate-500 block text-[11px] font-sans">Užitečná práce W</span>
+          <strong class="text-emerald-800 text-sm">${fmt(res.workKJ, 1)} kJ</strong>
+          <span class="block text-[11px] text-slate-500">(${fmt(res.workKwh, 3)} kWh)</span>
+        </div>
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+          <span class="text-slate-500 block text-[11px] font-sans">Užitečný výkon P</span>
+          <strong class="text-sky-800 text-sm">${fmt(res.usefulPowerKw, 2)} kW</strong>
+          <span class="block text-[11px] text-slate-500">z příkonu ${fmt(p0, 1)} kW</span>
+        </div>
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+          <span class="text-slate-500 block text-[11px] font-sans">Doba výjezdu t</span>
+          <strong class="text-slate-900 text-sm">${fmt(res.totalTimeS, 1)} s</strong>
+          <span class="block text-[11px] text-slate-500">(${formatMinSec(res.totalTimeS)})</span>
+        </div>
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+          <span class="text-slate-500 block text-[11px] font-sans">Rychlost jízdy v</span>
+          <strong class="text-sky-700 text-sm">${fmt(res.velocityMs, 2)} m/s</strong>
+          <span class="block text-[11px] text-slate-500">(${fmt(res.velocityKmh, 1)} km/h)</span>
+        </div>
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+          <span class="text-slate-500 block text-[11px] font-sans">Tažná síla F<sub>tah</sub></span>
+          <strong class="text-slate-800 text-sm">${Math.round(res.pullForceN).toLocaleString('cs-CZ')} N</strong>
+          <span class="block text-[11px] text-slate-500">sklon ${fmt(res.slopeDeg, 1)}°</span>
+        </div>
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+          <span class="text-slate-500 block text-[11px] font-sans">Tepelné ztráty E<sub>ztr</sub></span>
+          <strong class="text-rose-700 text-sm">${fmt(res.heatLossKJ, 1)} kJ</strong>
+          <span class="block text-[11px] text-slate-500">(${100 - eff} % z E<sub>el</sub>)</span>
+        </div>
+        <div class="col-span-2 sm:col-span-3 bg-amber-50 p-2.5 rounded-xl border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-amber-950">
+          <div><span class="font-sans font-semibold">Dodaná elektřina E<sub>el</sub>:</span> <strong>${fmt(res.elecKwh, 3)} kWh</strong> (${fmt(res.elecKJ, 1)} kJ)</div>
+          <div><span class="font-sans font-semibold">Cena jedné jízdy:</span> <strong class="text-base">${fmt(res.costCzk, 2)} Kč</strong></div>
+        </div>
+      `;
+    }
+
+    function updateCalcB() {
+      const tMax = Math.max(5, parseFloat(document.getElementById('cbTmax').value) || 120);
+      const h = Math.max(5, parseFloat(document.getElementById('cbH').value) || 150);
+      const effPct = Math.max(1, Math.min(100, parseFloat(document.getElementById('cbEff').value) || 75));
+      const p0Kw = Math.max(0.5, parseFloat(document.getElementById('cbP0').value) || 15);
+      const mTest = Math.max(10, parseFloat(document.getElementById('cbMtest').value) || 1000);
+
+      const eta = effPct / 100;
+      const pUsefulW = eta * p0Kw * 1000;
+
+      // 1. Maximální hmotnost nákladu m_max pro zadaný motor P0 a limit t_max
+      const mMaxKg = (pUsefulW * tMax) / (G * h);
+
+      // 2. Minimální potřebný příkon motoru P0,min pro testovací hmotnost m_test a limit t_max
+      const p0MinKw = (mTest * G * h) / (eta * tMax * 1000);
+
+      document.getElementById('calcBOutput').innerHTML = `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-sans font-bold text-emerald-800">1. Maximální hmotnost nákladu pro P<sub>0</sub> = ${fmt(p0Kw, 1)} kW a limit t<sub>max</sub> = ${tMax} s:</div>
+            <div class="text-base font-extrabold text-emerald-950 mt-0.5">m<sub>max</sub> = ${fmt(mMaxKg, 1)} kg</div>
+          </div>
+          <button type="button" onclick="applyMaxMassToSim(${mMaxKg.toFixed(1)}, ${h}, ${p0Kw}, ${effPct})"
+            class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-sans font-bold text-xs shadow shrink-0">
+            Přenést parametry do simulace →
+          </button>
+        </div>
+
+        <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-sans font-bold text-sky-800">2. Potřebný příkon motoru pro náklad m<sub>test</sub> = ${mTest} kg a limit ${tMax} s:</div>
+            <div class="text-base font-extrabold text-sky-950 mt-0.5">P<sub>0,min</sub> = ${fmt(p0MinKw, 2)} kW</div>
+          </div>
+          <button type="button" onclick="applyMinPowerToSim(${p0MinKw.toFixed(2)}, ${mTest}, ${h}, ${effPct})"
+            class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-sans font-bold text-xs shadow shrink-0">
+            Přenést parametry do simulace →
+          </button>
+        </div>
+      `;
+    }
+
+    window.applyMaxMassToSim = function (mMax, h, p0Kw, effPct) {
+      const clampedM = Math.max(200, Math.min(1500, Math.floor(mMax)));
+      const clampedH = Math.max(50, Math.min(300, Math.round(h / 5) * 5));
+      state.mass = clampedM;
+      state.height = clampedH;
+      if (state.length <= state.height) state.length = Math.min(800, Math.max(200, state.height + 10));
+      state.powerKw = Math.max(5, Math.min(35, p0Kw));
+      state.efficiency = Math.max(40, Math.min(95, effPct));
+
+      syncInputsFromState();
+      resetSimulation();
+      dom.ropewayCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    window.applyMinPowerToSim = function (p0Min, mTest, h, effPct) {
+      const clampedP = Math.max(5, Math.min(35, Math.ceil(p0Min * 2) / 2));
+      const clampedM = Math.max(200, Math.min(1500, Math.round(mTest)));
+      const clampedH = Math.max(50, Math.min(300, Math.round(h / 5) * 5));
+
+      state.powerKw = clampedP;
+      state.mass = clampedM;
+      state.height = clampedH;
+      if (state.length <= state.height) state.length = Math.min(800, Math.max(200, state.height + 10));
+      state.efficiency = Math.max(40, Math.min(95, effPct));
+
+      syncInputsFromState();
+      resetSimulation();
+      dom.ropewayCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+  </script>
+</body>
+</html>

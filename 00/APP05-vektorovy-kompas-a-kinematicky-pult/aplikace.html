@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Převodník souřadnic, vektorů a kinematických veličin — Vektorový kompas a kinematický pult</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #04070e;
+      --bg-base: #070b14;
+      --bg-panel: #0d1424;
+      --bg-card: #121c31;
+      --bg-input: #060a12;
+      --border-dim: rgba(148, 163, 184, 0.16);
+      --border-bright: rgba(56, 189, 248, 0.45);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-purple: #c084fc;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 15% 8%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 12%, rgba(192, 132, 252, 0.08) 0%, transparent 45%),
+        linear-gradient(180deg, var(--bg-base) 0%, var(--bg-void) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* HORNÍ OBSERVATORNÍ LIŠTA */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 11, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 0.72rem 1.25rem;
+    }
+
+    .header-inner {
+      max-width: 1640px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(192, 132, 252, 0.16), rgba(52, 211, 153, 0.16));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.18);
+      flex-shrink: 0;
+    }
+
+    .badge-lab {
+      display: inline-block;
+      padding: 0.14rem 0.55rem;
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+    }
+
+    .formula-bar {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-left: 0.45rem;
+    }
+
+    h1 {
+      font-size: clamp(1.02rem, 1.85vw, 1.32rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-top: 0.12rem;
+    }
+
+    h1 span {
+      color: var(--accent-cyan);
+    }
+
+    .header-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+    }
+
+    .h-pill {
+      padding: 0.34rem 0.75rem;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      color: #cbd5e1;
+    }
+
+    .h-pill strong {
+      color: var(--accent-emerald);
+    }
+
+    /* HLAVNÍ PRACOVNÍ PLOCHA */
+    main {
+      flex: 1;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.05rem 1.25rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    /* NAVIGAČNÍ ZÁLOŽKY 4 MODULŮ */
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: var(--bg-panel);
+      padding: 0.45rem;
+      border-radius: 16px;
+      border: 1px solid var(--border-dim);
+    }
+
+    .tab-btn {
+      flex: 1 1 220px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 0.62rem 0.9rem;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.81rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(192, 132, 252, 0.14));
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .module-view {
+      display: none;
+    }
+
+    .module-view.active {
+      display: block;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(18, 28, 49, 0.94) 0%, rgba(13, 20, 36, 0.98) 100%);
+      border: 1px solid var(--border-dim);
+      border-radius: 20px;
+      padding: 1.05rem 1.2rem;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.44);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding-bottom: 0.7rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .card-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1140px) {
+      .grid-12.split-6-6 {
+        grid-template-columns: 6fr 6fr;
+      }
+      .grid-12.split-7-5 {
+        grid-template-columns: 7fr 5fr;
+      }
+      .grid-12.split-5-7 {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    /* TLAČÍTKA A PŘEPÍNAČE */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+    }
+
+    .chip-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 0.35rem 0.66rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    .chip-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-cyan);
+      color: #7dd3fc;
+    }
+
+    .chip-btn.amber-active {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--accent-amber);
+      color: #fde68a;
+    }
+
+    .chip-btn.emerald-active {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: var(--accent-emerald);
+      color: #a7f3d0;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 0.32rem 0.62rem;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-pill input {
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    /* PLÁTNA */
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      background: var(--bg-input);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .vector-canvas-box {
+      aspect-ratio: 1 / 1;
+      max-height: 550px;
+      margin: 0 auto;
+    }
+
+    .incline-canvas-box {
+      height: 410px;
+    }
+
+    .kinematics-track-box {
+      height: 165px;
+    }
+
+    .kinematics-charts-box {
+      height: 255px;
+      margin-top: 0.8rem;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* VEKTOROVÉ VSTUPNÍ KARTY */
+    .vec-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 14px;
+      padding: 0.72rem 0.85rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .vec-card.v-u {
+      border-left: 4px solid var(--accent-cyan);
+    }
+
+    .vec-card.v-v {
+      border-left: 4px solid var(--accent-purple);
+    }
+
+    .vec-card.v-w {
+      border-left: 4px solid var(--accent-amber);
+    }
+
+    .vec-card.v-r {
+      border: 1.5px solid rgba(52, 211, 153, 0.55);
+      background: rgba(52, 211, 153, 0.06);
+    }
+
+    .vec-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .coords-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem;
+    }
+
+    @media (min-width: 600px) {
+      .coords-grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .coord-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+    }
+
+    .coord-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .num-inp {
+      width: 100%;
+      min-width: 0;
+      background: #0c1322;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 0.36rem 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .num-inp:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .metrics-grid.cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .metric-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 0.52rem 0.68rem;
+    }
+
+    .metric-title {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 0.14rem;
+    }
+
+    /* POSUVNÍKY */
+    .slider-block {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 0.6rem 0.78rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #c084fc 50%, #fbbf24 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #070b14;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+      margin-top: -6px;
+    }
+
+    .sel-dark {
+      background: #0c1322;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 0.36rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .formula-callout {
+      margin-top: 0.7rem;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      padding: 0.6rem 0.8rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #e0f2fe;
+      line-height: 1.5;
+    }
+
+    /* ÚHLOMĚR SVG */
+    .angle-svg-wrap {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 16px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    #unitCircleSvg {
+      width: 100%;
+      max-width: 310px;
+      height: auto;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #unitCircleSvg:active {
+      cursor: grabbing;
+    }
+
+    footer {
+      text-align: center;
+      padding: 0.85rem 1rem;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-dim);
+      background: rgba(4, 7, 14, 0.92);
+      margin-top: auto;
+    }
+  </style>
+<link rel="stylesheet" href="../../assets/lab-navigation.css"></head>
+<body><nav class="global-lab-nav global-app-nav" aria-label="Navigace projektu"><a class="global-lab-home" href="../../index.html" target="_top"><span class="global-lab-mark" aria-hidden="true">φ</span><span>Virtuální fyzikální laboratoř</span></a><a class="global-lab-chapter" href="../index.html" target="_top"><span aria-hidden="true">←</span> Pomocníci</a></nav>
+
+  <!-- HORNÍ OBSERVATORNÍ LIŠTA -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <circle cx="12" cy="12" r="9.5" stroke-dasharray="3 2" stroke="#94a3b8" />
+            <path d="M12 12L19 6" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M12 12L17 17" stroke="#c084fc" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M12 12L21 11" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div>
+            <span class="badge-lab">Geometrie &amp; Mechanika</span>
+            <span class="formula-bar">x = r·cos φ &nbsp;•&nbsp; y = r·sin φ &nbsp;•&nbsp; R⃗ = u⃗ + v⃗ (+ w⃗) &nbsp;•&nbsp; s = v₀t + ½at²</span>
+          </div>
+          <h1>Převodník souřadnic, vektorů a kinematických veličin — <span>Vektorový kompas a kinematický pult</span></h1>
+        </div>
+      </div>
+
+      <div class="header-pills">
+        <div class="h-pill">Výslednice |R⃗|: <strong id="hdrResultantMag">5,00</strong></div>
+        <div class="h-pill">Úhel φ_R: <strong id="hdrResultantAngle" style="color:#fbbf24;">53,13° (0,927 rad)</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main>
+
+    <!-- NAVIGACE 4 MODULŮ -->
+    <nav class="mode-tabs" aria-label="Pracovní moduly">
+      <button type="button" class="tab-btn active" data-tab="vectors">
+        🧭 1. Vektorový kompas &amp; Kartézsko-polární převodník
+      </button>
+      <button type="button" class="tab-btn" data-tab="incline">
+        📐 2. Rozklad sil na nakloněné rovině (F₁, F₂, F_t)
+      </button>
+      <button type="button" class="tab-btn" data-tab="kinematics">
+        🚀 3. Kinematický pult (Rovnoměrný &amp; Zrychlený pohyb)
+      </button>
+      <button type="button" class="tab-btn" data-tab="angles">
+        🔄 4. Převodník úhlů (° ↔ rad ↔ π) &amp; Pohyb po kružnici
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         MODUL 1: VEKTOROVÝ KOMPAS A KARTÉZSKO-POLÁRNÍ PŘEVODNÍK
+         ========================================================================= -->
+    <section id="view-vectors" class="module-view active">
+      <div class="grid-12 split-6-6">
+
+        <!-- Levý sloupec: Interaktivní 2D Canvas souřadnicové sítě -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <span class="dot" style="background:#38bdf8; box-shadow:0 0 8px #38bdf8;"></span>
+                <span>Kartézská &amp; polární rovina (tahejte šipky vektorů)</span>
+              </h2>
+              <p class="card-sub">Uchopte špičku libovolného vektoru myší nebo prstem a sledujte rozklad do os x, y i výslednici R⃗</p>
+            </div>
+          </div>
+
+          <!-- Možnosti zobrazení -->
+          <div class="chip-row" style="margin-bottom:0.75rem;">
+            <label class="toggle-pill">
+              <input id="chkShowComponents" type="checkbox" checked />
+              <span>Složky (x, y)</span>
+            </label>
+            <label class="toggle-pill">
+              <input id="chkShowChain" type="checkbox" checked />
+              <span>Sčítací rovnoběžník / řetězec</span>
+            </label>
+            <label class="toggle-pill">
+              <input id="chkShowPolarGrid" type="checkbox" checked />
+              <span>Polární kružnice (r, φ)</span>
+            </label>
+            <label class="toggle-pill">
+              <input id="chkSnapGrid" type="checkbox" />
+              <span>Přichytávat k mřížce (0,5)</span>
+            </label>
+            <label class="toggle-pill">
+              <input id="chkEnableW" type="checkbox" />
+              <span style="color:#fbbf24;">+ 3. vektor w⃗</span>
+            </label>
+          </div>
+
+          <div class="canvas-stage vector-canvas-box">
+            <canvas id="vectorCanvas"></canvas>
+          </div>
+
+          <!-- Fyzikální předvolby vektorů -->
+          <div class="chip-row" style="margin-top:0.75rem;">
+            <button type="button" class="chip-btn vec-preset" data-preset="345">Kolmé síly (3–4–5)</button>
+            <button type="button" class="chip-btn vec-preset" data-preset="eq3">Rovnováha 3 sil (120°)</button>
+            <button type="button" class="chip-btn vec-preset" data-preset="river">Loď přes proud řeky</button>
+            <button type="button" class="chip-btn vec-preset" data-preset="throw">Šikmý vrh (v₀x, v₀y)</button>
+          </div>
+        </div>
+
+        <!-- Pravý sloupec: Obousměrné vstupy (x, y <-> r, φ) a výslednice R -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <span class="dot" style="background:#34d399; box-shadow:0 0 8px #34d399;"></span>
+                <span>Kartézské (x, y) ↔ Polární (r, φ) souřadnice &amp; Výslednice</span>
+              </h2>
+              <p class="card-sub">Změňte libovolnou složku nebo velikost a úhel — vše se okamžitě přepočítá</p>
+            </div>
+          </div>
+
+          <!-- Vektor u (azurový) -->
+          <div class="vec-card v-u">
+            <div class="vec-card-head">
+              <span style="color:#38bdf8;">Vektor u⃗ (složka 1)</span>
+              <span id="uRadBadge" style="font-family:var(--font-mono); font-size:0.7rem; color:#7dd3fc;">0,000 rad</span>
+            </div>
+            <div class="coords-grid-4">
+              <div class="coord-field">
+                <span class="coord-lbl">u_x (vodorovná)</span>
+                <input id="uxInp" type="number" step="0.2" class="num-inp" value="3" />
+              </div>
+              <div class="coord-field">
+                <span class="coord-lbl">u_y (svislá)</span>
+                <input id="uyInp" type="number" step="0.2" class="num-inp" value="0" />
+              </div>
+              <div class="coord-field">
+                <span class="coord-lbl">Velikost |u⃗| (r)</span>
+                <input id="urInp" type="number" step="0.2" min="0" class="num-inp" value="3" />
+              </div>
+              <div class="coord-field">
+                <span class="coord-lbl">Úhel φ_u [°]</span>
+                <input id="uphiInp" type="number" step="1" class="num-inp" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Vektor v (fialový) -->
+          <div class="vec-card v-v">
+            <div class="vec-card-head">
+              <span style="color:#c084fc;">Vektor v⃗ (složka 2)</span>
+              <span id="vRadBadge" style="font-family:var(--font-mono); font-size:0.7rem; color:#d8b4fe;">1,571 rad</span>
+            </div>
+            <div class="coords-grid-4">
+              <div class="coord-field">
+                <span class="coord-lbl">v_x (vodorovná)</span>
+                <input id="vxInp" type="number" step="0.2" class="num-inp" value="0" />
+              </div>
+              <div class="coord-field">
+                <span class="coord-lbl">v_y (svislá)</span>
+                <input id="vyInp" type="number" step="0.2" class="num-inp" value="4" />
+              </div>
+              <div class="coord-field">
+                <span class="coord-lbl">Velikost |v⃗| (r)</span>
+                <input id="vrInp" type="number" step="0.2" min="0" class="num-inp" value="4" />
+              </div>
+              <div class="coord-field">
+                <span class="coord-lbl">Úhel φ_v [°]</span>
+                <input id="vphiInp" type="number" step="1" class="num-inp" value="90" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Volitelný 3. vektor w (jantarový) -->
+          <div id="vecWCard" class="vec-card v-w" style="display:none;">
+            <div class="vec-card-head">
+              <span style="color:#fbbf24;">Vektor w⃗ (složka 3)</span>
+              <span id="wRadBadge" style="font-family:var(--font-mono); font-size:0.7rem; color:#fde68a;">4,189 rad</span>
+            </div>
+            <div class="coords-grid-4">
+              <div class="coord-field">
+                <span class="coord-lbl">w_x (vodorovná)</span>
+                <input id="wxInp" type="number" step="0.2" class="num-inp" value="-2" />
+              </div>
+              <div class="coord-field">
+                <span class="coord-lbl">w_y (svislá)</span>
+                <input id="wyInp" type="number" step="0.2" class="num-inp" value="-3.46" />
+              </div>
+              <div class="coord-field">
+                <span class="coord-lbl">Velikost |w⃗| (r)</span>
+                <input id="wrInp" type="number" step="0.2" min="0" class="num-inp" value="4" />
+              </div>
+              <div class="coord-field">
+                <span class="coord-lbl">Úhel φ_w [°]</span>
+                <input id="wphiInp" type="number" step="1" class="num-inp" value="240" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Výslednice R = u + v (+ w) -->
+          <div class="vec-card v-r">
+            <div class="vec-card-head">
+              <span style="color:#34d399;">VÝSLEDNICE R⃗ = u⃗ + v⃗</span>
+              <span id="rRadBadge" style="font-family:var(--font-mono); font-size:0.72rem; color:#6ee7b7;">0,927 rad</span>
+            </div>
+            <div class="coords-grid-4">
+              <div class="metric-box">
+                <div class="metric-title">R_x</div>
+                <div class="metric-val" id="resRxVal" style="color:#38bdf8;">3,00</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-title">R_y</div>
+                <div class="metric-val" id="resRyVal" style="color:#c084fc;">4,00</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-title">Velikost |R⃗|</div>
+                <div class="metric-val" id="resMagVal" style="color:#34d399;">5,00</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-title">Směr φ_R</div>
+                <div class="metric-val" id="resAngleVal" style="color:#fbbf24;">53,13°</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vektorové operace mezi u a v -->
+          <div class="metrics-grid cols-3">
+            <div class="metric-box">
+              <div class="metric-title">Úhel mezi u⃗ a v⃗</div>
+              <div class="metric-val" id="vecAngleBetween">90,00°</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">Skalární součin u⃗ · v⃗</div>
+              <div class="metric-val" id="vecDotProd">0,00</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">Vektorový (u⃗ × v⃗)_z</div>
+              <div class="metric-val" id="vecCrossProd">+12,00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODUL 2: ROZKLAD SIL NA NAKLONĚNÉ ROVINĚ
+         ========================================================================= -->
+    <section id="view-incline" class="module-view">
+      <div class="grid-12 split-7-5">
+
+        <!-- Levý sloupec: Animovaná simulace tělesa na nakloněné rovině -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <span class="dot" style="background:#fbbf24; box-shadow:0 0 8px #fbbf24;"></span>
+                <span>Rozklad tíhové síly na nakloněné rovině</span>
+              </h2>
+              <p class="card-sub">Pohybová složka F₁ = m·g·sin α, přítlačná složka F₂ = m·g·cos α, normálová síla F_N a smykové tření F_t</p>
+            </div>
+            <div class="chip-row">
+              <button id="btnInclinePlayPause" type="button" class="chip-btn active">⏸ Pauza</button>
+              <button id="btnInclineReset" type="button" class="chip-btn">↻ Znovu spustit</button>
+            </div>
+          </div>
+
+          <div class="canvas-stage incline-canvas-box">
+            <canvas id="inclineCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Pravý sloupec: Ovládací prvky a silová bilance -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <span class="dot" style="background:#fb7185; box-shadow:0 0 8px #fb7185;"></span>
+                <span>Parametry nakloněné roviny &amp; Výpočet sil</span>
+              </h2>
+              <p class="card-sub">Kritický úhel pro rozjezd tělesa: α_krit = arctg(f)</p>
+            </div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <span>Úhel sklonu roviny α</span>
+              <strong id="lblIncAngle" style="font-family:var(--font-mono); color:#fbbf24;">25,0° (0,436 rad)</strong>
+            </div>
+            <input id="sldIncAngle" type="range" min="0" max="60" step="0.5" value="25" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <span>Hmotnost tělesa m</span>
+              <strong id="lblIncMass" style="font-family:var(--font-mono); color:#38bdf8;">10,0 kg</strong>
+            </div>
+            <input id="sldIncMass" type="range" min="0.5" max="50" step="0.5" value="10" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <span>Součinitel smykového tření f</span>
+              <strong id="lblIncFriction" style="font-family:var(--font-mono); color:#fb7185;">0,20 (dřevo / kov)</strong>
+            </div>
+            <input id="sldIncFriction" type="range" min="0" max="1" step="0.01" value="0.20" />
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
+            <span style="font-size:0.76rem; font-weight:700; color:#cbd5e1;">Tíhové zrychlení g:</span>
+            <select id="selIncGravity" class="sel-dark">
+              <option value="9.81" selected>Země (g = 9,81 m/s²)</option>
+              <option value="1.62">Měsíc (g = 1,62 m/s²)</option>
+              <option value="3.72">Mars (g = 3,72 m/s²)</option>
+              <option value="24.79">Jupiter (g = 24,79 m/s²)</option>
+            </select>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-title">Tíhová síla F_G = m·g</div>
+              <div class="metric-val" id="valIncFg">98,10 N</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">Pohybová složka F₁ = F_G·sin α</div>
+              <div class="metric-val" id="valIncF1" style="color:#38bdf8;">41,46 N</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">Přítlačná složka F₂ = F_G·cos α</div>
+              <div class="metric-val" id="valIncF2" style="color:#c084fc;">88,91 N</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">Třecí síla F_t (max f·F₂)</div>
+              <div class="metric-val" id="valIncFt" style="color:#fb7185;">17,78 N</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">Výsledná síla F_výsl</div>
+              <div class="metric-val" id="valIncFres" style="color:#34d399;">23,68 N</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">Zrychlení a / Kritický úhel</div>
+              <div class="metric-val" id="valIncAccel" style="color:#fbbf24;">2,37 m/s² (α_k = 11,3°)</div>
+            </div>
+          </div>
+
+          <div id="inclineStateBanner" class="formula-callout">
+            ⚡ <strong>Těleso zrychluje dolů po rovině:</strong> F₁ (41,46 N) &gt; F_t (17,78 N) → a = g·(sin α − f·cos α) = <strong>2,37 m/s²</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODUL 3: KINEMATICKÝ PULT (ROVNOMĚRNÝ A ZRYCHLENÝ POHYB)
+         ========================================================================= -->
+    <section id="view-kinematics" class="module-view">
+      <div class="grid-12 split-5-7">
+
+        <!-- Levý sloupec: Zadání kinematických parametrů -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <span class="dot" style="background:#38bdf8; box-shadow:0 0 8px #38bdf8;"></span>
+                <span>Kinematický kalkulátor pohybu</span>
+              </h2>
+              <p class="card-sub">Přímý výpočet dráhy s, rychlosti v, zrychlení a a času t</p>
+            </div>
+          </div>
+
+          <!-- Přepínač typu pohybu -->
+          <div class="chip-row" style="margin-bottom:0.75rem;">
+            <button type="button" id="btnKinUniform" class="chip-btn">Rovnoměrný (a = 0)</button>
+            <button type="button" id="btnKinAccel" class="chip-btn active">Rovnoměrně zrychlený (a ≠ 0)</button>
+          </div>
+
+          <!-- Rychlé scénáře z praxe -->
+          <div class="chip-row" style="margin-bottom:0.75rem;">
+            <button type="button" class="chip-btn kin-preset" data-v0="0" data-a="9.81" data-t="4">Volný pád (4 s)</button>
+            <button type="button" class="chip-btn kin-preset" data-v0="25" data-a="-6.5" data-t="3.85">Brzdění auta z 90 km/h</button>
+            <button type="button" class="chip-btn kin-preset" data-v0="0" data-a="1.2" data-t="15">Rozjezd rychlovlaku</button>
+            <button type="button" class="chip-btn kin-preset" data-v0="20" data-a="-9.81" data-t="4.08">Svislý vrh vzhůru</button>
+          </div>
+
+          <div class="coords-grid-4" style="grid-template-columns: repeat(2, 1fr); margin-bottom:0.75rem;">
+            <div class="coord-field">
+              <span class="coord-lbl">Počáteční rychlost v₀ [m/s]</span>
+              <input id="inpKinV0" type="number" step="0.5" class="num-inp" value="0" />
+            </div>
+            <div class="coord-field">
+              <span class="coord-lbl">Zrychlení a [m/s²]</span>
+              <input id="inpKinA" type="number" step="0.2" class="num-inp" value="2.5" />
+            </div>
+            <div class="coord-field">
+              <span class="coord-lbl">Celkový čas pohybu t [s]</span>
+              <input id="inpKinT" type="number" step="0.2" min="0.1" max="120" class="num-inp" value="6" />
+            </div>
+            <div class="coord-field">
+              <span class="coord-lbl">Počáteční poloha s₀ [m]</span>
+              <input id="inpKinS0" type="number" step="1" class="num-inp" value="0" />
+            </div>
+          </div>
+
+          <!-- Posuvník aktuálního času t_akt pro krokování grafů -->
+          <div class="slider-block">
+            <div class="slider-head">
+              <span>Okamžitý čas na časové ose (stroboskop)</span>
+              <strong id="lblKinCurT" style="font-family:var(--font-mono); color:#34d399;">t = 6,00 s</strong>
+            </div>
+            <input id="sldKinTimeScrub" type="range" min="0" max="6" step="0.02" value="6" />
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-title">Okamžitá dráha / poloha s(t)</div>
+              <div class="metric-val" id="valKinS" style="color:#38bdf8;">45,00 m</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">Okamžitá rychlost v(t)</div>
+              <div class="metric-val" id="valKinV" style="color:#34d399;">15,00 m/s (54,0 km/h)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">Průměrná rychlost v_prům</div>
+              <div class="metric-val" id="valKinVavg" style="color:#fbbf24;">7,50 m/s (27,0 km/h)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">Konečná rychlost v(t_celk)</div>
+              <div class="metric-val" id="valKinVend" style="color:#c084fc;">15,00 m/s</div>
+            </div>
+          </div>
+
+          <div id="kinFormulasBox" class="formula-callout">
+            • <strong>Poloha:</strong> s(t) = s₀ + v₀·t + ½·a·t²<br/>
+            • <strong>Rychlost:</strong> v(t) = v₀ + a·t &nbsp;|&nbsp; v² − v₀² = 2·a·Δs
+          </div>
+        </div>
+
+        <!-- Pravý sloupec: Stroboskopická dráha + Synchronizované grafy s(t), v(t), a(t) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <span class="dot" style="background:#34d399; box-shadow:0 0 8px #34d399;"></span>
+                <span>Stroboskopický záznam dráhy &amp; Grafy s(t), v(t), a(t)</span>
+              </h2>
+              <p class="card-sub">Značky po 1,0 s ukazují rozestupy tělesa (lineární při a = 0, kvadratické při a ≠ 0)</p>
+            </div>
+            <button id="btnKinReplay" type="button" class="chip-btn emerald-active">▶ Přehrát pohyb</button>
+          </div>
+
+          <div class="canvas-stage kinematics-track-box">
+            <canvas id="kinTrackCanvas"></canvas>
+          </div>
+
+          <div class="canvas-stage kinematics-charts-box">
+            <canvas id="kinChartsCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODUL 4: PŘEVODNÍK ÚHLŮ (° <-> RAD <-> PI) A POHYB PO KRUŽNICI
+         ========================================================================= -->
+    <section id="view-angles" class="module-view">
+      <div class="grid-12 split-5-7">
+
+        <!-- Levý sloupec: Interaktivní jednotková kružnice -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <span class="dot" style="background:#fbbf24; box-shadow:0 0 8px #fbbf24;"></span>
+                <span>Jednotková kružnice &amp; Oblouková míra</span>
+              </h2>
+              <p class="card-sub">Táhněte bodem na kružnici nebo zvolte význačný úhel</p>
+            </div>
+          </div>
+
+          <div class="angle-svg-wrap">
+            <svg id="unitCircleSvg" viewBox="0 0 260 260">
+              <circle cx="130" cy="130" r="98" fill="#070b14" stroke="rgba(148,163,184,0.35)" stroke-width="1.8" />
+              <line x1="18" y1="130" x2="242" y2="130" stroke="rgba(148,163,184,0.25)" stroke-width="1.2" />
+              <line x1="130" y1="18" x2="130" y2="242" stroke="rgba(148,163,184,0.25)" stroke-width="1.2" />
+
+              <path id="ucSector" d="" fill="rgba(56, 189, 248, 0.18)" />
+              <path id="ucArc" d="" fill="none" stroke="#fbbf24" stroke-width="3" />
+
+              <line id="ucCosLine" x1="130" y1="130" x2="199" y2="130" stroke="#34d399" stroke-width="2.4" />
+              <line id="ucSinLine" x1="199" y1="130" x2="199" y2="61" stroke="#fb7185" stroke-width="2.4" />
+
+              <line id="ucRadiusLine" x1="130" y1="130" x2="199" y2="61" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
+              <circle id="ucHandle" cx="199" cy="61" r="7.5" fill="#fbbf24" stroke="#04070e" stroke-width="2" />
+            </svg>
+
+            <div class="chip-row" style="justify-content:center;">
+              <button type="button" class="chip-btn angle-quick" data-deg="0">0°</button>
+              <button type="button" class="chip-btn angle-quick" data-deg="30">30° (π/6)</button>
+              <button type="button" class="chip-btn angle-quick" data-deg="45">45° (π/4)</button>
+              <button type="button" class="chip-btn angle-quick" data-deg="60">60° (π/3)</button>
+              <button type="button" class="chip-btn angle-quick" data-deg="90">90° (π/2)</button>
+              <button type="button" class="chip-btn angle-quick" data-deg="180">180° (π)</button>
+              <button type="button" class="chip-btn angle-quick" data-deg="270">270° (3π/2)</button>
+              <button type="button" class="chip-btn angle-quick" data-deg="360">360° (2π)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pravý sloupec: Obousměrný převodník úhlů a veličiny kruhového pohybu -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <span class="dot" style="background:#c084fc; box-shadow:0 0 8px #c084fc;"></span>
+                <span>Převodník úhlů &amp; Pohyb hmotného bodu po kružnici</span>
+              </h2>
+              <p class="card-sub">Obousměrný přepočet stupňů, radiánů, násobků π, gradů a otáček</p>
+            </div>
+          </div>
+
+          <div class="coords-grid-4" style="grid-template-columns: repeat(2, 1fr); margin-bottom:0.85rem;">
+            <div class="coord-field">
+              <span class="coord-lbl" style="color:#fbbf24;">Úhlové stupně [°]</span>
+              <input id="angDegInp" type="number" step="1" class="num-inp" value="45" />
+            </div>
+            <div class="coord-field">
+              <span class="coord-lbl" style="color:#38bdf8;">Radiány [rad]</span>
+              <input id="angRadInp" type="number" step="0.01" class="num-inp" value="0.785398" />
+            </div>
+            <div class="coord-field">
+              <span class="coord-lbl" style="color:#c084fc;">Násobek π [× π rad]</span>
+              <input id="angPiMultInp" type="number" step="0.05" class="num-inp" value="0.25" />
+            </div>
+            <div class="coord-field">
+              <span class="coord-lbl" style="color:#34d399;">Plné otáčky [ot.]</span>
+              <input id="angRevInp" type="number" step="0.05" class="num-inp" value="0.125" />
+            </div>
+            <div class="coord-field">
+              <span class="coord-lbl">Úhlové minuty [']</span>
+              <input id="angMinInp" type="number" step="10" class="num-inp" value="2700" />
+            </div>
+            <div class="coord-field">
+              <span class="coord-lbl">Gradiany [gon]</span>
+              <input id="angGonInp" type="number" step="1" class="num-inp" value="50" />
+            </div>
+          </div>
+
+          <!-- Goniometrické funkce -->
+          <div class="metrics-grid cols-3" style="margin-bottom:0.85rem;">
+            <div class="metric-box">
+              <div class="metric-title">sin(φ)</div>
+              <div class="metric-val" id="valAngSin" style="color:#fb7185;">0,70711</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">cos(φ)</div>
+              <div class="metric-val" id="valAngCos" style="color:#34d399;">0,70711</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-title">tan(φ)</div>
+              <div class="metric-val" id="valAngTan" style="color:#38bdf8;">1,00000</div>
+            </div>
+          </div>
+
+          <!-- Kinematika rovnoměrného pohybu po kružnici -->
+          <div style="border-top:1px solid var(--border-dim); padding-top:0.75rem;">
+            <div style="font-size:0.78rem; font-weight:800; color:#ffffff; margin-bottom:0.5rem;">
+              Kinematika rovnoměrného pohybu po kružnici (poloměr r a otáčky n):
+            </div>
+            <div class="coords-grid-4" style="grid-template-columns: repeat(2, 1fr); margin-bottom:0.65rem;">
+              <div class="coord-field">
+                <span class="coord-lbl">Poloměr kružnice r [m]</span>
+                <input id="circRadiusInp" type="number" step="0.1" min="0.01" class="num-inp" value="2.0" />
+              </div>
+              <div class="coord-field">
+                <span class="coord-lbl">Frekvence otáčení f [Hz = ot./s]</span>
+                <input id="circFreqInp" type="number" step="0.1" min="0.01" class="num-inp" value="1.5" />
+              </div>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-title">Délka oblouku s = r · φ</div>
+                <div class="metric-val" id="valCircArc" style="color:#fbbf24;">1,571 m</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-title">Úhlová rychlost ω = 2πf</div>
+                <div class="metric-val" id="valCircOmega" style="color:#c084fc;">9,425 rad/s</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-title">Obvodová rychlost v = ω · r</div>
+                <div class="metric-val" id="valCircVel" style="color:#38bdf8;">18,85 m/s (67,9 km/h)</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-title">Dostředivé zrychlení a_d = ω²r</div>
+                <div class="metric-val" id="valCircCentrip" style="color:#fb7185;">177,65 m/s²</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Převodník souřadnic, vektorů a kinematických veličin • Vektorový kompas a kinematický pult
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DEG = Math.PI / 180;
+      const RAD = 180 / Math.PI;
+
+      // Centrální stav aplikace
+      const state = {
+        activeTab: "vectors",
+
+        // Modul 1: Vektory
+        u: { x: 3.0, y: 0.0 },
+        v: { x: 0.0, y: 4.0 },
+        w: { x: -2.0, y: -3.464 },
+        enableW: false,
+        showComponents: true,
+        showChain: true,
+        showPolarGrid: true,
+        snapGrid: false,
+        draggingVec: null, // "u" | "v" | "w"
+
+        // Modul 2: Nakloněná rovina
+        incAngleDeg: 25.0,
+        incMassKg: 10.0,
+        incFriction: 0.20,
+        incGravity: 9.81,
+        incSliding: true,
+        incBlockPos: 0.15, // normalizovaná poloha po svahu [0..1]
+        incBlockVel: 0.0,
+
+        // Modul 3: Kinematika
+        kinMode: "accel", // "uniform" | "accel"
+        kinV0: 0.0,
+        kinA: 2.5,
+        kinTtotal: 6.0,
+        kinS0: 0.0,
+        kinCurT: 6.0,
+        kinPlaying: false,
+
+        // Modul 4: Úhly & kružnice
+        angleRad: Math.PI / 4,
+        circRadius: 2.0,
+        circFreq: 1.5,
+        draggingUnitCircle: false
+      };
+
+      function fmt(val, digits = 2) {
+        if (!isFinite(val)) return "—";
+        if (Math.abs(val) < 1e-9) return "0";
+        return val.toLocaleString("cs-CZ", {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits
+        });
+      }
+
+      /* =======================================================================
+         1. MODUL 1: VEKTOROVÝ KOMPAS A KARTÉZSKO-POLÁRNÍ PŘEVODNÍK
+         ======================================================================= */
+      const vecCanvas = document.getElementById("vectorCanvas");
+      const vctx = vecCanvas.getContext("2d");
+      let vecGeom = { cx: 200, cy: 200, scalePx: 30 };
+
+      function getVecPolar(vec) {
+        const r = Math.hypot(vec.x, vec.y);
+        let phiRad = Math.atan2(vec.y, vec.x);
+        if (phiRad < 0) phiRad += 2 * Math.PI;
+        return { r, phiRad, phiDeg: phiRad * RAD };
+      }
+
+      function updateVectorInputsAndReadouts(skipSource = null) {
+        const syncOne = (key, vec) => {
+          const p = getVecPolar(vec);
+          document.getElementById(`${key}RadBadge`).textContent = `${fmt(p.phiRad, 3)} rad`;
+          if (skipSource !== `${key}_cart`) {
+            document.getElementById(`${key}xInp`).value = Number(vec.x.toFixed(3));
+            document.getElementById(`${key}yInp`).value = Number(vec.y.toFixed(3));
+          }
+          if (skipSource !== `${key}_polar`) {
+            document.getElementById(`${key}rInp`).value = Number(p.r.toFixed(3));
+            document.getElementById(`${key}phiInp`).value = Number(p.phiDeg.toFixed(2));
+          }
+        };
+
+        syncOne("u", state.u);
+        syncOne("v", state.v);
+        syncOne("w", state.w);
+
+        const rx = state.u.x + state.v.x + (state.enableW ? state.w.x : 0);
+        const ry = state.u.y + state.v.y + (state.enableW ? state.w.y : 0);
+        const rPol = getVecPolar({ x: rx, y: ry });
+
+        document.getElementById("resRxVal").textContent = fmt(rx, 2);
+        document.getElementById("resRyVal").textContent = fmt(ry, 2);
+        document.getElementById("resMagVal").textContent = fmt(rPol.r, 2);
+        document.getElementById("resAngleVal").textContent = `${fmt(rPol.phiDeg, 2)}°`;
+        document.getElementById("rRadBadge").textContent = `${fmt(rPol.phiRad, 3)} rad`;
+
+        document.getElementById("hdrResultantMag").textContent = fmt(rPol.r, 2);
+        document.getElementById("hdrResultantAngle").textContent = `${fmt(rPol.phiDeg, 2)}° (${fmt(rPol.phiRad, 3)} rad)`;
+
+        // Skalární a vektorový součin mezi u a v
+        const dot = state.u.x * state.v.x + state.u.y * state.v.y;
+        const crossZ = state.u.x * state.v.y - state.u.y * state.v.x;
+        const magProd = Math.hypot(state.u.x, state.u.y) * Math.hypot(state.v.x, state.v.y);
+        const cosTheta = magProd > 1e-9 ? Math.max(-1, Math.min(1, dot / magProd)) : 1;
+        const angleBetweenDeg = Math.acos(cosTheta) * RAD;
+
+        document.getElementById("vecAngleBetween").textContent = `${fmt(angleBetweenDeg, 2)}°`;
+        document.getElementById("vecDotProd").textContent = fmt(dot, 2);
+        document.getElementById("vecCrossProd").textContent = `${crossZ >= 0 ? "+" : ""}${fmt(crossZ, 2)}`;
+
+        renderVectorCanvas();
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.6, dashed = false) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 2) return;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        if (dashed) ctx.setLineDash([5, 4]);
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const ang = Math.atan2(dy, dx);
+        const headLen = Math.min(13, Math.max(8, len * 0.25));
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(ang - 0.36), y2 - headLen * Math.sin(ang - 0.36));
+        ctx.lineTo(x2 - headLen * Math.cos(ang + 0.36), y2 - headLen * Math.sin(ang + 0.36));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function renderVectorCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = vecCanvas.width / dpr;
+        const h = vecCanvas.height / dpr;
+
+        vctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxRangeUnits = 8;
+        const scalePx = (Math.min(w, h) * 0.44) / maxRangeUnits;
+        vecGeom = { cx, cy, scalePx };
+
+        const toPxX = (ux) => cx + ux * scalePx;
+        const toPxY = (uy) => cy - uy * scalePx;
+
+        // 1. Kartézská mřížka
+        vctx.strokeStyle = "rgba(148, 163, 184, 0.11)";
+        vctx.lineWidth = 1;
+        for (let i = -maxRangeUnits; i <= maxRangeUnits; i++) {
+          const gx = toPxX(i);
+          const gy = toPxY(i);
+          vctx.beginPath();
+          vctx.moveTo(gx, 10);
+          vctx.lineTo(gx, h - 10);
+          vctx.stroke();
+
+          vctx.beginPath();
+          vctx.moveTo(10, gy);
+          vctx.lineTo(w - 10, gy);
+          vctx.stroke();
+        }
+
+        // 2. Polární soustředné kružnice a úhlové paprsky
+        if (state.showPolarGrid) {
+          vctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+          vctx.setLineDash([2, 3]);
+          for (let r = 2; r <= maxRangeUnits; r += 2) {
+            vctx.beginPath();
+            vctx.arc(cx, cy, r * scalePx, 0, Math.PI * 2);
+            vctx.stroke();
+          }
+          for (let deg = 0; deg < 360; deg += 30) {
+            const rad = deg * DEG;
+            vctx.beginPath();
+            vctx.moveTo(cx, cy);
+            vctx.lineTo(cx + Math.cos(rad) * maxRangeUnits * scalePx, cy - Math.sin(rad) * maxRangeUnits * scalePx);
+            vctx.stroke();
+          }
+          vctx.setLineDash([]);
+        }
+
+        // Hlavní souřadnicové osy X a Y
+        vctx.strokeStyle = "rgba(226, 232, 240, 0.45)";
+        vctx.lineWidth = 1.6;
+        vctx.beginPath();
+        vctx.moveTo(12, cy);
+        vctx.lineTo(w - 12, cy);
+        vctx.moveTo(cx, 12);
+        vctx.lineTo(cx, h - 12);
+        vctx.stroke();
+
+        vctx.fillStyle = "#94a3b8";
+        vctx.font = "700 11px JetBrains Mono, monospace";
+        vctx.fillText("+x", w - 26, cy - 8);
+        vctx.fillText("+y", cx + 8, 22);
+
+        // 3. Průměty složek (x, y)
+        const drawProjections = (vec, col) => {
+          if (!state.showComponents) return;
+          const px = toPxX(vec.x);
+          const py = toPxY(vec.y);
+          vctx.save();
+          vctx.strokeStyle = col;
+          vctx.globalAlpha = 0.45;
+          vctx.lineWidth = 1.3;
+          vctx.setLineDash([4, 4]);
+          vctx.beginPath();
+          vctx.moveTo(px, py);
+          vctx.lineTo(px, cy);
+          vctx.moveTo(px, py);
+          vctx.lineTo(cx, py);
+          vctx.stroke();
+          vctx.restore();
+        };
+
+        drawProjections(state.u, "#38bdf8");
+        drawProjections(state.v, "#c084fc");
+        if (state.enableW) drawProjections(state.w, "#fbbf24");
+
+        // 4. Sčítací rovnoběžník / vektorový řetězec
+        const rx = state.u.x + state.v.x + (state.enableW ? state.w.x : 0);
+        const ry = state.u.y + state.v.y + (state.enableW ? state.w.y : 0);
+
+        if (state.showChain) {
+          const uxPx = toPxX(state.u.x);
+          const uyPx = toPxY(state.u.y);
+          const uvxPx = toPxX(state.u.x + state.v.x);
+          const uvyPx = toPxY(state.u.y + state.v.y);
+
+          drawArrow(vctx, uxPx, uyPx, uvxPx, uvyPx, "rgba(192, 132, 252, 0.55)", 1.8, true);
+          if (!state.enableW) {
+            drawArrow(vctx, toPxX(state.v.x), toPxY(state.v.y), uvxPx, uvyPx, "rgba(56, 189, 248, 0.55)", 1.8, true);
+          } else {
+            drawArrow(vctx, uvxPx, uvyPx, toPxX(rx), toPxY(ry), "rgba(251, 191, 36, 0.55)", 1.8, true);
+          }
+        }
+
+        // 5. Hlavní vektory u, v, (w) a výslednice R
+        drawArrow(vctx, cx, cy, toPxX(state.u.x), toPxY(state.u.y), "#38bdf8", 3.0);
+        drawArrow(vctx, cx, cy, toPxX(state.v.x), toPxY(state.v.y), "#c084fc", 3.0);
+        if (state.enableW) {
+          drawArrow(vctx, cx, cy, toPxX(state.w.x), toPxY(state.w.y), "#fbbf24", 3.0);
+        }
+        drawArrow(vctx, cx, cy, toPxX(rx), toPxY(ry), "#34d399", 3.6);
+
+        // Interaktivní úchopy na špičkách vektorů
+        const drawHandle = (vec, col, lbl) => {
+          const hx = toPxX(vec.x);
+          const hy = toPxY(vec.y);
+          vctx.fillStyle = col;
+          vctx.beginPath();
+          vctx.arc(hx, hy, 6.5, 0, Math.PI * 2);
+          vctx.fill();
+          vctx.strokeStyle = "#04070e";
+          vctx.lineWidth = 1.8;
+          vctx.stroke();
+
+          vctx.fillStyle = "#ffffff";
+          vctx.font = "800 12px JetBrains Mono, monospace";
+          vctx.fillText(lbl, hx + 10, hy - 8);
+        };
+
+        drawHandle(state.u, "#38bdf8", "u⃗");
+        drawHandle(state.v, "#c084fc", "v⃗");
+        if (state.enableW) drawHandle(state.w, "#fbbf24", "w⃗");
+
+        vctx.fillStyle = "#6ee7b7";
+        vctx.font = "800 13px JetBrains Mono, monospace";
+        vctx.fillText("R⃗", toPxX(rx) + 11, toPxY(ry) - 9);
+      }
+
+      // Interaktivní tažení špiček vektorů na plátně
+      vecCanvas.addEventListener("pointerdown", (e) => {
+        const rect = vecCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+
+        const candidates = [
+          { key: "u", vec: state.u },
+          { key: "v", vec: state.v }
+        ];
+        if (state.enableW) candidates.push({ key: "w", vec: state.w });
+
+        let bestKey = null;
+        let minD = 24;
+        for (const c of candidates) {
+          const hx = vecGeom.cx + c.vec.x * vecGeom.scalePx;
+          const hy = vecGeom.cy - c.vec.y * vecGeom.scalePx;
+          const d = Math.hypot(px - hx, py - hy);
+          if (d < minD) {
+            minD = d;
+            bestKey = c.key;
+          }
+        }
+
+        if (bestKey) {
+          state.draggingVec = bestKey;
+          vecCanvas.setPointerCapture(e.pointerId);
+        }
+      });
+
+      vecCanvas.addEventListener("pointermove", (e) => {
+        if (!state.draggingVec) return;
+        const rect = vecCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+
+        let ux = (px - vecGeom.cx) / vecGeom.scalePx;
+        let uy = (vecGeom.cy - py) / vecGeom.scalePx;
+
+        if (state.snapGrid) {
+          ux = Math.round(ux * 2) / 2;
+          uy = Math.round(uy * 2) / 2;
+        }
+
+        ux = Math.max(-7.8, Math.min(7.8, ux));
+        uy = Math.max(-7.8, Math.min(7.8, uy));
+
+        state[state.draggingVec] = { x: ux, y: uy };
+        updateVectorInputsAndReadouts(null);
+      });
+
+      vecCanvas.addEventListener("pointerup", (e) => {
+        state.draggingVec = null;
+        try {
+          vecCanvas.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+      });
+
+      // Propojení obousměrných číselných vstupů vektorů
+      ["u", "v", "w"].forEach((key) => {
+        const xEl = document.getElementById(`${key}xInp`);
+        const yEl = document.getElementById(`${key}yInp`);
+        const rEl = document.getElementById(`${key}rInp`);
+        const phiEl = document.getElementById(`${key}phiInp`);
+
+        const onCartEdit = () => {
+          const x = parseFloat(xEl.value);
+          const y = parseFloat(yEl.value);
+          if (isFinite(x) && isFinite(y)) {
+            state[key] = { x, y };
+            updateVectorInputsAndReadouts(`${key}_cart`);
+          }
+        };
+
+        const onPolarEdit = () => {
+          const r = Math.max(0, parseFloat(rEl.value) || 0);
+          const phiDeg = parseFloat(phiEl.value) || 0;
+          const rad = phiDeg * DEG;
+          state[key] = { x: r * Math.cos(rad), y: r * Math.sin(rad) };
+          updateVectorInputsAndReadouts(`${key}_polar`);
+        };
+
+        xEl.addEventListener("input", onCartEdit);
+        yEl.addEventListener("input", onCartEdit);
+        rEl.addEventListener("input", onPolarEdit);
+        phiEl.addEventListener("input", onPolarEdit);
+      });
+
+      document.getElementById("chkShowComponents").addEventListener("change", (e) => {
+        state.showComponents = e.target.checked;
+        renderVectorCanvas();
+      });
+      document.getElementById("chkShowChain").addEventListener("change", (e) => {
+        state.showChain = e.target.checked;
+        renderVectorCanvas();
+      });
+      document.getElementById("chkShowPolarGrid").addEventListener("change", (e) => {
+        state.showPolarGrid = e.target.checked;
+        renderVectorCanvas();
+      });
+      document.getElementById("chkSnapGrid").addEventListener("change", (e) => {
+        state.snapGrid = e.target.checked;
+      });
+      document.getElementById("chkEnableW").addEventListener("change", (e) => {
+        state.enableW = e.target.checked;
+        document.getElementById("vecWCard").style.display = state.enableW ? "block" : "none";
+        updateVectorInputsAndReadouts(null);
+      });
+
+      document.querySelectorAll(".vec-preset").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pr = btn.dataset.preset;
+          if (pr === "345") {
+            state.enableW = false;
+            state.u = { x: 3, y: 0 };
+            state.v = { x: 0, y: 4 };
+          } else if (pr === "eq3") {
+            state.enableW = true;
+            state.u = { x: 4, y: 0 };
+            state.v = { x: -2, y: 3.464 };
+            state.w = { x: -2, y: -3.464 };
+          } else if (pr === "river") {
+            state.enableW = false;
+            state.u = { x: 3.5, y: 0 }; // proud řeky
+            state.v = { x: 0, y: 4.5 }; // loď kolmo ke břehu
+          } else if (pr === "throw") {
+            state.enableW = false;
+            const v0 = 6.5;
+            const ang = 35 * DEG;
+            state.u = { x: v0 * Math.cos(ang), y: 0 };
+            state.v = { x: 0, y: v0 * Math.sin(ang) };
+          }
+          document.getElementById("chkEnableW").checked = state.enableW;
+          document.getElementById("vecWCard").style.display = state.enableW ? "block" : "none";
+          updateVectorInputsAndReadouts(null);
+        });
+      });
+
+      /* =======================================================================
+         2. MODUL 2: ROZKLAD SIL NA NAKLONĚNÉ ROVINĚ
+         ======================================================================= */
+      const incCanvas = document.getElementById("inclineCanvas");
+      const ictx = incCanvas.getContext("2d");
+
+      function computeInclineForces() {
+        const rad = state.incAngleDeg * DEG;
+        const Fg = state.incMassKg * state.incGravity;
+        const F1 = Fg * Math.sin(rad);
+        const F2 = Fg * Math.cos(rad);
+        const FtMax = state.incFriction * F2;
+        const isMoving = F1 > FtMax + 1e-4;
+        const Ft = isMoving ? FtMax : F1;
+        const Fres = isMoving ? F1 - FtMax : 0;
+        const accel = Fres / state.incMassKg;
+        const critDeg = Math.atan(state.incFriction) * RAD;
+        return { rad, Fg, F1, F2, Ft, Fres, accel, isMoving, critDeg };
+      }
+
+      function updateInclineUI() {
+        const res = computeInclineForces();
+        document.getElementById("lblIncAngle").textContent = `${fmt(state.incAngleDeg, 1)}° (${fmt(res.rad, 3)} rad)`;
+        document.getElementById("lblIncMass").textContent = `${fmt(state.incMassKg, 1)} kg`;
+        document.getElementById("lblIncFriction").textContent = `${fmt(state.incFriction, 2)}`;
+
+        document.getElementById("valIncFg").textContent = `${fmt(res.Fg, 2)} N`;
+        document.getElementById("valIncF1").textContent = `${fmt(res.F1, 2)} N`;
+        document.getElementById("valIncF2").textContent = `${fmt(res.F2, 2)} N`;
+        document.getElementById("valIncFt").textContent = `${fmt(res.Ft, 2)} N`;
+        document.getElementById("valIncFres").textContent = `${fmt(res.Fres, 2)} N`;
+        document.getElementById("valIncAccel").textContent = `${fmt(res.accel, 2)} m/s² (α_k = ${fmt(res.critDeg, 1)}°)`;
+
+        const banner = document.getElementById("inclineStateBanner");
+        if (res.isMoving) {
+          banner.innerHTML = `⚡ <strong>Těleso klouže se zrychlením:</strong> F₁ (${fmt(res.F1, 1)} N) &gt; F_t (${fmt(res.Ft, 1)} N) → a = <strong>${fmt(res.accel, 2)} m/s²</strong>`;
+        } else {
+          banner.innerHTML = `🛑 <strong>Klidová rovnováha na svahu:</strong> Tření F_t = F₁ = <strong>${fmt(res.Ft, 1)} N</strong> brání pohybu (α &le; α_krit = ${fmt(res.critDeg, 1)}°).`;
+        }
+      }
+
+      function renderInclineCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = incCanvas.width / dpr;
+        const h = incCanvas.height / dpr;
+
+        ictx.clearRect(0, 0, w, h);
+
+        const res = computeInclineForces();
+        const baseRightX = w - 45;
+        const baseY = h - 42;
+        const slopeLenPx = Math.min(w - 110, (h - 95) / Math.max(0.25, Math.sin(Math.max(0.25, res.rad))));
+
+        const topX = baseRightX - slopeLenPx * Math.cos(res.rad);
+        const topY = baseY - slopeLenPx * Math.sin(res.rad);
+
+        // Vodorovná základna a klín nakloněné roviny
+        ictx.fillStyle = "rgba(56, 189, 248, 0.1)";
+        ictx.strokeStyle = "#38bdf8";
+        ictx.lineWidth = 2;
+        ictx.beginPath();
+        ictx.moveTo(topX, topY);
+        ictx.lineTo(baseRightX, baseY);
+        ictx.lineTo(topX, baseY);
+        ictx.closePath();
+        ictx.fill();
+        ictx.stroke();
+
+        // Oblouk úhlu alpha vpravo dole
+        if (state.incAngleDeg > 1) {
+          ictx.strokeStyle = "#fbbf24";
+          ictx.lineWidth = 2;
+          ictx.beginPath();
+          ictx.arc(baseRightX, baseY, 44, Math.PI, Math.PI + res.rad);
+          ictx.stroke();
+
+          ictx.fillStyle = "#fde68a";
+          ictx.font = "700 11px JetBrains Mono, monospace";
+          ictx.fillText(`α = ${fmt(state.incAngleDeg, 0)}°`, baseRightX - 96, baseY - 10);
+        }
+
+        // Poloha těžiště kvádru na svahu
+        const distAlong = state.incBlockPos * (slopeLenPx - 60) + 30;
+        const blockHalf = 22;
+        const surfX = topX + distAlong * Math.cos(res.rad);
+        const surfY = topY + distAlong * Math.sin(res.rad);
+
+        // Normálový vektor ven ze svahu: (sin α, -cos α)
+        const nx = Math.sin(res.rad);
+        const ny = -Math.cos(res.rad);
+        const cgX = surfX + nx * blockHalf;
+        const cgY = surfY + ny * blockHalf;
+
+        // Vykreslení kvádru
+        ictx.save();
+        ictx.translate(cgX, cgY);
+        ictx.rotate(res.rad);
+        ictx.fillStyle = "rgba(192, 132, 252, 0.25)";
+        ictx.strokeStyle = "#c084fc";
+        ictx.lineWidth = 2.2;
+        ictx.beginPath();
+        ictx.roundRect(-28, -blockHalf, 56, blockHalf * 2, 6);
+        ictx.fill();
+        ictx.stroke();
+
+        ictx.fillStyle = "#ffffff";
+        ictx.font = "800 11px JetBrains Mono, monospace";
+        ictx.textAlign = "center";
+        ictx.fillText(`${fmt(state.incMassKg, 0)} kg`, 0, 4);
+        ictx.restore();
+
+        // Vektory sil z těžiště
+        const forceScale = 95 / Math.max(10, res.Fg);
+        const fgPx = res.Fg * forceScale;
+        const f1Px = res.F1 * forceScale;
+        const f2Px = res.F2 * forceScale;
+        const ftPx = res.Ft * forceScale;
+
+        // 1. Tíhová síla F_G (svisle dolů)
+        drawArrow(ictx, cgX, cgY, cgX, cgY + fgPx, "#fbbf24", 2.8);
+        ictx.fillStyle = "#fbbf24";
+        ictx.font = "800 11px JetBrains Mono, monospace";
+        ictx.fillText("F_G", cgX + 8, cgY + fgPx);
+
+        // 2. Pohybová složka F1 (rovnoběžně se svahem dolů)
+        const f1EndX = cgX + Math.cos(res.rad) * f1Px;
+        const f1EndY = cgY + Math.sin(res.rad) * f1Px;
+        drawArrow(ictx, cgX, cgY, f1EndX, f1EndY, "#38bdf8", 2.8);
+        ictx.fillStyle = "#38bdf8";
+        ictx.fillText("F₁", f1EndX + 8, f1EndY + 4);
+
+        // 3. Přítlačná složka F2 (kolmo do svahu)
+        const f2EndX = cgX - nx * f2Px;
+        const f2EndY = cgY - ny * f2Px;
+        drawArrow(ictx, cgX, cgY, f2EndX, f2EndY, "#c084fc", 2.6);
+        ictx.fillStyle = "#c084fc";
+        ictx.fillText("F₂", f2EndX - 22, f2EndY + 12);
+
+        // Pomocný obdélník rozkladu F_G -> F1 + F2
+        ictx.strokeStyle = "rgba(251, 191, 36, 0.35)";
+        ictx.setLineDash([3, 3]);
+        ictx.beginPath();
+        ictx.moveTo(f1EndX, f1EndY);
+        ictx.lineTo(cgX, cgY + fgPx);
+        ictx.lineTo(f2EndX, f2EndY);
+        ictx.stroke();
+        ictx.setLineDash([]);
+
+        // 4. Normálová reakce podložky F_N (kolmo ze svahu ven)
+        const fnEndX = cgX + nx * f2Px;
+        const fnEndY = cgY + ny * f2Px;
+        drawArrow(ictx, cgX, cgY, fnEndX, fnEndY, "#34d399", 2.4);
+        ictx.fillStyle = "#34d399";
+        ictx.fillText("F_N", fnEndX + 8, fnEndY - 6);
+
+        // 5. Třecí síla F_t (proti směru pohybu po svahu nahoru)
+        if (ftPx > 3) {
+          const ftEndX = cgX - Math.cos(res.rad) * ftPx;
+          const ftEndY = cgY - Math.sin(res.rad) * ftPx;
+          drawArrow(ictx, cgX, cgY, ftEndX, ftEndY, "#fb7185", 2.8);
+          ictx.fillStyle = "#fb7185";
+          ictx.fillText("F_t", ftEndX - 24, ftEndY - 6);
+        }
+      }
+
+      /* =======================================================================
+         3. MODUL 3: KINEMATICKÝ PULT (ROVNOMĚRNÝ A ZRYCHLENÝ POHYB)
+         ======================================================================= */
+      const trackCanvas = document.getElementById("kinTrackCanvas");
+      const tctx = trackCanvas.getContext("2d");
+
+      const chartsCanvas = document.getElementById("kinChartsCanvas");
+      const cctx = chartsCanvas.getContext("2d");
+
+      function updateKinematicsUI() {
+        const a = state.kinMode === "uniform" ? 0 : state.kinA;
+        const t = Math.min(state.kinTtotal, Math.max(0, state.kinCurT));
+        const sCur = state.kinS0 + state.kinV0 * t + 0.5 * a * t * t;
+        const vCur = state.kinV0 + a * t;
+        const vEnd = state.kinV0 + a * state.kinTtotal;
+        const vAvg = 0.5 * (state.kinV0 + vCur);
+
+        document.getElementById("lblKinCurT").textContent = `t = ${fmt(t, 2)} s`;
+        document.getElementById("valKinS").textContent = `${fmt(sCur, 2)} m`;
+        document.getElementById("valKinV").textContent = `${fmt(vCur, 2)} m/s (${fmt(vCur * 3.6, 1)} km/h)`;
+        document.getElementById("valKinVavg").textContent = `${fmt(vAvg, 2)} m/s (${fmt(vAvg * 3.6, 1)} km/h)`;
+        document.getElementById("valKinVend").textContent = `${fmt(vEnd, 2)} m/s`;
+      }
+
+      function renderKinematicsCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        // 1. Stroboskopická dráha
+        const tw = trackCanvas.width / dpr;
+        const th = trackCanvas.height / dpr;
+        tctx.clearRect(0, 0, tw, th);
+
+        const a = state.kinMode === "uniform" ? 0 : state.kinA;
+        const padL = 34;
+        const padR = 34;
+        const trackW = tw - padL - padR;
+        const trackY = th * 0.58;
+
+        // Vypočítáme rozsah polohy s(t) na celém intervalu [0, Ttotal]
+        let minS = state.kinS0;
+        let maxS = state.kinS0;
+        for (let i = 0; i <= 60; i++) {
+          const ti = (i / 60) * state.kinTtotal;
+          const si = state.kinS0 + state.kinV0 * ti + 0.5 * a * ti * ti;
+          if (si < minS) minS = si;
+          if (si > maxS) maxS = si;
+        }
+        if (Math.abs(maxS - minS) < 1) maxS = minS + 10;
+        const sToX = (sVal) => padL + ((sVal - minS) / (maxS - minS)) * trackW;
+
+        // Dráha
+        tctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        tctx.lineWidth = 3;
+        tctx.beginPath();
+        tctx.moveTo(padL, trackY);
+        tctx.lineTo(padL + trackW, trackY);
+        tctx.stroke();
+
+        // Stroboskopické značky po 1,0 s
+        const maxSecMark = Math.floor(state.kinTtotal);
+        for (let sec = 0; sec <= maxSecMark; sec++) {
+          const sMark = state.kinS0 + state.kinV0 * sec + 0.5 * a * sec * sec;
+          const mx = sToX(sMark);
+          const isPast = sec <= state.kinCurT + 0.01;
+          tctx.fillStyle = isPast ? "rgba(56, 189, 248, 0.45)" : "rgba(148, 163, 184, 0.18)";
+          tctx.beginPath();
+          tctx.arc(mx, trackY, 5, 0, Math.PI * 2);
+          tctx.fill();
+
+          tctx.fillStyle = "#94a3b8";
+          tctx.font = "600 9px JetBrains Mono, monospace";
+          tctx.textAlign = "center";
+          tctx.fillText(`${sec}s`, mx, trackY + 18);
+        }
+
+        // Aktivní sonda v čase kinCurT
+        const sCur = state.kinS0 + state.kinV0 * state.kinCurT + 0.5 * a * state.kinCurT * state.kinCurT;
+        const probeX = sToX(sCur);
+        tctx.fillStyle = "#34d399";
+        tctx.shadowColor = "#34d399";
+        tctx.shadowBlur = 12;
+        tctx.beginPath();
+        tctx.roundRect(probeX - 14, trackY - 22, 28, 16, 6);
+        tctx.fill();
+        tctx.shadowBlur = 0;
+
+        tctx.fillStyle = "#e2e8f0";
+        tctx.font = "700 10px Inter, sans-serif";
+        tctx.textAlign = "left";
+        tctx.fillText("STROBOSKOPICKÝ ZÁZNAM POLOHY PO 1,0 SEKUNDĚ", 14, 18);
+
+        // 2. Tři synchronizované grafy s(t), v(t), a(t)
+        const cw = chartsCanvas.width / dpr;
+        const ch = chartsCanvas.height / dpr;
+        cctx.clearRect(0, 0, cw, ch);
+
+        const colW = cw / 3;
+        const drawMiniChart = (idx, title, color, evalFn) => {
+          const bx = idx * colW + 14;
+          const bw = colW - 24;
+          const topY = 28;
+          const botY = ch - 24;
+          const plotH = botY - topY;
+
+          let minY = Infinity;
+          let maxY = -Infinity;
+          const pts = [];
+          for (let i = 0; i <= 50; i++) {
+            const tVal = (i / 50) * state.kinTtotal;
+            const yVal = evalFn(tVal);
+            if (yVal < minY) minY = yVal;
+            if (yVal > maxY) maxY = yVal;
+            pts.push({ t: tVal, y: yVal });
+          }
+          if (Math.abs(maxY - minY) < 0.5) {
+            minY -= 1;
+            maxY += 1;
+          }
+
+          const tToX = (tv) => bx + (tv / Math.max(0.1, state.kinTtotal)) * bw;
+          const valToY = (yv) => botY - ((yv - minY) / (maxY - minY)) * plotH;
+
+          cctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+          cctx.lineWidth = 1;
+          cctx.strokeRect(bx, topY, bw, plotH);
+
+          cctx.fillStyle = color;
+          cctx.font = "800 10px JetBrains Mono, monospace";
+          cctx.textAlign = "left";
+          cctx.fillText(title, bx, 17);
+
+          cctx.strokeStyle = color;
+          cctx.lineWidth = 2.4;
+          cctx.beginPath();
+          pts.forEach((p, k) => {
+            const px = tToX(p.t);
+            const py = valToY(p.y);
+            if (k === 0) cctx.moveTo(px, py);
+            else cctx.lineTo(px, py);
+          });
+          cctx.stroke();
+
+          // Kurzor aktuálního času
+          const cx = tToX(state.kinCurT);
+          const cy = valToY(evalFn(state.kinCurT));
+          cctx.fillStyle = "#ffffff";
+          cctx.beginPath();
+          cctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+          cctx.fill();
+        };
+
+        drawMiniChart(0, "s(t) [m]", "#38bdf8", (t) => state.kinS0 + state.kinV0 * t + 0.5 * a * t * t);
+        drawMiniChart(1, "v(t) [m/s]", "#34d399", (t) => state.kinV0 + a * t);
+        drawMiniChart(2, "a(t) [m/s²]", "#fb7185", () => a);
+      }
+
+      /* =======================================================================
+         4. MODUL 4: PŘEVODNÍK ÚHLŮ A POHYB PO KRUŽNICI
+         ======================================================================= */
+      function updateAnglesAndCircle(skipSource = null) {
+        const rad = state.angleRad;
+        const deg = rad * RAD;
+        const piMult = rad / Math.PI;
+        const rev = rad / (2 * Math.PI);
+        const arcmin = deg * 60;
+        const gon = (deg * 10) / 9;
+
+        if (skipSource !== "deg") document.getElementById("angDegInp").value = Number(deg.toFixed(4));
+        if (skipSource !== "rad") document.getElementById("angRadInp").value = Number(rad.toFixed(6));
+        if (skipSource !== "pi") document.getElementById("angPiMultInp").value = Number(piMult.toFixed(5));
+        if (skipSource !== "rev") document.getElementById("angRevInp").value = Number(rev.toFixed(5));
+        if (skipSource !== "min") document.getElementById("angMinInp").value = Number(arcmin.toFixed(2));
+        if (skipSource !== "gon") document.getElementById("angGonInp").value = Number(gon.toFixed(4));
+
+        document.getElementById("valAngSin").textContent = fmt(Math.sin(rad), 5);
+        document.getElementById("valAngCos").textContent = fmt(Math.cos(rad), 5);
+        const cosV = Math.cos(rad);
+        document.getElementById("valAngTan").textContent = Math.abs(cosV) < 1e-6 ? "±∞" : fmt(Math.tan(rad), 5);
+
+        // Pohyb po kružnici
+        const r = Math.max(0.01, state.circRadius);
+        const f = Math.max(0.01, state.circFreq);
+        const arcLen = r * Math.abs(rad);
+        const omega = 2 * Math.PI * f;
+        const vel = omega * r;
+        const centrip = omega * omega * r;
+
+        document.getElementById("valCircArc").textContent = `${fmt(arcLen, 3)} m`;
+        document.getElementById("valCircOmega").textContent = `${fmt(omega, 3)} rad/s`;
+        document.getElementById("valCircVel").textContent = `${fmt(vel, 2)} m/s (${fmt(vel * 3.6, 1)} km/h)`;
+        document.getElementById("valCircCentrip").textContent = `${fmt(centrip, 2)} m/s²`;
+
+        // Aktualizace SVG jednotkové kružnice
+        const normRad = ((rad % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const cx = 130;
+        const cy = 130;
+        const R = 98;
+        const hx = cx + R * Math.cos(normRad);
+        const hy = cy - R * Math.sin(normRad);
+
+        document.getElementById("ucRadiusLine").setAttribute("x2", hx.toFixed(1));
+        document.getElementById("ucRadiusLine").setAttribute("y2", hy.toFixed(1));
+        document.getElementById("ucHandle").setAttribute("cx", hx.toFixed(1));
+        document.getElementById("ucHandle").setAttribute("cy", hy.toFixed(1));
+
+        document.getElementById("ucCosLine").setAttribute("x2", hx.toFixed(1));
+        document.getElementById("ucSinLine").setAttribute("x1", hx.toFixed(1));
+        document.getElementById("ucSinLine").setAttribute("x2", hx.toFixed(1));
+        document.getElementById("ucSinLine").setAttribute("y2", hy.toFixed(1));
+
+        const largeArc = normRad > Math.PI ? 1 : 0;
+        const rArc = 34;
+        const ax = cx + rArc * Math.cos(normRad);
+        const ay = cy - rArc * Math.sin(normRad);
+
+        if (normRad > 0.01) {
+          document.getElementById("ucArc").setAttribute("d", `M ${cx + rArc} ${cy} A ${rArc} ${rArc} 0 ${largeArc} 0 ${ax.toFixed(1)} ${ay.toFixed(1)}`);
+          document.getElementById("ucSector").setAttribute("d", `M ${cx} ${cy} L ${cx + R} ${cy} A ${R} ${R} 0 ${largeArc} 0 ${hx.toFixed(1)} ${hy.toFixed(1)} Z`);
+        } else {
+          document.getElementById("ucArc").setAttribute("d", "");
+          document.getElementById("ucSector").setAttribute("d", "");
+        }
+      }
+
+      const ucSvg = document.getElementById("unitCircleSvg");
+      const updateUnitCirclePointer = (e) => {
+        const rect = ucSvg.getBoundingClientRect();
+        const px = ((e.clientX - rect.left) / rect.width) * 260 - 130;
+        const py = 130 - ((e.clientY - rect.top) / rect.height) * 260;
+        let ang = Math.atan2(py, px);
+        if (ang < 0) ang += 2 * Math.PI;
+        const deg = ang * RAD;
+        const snap15 = Math.round(deg / 15) * 15;
+        if (Math.abs(deg - snap15) < 2.2) ang = snap15 * DEG;
+        state.angleRad = ang;
+        updateAnglesAndCircle(null);
+      };
+
+      ucSvg.addEventListener("pointerdown", (e) => {
+        state.draggingUnitCircle = true;
+        ucSvg.setPointerCapture(e.pointerId);
+        updateUnitCirclePointer(e);
+      });
+      ucSvg.addEventListener("pointermove", (e) => {
+        if (state.draggingUnitCircle) updateUnitCirclePointer(e);
+      });
+      ucSvg.addEventListener("pointerup", (e) => {
+        state.draggingUnitCircle = false;
+        try {
+          ucSvg.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+      });
+
+      /* =======================================================================
+         5. PROPOJENÍ UDÁLOSTÍ VŠECH MODULŮ A ANIMAČNÍ SMYČKA
+         ======================================================================= */
+      function resizeAllCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [
+          { c: vecCanvas, ctx: vctx },
+          { c: incCanvas, ctx: ictx },
+          { c: trackCanvas, ctx: tctx },
+          { c: chartsCanvas, ctx: cctx }
+        ].forEach((item) => {
+          const rect = item.c.parentElement.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            item.c.width = Math.round(rect.width * dpr);
+            item.c.height = Math.round(rect.height * dpr);
+            item.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+        });
+      }
+
+      window.addEventListener("resize", () => {
+        resizeAllCanvases();
+        renderVectorCanvas();
+        renderInclineCanvas();
+        renderKinematicsCanvases();
+      });
+
+      // Záložky modulů
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.activeTab = btn.dataset.tab;
+          document.querySelectorAll(".module-view").forEach((v) => v.classList.remove("active"));
+          document.getElementById(`view-${state.activeTab}`).classList.add("active");
+          resizeAllCanvases();
+          renderVectorCanvas();
+          renderInclineCanvas();
+          renderKinematicsCanvases();
+        });
+      });
+
+      // Modul 2 ovládání
+      document.getElementById("sldIncAngle").addEventListener("input", (e) => {
+        state.incAngleDeg = parseFloat(e.target.value);
+        updateInclineUI();
+      });
+      document.getElementById("sldIncMass").addEventListener("input", (e) => {
+        state.incMassKg = parseFloat(e.target.value);
+        updateInclineUI();
+      });
+      document.getElementById("sldIncFriction").addEventListener("input", (e) => {
+        state.incFriction = parseFloat(e.target.value);
+        updateInclineUI();
+      });
+      document.getElementById("selIncGravity").addEventListener("change", (e) => {
+        state.incGravity = parseFloat(e.target.value);
+        updateInclineUI();
+      });
+      document.getElementById("btnInclinePlayPause").addEventListener("click", (e) => {
+        state.incSliding = !state.incSliding;
+        e.target.textContent = state.incSliding ? "⏸ Pauza" : "▶ Pokračovat";
+      });
+      document.getElementById("btnInclineReset").addEventListener("click", () => {
+        state.incBlockPos = 0.08;
+        state.incBlockVel = 0;
+        state.incSliding = true;
+        document.getElementById("btnInclinePlayPause").textContent = "⏸ Pauza";
+      });
+
+      // Modul 3 ovládání
+      document.getElementById("btnKinUniform").addEventListener("click", () => {
+        state.kinMode = "uniform";
+        document.getElementById("btnKinUniform").classList.add("active");
+        document.getElementById("btnKinAccel").classList.remove("active");
+        document.getElementById("inpKinA").disabled = true;
+        updateKinematicsUI();
+      });
+      document.getElementById("btnKinAccel").addEventListener("click", () => {
+        state.kinMode = "accel";
+        document.getElementById("btnKinAccel").classList.add("active");
+        document.getElementById("btnKinUniform").classList.remove("active");
+        document.getElementById("inpKinA").disabled = false;
+        updateKinematicsUI();
+      });
+
+      document.getElementById("inpKinV0").addEventListener("input", (e) => {
+        state.kinV0 = parseFloat(e.target.value) || 0;
+        updateKinematicsUI();
+      });
+      document.getElementById("inpKinA").addEventListener("input", (e) => {
+        state.kinA = parseFloat(e.target.value) || 0;
+        updateKinematicsUI();
+      });
+      document.getElementById("inpKinT").addEventListener("input", (e) => {
+        state.kinTtotal = Math.max(0.2, parseFloat(e.target.value) || 6);
+        const sld = document.getElementById("sldKinTimeScrub");
+        sld.max = state.kinTtotal;
+        state.kinCurT = Math.min(state.kinCurT, state.kinTtotal);
+        sld.value = state.kinCurT;
+        updateKinematicsUI();
+      });
+      document.getElementById("inpKinS0").addEventListener("input", (e) => {
+        state.kinS0 = parseFloat(e.target.value) || 0;
+        updateKinematicsUI();
+      });
+      document.getElementById("sldKinTimeScrub").addEventListener("input", (e) => {
+        state.kinPlaying = false;
+        state.kinCurT = parseFloat(e.target.value);
+        updateKinematicsUI();
+      });
+      document.getElementById("btnKinReplay").addEventListener("click", () => {
+        state.kinCurT = 0;
+        state.kinPlaying = true;
+      });
+
+      document.querySelectorAll(".kin-preset").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.kinMode = "accel";
+          document.getElementById("btnKinAccel").classList.add("active");
+          document.getElementById("btnKinUniform").classList.remove("active");
+          document.getElementById("inpKinA").disabled = false;
+
+          state.kinV0 = parseFloat(btn.dataset.v0);
+          state.kinA = parseFloat(btn.dataset.a);
+          state.kinTtotal = parseFloat(btn.dataset.t);
+          state.kinS0 = 0;
+          state.kinCurT = 0;
+          state.kinPlaying = true;
+
+          document.getElementById("inpKinV0").value = state.kinV0;
+          document.getElementById("inpKinA").value = state.kinA;
+          document.getElementById("inpKinT").value = state.kinTtotal;
+          document.getElementById("inpKinS0").value = 0;
+          document.getElementById("sldKinTimeScrub").max = state.kinTtotal;
+          updateKinematicsUI();
+        });
+      });
+
+      // Modul 4 ovládání
+      document.getElementById("angDegInp").addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        if (isFinite(v)) {
+          state.angleRad = v * DEG;
+          updateAnglesAndCircle("deg");
+        }
+      });
+      document.getElementById("angRadInp").addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        if (isFinite(v)) {
+          state.angleRad = v;
+          updateAnglesAndCircle("rad");
+        }
+      });
+      document.getElementById("angPiMultInp").addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        if (isFinite(v)) {
+          state.angleRad = v * Math.PI;
+          updateAnglesAndCircle("pi");
+        }
+      });
+      document.getElementById("angRevInp").addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        if (isFinite(v)) {
+          state.angleRad = v * 2 * Math.PI;
+          updateAnglesAndCircle("rev");
+        }
+      });
+      document.getElementById("angMinInp").addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        if (isFinite(v)) {
+          state.angleRad = (v / 60) * DEG;
+          updateAnglesAndCircle("min");
+        }
+      });
+      document.getElementById("angGonInp").addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        if (isFinite(v)) {
+          state.angleRad = ((v * 9) / 10) * DEG;
+          updateAnglesAndCircle("gon");
+        }
+      });
+
+      document.querySelectorAll(".angle-quick").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.angleRad = parseFloat(btn.dataset.deg) * DEG;
+          updateAnglesAndCircle(null);
+        });
+      });
+
+      document.getElementById("circRadiusInp").addEventListener("input", (e) => {
+        state.circRadius = Math.max(0.01, parseFloat(e.target.value) || 2);
+        updateAnglesAndCircle(null);
+      });
+      document.getElementById("circFreqInp").addEventListener("input", (e) => {
+        state.circFreq = Math.max(0.01, parseFloat(e.target.value) || 1.5);
+        updateAnglesAndCircle(null);
+      });
+
+      let lastFrame = performance.now();
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        // Animace skluzu po nakloněné rovině
+        if (state.activeTab === "incline" && state.incSliding) {
+          const res = computeInclineForces();
+          if (res.isMoving) {
+            state.incBlockVel += res.accel * 0.08 * dt;
+            state.incBlockPos += state.incBlockVel * dt;
+            if (state.incBlockPos > 0.94) {
+              state.incBlockPos = 0.08;
+              state.incBlockVel = 0;
+            }
+          } else {
+            state.incBlockVel = 0;
+          }
+          renderInclineCanvas();
+        }
+
+        // Animace kinematického pultu
+        if (state.activeTab === "kinematics") {
+          if (state.kinPlaying) {
+            state.kinCurT += dt;
+            if (state.kinCurT >= state.kinTtotal) {
+              state.kinCurT = state.kinTtotal;
+              state.kinPlaying = false;
+            }
+            document.getElementById("sldKinTimeScrub").value = state.kinCurT;
+            updateKinematicsUI();
+          }
+          renderKinematicsCanvases();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        resizeAllCanvases();
+        updateVectorInputsAndReadouts(null);
+        updateInclineUI();
+        updateKinematicsUI();
+        updateAnglesAndCircle(null);
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

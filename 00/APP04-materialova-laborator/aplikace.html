@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulačka měrných veličin látek a převodník hustot — Materiálová laboratoř</title>
+  <style>
+    :root {
+      --bg-void: #060911;
+      --bg-base: #0b0f17;
+      --bg-panel: #111827;
+      --bg-card: #162033;
+      --bg-card-hover: #1d2942;
+      --bg-input: #080c14;
+      --border-dim: #233047;
+      --border-glow: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #34d399;
+      --accent-purple: #a78bfa;
+      --accent-rose: #fb7185;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 16% 6%, #142038 0%, var(--bg-base) 54%, var(--bg-void) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* HORNÍ OBSERVATORNÍ LIŠTA */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 0.7rem 1.25rem;
+    }
+
+    .header-inner {
+      max-width: 1640px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(52, 211, 153, 0.16), rgba(245, 158, 11, 0.15));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
+      flex-shrink: 0;
+    }
+
+    .badge-lab {
+      display: inline-block;
+      padding: 0.14rem 0.55rem;
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.34);
+    }
+
+    .formula-bar {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-left: 0.45rem;
+    }
+
+    h1 {
+      font-size: clamp(1.02rem, 1.85vw, 1.32rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-top: 0.12rem;
+    }
+
+    h1 span {
+      color: var(--accent-cyan);
+    }
+
+    .active-samples-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+    }
+
+    .sample-pill {
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .sample-pill.sample-a {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .sample-pill.sample-b {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    /* HLAVNÍ PRACOVNÍ PLOCHA */
+    main {
+      flex: 1;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.05rem 1.25rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(22, 32, 51, 0.94) 0%, rgba(17, 24, 39, 0.98) 100%);
+      border: 1px solid var(--border-dim);
+      border-radius: 20px;
+      padding: 1.05rem 1.2rem;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding-bottom: 0.7rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid rgba(35, 48, 71, 0.9);
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .card-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    /* KATALOG MATERIÁLŮ */
+    .catalog-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .filter-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 0.36rem 0.72rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    .filter-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-cyan);
+      color: #7dd3fc;
+    }
+
+    .catalog-right-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .search-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 0.38rem 0.72rem;
+      font-size: 0.78rem;
+      color: #ffffff;
+      outline: none;
+      width: 210px;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .assign-mode-group {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 0.18rem;
+      font-size: 0.72rem;
+    }
+
+    .assign-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0.25rem 0.6rem;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .assign-btn.active-a {
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+    }
+
+    .assign-btn.active-b {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+    }
+
+    .materials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 0.6rem;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+
+    .mat-card {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-dim);
+      border-radius: 14px;
+      padding: 0.65rem 0.75rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      position: relative;
+    }
+
+    .mat-card:hover {
+      background: var(--bg-card-hover);
+      border-color: #475569;
+      transform: translateY(-1px);
+    }
+
+    .mat-card.selected-a {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.1);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.18);
+    }
+
+    .mat-card.selected-b {
+      border-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.1);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.18);
+    }
+
+    .mat-card.selected-both {
+      border-color: var(--accent-emerald);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(245, 158, 11, 0.12));
+    }
+
+    .mat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .mat-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      min-width: 0;
+    }
+
+    .mat-symbol {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.15rem 0.42rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .mat-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mat-badges {
+      display: flex;
+      gap: 0.2rem;
+      flex-shrink: 0;
+    }
+
+    .badge-ab {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 0.08rem 0.35rem;
+      border-radius: 5px;
+    }
+
+    .badge-a {
+      background: var(--accent-cyan);
+      color: #060911;
+    }
+
+    .badge-b {
+      background: var(--accent-amber);
+      color: #060911;
+    }
+
+    .mat-props {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.2rem 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+    }
+
+    .mat-props span strong {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    /* NAVIGAČNÍ ZÁLOŽKY 3 MODULŮ */
+    .module-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: var(--bg-panel);
+      padding: 0.45rem;
+      border-radius: 16px;
+      border: 1px solid var(--border-dim);
+    }
+
+    .mod-tab-btn {
+      flex: 1 1 220px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 0.65rem 0.95rem;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.15s ease;
+    }
+
+    .mod-tab-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .mod-tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(52, 211, 153, 0.14));
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .module-panel {
+      display: none;
+    }
+
+    .module-panel.active {
+      display: block;
+    }
+
+    /* DVOUSLOUPCOVÉ ROZVRŽENÍ UVNITŘ MODULŮ */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+    }
+
+    @media (min-width: 1140px) {
+      .two-col-grid {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    /* VSTUPNÍ BOXY A POSUVNÍKY */
+    .input-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 14px;
+      padding: 0.7rem 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--accent-cyan);
+    }
+
+    .input-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: #cbd5e1;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .num-field {
+      flex: 1;
+      min-width: 0;
+      background: #0d1322;
+      border: 1px solid #2b3a56;
+      border-radius: 9px;
+      padding: 0.45rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .num-field:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .unit-select {
+      background: #0d1322;
+      border: 1px solid #2b3a56;
+      border-radius: 9px;
+      padding: 0.45rem 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      cursor: pointer;
+      margin-top: 0.45rem;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #34d399 50%, #f59e0b 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #090d16;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+      margin-top: -6px;
+    }
+
+    .metrics-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+    }
+
+    .metric-tile {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 0.55rem 0.7rem;
+    }
+
+    .metric-lbl {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .metric-num {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 0.15rem;
+    }
+
+    .analogy-banner {
+      margin-top: 0.75rem;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 12px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.77rem;
+      color: #e0f2fe;
+    }
+
+    /* PLÁTNA PRO ANIMACE */
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 15px;
+      background: var(--bg-input);
+      border: 1px solid #26344e;
+      overflow: hidden;
+    }
+
+    .bath-canvas-box {
+      height: 360px;
+    }
+
+    .calorimetry-canvas-box {
+      height: 360px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .bath-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .chip-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 0.36rem 0.68rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    .chip-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-cyan);
+      color: #7dd3fc;
+    }
+
+    /* ROZPIS KALORIMETRICKÝCH KROKŮ */
+    .phase-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-top: 0.7rem;
+    }
+
+    .phase-step-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 0.42rem 0.68rem;
+      font-size: 0.74rem;
+    }
+
+    .phase-step-item.active-step {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .phase-step-val {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--accent-amber);
+    }
+
+    /* MODUL 3: SROVNÁVACÍ SLOUPEČKY VŠECH LÁTEK */
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+
+    .rank-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 115px;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 0.4rem 0.65rem;
+      font-size: 0.75rem;
+    }
+
+    .rank-bar-bg {
+      height: 10px;
+      background: #141d30;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    footer {
+      text-align: center;
+      padding: 0.85rem 1rem;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-dim);
+      background: rgba(6, 9, 17, 0.92);
+      margin-top: auto;
+    }
+  </style>
+<link rel="stylesheet" href="../../assets/lab-navigation.css"></head>
+<body><nav class="global-lab-nav global-app-nav" aria-label="Navigace projektu"><a class="global-lab-home" href="../../index.html" target="_top"><span class="global-lab-mark" aria-hidden="true">φ</span><span>Virtuální fyzikální laboratoř</span></a><a class="global-lab-chapter" href="../index.html" target="_top"><span aria-hidden="true">←</span> Pomocníci</a></nav>
+
+  <!-- HORNÍ PULT -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" stroke-linejoin="round" />
+            <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" stroke="#34d399" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <div>
+            <span class="badge-lab">Fyzikální vlastnosti látek</span>
+            <span class="formula-bar">ρ = m / V &nbsp;•&nbsp; F_vz = V_pon · ρ_kap · g &nbsp;•&nbsp; Q = m · c · ΔT &nbsp;•&nbsp; Q_t = m · l_t</span>
+          </div>
+          <h1>Kalkulačka měrných veličin látek a převodník hustot — <span>Materiálová laboratoř</span></h1>
+        </div>
+      </div>
+
+      <div class="active-samples-pills">
+        <div class="sample-pill sample-a">
+          <span>Vzorek A:</span>
+          <strong id="hdrSampleAName" style="color:#7dd3fc;">Železo / Ocel (7 850 kg/m³)</strong>
+        </div>
+        <div class="sample-pill sample-b">
+          <span>Vzorek B:</span>
+          <strong id="hdrSampleBName" style="color:#fde68a;">Dubové dřevo (720 kg/m³)</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main>
+
+    <!-- 1. INTERAKTIVNÍ KATALOG MATERIÁLŮ (26 LÁTEK) -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">
+            <span class="dot" style="background:#34d399; box-shadow:0 0 8px #34d399;"></span>
+            <span>Katalog látek a materiálů (26 látek v jednotkách SI)</span>
+          </h2>
+          <p class="card-sub">Kliknutím na kartu vyberete látku do kalkulaček i animací (přepínačem zvolíte, zda nastavujete Vzorek A nebo Vzorek B)</p>
+        </div>
+
+        <div class="assign-mode-group" title="Určuje, který vzorek se nastaví při kliknutí na kartu materiálu">
+          <button id="btnAssignA" type="button" class="assign-btn active-a">Vybírat Vzorek A (hlavní)</button>
+          <button id="btnAssignB" type="button" class="assign-btn">Vybírat Vzorek B (srovnávací)</button>
+        </div>
+      </div>
+
+      <div class="catalog-toolbar">
+        <div class="filter-tabs" id="categoryTabs">
+          <button type="button" class="filter-btn active" data-cat="all">Vše (26)</button>
+          <button type="button" class="filter-btn" data-cat="metal">Kovy (9)</button>
+          <button type="button" class="filter-btn" data-cat="liquid">Kapaliny (6)</button>
+          <button type="button" class="filter-btn" data-cat="gas">Plyny (4)</button>
+          <button type="button" class="filter-btn" data-cat="solid">Stavební a ostatní (7)</button>
+        </div>
+
+        <div class="catalog-right-controls">
+          <input id="inpSearchMaterial" type="text" class="search-input" placeholder="Hledat látku (např. zlato, voda, beton)..." />
+        </div>
+      </div>
+
+      <div id="materialsGrid" class="materials-grid"></div>
+    </section>
+
+    <!-- 2. PŘEPÍNAČ 3 LABORATOŘÍ / MODULŮ -->
+    <nav class="module-tabs" aria-label="Výběr modulu">
+      <button type="button" class="mod-tab-btn active" data-mod="buoyancy">
+        ⚖️ 1. Hmotnost, objem &amp; Archimédova lázeň (Plování vs. potopení)
+      </button>
+      <button type="button" class="mod-tab-btn" data-mod="calorimetry">
+        🔥 2. Kalorimetrie, ohřev a skupenské přeměny (Tání a var)
+      </button>
+      <button type="button" class="mod-tab-btn" data-mod="converter">
+        📊 3. Převodník hustot, měrných veličin &amp; Žebříček materiálů
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         MODUL 1: HMOTNOST, OBJEM A ARCHIMÉDOVA ZKUŠEBNÍ LÁZEŇ
+         ========================================================================= -->
+    <section id="mod-buoyancy" class="module-panel active">
+      <div class="two-col-grid">
+
+        <!-- Levý sloupec: Obousměrný kalkulátor m <-> V pro Vzorek A -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">
+                <span class="dot" style="background:#38bdf8;"></span>
+                <span>Výpočet hmotnosti a objemu (Vzorek A)</span>
+              </h3>
+              <p class="card-sub" id="buoyancyActiveMatSubtitle">Aktivní látka: Železo / Ocel • ρ = 7 850 kg/m³ (7,85 g/cm³)</p>
+            </div>
+          </div>
+
+          <!-- Vstup Hmotnost m -->
+          <div class="input-box">
+            <div class="input-header">
+              <span style="color:#7dd3fc;">Hmotnost tělesa m</span>
+              <span style="font-family:var(--font-mono); font-size:0.68rem; color:#94a3b8;">m = ρ · V</span>
+            </div>
+            <div class="input-row">
+              <input id="inpMassVal" type="number" class="num-field" step="0.1" min="0.0001" value="10" />
+              <select id="unitMass" class="unit-select">
+                <option value="1e-6">mg</option>
+                <option value="1e-3">g</option>
+                <option value="1" selected>kg</option>
+                <option value="1000">t (tuna)</option>
+              </select>
+            </div>
+            <input id="sliderMassLog" type="range" min="-3" max="4" step="0.02" value="1" />
+          </div>
+
+          <!-- Vstup Objem V -->
+          <div class="input-box">
+            <div class="input-header">
+              <span style="color:#6ee7b7;">Objem tělesa V</span>
+              <span style="font-family:var(--font-mono); font-size:0.68rem; color:#94a3b8;">V = m / ρ</span>
+            </div>
+            <div class="input-row">
+              <input id="inpVolVal" type="number" class="num-field" step="0.01" min="0.0001" value="1.274" />
+              <select id="unitVol" class="unit-select" style="color:#6ee7b7;">
+                <option value="1e-9">mm³</option>
+                <option value="1e-6">cm³ (ml)</option>
+                <option value="1e-3" selected>dm³ (litr)</option>
+                <option value="1">m³</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Geometrické rozměry krychle / koule o stejném objemu -->
+          <div class="metrics-grid-2">
+            <div class="metric-tile">
+              <div class="metric-lbl">Hrana krychle (a = ∛V)</div>
+              <div class="metric-num" id="valCubeEdge" style="color:#38bdf8;">10,84 cm</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-lbl">Průměr koule (d)</div>
+              <div class="metric-num" id="valSphereDiam" style="color:#a78bfa;">13,45 cm</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-lbl">Tíhová síla F_g (Země)</div>
+              <div class="metric-num" id="valWeightForce" style="color:#f59e0b;">98,07 N</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-lbl">Plování ve zvolené lázni</div>
+              <div class="metric-num" id="valFloatStatusA" style="color:#fb7185;">Klesá ke dnu</div>
+            </div>
+          </div>
+
+          <div class="analogy-banner" id="massAnalogyBox">
+            💡 <strong>Názorná představa:</strong> Krychle ze Železa / Oceli o hmotnosti <strong>10,0 kg</strong> má hranu jen <strong>10,84 cm</strong> (vejde se do dlaně, ale váží jako 10 plných litrových lahví vody).
+          </div>
+        </div>
+
+        <!-- Pravý sloupec: Živá animace Archimédovy zkušební lázně (Vzorek A vs. Vzorek B) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">
+                <span class="dot" style="background:#f59e0b;"></span>
+                <span>Archimédova zkušební lázeň — Srovnání Vzorku A a Vzorku B</span>
+              </h3>
+              <p class="card-sub">Porovnání vztlakové síly F_vz a tíhové síly F_g při ponoření dvou materiálů do zvolené kapaliny</p>
+            </div>
+          </div>
+
+          <div class="bath-controls-bar">
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <span style="font-size:0.75rem; font-weight:700; color:#cbd5e1;">Kapalina v lázni:</span>
+              <select id="selectBathLiquid" class="unit-select">
+                <option value="1000" selected>Voda destilovaná (ρ = 1 000 kg/m³)</option>
+                <option value="1025">Mořská voda (ρ = 1 025 kg/m³)</option>
+                <option value="915">Olivový olej (ρ = 915 kg/m³)</option>
+                <option value="789">Ethanol / Líh (ρ = 789 kg/m³)</option>
+                <option value="13534">Rtuť Hg (ρ = 13 534 kg/m³)</option>
+                <option value="808">Kapalný dusík (ρ = 808 kg/m³)</option>
+              </select>
+            </div>
+
+            <button id="btnDropSamples" type="button" class="chip-btn active">
+              ↻ Znovu ponořit vzorky z hladiny
+            </button>
+          </div>
+
+          <div class="canvas-frame bath-canvas-box">
+            <canvas id="bathCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODUL 2: KALORIMETRIE, OHŘEV A SKUPENSKÉ PŘEMĚNY
+         ========================================================================= -->
+    <section id="mod-calorimetry" class="module-panel">
+      <div class="two-col-grid">
+
+        <!-- Levý sloupec: Zadání hmotnosti a teplotního intervalu T1 -> T2 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">
+                <span class="dot" style="background:#f59e0b;"></span>
+                <span>Tepelná bilance a skupenské přeměny (Vzorek A)</span>
+              </h3>
+              <p class="card-sub" id="calActiveMatSubtitle">Látka: Železo / Ocel • t_tání = 1 538 °C • t_varu = 2 862 °C</p>
+            </div>
+          </div>
+
+          <div class="metrics-grid-2" style="margin-bottom:0.75rem;">
+            <div class="input-box" style="margin-bottom:0;">
+              <div class="input-header">
+                <span style="color:#7dd3fc;">Hmotnost látky m [kg]</span>
+              </div>
+              <input id="inpCalMass" type="number" class="num-field" style="width:100%;" step="0.1" min="0.01" value="1.0" />
+            </div>
+
+            <div class="input-box" style="margin-bottom:0;">
+              <div class="input-header">
+                <span style="color:#6ee7b7;">Výkon ohřívače [kW]</span>
+              </div>
+              <input id="inpHeaterKw" type="number" class="num-field" style="width:100%;" step="0.5" min="0.1" value="2.0" />
+            </div>
+          </div>
+
+          <div class="metrics-grid-2" style="margin-bottom:0.75rem;">
+            <div class="input-box" style="margin-bottom:0;">
+              <div class="input-header">
+                <span style="color:#38bdf8;">Počáteční teplota t₁ [°C]</span>
+              </div>
+              <input id="inpCalT1" type="number" class="num-field" style="width:100%;" step="5" min="-273" max="5000" value="20" />
+            </div>
+
+            <div class="input-box" style="margin-bottom:0;">
+              <div class="input-header">
+                <span style="color:#fb7185;">Cílová teplota t₂ [°C]</span>
+              </div>
+              <input id="inpCalT2" type="number" class="num-field" style="width:100%;" step="5" min="-273" max="5000" value="1600" />
+            </div>
+          </div>
+
+          <!-- Rychlé scénáře kalorimetrie -->
+          <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.75rem;">
+            <button type="button" class="chip-btn cal-preset" data-mat="water" data-t1="20" data-t2="100">Ohřev vody 20 → 100 °C</button>
+            <button type="button" class="chip-btn cal-preset" data-mat="ice" data-t1="-20" data-t2="120">Led −20 °C → Pára 120 °C</button>
+            <button type="button" class="chip-btn cal-preset" data-mat="iron" data-t1="20" data-t2="1600">Tavení oceli (1 600 °C)</button>
+            <button type="button" class="chip-btn cal-preset" data-mat="lead" data-t1="25" data-t2="350">Tavení olova (350 °C)</button>
+          </div>
+
+          <!-- Celkové dodané / odebrané teplo -->
+          <div class="metrics-grid-2">
+            <div class="metric-tile">
+              <div class="metric-lbl">Celkové teplo Q</div>
+              <div class="metric-num" id="valTotalHeatQ" style="color:#f59e0b;">1 018,4 kJ</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-lbl">Energie v kWh / Čas ohřevu</div>
+              <div class="metric-num" id="valHeatKwhTime" style="color:#34d399;">0,283 kWh (8 min 29 s)</div>
+            </div>
+          </div>
+
+          <!-- Rozpis jednotlivých fází ohřevu a skupenských přeměn -->
+          <div id="phaseStepsList" class="phase-steps-list"></div>
+        </div>
+
+        <!-- Pravý sloupec: Živá křivka ohřevu T(Q) + Animace krystalové mřížky / částic -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">
+                <span class="dot" style="background:#34d399;"></span>
+                <span>Křivka ohřevu T(Q) &amp; Molekulární struktura látky</span>
+              </h3>
+              <p class="card-sub">Vlevo diagram teploty na dodaném teple (ploché úseky = tání a var), vpravo pohyb částic v látce</p>
+            </div>
+            <button id="btnReplayHeat" type="button" class="chip-btn active">▶ Přehrát ohřev znovu</button>
+          </div>
+
+          <div class="canvas-frame calorimetry-canvas-box">
+            <canvas id="calorimetryCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MODUL 3: PŘEVODNÍK HUSTOT, MĚRNÝCH VELIČIN A ŽEBŘÍČEK MATERIÁLŮ
+         ========================================================================= -->
+    <section id="mod-converter" class="module-panel">
+      <div class="two-col-grid">
+
+        <!-- Levý sloupec: Převodník jednotek hustoty a měrné tepelné kapacity -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">
+                <span class="dot" style="background:#a78bfa;"></span>
+                <span>Převodník hustot a měrné tepelné kapacity</span>
+              </h3>
+              <p class="card-sub">Obousměrný přepočet jednotek SI i technických jednotek</p>
+            </div>
+          </div>
+
+          <div class="input-box">
+            <div class="input-header">
+              <span style="color:#7dd3fc;">Hustota ρ v jednotkách SI [kg/m³]</span>
+              <span style="font-family:var(--font-mono); font-size:0.68rem; color:#94a3b8;">1 g/cm³ = 1 000 kg/m³</span>
+            </div>
+            <div class="input-row">
+              <input id="convRhoKgm3" type="number" class="num-field" step="1" value="7850" />
+              <span style="font-family:var(--font-mono); font-size:0.82rem; color:#7dd3fc; font-weight:700;">kg/m³</span>
+            </div>
+          </div>
+
+          <div class="input-box">
+            <div class="input-header">
+              <span style="color:#6ee7b7;">Hustota ρ v [g/cm³] nebo [kg/l]</span>
+            </div>
+            <div class="input-row">
+              <input id="convRhoGcm3" type="number" class="num-field" step="0.01" value="7.85" />
+              <span style="font-family:var(--font-mono); font-size:0.82rem; color:#6ee7b7; font-weight:700;">g/cm³</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid-2" style="margin-bottom:0.85rem;">
+            <div class="metric-tile">
+              <div class="metric-lbl">Hustota v lb/ft³ (imperiální)</div>
+              <div class="metric-num" id="convRhoLbFt3" style="color:#f59e0b;">490,06 lb/ft³</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-lbl">Měrný objem v = 1 / ρ</div>
+              <div class="metric-num" id="convSpecVol" style="color:#a78bfa;">1,274 · 10⁻⁴ m³/kg</div>
+            </div>
+          </div>
+
+          <div class="input-box">
+            <div class="input-header">
+              <span style="color:#fde68a;">Měrná tepelná kapacita c [J/(kg·K)]</span>
+              <span style="font-family:var(--font-mono); font-size:0.68rem; color:#94a3b8;">1 cal/(g·°C) = 4 184 J/(kg·K)</span>
+            </div>
+            <div class="input-row">
+              <input id="convSpecHeatJ" type="number" class="num-field" step="10" value="450" />
+              <span style="font-family:var(--font-mono); font-size:0.82rem; color:#fde68a; font-weight:700;">J/(kg·K)</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid-2">
+            <div class="metric-tile">
+              <div class="metric-lbl">V kJ/(kg·K)</div>
+              <div class="metric-num" id="convSpecHeatKj" style="color:#38bdf8;">0,450 kJ/(kg·K)</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-lbl">V cal/(g·°C)</div>
+              <div class="metric-num" id="convSpecHeatCal" style="color:#34d399;">0,1076 cal/(g·°C)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pravý sloupec: Vizuální žebříček materiálů podle zvolené fyzikální veličiny -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">
+                <span class="dot" style="background:#38bdf8;"></span>
+                <span>Vizuální srovnání materiálů podle fyzikální veličiny</span>
+              </h3>
+              <p class="card-sub">Logaritmické nebo lineární srovnání všech 26 látek v katalogu</p>
+            </div>
+            <select id="selectRankMetric" class="unit-select">
+              <option value="rho" selected>Hustota ρ [kg/m³]</option>
+              <option value="c">Měrná tepelná kapacita c [J/(kg·K)]</option>
+              <option value="melt">Teplota tání t_t [°C]</option>
+              <option value="lt">Měrné skupenské teplo tání l_t [kJ/kg]</option>
+              <option value="n">Index lomu n (u průhledných látek)</option>
+            </select>
+          </div>
+
+          <div id="rankingList" class="ranking-list"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Kalkulačka měrných veličin látek a převodník hustot • Materiálová laboratoř (Fyzikální tabulky &amp; interaktivní modely)
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const G_ACCEL = 9.80665; // Tíhové zrychlení [m/s^2]
+
+      // Kompletní databáze 26 materiálů v jednotkách SI
+      const MATERIALS = [
+        { id: "water", name: "Voda (kapalná 20 °C)", sym: "H₂O", cat: "liquid", rho: 998.2, cSolid: 2090, cLiquid: 4184, cGas: 2010, meltC: 0, boilC: 100, lt: 334, lv: 2260, n: 1.333, res: 1.8e5, color: "#38bdf8" },
+        { id: "ice", name: "Led (0 °C)", sym: "H₂O(s)", cat: "solid", rho: 917, cSolid: 2090, cLiquid: 4184, cGas: 2010, meltC: 0, boilC: 100, lt: 334, lv: 2260, n: 1.309, res: 1e10, color: "#7dd3fc" },
+        { id: "air", name: "Vzduch (20 °C, 101 kPa)", sym: "Air", cat: "gas", rho: 1.204, cSolid: 1005, cLiquid: 1005, cGas: 1005, meltC: -213, boilC: -194, lt: 25, lv: 205, n: 1.00029, res: 3e13, color: "#cbd5e1" },
+        { id: "iron", name: "Železo / Ocel", sym: "Fe", cat: "metal", rho: 7850, cSolid: 450, cLiquid: 820, cGas: 450, meltC: 1538, boilC: 2862, lt: 247, lv: 6090, n: null, res: 9.7e-8, color: "#94a3b8" },
+        { id: "aluminum", name: "Hliník", sym: "Al", cat: "metal", rho: 2700, cSolid: 897, cLiquid: 1170, cGas: 900, meltC: 660.3, boilC: 2470, lt: 397, lv: 10530, n: null, res: 2.65e-8, color: "#e2e8f0" },
+        { id: "copper", name: "Měď", sym: "Cu", cat: "metal", rho: 8960, cSolid: 385, cLiquid: 495, cGas: 390, meltC: 1084.6, boilC: 2562, lt: 209, lv: 4730, n: null, res: 1.68e-8, color: "#f97316" },
+        { id: "gold", name: "Zlato", sym: "Au", cat: "metal", rho: 19300, cSolid: 129, cLiquid: 148, cGas: 130, meltC: 1064.2, boilC: 2856, lt: 63, lv: 1645, n: null, res: 2.44e-8, color: "#fbbf24" },
+        { id: "lead", name: "Olovo", sym: "Pb", cat: "metal", rho: 11340, cSolid: 128, cLiquid: 147, cGas: 130, meltC: 327.5, boilC: 1749, lt: 23, lv: 859, n: null, res: 2.08e-7, color: "#64748b" },
+        { id: "mercury", name: "Rtuť", sym: "Hg", cat: "metal", rho: 13534, cSolid: 140, cLiquid: 139.5, cGas: 104, meltC: -38.8, boilC: 356.7, lt: 11.4, lv: 295, n: null, res: 9.6e-7, color: "#cbd5e1" },
+        { id: "silver", name: "Stříbro", sym: "Ag", cat: "metal", rho: 10490, cSolid: 235, cLiquid: 283, cGas: 240, meltC: 961.8, boilC: 2162, lt: 105, lv: 2320, n: null, res: 1.59e-8, color: "#f1f5f9" },
+        { id: "titanium", name: "Titan", sym: "Ti", cat: "metal", rho: 4506, cSolid: 523, cLiquid: 700, cGas: 530, meltC: 1668, boilC: 3287, lt: 295, lv: 8890, n: null, res: 4.2e-7, color: "#a5b4fc" },
+        { id: "tungsten", name: "Wolfram", sym: "W", cat: "metal", rho: 19250, cSolid: 132, cLiquid: 170, cGas: 135, meltC: 3422, boilC: 5555, lt: 192, lv: 4010, n: null, res: 5.6e-8, color: "#818cf8" },
+        { id: "ethanol", name: "Ethanol (líh)", sym: "C₂H₅OH", cat: "liquid", rho: 789, cSolid: 1900, cLiquid: 2440, cGas: 1430, meltC: -114.1, boilC: 78.4, lt: 109, lv: 846, n: 1.361, res: 1.5e7, color: "#2dd4bf" },
+        { id: "petrol", name: "Benzín (automobilový)", sym: "C₈H₁₈", cat: "liquid", rho: 740, cSolid: 1700, cLiquid: 2220, cGas: 1650, meltC: -60, boilC: 110, lt: 140, lv: 350, n: 1.42, res: 1e12, color: "#fbbf24" },
+        { id: "olive_oil", name: "Olivový olej", sym: "Olej", cat: "liquid", rho: 915, cSolid: 1600, cLiquid: 1970, cGas: 1600, meltC: -6, boilC: 300, lt: 150, lv: 400, n: 1.467, res: 1e11, color: "#eab308" },
+        { id: "sulfuric", name: "Kyselina sírová (98 %)", sym: "H₂SO₄", cat: "liquid", rho: 1840, cSolid: 1100, cLiquid: 1420, cGas: 1050, meltC: 10.3, boilC: 337, lt: 109, lv: 570, n: 1.426, res: 0.1, color: "#f43f5e" },
+        { id: "helium", name: "Helium (20 °C)", sym: "He", cat: "gas", rho: 0.166, cSolid: 5193, cLiquid: 4480, cGas: 5193, meltC: -272.2, boilC: -268.9, lt: 5.2, lv: 20.9, n: 1.000035, res: 1e15, color: "#c084fc" },
+        { id: "hydrogen", name: "Vodík (20 °C)", sym: "H₂", cat: "gas", rho: 0.0838, cSolid: 14304, cLiquid: 9660, cGas: 14304, meltC: -259.2, boilC: -252.9, lt: 58.2, lv: 446, n: 1.000132, res: 1e15, color: "#38bdf8" },
+        { id: "co2", name: "Oxid uhličitý (20 °C)", sym: "CO₂", cat: "gas", rho: 1.842, cSolid: 844, cLiquid: 1950, cGas: 844, meltC: -78.5, boilC: -56.6, lt: 184, lv: 574, n: 1.00045, res: 1e14, color: "#94a3b8" },
+        { id: "glass", name: "Sklo (korunové)", sym: "SiO₂", cat: "solid", rho: 2520, cSolid: 840, cLiquid: 1150, cGas: 900, meltC: 1100, boilC: 2230, lt: 140, lv: 4800, n: 1.52, res: 1e12, color: "#67e8f9" },
+        { id: "concrete", name: "Beton (stavební)", sym: "Beton", cat: "solid", rho: 2350, cSolid: 880, cLiquid: 1000, cGas: 900, meltC: 1350, boilC: 2500, lt: 200, lv: 4000, n: null, res: 1e3, color: "#94a3b8" },
+        { id: "granite", name: "Žula (granit)", sym: "Žula", cat: "solid", rho: 2690, cSolid: 790, cLiquid: 1050, cGas: 850, meltC: 1260, boilC: 2600, lt: 230, lv: 4200, n: null, res: 1e6, color: "#fb7185" },
+        { id: "oak", name: "Dubové dřevo (suché)", sym: "Dub", cat: "solid", rho: 720, cSolid: 2380, cLiquid: 2380, cGas: 2380, meltC: 300, boilC: 450, lt: 0, lv: 0, n: null, res: 1e10, color: "#d97706" },
+        { id: "polystyrene", name: "Polystyren (pěnový EPS)", sym: "EPS", cat: "solid", rho: 28, cSolid: 1300, cLiquid: 1700, cGas: 1300, meltC: 240, boilC: 420, lt: 95, lv: 650, n: 1.59, res: 1e14, color: "#f8fafc" },
+        { id: "diamond", name: "Diamant (uhlík)", sym: "C(dia)", cat: "solid", rho: 3515, cSolid: 509, cLiquid: 1200, cGas: 900, meltC: 3550, boilC: 4827, lt: 10000, lv: 30000, n: 2.417, res: 1e12, color: "#a5f3fc" },
+        { id: "paraffin", name: "Parafín (vosk)", sym: "C₂₅H₅₂", cat: "solid", rho: 900, cSolid: 2500, cLiquid: 2130, cGas: 1800, meltC: 54, boilC: 370, lt: 210, lv: 250, n: 1.44, res: 1e14, color: "#fef08a" }
+      ];
+
+      // Centrální stav aplikace
+      const state = {
+        activeCategory: "all",
+        searchQuery: "",
+        assignSlot: "A",        // "A" | "B"
+        sampleAId: "iron",
+        sampleBId: "oak",
+        activeModule: "buoyancy",
+
+        // Modul 1: Hmotnost a objem
+        massKg: 10.0,
+        bathLiquidRho: 1000,
+        // Fyzikální animace dvou bloků v Archimédově lázni (y = hloubka středu pod hladinou, 0 = hladina)
+        simY_A: -0.35,
+        simV_A: 0,
+        simY_B: -0.35,
+        simV_B: 0,
+        ripplePhase: 0,
+
+        // Modul 2: Kalorimetrie
+        calMassKg: 1.0,
+        heaterKw: 2.0,
+        calT1: 20,
+        calT2: 1600,
+        heatAnimProgress: 1.0,
+
+        // Modul 3: Žebříček
+        rankMetric: "rho"
+      };
+
+      const getMat = (id) => MATERIALS.find((m) => m.id === id) || MATERIALS[0];
+
+      function fmt(val, digits = 2) {
+        if (val === null || !isFinite(val)) return "—";
+        if (val === 0) return "0";
+        const absV = Math.abs(val);
+        if (absV >= 0.01 && absV < 1e6) {
+          return val.toLocaleString("cs-CZ", {
+            minimumFractionDigits: digits,
+            maximumFractionDigits: digits
+          });
+        }
+        const exp = Math.floor(Math.log10(absV));
+        const mant = val / Math.pow(10, exp);
+        return `${mant.toFixed(2).replace(".", ",")} · 10^${exp}`;
+      }
+
+      /* =======================================================================
+         1. RENDEROVÁNÍ KATALOGU MATERIÁLŮ
+         ======================================================================= */
+      function renderCatalogGrid() {
+        const grid = document.getElementById("materialsGrid");
+        const q = state.searchQuery.trim().toLowerCase();
+
+        const filtered = MATERIALS.filter((m) => {
+          const catOk = state.activeCategory === "all" || m.cat === state.activeCategory;
+          const qOk = !q || m.name.toLowerCase().includes(q) || m.sym.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+
+        grid.innerHTML = filtered
+          .map((m) => {
+            const isA = m.id === state.sampleAId;
+            const isB = m.id === state.sampleBId;
+            let selClass = "";
+            if (isA && isB) selClass = "selected-both";
+            else if (isA) selClass = "selected-a";
+            else if (isB) selClass = "selected-b";
+
+            const cMain = m.cat === "gas" ? m.cGas : m.cat === "liquid" ? m.cLiquid : m.cSolid;
+
+            return `
+            <div class="mat-card ${selClass}" data-mat-id="${m.id}">
+              <div class="mat-top">
+                <div class="mat-name-wrap">
+                  <span class="mat-symbol" style="color:${m.color}">${m.sym}</span>
+                  <span class="mat-name" title="${m.name}">${m.name}</span>
+                </div>
+                <div class="mat-badges">
+                  ${isA ? '<span class="badge-ab badge-a">A</span>' : ""}
+                  ${isB ? '<span class="badge-ab badge-b">B</span>' : ""}
+                </div>
+              </div>
+              <div class="mat-props">
+                <span>ρ: <strong>${fmt(m.rho, m.rho < 10 ? 3 : 0)}</strong> kg/m³</span>
+                <span>c: <strong>${fmt(cMain, 0)}</strong> J/kgK</span>
+                <span>t<sub>t</sub>: <strong>${fmt(m.meltC, 0)} °C</strong></span>
+                <span>t<sub>v</sub>: <strong>${fmt(m.boilC, 0)} °C</strong></span>
+                <span>l<sub>t</sub>: <strong>${m.lt > 0 ? fmt(m.lt, 0) + " kJ/kg" : "—"}</strong></span>
+                <span>${m.n ? `n: <strong>${m.n.toFixed(3)}</strong>` : `ρₑ: <strong>${fmt(m.res, 1)}</strong>`}</span>
+              </div>
+            </div>
+          `;
+          })
+          .join("");
+
+        grid.querySelectorAll(".mat-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const id = card.dataset.matId;
+            if (state.assignSlot === "A") {
+              state.sampleAId = id;
+              dropBathSamples();
+            } else {
+              state.sampleBId = id;
+              dropBathSamples();
+            }
+            syncAllPanels();
+          });
+        });
+      }
+
+      /* =======================================================================
+         2. MODUL 1: HMOTNOST, OBJEM A ARCHIMÉDOVA ZKUŠEBNÍ LÁZEŇ
+         ======================================================================= */
+      function updateBuoyancyCalculator(source = "mass") {
+        const matA = getMat(state.sampleAId);
+        const unitMassMult = parseFloat(document.getElementById("unitMass").value) || 1;
+        const unitVolMult = parseFloat(document.getElementById("unitVol").value) || 1e-3;
+
+        if (source === "mass") {
+          const rawM = parseFloat(document.getElementById("inpMassVal").value) || 0;
+          state.massKg = Math.max(1e-7, rawM * unitMassMult);
+          const volM3 = state.massKg / matA.rho;
+          const dispVol = volM3 / unitVolMult;
+          document.getElementById("inpVolVal").value =
+            dispVol >= 100 ? dispVol.toFixed(1) : dispVol >= 1 ? dispVol.toFixed(3) : dispVol.toPrecision(4);
+        } else {
+          const rawV = parseFloat(document.getElementById("inpVolVal").value) || 0;
+          const volM3 = Math.max(1e-12, rawV * unitVolMult);
+          state.massKg = volM3 * matA.rho;
+          const dispMass = state.massKg / unitMassMult;
+          document.getElementById("inpMassVal").value =
+            dispMass >= 100 ? dispMass.toFixed(1) : dispMass >= 1 ? dispMass.toFixed(3) : dispMass.toPrecision(4);
+        }
+
+        document.getElementById("sliderMassLog").value = Math.max(-3, Math.min(4, Math.log10(state.massKg)));
+
+        const volM3 = state.massKg / matA.rho;
+        const cubeEdgeM = Math.cbrt(volM3);
+        const sphereDiamM = 2 * Math.cbrt((3 * volM3) / (4 * Math.PI));
+        const weightN = state.massKg * G_ACCEL;
+
+        const fmtLen = (m) => {
+          if (m >= 1) return `${fmt(m, 2)} m`;
+          if (m >= 0.01) return `${fmt(m * 100, 2)} cm`;
+          return `${fmt(m * 1000, 2)} mm`;
+        };
+
+        document.getElementById("valCubeEdge").textContent = fmtLen(cubeEdgeM);
+        document.getElementById("valSphereDiam").textContent = fmtLen(sphereDiamM);
+        document.getElementById("valWeightForce").textContent = `${fmt(weightN, 2)} N`;
+
+        const bathRho = state.bathLiquidRho;
+        const floatEl = document.getElementById("valFloatStatusA");
+        if (matA.rho < bathRho) {
+          const subPct = (matA.rho / bathRho) * 100;
+          floatEl.style.color = "#34d399";
+          floatEl.textContent = `Plave (${fmt(subPct, 1)} % ponořeno)`;
+        } else if (Math.abs(matA.rho - bathRho) < 1) {
+          floatEl.style.color = "#38bdf8";
+          floatEl.textContent = "Vznáší se v kapalině";
+        } else {
+          floatEl.style.color = "#fb7185";
+          floatEl.textContent = "Klesá ke dnu (F_g > F_vz)";
+        }
+
+        document.getElementById("buoyancyActiveMatSubtitle").textContent =
+          `Aktivní látka: ${matA.name} • ρ = ${fmt(matA.rho, matA.rho < 10 ? 3 : 0)} kg/m³ (${fmt(matA.rho / 1000, 4)} g/cm³)`;
+
+        document.getElementById("massAnalogyBox").innerHTML =
+          `💡 <strong>Názorná představa:</strong> Krychle z látky <strong>${matA.name}</strong> o hmotnosti <strong>${fmt(state.massKg, 2)} kg</strong> má hranu <strong>${fmtLen(cubeEdgeM)}</strong> a objem <strong>${fmt(volM3 * 1000, 3)} litrů</strong>.`;
+      }
+
+      function dropBathSamples() {
+        state.simY_A = -0.35;
+        state.simV_A = 0.25;
+        state.simY_B = -0.35;
+        state.simV_B = 0.25;
+      }
+
+      // Fyzikální animace Archimédovy lázně (Canvas)
+      const bathCanvas = document.getElementById("bathCanvas");
+      const bctx = bathCanvas.getContext("2d");
+
+      function stepBuoyancyPhysics(dt) {
+        const matA = getMat(state.sampleAId);
+        const matB = getMat(state.sampleBId);
+        const rhoL = state.bathLiquidRho;
+
+        const integrateSample = (yPos, vel, rhoObj) => {
+          // Normalizovaná výška kostky = 0,24 jednotky; hladina = 0,0; dno = 0,88
+          const halfH = 0.12;
+          const bottomY = 0.88;
+          const topEdge = yPos - halfH;
+          const botEdge = yPos + halfH;
+
+          // Ponořený podíl objemu [0..1]
+          let subFrac = 0;
+          if (botEdge > 0) {
+            subFrac = Math.min(1, botEdge / (2 * halfH));
+          }
+
+          // Zrychlení a = g_vis * (1 - (rho_kap * subFrac) / rho_obj)
+          const ratio = Math.min(8, (rhoL * subFrac) / Math.max(0.5, rhoObj));
+          const accel = 1.65 * (1 - ratio);
+          const damping = subFrac > 0 ? 4.2 : 0.4;
+
+          let nextV = vel + (accel - damping * vel) * dt;
+          let nextY = yPos + nextV * dt;
+
+          if (nextY + halfH >= bottomY) {
+            nextY = bottomY - halfH;
+            nextV = 0;
+          }
+          if (nextY < -0.38) {
+            nextY = -0.38;
+            nextV = 0;
+          }
+          return { y: nextY, v: nextV, subFrac };
+        };
+
+        const resA = integrateSample(state.simY_A, state.simV_A, matA.rho);
+        state.simY_A = resA.y;
+        state.simV_A = resA.v;
+
+        const resB = integrateSample(state.simY_B, state.simV_B, matB.rho);
+        state.simY_B = resB.y;
+        state.simV_B = resB.v;
+      }
+
+      function renderBathCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = bathCanvas.width / dpr;
+        const h = bathCanvas.height / dpr;
+
+        bctx.clearRect(0, 0, w, h);
+
+        const padX = 28;
+        const tankW = w - padX * 2;
+        const surfaceY = h * 0.34;
+        const bottomY = h - 28;
+        const fluidH = bottomY - surfaceY;
+
+        // 1. Kapalina v nádrži
+        const liqGrad = bctx.createLinearGradient(0, surfaceY, 0, bottomY);
+        if (state.bathLiquidRho > 10000) {
+          // Rtuť
+          liqGrad.addColorStop(0, "rgba(203, 213, 225, 0.55)");
+          liqGrad.addColorStop(1, "rgba(100, 116, 139, 0.85)");
+        } else if (state.bathLiquidRho === 915) {
+          // Olivový olej
+          liqGrad.addColorStop(0, "rgba(234, 179, 8, 0.32)");
+          liqGrad.addColorStop(1, "rgba(161, 98, 7, 0.55)");
+        } else {
+          // Voda / líh / dusík
+          liqGrad.addColorStop(0, "rgba(56, 189, 248, 0.28)");
+          liqGrad.addColorStop(1, "rgba(2, 132, 199, 0.55)");
+        }
+
+        bctx.fillStyle = liqGrad;
+        bctx.fillRect(padX, surfaceY, tankW, fluidH);
+
+        // Zvlněná hladina
+        bctx.strokeStyle = "#7dd3fc";
+        bctx.lineWidth = 2;
+        bctx.beginPath();
+        for (let x = 0; x <= tankW; x += 5) {
+          const wy = surfaceY + Math.sin(x * 0.045 + state.ripplePhase) * 2.2;
+          if (x === 0) bctx.moveTo(padX + x, wy);
+          else bctx.lineTo(padX + x, wy);
+        }
+        bctx.stroke();
+
+        // Stěny skleněné nádrže
+        bctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        bctx.lineWidth = 2;
+        bctx.beginPath();
+        bctx.moveTo(padX, 34);
+        bctx.lineTo(padX, bottomY);
+        bctx.lineTo(padX + tankW, bottomY);
+        bctx.lineTo(padX + tankW, 34);
+        bctx.stroke();
+
+        // 2. Vykreslení Vzorku A (vlevo) a Vzorku B (vpravo) + vektory F_g a F_vz
+        const drawSampleBlock = (cx, simY, mat, tagLetter, borderCol) => {
+          const boxSize = 68;
+          const centerY = surfaceY + (simY / 0.88) * fluidH;
+          const topY = centerY - boxSize / 2;
+          const botY = centerY + boxSize / 2;
+
+          let subFrac = 0;
+          if (botY > surfaceY) {
+            subFrac = Math.min(1, (botY - surfaceY) / boxSize);
+          }
+
+          // Kostka materiálu
+          bctx.save();
+          bctx.fillStyle = mat.color + "55";
+          bctx.strokeStyle = borderCol;
+          bctx.lineWidth = 2.4;
+          bctx.beginPath();
+          bctx.roundRect(cx - boxSize / 2, topY, boxSize, boxSize, 8);
+          bctx.fill();
+          bctx.stroke();
+
+          // Označení uvnitř kostky
+          bctx.fillStyle = "#ffffff";
+          bctx.font = "800 12px JetBrains Mono, monospace";
+          bctx.textAlign = "center";
+          bctx.fillText(`${tagLetter}: ${mat.sym}`, cx, centerY - 3);
+
+          bctx.fillStyle = "#e2e8f0";
+          bctx.font = "600 9.5px JetBrains Mono, monospace";
+          bctx.fillText(`${fmt(mat.rho, mat.rho < 10 ? 2 : 0)} kg/m³`, cx, centerY + 12);
+
+          // Vektor tíhové síly F_g (dolů, červená/oranžová šipka)
+          const fgLen = 36;
+          bctx.strokeStyle = "#fb7185";
+          bctx.fillStyle = "#fb7185";
+          bctx.lineWidth = 2.4;
+          bctx.beginPath();
+          bctx.moveTo(cx - 12, centerY);
+          bctx.lineTo(cx - 12, centerY + fgLen);
+          bctx.stroke();
+          bctx.beginPath();
+          bctx.moveTo(cx - 12, centerY + fgLen + 5);
+          bctx.lineTo(cx - 16, centerY + fgLen - 2);
+          bctx.lineTo(cx - 8, centerY + fgLen - 2);
+          bctx.closePath();
+          bctx.fill();
+
+          // Vektor vztlakové síly F_vz (nahoru, zelená šipka úměrná poměru rho_kap * subFrac / rho_obj)
+          const ratioBuoy = subFrac > 0 ? Math.min(1.6, (state.bathLiquidRho * subFrac) / Math.max(0.5, mat.rho)) : 0;
+          const fvzLen = fgLen * ratioBuoy;
+          if (fvzLen > 2) {
+            bctx.strokeStyle = "#34d399";
+            bctx.fillStyle = "#34d399";
+            bctx.beginPath();
+            bctx.moveTo(cx + 12, centerY);
+            bctx.lineTo(cx + 12, centerY - fvzLen);
+            bctx.stroke();
+            bctx.beginPath();
+            bctx.moveTo(cx + 12, centerY - fvzLen - 5);
+            bctx.lineTo(cx + 8, centerY - fvzLen + 2);
+            bctx.lineTo(cx + 16, centerY - fvzLen + 2);
+            bctx.closePath();
+            bctx.fill();
+          }
+
+          // Popisek stavu nad kostkou
+          const statusStr =
+            mat.rho < state.bathLiquidRho
+              ? `PLAVE (${Math.round((mat.rho / state.bathLiquidRho) * 100)} % ponořeno)`
+              : "KLESÁ KE DNU";
+          bctx.fillStyle = mat.rho < state.bathLiquidRho ? "#6ee7b7" : "#fda4af";
+          bctx.font = "700 9.5px Inter, sans-serif";
+          bctx.fillText(statusStr, cx, Math.max(22, topY - 10));
+
+          bctx.restore();
+        };
+
+        drawSampleBlock(padX + tankW * 0.28, state.simY_A, getMat(state.sampleAId), "A", "#38bdf8");
+        drawSampleBlock(padX + tankW * 0.72, state.simY_B, getMat(state.sampleBId), "B", "#f59e0b");
+
+        // Legenda vektorů
+        bctx.font = "700 9.5px JetBrains Mono, monospace";
+        bctx.textAlign = "left";
+        bctx.fillStyle = "#fb7185";
+        bctx.fillText("↓ F_g (tíhová síla)", padX + 10, 20);
+        bctx.fillStyle = "#34d399";
+        bctx.fillText("↑ F_vz (vztlaková síla)", padX + 150, 20);
+      }
+
+      /* =======================================================================
+         3. MODUL 2: KALORIMETRIE, OHŘEV A SKUPENSKÉ PŘEMĚNY
+         ======================================================================= */
+      function computeCalorimetryBreakdown() {
+        const mat = getMat(state.sampleAId);
+        const m = Math.max(0.001, state.calMassKg);
+        const t1 = state.calT1;
+        const t2 = state.calT2;
+        const dir = t2 >= t1 ? 1 : -1;
+        const tLow = Math.min(t1, t2);
+        const tHigh = Math.max(t1, t2);
+
+        const steps = [];
+        let totalJoules = 0;
+
+        // 1. Pevná fáze (pod teplotou tání meltC)
+        if (tLow < mat.meltC) {
+          const endSolid = Math.min(tHigh, mat.meltC);
+          const dT = endSolid - tLow;
+          if (dT > 0) {
+            const q = m * mat.cSolid * dT;
+            totalJoules += q;
+            steps.push({
+              label: dir > 0 ? `Ohřev pevné fáze (${fmt(tLow, 0)} → ${fmt(endSolid, 0)} °C)` : `Ochlazení pevné fáze (${fmt(endSolid, 0)} → ${fmt(tLow, 0)} °C)`,
+              joules: q,
+              phase: "solid"
+            });
+          }
+        }
+
+        // 2. Skupenské teplo tání / tuhnutí (při meltC)
+        if (tLow <= mat.meltC && tHigh > mat.meltC && mat.lt > 0) {
+          const qMelt = m * mat.lt * 1000;
+          totalJoules += qMelt;
+          steps.push({
+            label: dir > 0 ? `Skupenské teplo tání (${fmt(mat.meltC, 1)} °C)` : `Skupenské teplo tuhnutí (${fmt(mat.meltC, 1)} °C)`,
+            joules: qMelt,
+            phase: "melt"
+          });
+        }
+
+        // 3. Kapalná fáze (mezi meltC a boilC)
+        if (tHigh > mat.meltC && tLow < mat.boilC) {
+          const startLiq = Math.max(tLow, mat.meltC);
+          const endLiq = Math.min(tHigh, mat.boilC);
+          const dT = endLiq - startLiq;
+          if (dT > 0) {
+            const qLiq = m * mat.cLiquid * dT;
+            totalJoules += qLiq;
+            steps.push({
+              label: dir > 0 ? `Ohřev kapalné fáze (${fmt(startLiq, 0)} → ${fmt(endLiq, 0)} °C)` : `Ochlazení kapalné fáze (${fmt(endLiq, 0)} → ${fmt(startLiq, 0)} °C)`,
+              joules: qLiq,
+              phase: "liquid"
+            });
+          }
+        }
+
+        // 4. Skupenské teplo varu / kondenzace (při boilC)
+        if (tLow <= mat.boilC && tHigh > mat.boilC && mat.lv > 0) {
+          const qBoil = m * mat.lv * 1000;
+          totalJoules += qBoil;
+          steps.push({
+            label: dir > 0 ? `Skupenské teplo varu (${fmt(mat.boilC, 1)} °C)` : `Skupenské teplo kondenzace (${fmt(mat.boilC, 1)} °C)`,
+            joules: qBoil,
+            phase: "boil"
+          });
+        }
+
+        // 5. Plynná fáze (nad boilC)
+        if (tHigh > mat.boilC) {
+          const startGas = Math.max(tLow, mat.boilC);
+          const dT = tHigh - startGas;
+          if (dT > 0) {
+            const qGas = m * mat.cGas * dT;
+            totalJoules += qGas;
+            steps.push({
+              label: dir > 0 ? `Ohřev plynné fáze (${fmt(startGas, 0)} → ${fmt(tHigh, 0)} °C)` : `Ochlazení plynné fáze (${fmt(tHigh, 0)} → ${fmt(startGas, 0)} °C)`,
+              joules: qGas,
+              phase: "gas"
+            });
+          }
+        }
+
+        return { mat, m, t1, t2, dir, steps, totalJoules };
+      }
+
+      function updateCalorimetryPanel() {
+        const res = computeCalorimetryBreakdown();
+        document.getElementById("calActiveMatSubtitle").textContent =
+          `Látka: ${res.mat.name} • t_tání = ${fmt(res.mat.meltC, 1)} °C • t_varu = ${fmt(res.mat.boilC, 1)} °C`;
+
+        const qKj = res.totalJoules / 1000;
+        const qStr = qKj >= 1000 ? `${fmt(qKj / 1000, 2)} MJ` : `${fmt(qKj, 1)} kJ`;
+        document.getElementById("valTotalHeatQ").textContent = `${res.dir >= 0 ? "+" : "−"}${qStr}`;
+
+        const kwh = res.totalJoules / 3.6e6;
+        const heaterWatts = Math.max(100, state.heaterKw * 1000);
+        const timeSec = res.totalJoules / heaterWatts;
+        const mins = Math.floor(timeSec / 60);
+        const secs = Math.round(timeSec % 60);
+        const timeStr = mins >= 60 ? `${fmt(timeSec / 3600, 1)} h` : `${mins} min ${secs} s`;
+        document.getElementById("valHeatKwhTime").textContent = `${fmt(kwh, 3)} kWh (${timeStr})`;
+
+        const listEl = document.getElementById("phaseStepsList");
+        listEl.innerHTML = res.steps
+          .map((st, idx) => {
+            const sKj = st.joules / 1000;
+            const valTxt = sKj >= 1000 ? `${fmt(sKj / 1000, 2)} MJ` : `${fmt(sKj, 1)} kJ`;
+            return `
+            <div class="phase-step-item">
+              <span>${idx + 1}. ${st.label}</span>
+              <span class="phase-step-val">${res.dir >= 0 ? "+" : "−"}${valTxt}</span>
+            </div>
+          `;
+          })
+          .join("");
+      }
+
+      // Kreslení křivky ohřevu T(Q) a krystalové mřížky / molekulárního pohybu (Canvas)
+      const calCanvas = document.getElementById("calorimetryCanvas");
+      const cctx = calCanvas.getContext("2d");
+
+      function renderCalorimetryCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = calCanvas.width / dpr;
+        const h = calCanvas.height / dpr;
+
+        cctx.clearRect(0, 0, w, h);
+
+        const res = computeCalorimetryBreakdown();
+        const splitX = w * 0.60;
+
+        // Dělicí čára
+        cctx.strokeStyle = "#233047";
+        cctx.lineWidth = 1.5;
+        cctx.beginPath();
+        cctx.moveTo(splitX, 12);
+        cctx.lineTo(splitX, h - 12);
+        cctx.stroke();
+
+        // LEVÁ ČÁST: GRAF KŘIVKY OHŘEVU T(Q)
+        const padL = 44;
+        const padR = 16;
+        const padT = 32;
+        const padB = 34;
+        const plotW = splitX - padL - padR;
+        const plotH = h - padT - padB;
+
+        const minT = Math.min(res.t1, res.t2);
+        const maxT = Math.max(res.t1, res.t2, minT + 10);
+        const totalQ = Math.max(1, res.totalJoules);
+
+        const qToX = (q) => padL + (q / totalQ) * plotW;
+        const tToY = (t) => padT + plotH - ((t - minT) / (maxT - minT)) * plotH;
+
+        // Osy grafu
+        cctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        cctx.lineWidth = 1.2;
+        cctx.beginPath();
+        cctx.moveTo(padL, padT);
+        cctx.lineTo(padL, padT + plotH);
+        cctx.lineTo(padL + plotW, padT + plotH);
+        cctx.stroke();
+
+        cctx.fillStyle = "#cbd5e1";
+        cctx.font = "700 10px Inter, sans-serif";
+        cctx.textAlign = "left";
+        cctx.fillText("KŘIVKA OHŘEVU T(Q)", padL, 18);
+
+        cctx.fillStyle = "#94a3b8";
+        cctx.font = "600 9px JetBrains Mono, monospace";
+        cctx.textAlign = "right";
+        cctx.fillText(`${Math.round(maxT)} °C`, padL - 5, padT + 4);
+        cctx.fillText(`${Math.round(minT)} °C`, padL - 5, padT + plotH);
+
+        // Sestavení bodů lomené křivky T(Q)
+        const pts = [{ q: 0, t: res.t1, phase: res.t1 < res.mat.meltC ? "solid" : res.t1 < res.mat.boilC ? "liquid" : "gas" }];
+        let accQ = 0;
+        let curT = res.t1;
+
+        res.steps.forEach((st) => {
+          accQ += st.joules;
+          if (st.phase === "solid") curT = res.dir > 0 ? Math.min(res.t2, res.mat.meltC) : Math.max(res.t2, res.t2);
+          else if (st.phase === "melt") curT = res.mat.meltC;
+          else if (st.phase === "liquid") curT = res.dir > 0 ? Math.min(res.t2, res.mat.boilC) : Math.max(res.t2, res.mat.meltC);
+          else if (st.phase === "boil") curT = res.mat.boilC;
+          else if (st.phase === "gas") curT = res.t2;
+          pts.push({ q: accQ, t: curT, phase: st.phase });
+        });
+
+        cctx.strokeStyle = "#f59e0b";
+        cctx.lineWidth = 2.8;
+        cctx.beginPath();
+        pts.forEach((p, idx) => {
+          const px = qToX(p.q);
+          const py = tToY(p.t);
+          if (idx === 0) cctx.moveTo(px, py);
+          else cctx.lineTo(px, py);
+        });
+        cctx.stroke();
+
+        // Aktivní bod podle progressu animace
+        const targetQ = state.heatAnimProgress * totalQ;
+        let activeT = res.t1;
+        let activePhase = pts[0].phase;
+        for (let i = 0; i < pts.length - 1; i++) {
+          if (targetQ >= pts[i].q && targetQ <= pts[i + 1].q) {
+            const segLen = Math.max(1e-6, pts[i + 1].q - pts[i].q);
+            const u = (targetQ - pts[i].q) / segLen;
+            activeT = pts[i].t + u * (pts[i + 1].t - pts[i].t);
+            activePhase = pts[i + 1].phase;
+            break;
+          }
+        }
+
+        const dotX = qToX(targetQ);
+        const dotY = tToY(activeT);
+        cctx.fillStyle = "#38bdf8";
+        cctx.shadowColor = "#38bdf8";
+        cctx.shadowBlur = 12;
+        cctx.beginPath();
+        cctx.arc(dotX, dotY, 6, 0, Math.PI * 2);
+        cctx.fill();
+        cctx.shadowBlur = 0;
+
+        // PRAVÁ ČÁST: MOLEKULÁRNÍ STRUKTURA (PEVNÁ MŘÍŽKA / KAPALINA / PLYN)
+        const boxL = splitX + 16;
+        const boxW = w - boxL - 16;
+        const boxT = 36;
+        const boxH = h - 74;
+
+        cctx.fillStyle = "#cbd5e1";
+        cctx.font = "700 10px Inter, sans-serif";
+        cctx.textAlign = "left";
+        cctx.fillText("STRUKTURA ČÁSTIC", boxL, 18);
+
+        cctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        cctx.strokeRect(boxL, boxT, boxW, boxH);
+
+        const nowSec = performance.now() / 1000;
+        const cols = 6;
+        const rows = 6;
+
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const idx = r * cols + col;
+            let px, py;
+            if (activePhase === "solid" || activePhase === "melt") {
+              // Krystalová mřížka s tepelnými kmity
+              const gx = boxL + ((col + 0.8) / (cols + 0.6)) * boxW;
+              const gy = boxT + ((r + 0.8) / (rows + 0.6)) * boxH;
+              const vib = activePhase === "melt" ? 5.5 : 2.2;
+              px = gx + Math.sin(nowSec * 14 + idx * 1.7) * vib;
+              py = gy + Math.cos(nowSec * 13 + idx * 2.3) * vib;
+              cctx.fillStyle = activePhase === "melt" ? "#fbbf24" : "#38bdf8";
+            } else if (activePhase === "liquid" || activePhase === "boil") {
+              // Volně klouzající molekuly v dolní části nádoby
+              const uX = ((Math.sin(nowSec * 1.4 + idx * 1.9) + 1) * 0.5);
+              const uY = ((Math.cos(nowSec * 1.2 + idx * 2.7) + 1) * 0.5);
+              px = boxL + 12 + uX * (boxW - 24);
+              py = boxT + boxH * 0.32 + uY * (boxH * 0.62);
+              cctx.fillStyle = activePhase === "boil" ? "#fb7185" : "#34d399";
+            } else {
+              // Rychle létající částice plynu v celém objemu
+              const uX = ((Math.sin(nowSec * 3.8 + idx * 3.1) + 1) * 0.5);
+              const uY = ((Math.cos(nowSec * 4.1 + idx * 1.3) + 1) * 0.5);
+              px = boxL + 10 + uX * (boxW - 20);
+              py = boxT + 10 + uY * (boxH - 20);
+              cctx.fillStyle = "#f43f5e";
+            }
+
+            cctx.beginPath();
+            cctx.arc(px, py, 4.2, 0, Math.PI * 2);
+            cctx.fill();
+          }
+        }
+
+        const phaseTitles = {
+          solid: "Pevná krystalová mřížka",
+          melt: "Tání (rozpad mřížky)",
+          liquid: "Kapalina (volné vazby)",
+          boil: "Var (únik par)",
+          gas: "Plyn (chaotický pohyb)"
+        };
+
+        cctx.fillStyle = "#fde047";
+        cctx.font = "700 10px JetBrains Mono, monospace";
+        cctx.textAlign = "center";
+        cctx.fillText(phaseTitles[activePhase] || "", boxL + boxW / 2, boxT + boxH + 18);
+      }
+
+      /* =======================================================================
+         4. MODUL 3: PŘEVODNÍK HUSTOT A ŽEBŘÍČEK MATERIÁLŮ
+         ======================================================================= */
+      function updateDensityAndHeatConverter(source = "init") {
+        const matA = getMat(state.sampleAId);
+        let rhoKgm3 = parseFloat(document.getElementById("convRhoKgm3").value) || matA.rho;
+
+        if (source === "init") {
+          rhoKgm3 = matA.rho;
+          document.getElementById("convRhoKgm3").value = rhoKgm3;
+          document.getElementById("convRhoGcm3").value = (rhoKgm3 / 1000).toPrecision(4);
+          const cInit = matA.cat === "gas" ? matA.cGas : matA.cat === "liquid" ? matA.cLiquid : matA.cSolid;
+          document.getElementById("convSpecHeatJ").value = cInit;
+        } else if (source === "kgm3") {
+          rhoKgm3 = Math.max(0.001, parseFloat(document.getElementById("convRhoKgm3").value) || 1);
+          document.getElementById("convRhoGcm3").value = (rhoKgm3 / 1000).toPrecision(5);
+        } else if (source === "gcm3") {
+          const gcm3 = Math.max(1e-6, parseFloat(document.getElementById("convRhoGcm3").value) || 1);
+          rhoKgm3 = gcm3 * 1000;
+          document.getElementById("convRhoKgm3").value = rhoKgm3;
+        }
+
+        document.getElementById("convRhoLbFt3").textContent = `${fmt(rhoKgm3 * 0.06242796, 2)} lb/ft³`;
+        document.getElementById("convSpecVol").textContent = `${fmt(1 / rhoKgm3, 3)} m³/kg`;
+
+        const cJ = Math.max(1, parseFloat(document.getElementById("convSpecHeatJ").value) || 450);
+        document.getElementById("convSpecHeatKj").textContent = `${fmt(cJ / 1000, 3)} kJ/(kg·K)`;
+        document.getElementById("convSpecHeatCal").textContent = `${fmt(cJ / 4184, 4)} cal/(g·°C)`;
+      }
+
+      function renderRankingList() {
+        const metric = state.rankMetric;
+        const listEl = document.getElementById("rankingList");
+
+        const getMetricVal = (m) => {
+          if (metric === "rho") return m.rho;
+          if (metric === "c") return m.cat === "gas" ? m.cGas : m.cat === "liquid" ? m.cLiquid : m.cSolid;
+          if (metric === "melt") return m.meltC;
+          if (metric === "lt") return m.lt;
+          if (metric === "n") return m.n || 0;
+          return 0;
+        };
+
+        const sorted = [...MATERIALS]
+          .filter((m) => (metric === "n" ? m.n !== null : true))
+          .sort((a, b) => getMetricVal(b) - getMetricVal(a));
+
+        const maxVal = Math.max(1, ...sorted.map((m) => getMetricVal(m)));
+
+        listEl.innerHTML = sorted
+          .map((m) => {
+            const val = getMetricVal(m);
+            const pct =
+              metric === "rho"
+                ? Math.max(3, ((Math.log10(Math.max(0.05, val)) + 1.3) / 5.7) * 100)
+                : Math.max(3, (Math.max(0, val) / maxVal) * 100);
+
+            let unitTxt = "kg/m³";
+            if (metric === "c") unitTxt = "J/kgK";
+            else if (metric === "melt") unitTxt = "°C";
+            else if (metric === "lt") unitTxt = "kJ/kg";
+            else if (metric === "n") unitTxt = "";
+
+            return `
+            <div class="rank-row">
+              <span style="font-weight:700; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.name}</span>
+              <div class="rank-bar-bg">
+                <div class="rank-bar-fill" style="width:${Math.min(100, pct).toFixed(1)}%; background:${m.color};"></div>
+              </div>
+              <span style="font-family:var(--font-mono); text-align:right; color:#7dd3fc; font-weight:700;">
+                ${fmt(val, metric === "n" ? 3 : val < 10 ? 2 : 0)} ${unitTxt}
+              </span>
+            </div>
+          `;
+          })
+          .join("");
+      }
+
+      /* =======================================================================
+         5. SYNCHRONIZACE A PROPOJENÍ UDÁLOSTÍ
+         ======================================================================= */
+      function syncAllPanels() {
+        const matA = getMat(state.sampleAId);
+        const matB = getMat(state.sampleBId);
+
+        document.getElementById("hdrSampleAName").textContent = `${matA.name} (${fmt(matA.rho, matA.rho < 10 ? 3 : 0)} kg/m³)`;
+        document.getElementById("hdrSampleBName").textContent = `${matB.name} (${fmt(matB.rho, matB.rho < 10 ? 3 : 0)} kg/m³)`;
+
+        renderCatalogGrid();
+        updateBuoyancyCalculator("mass");
+        updateCalorimetryPanel();
+        updateDensityAndHeatConverter("init");
+        renderRankingList();
+      }
+
+      function resizeAllCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [
+          { c: bathCanvas, ctx: bctx },
+          { c: calCanvas, ctx: cctx }
+        ].forEach((item) => {
+          const rect = item.c.parentElement.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            item.c.width = Math.round(rect.width * dpr);
+            item.c.height = Math.round(rect.height * dpr);
+            item.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+        });
+      }
+
+      window.addEventListener("resize", resizeAllCanvases);
+
+      // Katalog filtry a hledání
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.activeCategory = btn.dataset.cat;
+          renderCatalogGrid();
+        });
+      });
+
+      document.getElementById("inpSearchMaterial").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderCatalogGrid();
+      });
+
+      document.getElementById("btnAssignA").addEventListener("click", () => {
+        state.assignSlot = "A";
+        document.getElementById("btnAssignA").className = "assign-btn active-a";
+        document.getElementById("btnAssignB").className = "assign-btn";
+      });
+
+      document.getElementById("btnAssignB").addEventListener("click", () => {
+        state.assignSlot = "B";
+        document.getElementById("btnAssignB").className = "assign-btn active-b";
+        document.getElementById("btnAssignA").className = "assign-btn";
+      });
+
+      // Záložky 3 modulů
+      document.querySelectorAll(".mod-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".mod-tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const mod = btn.dataset.mod;
+          state.activeModule = mod;
+          document.querySelectorAll(".module-panel").forEach((p) => p.classList.remove("active"));
+          document.getElementById(`mod-${mod}`).classList.add("active");
+          resizeAllCanvases();
+        });
+      });
+
+      // Modul 1 události
+      document.getElementById("inpMassVal").addEventListener("input", () => updateBuoyancyCalculator("mass"));
+      document.getElementById("unitMass").addEventListener("change", () => updateBuoyancyCalculator("mass"));
+      document.getElementById("inpVolVal").addEventListener("input", () => updateBuoyancyCalculator("vol"));
+      document.getElementById("unitVol").addEventListener("change", () => updateBuoyancyCalculator("vol"));
+
+      document.getElementById("sliderMassLog").addEventListener("input", (e) => {
+        const kg = Math.pow(10, parseFloat(e.target.value));
+        const unitMassMult = parseFloat(document.getElementById("unitMass").value) || 1;
+        document.getElementById("inpMassVal").value = (kg / unitMassMult).toPrecision(3);
+        updateBuoyancyCalculator("mass");
+      });
+
+      document.getElementById("selectBathLiquid").addEventListener("change", (e) => {
+        state.bathLiquidRho = parseFloat(e.target.value);
+        updateBuoyancyCalculator("mass");
+      });
+
+      document.getElementById("btnDropSamples").addEventListener("click", dropBathSamples);
+
+      // Modul 2 události
+      document.getElementById("inpCalMass").addEventListener("input", (e) => {
+        state.calMassKg = Math.max(0.001, parseFloat(e.target.value) || 1);
+        updateCalorimetryPanel();
+      });
+      document.getElementById("inpHeaterKw").addEventListener("input", (e) => {
+        state.heaterKw = Math.max(0.1, parseFloat(e.target.value) || 2);
+        updateCalorimetryPanel();
+      });
+      document.getElementById("inpCalT1").addEventListener("input", (e) => {
+        state.calT1 = parseFloat(e.target.value) || 0;
+        updateCalorimetryPanel();
+      });
+      document.getElementById("inpCalT2").addEventListener("input", (e) => {
+        state.calT2 = parseFloat(e.target.value) || 100;
+        updateCalorimetryPanel();
+      });
+
+      document.querySelectorAll(".cal-preset").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.sampleAId = btn.dataset.mat;
+          state.calT1 = parseFloat(btn.dataset.t1);
+          state.calT2 = parseFloat(btn.dataset.t2);
+          document.getElementById("inpCalT1").value = state.calT1;
+          document.getElementById("inpCalT2").value = state.calT2;
+          state.heatAnimProgress = 0;
+          syncAllPanels();
+        });
+      });
+
+      document.getElementById("btnReplayHeat").addEventListener("click", () => {
+        state.heatAnimProgress = 0;
+      });
+
+      // Modul 3 události
+      document.getElementById("convRhoKgm3").addEventListener("input", () => updateDensityAndHeatConverter("kgm3"));
+      document.getElementById("convRhoGcm3").addEventListener("input", () => updateDensityAndHeatConverter("gcm3"));
+      document.getElementById("convSpecHeatJ").addEventListener("input", () => updateDensityAndHeatConverter("heat"));
+      document.getElementById("selectRankMetric").addEventListener("change", (e) => {
+        state.rankMetric = e.target.value;
+        renderRankingList();
+      });
+
+      let lastFrame = performance.now();
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        state.ripplePhase += dt * 3.0;
+        stepBuoyancyPhysics(dt);
+
+        if (state.heatAnimProgress < 1.0) {
+          state.heatAnimProgress = Math.min(1.0, state.heatAnimProgress + dt * 0.28);
+        }
+
+        if (state.activeModule === "buoyancy") renderBathCanvas();
+        if (state.activeModule === "calorimetry") renderCalorimetryCanvas();
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        resizeAllCanvases();
+        syncAllPanels();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

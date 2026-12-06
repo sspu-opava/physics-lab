@@ -4,7 +4,7 @@ import html
 from pathlib import Path
 from urllib.parse import quote
 
-from lesson_media import intro_media
+from lesson_media import intro_media, lesson_graphics
 
 
 FORMATS = {
@@ -36,6 +36,8 @@ def resource_card(folder: str, resource: Path, lesson_dir: Path, lesson_number: 
         )
     elif folder in ("audio", "video"):
         kind = "Podcast · audio" if folder == "audio" else "Video"
+        if folder == "video" and resource.stem.endswith("-intro"):
+            title = "Úvodní video"
         playsinline = " playsinline" if folder == "video" else ""
         content = (
             f'<{folder} controls preload="none"{playsinline}>'
@@ -59,8 +61,13 @@ def resource_card(folder: str, resource: Path, lesson_dir: Path, lesson_number: 
 def render_materials(lesson_dir: Path, lesson_number: str, lead: str) -> str:
     cards = []
     intro_files = set()
+    if lesson_dir.name.startswith("LAB"):
+        intro_files.update(lesson_graphics(lesson_dir))
     if lesson_dir.parent.name in ("01", "02", "03", "04"):
-        _, _, intro_files = intro_media(lesson_dir)
+        _, video, previous_hero = intro_media(lesson_dir)
+        if video and lesson_graphics(lesson_dir)[1].is_file():
+            previous_hero.discard(video)
+        intro_files.update(previous_hero)
     for folder, formats in FORMATS.items():
         for resource in sorted((lesson_dir / folder).rglob("*")):
             if resource.is_file() and resource.suffix.lower() in formats and resource not in intro_files:

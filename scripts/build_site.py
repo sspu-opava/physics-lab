@@ -13,7 +13,7 @@ from assistant_lessons import GROUPS, LESSONS, Lesson
 from assistant_pages import lesson_groups, render_lesson
 from assistant_revision import rebase_revision_preview, render_revision, section_bounds
 from lesson_materials import render_materials
-from lesson_media import ensure_intro_media
+from lesson_media import ensure_intro_media, ensure_lesson_graphics
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -532,8 +532,9 @@ def main() -> None:
     for chapter in CHAPTERS:
         titles = {lesson["number"]: lesson["title"] for lesson in lessons_by_chapter[chapter["number"]]}
         for lesson_dir in sorted((ROOT / chapter["number"]).glob("LAB*")):
-            if chapter["number"] in ("01", "02", "03", "04"):
-                ensure_intro_media(lesson_dir, titles[lesson_dir.name[3:]])
+            title = titles[lesson_dir.name[3:]]
+            if not ensure_lesson_graphics(lesson_dir, title) and chapter["number"] in ("01", "02", "03", "04"):
+                ensure_intro_media(lesson_dir, title)
             ensure_lesson_navigation(lesson_dir)
             ensure_recommended_materials(lesson_dir)
             ensure_game_link(lesson_dir)

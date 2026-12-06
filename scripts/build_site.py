@@ -13,7 +13,7 @@ from assistant_lessons import GROUPS, LESSONS, Lesson
 from assistant_pages import lesson_groups, render_lesson
 from assistant_revision import rebase_revision_preview, render_revision, section_bounds
 from lesson_materials import render_materials
-from lesson_media import ensure_intro_media, ensure_lesson_graphics
+from lesson_media import ensure_intro_media, ensure_lesson_graphics, lesson_graphics
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -272,15 +272,17 @@ def render_assistant_catalog(assistants: tuple[Lesson, ...]) -> str:
 </html>"""
 
 
-def chapter_lesson_item(chapter: dict[str, str], lesson: dict[str, str], position: int) -> str:
+def chapter_lesson_item(chapter: dict[str, str], lesson: dict[str, str]) -> str:
     search = f"LAB {lesson['number']} {lesson['title']} {chapter['title']} {chapter['field']}"
+    folder = Path(lesson["href"]).parent
+    _, motif = lesson_graphics(folder)
     return f"""
-        <li class="lesson-row" data-search-item data-search="{html.escape(search, quote=True)}">
-          <span class="lesson-index">{position:02d}<i></i></span>
-          <a class="lesson-link" href="../{lesson['href']}">
+        <li data-search-item data-search="{html.escape(search, quote=True)}">
+          <a class="chapter-card-link chapter-lesson-card" href="../{lesson['href']}">
+            <img class="chapter-lesson-cover" src="../{motif.as_posix()}" alt="" width="1440" height="720" loading="lazy" decoding="async">
             <span class="lesson-number">LAB {lesson['number']}</span>
-            <span class="lesson-title">{html.escape(lesson['title'])}</span>
-            <span class="lesson-open">Otevřít lekci <span aria-hidden="true">↗</span></span>
+            <strong>{html.escape(lesson['title'])}</strong>
+            <span class="game-link-open" aria-hidden="true">Otevřít lekci ↗</span>
           </a>
         </li>"""
 
@@ -307,7 +309,7 @@ def chapter_games(chapter: dict[str, str], lessons: list[dict[str, str]]) -> str
         title, description = map(html.escape, game)
         n = lesson["number"]
         cards.append(f"""
-        <li><a class="chapter-game" href="{folder.name}/game/index.html">
+        <li><a class="chapter-card-link chapter-game" href="{folder.name}/game/index.html">
           <span class="chapter-game-cover cover-{n}" aria-hidden="true"></span>
           <span class="game-link-label">LAB {n}</span>
           <strong>{title}</strong><span class="game-link-summary">{description}</span>
@@ -328,13 +330,11 @@ def render_chapter(chapter: dict[str, str], lessons: list[dict[str, str]], total
     number = chapter["number"]
     title = html.escape(chapter["title"])
     description = html.escape(chapter["description"])
-    items = "".join(chapter_lesson_item(chapter, lesson, i) for i, lesson in enumerate(lessons, 1))
+    items = "".join(chapter_lesson_item(chapter, lesson) for lesson in lessons)
     games = chapter_games(chapter, lessons)
     head = shared_head(f"Kapitola {number}: {chapter['title']}", chapter['description'], "../")
-    games_nav = ""
-    if games:
-        head = head.replace("</head>", '  <link rel="stylesheet" href="../assets/games/links.css">\n</head>')
-        games_nav = '<a href="#hry">Hry</a>'
+    head = head.replace("</head>", '  <link rel="stylesheet" href="../assets/games/links.css">\n</head>')
+    games_nav = '<a href="#hry">Hry</a>' if games else ""
     return f"""{head}
 <body data-page="chapter">
   <a class="skip-link" href="#lekce">Přeskočit na lekce</a>

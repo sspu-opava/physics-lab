@@ -40,14 +40,14 @@ def ensure_lesson_graphics(lesson_dir: Path, title: str) -> bool:
 
     if infographic.is_file():
         source = re.sub(
-            r'<section class="card lesson-infographic"[^>]*>.*?</section>\n?', "", source, flags=re.S,
+            r'<section class="card lesson-infographic(?: reading)?"[^>]*>.*?</section>\n?', "", source, flags=re.S,
         )
         lab = re.search(r'<section\b[^>]*\bid=["\']laborator["\'][^>]*>', source)
         if not lab:
             raise ValueError(f"Chybí interaktivní experiment v {page}.")
         url = quote(infographic.relative_to(lesson_dir).as_posix())
         alt = html.escape(f"Infografika k lekci {title}", quote=True)
-        section = f"""<section class="card lesson-infographic" id="fyzika-v-obraze" aria-labelledby="fyzika-v-obraze-nadpis">
+        section = f"""<section class="card lesson-infographic reading" id="fyzika-v-obraze" aria-labelledby="fyzika-v-obraze-nadpis">
   <h2 id="fyzika-v-obraze-nadpis">Fyzika v obraze</h2>
   <a class="lesson-infographic-preview" href="{url}" target="_blank" rel="noopener">
     <img src="{url}" alt="{alt}" loading="lazy" decoding="async">
@@ -70,9 +70,9 @@ def replace_hero_figure(source: str, page: Path, replacement: str) -> str:
     figure = re.search(r'<figure\b[^>]*\bhero-photo\b[^>]*>.*?</figure>', hero[0], re.S)
     if not figure:
         raise ValueError(f"Chybí úvodní ilustrace v {page}.")
-    start = hero.start() + figure.start()
-    end = hero.start() + figure.end()
-    return source[:start] + replacement + source[end:]
+    updated = hero[0][:figure.start()] + replacement + hero[0][figure.end():]
+    updated = re.sub(r'<details\b[^>]*class="hero-art"[^>]*>.*?</details>', "", updated, flags=re.S)
+    return source[:hero.start()] + updated + source[hero.end():]
 
 
 def intro_media(lesson_dir: Path) -> tuple[Path | None, Path | None, set[Path]]:

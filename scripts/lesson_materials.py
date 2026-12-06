@@ -39,10 +39,13 @@ def resource_card(folder: str, resource: Path, lesson_dir: Path, lesson_number: 
         if folder == "video" and resource.stem.endswith("-intro"):
             title = "Úvodní video"
         playsinline = " playsinline" if folder == "video" else ""
+        link_label = "Otevřít audio" if folder == "audio" else "Otevřít video"
+        accessible_label = html.escape(f"{link_label} – {title}", quote=True)
         content = (
             f'<{folder} controls preload="none"{playsinline}>'
             f'<source src="{href}" type="{FORMATS[folder][suffix]}">'
-            f'</{folder}><p class="material-fallback"><a href="{href}">Otevřít soubor přímo</a></p>'
+            f'</{folder}><p class="material-fallback"><a href="{href}" target="_blank" rel="noopener" '
+            f'aria-label="{accessible_label}">{link_label} <span aria-hidden="true">↗</span></a></p>'
         )
     else:
         kind = "Obrazový materiál"

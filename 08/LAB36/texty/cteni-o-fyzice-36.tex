@@ -1,0 +1,464 @@
+% !TeX program = xelatex
+% Samostatný zdroj bez externích obrazových souborů.
+% Překlad: xelatex cteni-o-fyzice-36-popularne.tex (dvakrát)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{TeXGyrePagella}{\setmainfont{TeXGyrePagella}}{\IfFontExistsTF{TeX Gyre Pagella}{\setmainfont{TeX Gyre Pagella}}{\setmainfont{Latin Modern Roman}}}
+\IfFontExistsTF{Lato}{\setsansfont{Lato}}{\setsansfont{Latin Modern Sans}}
+\usepackage[czech]{babel}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{multicol}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathmorphing}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,lastpage}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{102B43}
+\definecolor{ink}{HTML}{243648}
+\definecolor{teal}{HTML}{007F91}
+\definecolor{cyan}{HTML}{84D4DC}
+\definecolor{amber}{HTML}{B66C09}
+\definecolor{light}{HTML}{EAF3F5}
+\definecolor{cream}{HTML}{FCF5E7}
+\definecolor{muted}{HTML}{596B7D}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Atom, který promluvil světlem},pdfsubject={Čtení o fyzice – Stavba atomu, Bohrův model a spektrální čáry},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / Čtení o fyzice}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 36 / Fyzika mikrosvěta}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} Atom, který promluvil světlem}
+\fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\columnsep}{7mm}
+\setlength{\columnseprule}{0pt}
+\setlength{\multicolsep}{3pt}
+\raggedbottom
+\emergencystretch=1.5em
+\newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont#1}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{25}{28}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\vspace{1pt}}
+\newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm,before skip=4pt,after skip=4pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
+\newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm,before skip=4pt,after skip=4pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
+\newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
+\newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\par\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\typeout{ARTICLE #1 BUDGET: \the\dimexpr\pagegoal-\pagetotal-5pt\relax}\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+
+
+
+\newcommand{\smallfig}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{9.6}{11.4}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,3.10);\clip (0,0) rectangle (8,3.10);\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.10);
+#2
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9.2}{11}\selectfont #3\par}\end{minipage}\par\medskip}
+\newcommand{\concept}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}\sffamily
+{\bfseries\color{teal}\fontsize{9}{11}\selectfont Souvislosti v obraze\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+\path[use as bounding box] (0,0) rectangle (8,1.55);
+\foreach \x/\t in {0/1,2.83/2,5.66/3}{\fill[light,rounded corners=3pt] (\x,0.12) rectangle +(2.34,1.31);\node[text=teal,font=\sffamily\bfseries\scriptsize,anchor=north west] at (\x+.12,1.32){\t};}
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.8}\selectfont] at (1.17,.73){#1};
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.8}\selectfont] at (4,.73){#2};
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.8}\selectfont] at (6.83,.73){#3};
+\draw[teal,line width=.9pt] (2.43,.78)--(2.74,.78);\draw[teal,line width=.9pt] (5.26,.78)--(5.57,.78);
+\end{tikzpicture}}}\end{minipage}\par\medskip}
+\newcommand{\explore}[1]{\begin{note}{Na vlastní oči}#1\end{note}}
+
+
+\begin{document}\color{ink}\fontsize{11.5}{14.2}\selectfont
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont Fyzikální laboratoř / Magazín / 36\par}\vspace{4mm}
+{\sffamily\bfseries\color{white}\fontsize{36}{39}\selectfont Atom, který\\promluvil světlem\par}\vspace{2mm}
+{\sffamily\color{cyan}\fontsize{16}{20}\selectfont Od výbojek v laboratoři k chemickému složení vzdálených hvězd.\par}\vspace{5mm}
+\begin{center}\color{white}\begin{tikzpicture}[x=1.05cm,y=0.92cm,>=Latex,line cap=round,font=\sffamily\small]\foreach \y/\n in {0/1,1.55/2,2.12/3,2.55/4}{\draw[cyan,thick] (1,\y)--(10,\y);\node[left,text=white] at (1,\y){$n=\n$};}\draw[amber,very thick,->] (3,2.55)--(3,1.55);\draw[cyan,very thick,->] (7,1.55)--(7,0);\node[above,text=white,font=\sffamily\small] at (3,2.75){viditelné};\node[below,text=white,font=\sffamily\small] at (7,0){ultrafialové};\end{tikzpicture}\end{center}\end{tcolorbox}
+\rubric{Úvodní reportáž / fiktivní příběh navazující na LAB 36}
+{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy} Modrozelený podpis\par}
+Sára s Filipem sedí v pracovně malé hvězdárny. V dalekohledu se mlhovina Orion jeví jako slabý obláček; na snímku pořízeném citlivou kamerou však vystupují rozsáhlé struktury plynu. Na druhém monitoru není žádná působivá fotografie, nýbrž graf intenzity světla podle vlnové délky. Přístroj v něm odhalil několik úzkých maxim. Jedno z nich leží kolem 486 nm, v modrozelené oblasti viditelného spektra. Co může jediná čára vyprávět o hmotě vzdálené stovky světelných let?
+
+Filip nejprve očekává, že barva odpovídá teplotě celé mlhoviny. Sára mu ukáže energetické hladiny vodíku. Barva nemusí být jen projevem zahřátí; vzniká také při konkrétní změně stavu atomu. V jednoduchém Bohrově modelu odpovídá modrozelená čára přechodu mezi čtvrtou a druhou hladinou. Když porovnají několik dalších čar s laboratorními údaji, jejich hypotéza dostane mnohem pevnější základ. Nejde o to, že by astronom od hvězdy přivezl vzorek materiálu. Vzorkem je samo záření, které k nám přichází.
+
+Druhou zastávkou je ulice osvětlená sodíkovou výbojkou. Ve zdánlivě nesouvisejícím prostředí nacházejí tentýž princip: látka má charakteristické energetické přechody. Moderní fyzika dokáže spojit záři plynu, stavbu atomu, přesné měření času i diagnostiku materiálů.
+\begin{note}{Na následujících stranách}
+Atomové modely • Rutherford a Bohr • Kvantové stavy • Vodíkové spektrum • Fraunhoferovy čáry • Helium • Sodíkové lampy • Astronomická spektroskopie • Spektrometry • Atomové hodiny • Kvantová chemie • Literatura • Epilog
+\end{note}\vspace{3mm}\begin{tcolorbox}[colback=navy,colframe=navy,boxrule=0pt,arc=1mm,left=4mm,right=4mm,top=3mm,bottom=3mm]{\sffamily\bfseries\color{cyan} Tři otázky na cestu\par}\smallskip{\color{white}Proč se pod některými lampami mění vzhled barev? Jak je možné rozeznat chemický prvek, který nikdy nedržíme v ruce? A co společného má spektrum hvězdy s přesným časem v počítači?}\end{tcolorbox}\newpage
+\feature{01 / Dějiny fyziky}{Atom, který nebyl nedělitelný}{Důkazy o stavbě hmoty nevznikly v jediném experimentu. Model atomu se měnil spolu s měřicími metodami.}
+{\fontsize{11.25}{13.89}\selectfont\renewcommand{\figscale}{1}\articlecols{36-1}{Kdyby někdo v muzeu vystavil všechny historické obrázky atomu vedle sebe, vypadaly by jako přehlídka podivných hraček: plná koule, vánočka s rozinkami, malá sluneční soustava a nakonec oblak. Proč vědci své představy tolikrát změnili? Ne proto, že by atomy měnily podobu. Měnily se otázky, na které dokázali odpovědět.
+
+\smallfig{Atomové modely}{\fill[teal!55] (1.3,1.65) circle (.72);\fill[cyan!45] (4,1.65) circle (.75);\foreach \x/\y in {3.75/1.3,4.35/1.55,3.8/2.1,4.2/1.95}{\fill[navy] (\x,\y) circle (.085);}\draw[teal,thick] (6.7,1.65) circle (.8);\fill[amber] (6.7,1.65) circle (.10);\fill[navy] (7.2,2.25) circle (.09);\node at (1.3,.5){Dalton};\node at (4,.5){Thomson};\node at (6.7,.5){Rutherford};}{Tři historické představy, nikoli fotografie atomů. Velikosti částic jsou záměrně nadsazené.}
+
+Slovo atom původně označovalo něco, co už nelze rozdělit. Antická představa o drobných částicích byla filozofickou hypotézou, nikoli výsledkem moderního laboratorního měření. Teprve chemie devatenáctého století poskytla soustavu kvantitativních důkazů: při reakcích se prvky slučují v určitých hmotnostních poměrech. Daltonova atomová teorie umožnila tyto pravidelnosti vysvětlit, aniž bychom museli vědět, zda mají atomy vnitřní strukturu.
+
+Na konci devatenáctého století přineslo studium katodového záření překvapení. Joseph John Thomson identifikoval záporně nabité částice, které se později staly známými jako elektrony. Atom tedy nemohl být bez vnitřní struktury. V Thomsonově modelu byl záporný náboj elektronů rozložen v kladně nabitém prostředí. Tento model nebyl nesmyslný: snažil se vysvětlit známé údaje o elektrické neutralitě atomů a existenci elektronů.
+\sub{Od rozptylu k jádru}
+Výsledky rozptylových pokusů Geigera a Marsdena přiměly Ernesta Rutherforda přehodnotit rozložení náboje v atomu. Většina částic procházela látkou s malou změnou směru, malá část se však výrazně odchylovala. Rutherfordův výklad z roku 1911 soustředil kladný náboj a většinu hmotnosti do nepatrného jádra.}{Historický význam tohoto kroku spočívá v tom, že i vzácná měřená událost může změnit celý teoretický obraz. \src{2}
+
+Jádro má rozměr řádu femtometrů, zatímco atom řádu desetiny nanometru. Jde o rozdíl mnoha řádů. Přirovnání atomu ke stadionu s malým jádrem uprostřed pomáhá představit si poměr velikostí, nikoli skutečný charakter elektronového obalu. Elektrony nejsou drobné kuličky běhající kolem jádra podle klasické mechaniky.
+
+Atomový model má vysvětlovat, proč látka reaguje právě tak, jak reaguje. Jakmile nová měření přestanou odpovídat předpovědím, je třeba hledat model přesnější. Překonaná teorie však často zůstává užitečná v oblasti, pro kterou byla vytvořena. Tak je tomu s Bohrovou představou vodíku.
+
+\begin{note}{Otázka pro čtenáře}
+Co je přesvědčivější důkaz o vnitřní struktuře atomu: působivý obrázek, nebo měřitelný rozpor mezi předpovědí a pozorováním?
+\end{note}
+
+\sub{Jiný pohled}
+
+Představ si zkoumání zavřené krabice, do které nelze nahlédnout. Posloucháš zvuk při pohybu, sleduješ její reakci na světlo a zkoušíš různé hypotézy. Rutherfordův tým podobně poznával vnitřek hmoty z následků, které se daly změřit. Rozhodující nebyla krása navrženého obrázku, ale několik překvapivých odchylek od očekávání. Vědecký model je pracovní mapa, ne definitivní portrét.
+
+\concept{Dalton: koule}{Thomson: náboje}{Rutherford: jádro}
+
+\explore{Prohlédni si historické atomové modely v odkazu [2]. U každého zkus pojmenovat jeden objev, který jeho autor potřeboval vysvětlit.}}}
+\newpage
+\feature{02 / Kvantový obrat}{Bohrův odvážný předpoklad}{Klasická fyzika nedokázala uspokojivě popsat stabilní atom. Bohr připustil něco, co odporovalo běžné mechanické intuici.}
+{\fontsize{11.84}{14.62}\selectfont\renewcommand{\figscale}{1}\articlecols{36-2}{Kytara neumí při běžné hře vytvořit libovolnou výšku tónu bez změny délky či napětí struny. Její zvuk se skládá z určitých vlastních kmitů. Bohrův vodík nabízí jiný, kvantový příběh: místo volného výběru energie najdeme řadu dovolených stavů. Podobnost s hudbou je v existenci vybraných hodnot, nikoli v tom, že by elektron byl strunou.
+
+\smallfig{Energetické schodiště}{\draw[muted,->] (.7,.35)--(.7,2.9) node[above right]{energie};\foreach \y/\n in {.5/1,1.85/2,2.4/3,2.7/4}{\draw[teal,thick] (1.8,\y)--(7.5,\y);\node[left] at (1.8,\y){\n};}\draw[red!80!black,very thick,->] (3.4,2.4)--(3.4,1.85);\draw[cyan!55!teal,very thick,->] (5.8,2.7)--(5.8,1.85);\node[below] at (3.4,1.8){červená};\node[below] at (5.8,1.8){modrozelená};}{Přechody do druhé hladiny: rozdílná energie odpovídá rozdílné barvě fotonu.}
+
+V klasickém obrazu záporný elektron obíhá kladné jádro. Pohyb po zakřivené dráze je zrychlený pohyb a podle klasické elektrodynamiky by zrychlený náboj vyzařoval energii. Jeho dráha by se měnila a stabilní atom by bylo obtížné vysvětlit. Další potíží byla spektra: místo spojité škály vyzařovaných frekvencí vykazovaly atomy některých prvků ostré, opakovaně pozorovatelné čáry.
+
+Niels Bohr v roce 1913 spojil Rutherfordovo jádro s kvantovými postuláty. Elektron mohl v jeho modelu setrvávat v určitých stacionárních stavech, aniž průběžně vyzařoval energii. Při změně stavu se vyzářil nebo pohltil foton, jehož energie odpovídala rozdílu mezi oběma hladinami.
+
+\begin{note}{Model a skutečnost}
+Bohrovy dráhy jsou historickým modelem. Moderní kvantová mechanika popisuje elektronové stavy vlnovou funkcí, nikoli přesně známou kruhovou trajektorií.
+\end{note}}{Bohr za výzkum struktury atomů získal Nobelovu cenu za fyziku za rok 1922. \src{2}
+\sub{Proč jsou energie záporné?}
+V Bohrově modelu vodíku se energie jednotlivých hladin postupně přibližují k hranici volného elektronu. Nula označuje hranici volného elektronu a jádra, nikoli nepřítomnost veškeré energie. Záporná hodnota vypovídá o vázaném stavu. Elektron v základním stavu je vázán pevněji než ve stavu excitovaném. Při ionizaci přestane být součástí tohoto vázaného systému.
+
+Důležité je, že samotná energetická hladina nemá barvu. Barva přísluší fotonu vzniklému při přechodu. Hladiny se také nesmějí číst jako stupně mechanického schodiště: jejich vzdálenosti v nákresu znázorňují energie, ne rozměry atomu. Bohrova teorie dokáže reprodukovat základní spektrum vodíku; složitější atomy, jemná struktura čar a intenzity přechodů vyžadují moderní kvantový popis.
+
+\sub{Souvislosti}
+
+Schodiště pomáhá představit si, proč mohou dva různé přechody vyvolat různé barvy. Když člověk sestoupí o více stupňů, překoná větší výškový rozdíl. Při atomovém přechodu mezi vzdálenějšími energiemi může vzniknout foton s vyšší frekvencí. Stupně nejsou stejně vzdálené a atom uvnitř není dům se schody. Taková analogie ale dovoluje číst spektrum jako zprávu o rozdílech energie.
+
+\concept{Vyšší stav}{Přechod}{Foton}
+
+\explore{V simulaci LAB 36 vyber dva různé přechody. Porovnej jejich barvy a vysvětli změnu bez výpočtu.}}}
+\newpage
+\feature{03 / Moderní fyzika}{Elektron jako stav, nikoli planeta}{Orbital není oběžná dráha. Je to matematický popis kvantového stavu s měřitelnými důsledky.}
+{\fontsize{11.06}{13.66}\selectfont\renewcommand{\figscale}{1}\articlecols{36-3}{Fotografie nočního města pořízená s dlouhou expozicí ukazuje světelné stopy automobilů. Ani tato analogie však není úplným obrázkem orbitalu: u aut bychom při dostatečně krátké expozici nalezli přesnou trajektorii. U elektronu kvantový popis předpovídá výsledky měření jiným způsobem. Oblak na obrázku je názorná mapa pravděpodobnosti, nikoli rozmazaná planeta.
+
+\smallfig{Od dráhy ke stavu}{\draw[teal] (1.8,1.65) ellipse (1.2 and .85);\fill[amber] (1.8,1.65) circle (.12);\fill[navy] (2.65,2.25) circle (.10);\node at (1.8,.4){Historická dráha};\shade[inner color=teal!75,outer color=light] (5.8,1.65) circle (1.27);\fill[amber] (5.8,1.65) circle (.10);\node at (5.8,.4){Mapa pravděpodobnosti};}{Vpravo je ilustrační hustota pravděpodobnosti, nikoli trajektorie elektronu.}
+
+Když si v učebnici prohlédneš obrázek orbitalu, může připomínat oblak, kouli nebo podivnou dvojlaločnou činku. Nejde o fotografii elektronového obalu s ostrým povrchem. Obrázek typicky vymezuje oblast, ve které je podle kvantového modelu velká pravděpodobnost nalezení elektronu. Jiná znázornění mohou vyjadřovat hodnotu hustoty pravděpodobnosti nebo fázi vlnové funkce; je proto důležité číst legendu obrázku.
+
+Schrödingerova rovnice umožňuje hledat stavy a jejich energie. Kvantová čísla popisují různé vlastnosti takových stavů. Číslo $n$, které znáš z Bohrova modelu, nezmizelo, ale pro popis vodíkových stavů už samo nestačí. Další kvantová čísla se vztahují k momentu hybnosti, jeho projekci a spinu. Spin přitom není klasická rotace maličké kuličky kolem osy.
+\sub{Proč vzniká periodická tabulka?}
+V atomech s více elektrony se vzájemně projevují jejich elektrické interakce a pravidla kvantové mechaniky. Pauliho vylučovací princip omezuje obsazení stavů. Výsledné konfigurace elektronů vysvětlují mnoho chemických vlastností, zejména roli valenčních elektronů.}{Prvky se stejným počtem elektronů ve vnější vrstvě často vykazují příbuzné chemické chování, i když jejich skutečné vlastnosti ovlivňují další faktory.
+
+Fyzikální výpočty u složitějších atomů bývají náročné. Přesná řešení lze nahradit numerickými metodami, které systematicky zlepšují aproximaci. Výsledky se porovnávají s laboratorními měřeními. Databáze NIST proto neobsahuje jen vlnové délky, nýbrž také energetické hladiny a přiřazení spektrálních přechodů. \src{1}
+
+Pro studenty informatiky je důležité, že kvantový stav není seznam souřadnic každého elektronu. Způsob reprezentace problému určuje, jaké algoritmy lze vůbec použít. Přesnější matematický model nemusí být současně názornější než jeho školní předchůdce. Jeho předností jsou především přesnější předpovědi.
+
+\begin{warn}{Častý omyl}
+Elektron mezi dvěma měřeními nelze bez dalšího popsat jako klasický objekt, který někde letí po nám neznámé dráze. Kvantová teorie nepředpokládá takovou trajektorii.
+\end{warn}
+
+\sub{Jiný pohled}
+
+Při pohledu na periodickou tabulku se může zdát, že jde o seznam věcí k zapamatování. Ve skutečnosti je to překvapivě úsporná mapa opakujících se vlastností. Elektronové stavy ovlivňují, jak ochotně se atomy spojují s jinými. Chemie, která popisuje barvy, vůně i vlastnosti léčiv, tak začíná u zákonitostí neviditelného světa. Přesný matematický popis není pro první setkání nutný; důležité je vědět, proč obrázek není doslovnou fotografií.
+
+\concept{Model dráhy}{Rozložení pravděpodobnosti}{Měření}
+
+\explore{Prohlédni si schémata orbitalů v důvěryhodném učebním zdroji. Vysvětli rozdíl mezi hranicí nakresleného oblaku a stěnou skutečné nádoby.}}}
+\newpage
+\feature{04 / Spektroskopie}{Čtyři čáry v temnotě}{Balmerova série poskytuje přímé spojení mezi rozdílem energií a barvou záření.}
+{\fontsize{12.1}{14.94}\selectfont\renewcommand{\figscale}{1}\articlecols{36-4}{Představ si, že v úplné tmě někdo zahraje jen několik tónů klavíru. I bez pohledu na nástroj můžeš rozpoznat, že nejde o nepřetržité klouzání výšky. Podobně atom vodíku při vhodném buzení září jen v určitých spektrálních čarách. Přístroj je rozloží tak, jako by zvukař oddělil jednotlivé tóny v nahrávce.
+
+\smallfig{Podpis vodíku}{\fill[navy,rounded corners=2pt] (.4,1.0) rectangle (7.6,2.55);\foreach \x/\c/\nm in {.95/violet/410,1.6/blue!65!white/434,2.95/cyan/486,7.15/red/656}{\draw[\c,line width=2.5pt] (\x,1.0)--(\x,2.55);\node[below] at (\x,.96){\nm};}\node at (4,.28){Vlnová délka (nm)};}{Čtyři známé viditelné čáry vodíku. Jas čar není měřeným údajem.}
+
+V roce 1885 Johann Jakob Balmer popsal matematickou pravidelnost viditelných čar vodíku. V té době ještě neexistoval Bohrův model, a přesto bylo možné z měřených vlnových délek odvodit jednoduchý vztah. To je pěkný příklad situace, kdy empirický vzorec předchází fyzikálnímu vysvětlení. Rydberg později zobecnil popis spektrálních sérií.
+
+Přechod mezi třetí a druhou hladinou vodíku odpovídá červené čáře H-alfa (přibližně 656 nm). Přechodu 4 na 2 odpovídá asi 486 nm, čáře H-beta. Vyšší počáteční hladiny poskytují další čáry, které se postupně přibližují k hranici série. \src{1}
+
+\begin{note}{Jak číst graf}
+Čára není dokonale nekonečně tenká. Její skutečná šířka může záviset na pohybu částic, interakcích v plynu i rozlišení přístroje.
+\end{note}}{\sub{Viditelná jen část příběhu}
+Pokud koncovou hladinou není druhý, ale první stav, dostaneme Lymanovu sérii v ultrafialové oblasti. Paschenova série s koncovou hladinou 3 leží v infračervené oblasti. Neviditelnost není nepřítomností záření: pouze znamená, že jeho vlnovou délku lidské oko nezaznamená. Přístroje proto musí používat vhodnou optiku a detektory.
+
+Světlo s kratší vlnovou délkou má v jednotlivých fotonech větší energii. Rozdíly v barvách jsou tak i rozdíly v energii atomových přechodů. V přesné spektroskopii je však potřeba rozlišovat vlnové délky ve vakuu a ve vzduchu. Rozdíl je malý, pro porovnání velmi úzkých čar může být významný.
+
+\sub{Souvislosti}
+
+Ve hvězdárně se čára stane poznávacím znamením. Červená H-alfa bývá nápadná na snímcích zářícího vodíku, modrozelená H-beta doplňuje identifikaci. Podobně jako při rozpoznávání melodie je přesvědčivější najít několik správných tónů než jediný. Ani barvy viditelné okem nejsou celý příběh. Některé přechody by člověk bez citlivého detektoru vůbec nezaznamenal. Katalog přechodů funguje jako slovník, s nímž můžeme číst světlo.
+
+\concept{Přechod}{Čára ve spektru}{Identifikace}
+
+\explore{Otevři databázi NIST [1] a vyhledej vodík. Najdi známé čáry v tabulce; nemusíš nic počítat.}}}
+\newpage
+\feature{05 / Historie pozorování}{Černé čáry ve slunečním světle}{Absorpční spektrum ukazuje, které vlnové délky látka z procházejícího světla selektivně odebírá.}
+{\fontsize{12.02}{14.84}\selectfont\renewcommand{\figscale}{1}\articlecols{36-5}{Tenká černá čárka ve slunečním spektru může vypadat jako škrábanec. Pro Fraunhofera se ale tmavé pruhy staly opěrnými body, podle nichž dokázal srovnávat barvy mimořádně přesně. Pozdější fyzika v nich našla stopy atomů, které na cestě světla selektivně pohlcovaly určité vlnové délky.
+
+\smallfig{Světlo a plyn}{\foreach \x/\c in {0/violet,1/blue,2/cyan,3/green,4/yellow,5/orange,6/red}{\fill[\c!85!white] ({.5+\x},1.95) rectangle +(1,.68);\fill[\c!85!white] ({.5+\x},.65) rectangle +(1,.68);}\foreach \x in {1.8,3.2,5.7,6.65}{\draw[navy,line width=2pt] (\x,.65)--(\x,1.33);}\node[above] at (4,2.63){Spojité spektrum};\node[below] at (4,.65){Absorpční spektrum};}{Tmavé čáry jsou místa selektivně zeslabeného světla. Obrazec je schematický.}
+
+Když Joseph von Fraunhofer na počátku devatenáctého století systematicky mapoval tmavé čáry ve slunečním spektru, získal soubor velmi přesných značek. Jejich původ tehdy nebyl zcela jasný. Pozdější práce Kirchhoffa a Bunsena spojily charakteristické čáry s chemickými prvky. Spektroskopie se tak proměnila v analytickou metodu, díky které lze poznávat složení látky z velké vzdálenosti.
+
+Horký, hustý zdroj může poskytovat přibližně spojité spektrum. Pokud světlo projde chladnějším plynem, některé vlnové délky plyn účinně pohltí. Ve spektru pak pozorujeme absorpční čáry. Samotný plyn za vhodných podmínek vyzařuje na odpovídajících spektrálních přechodech. Není však pravda, že každý pohlcený foton bude nutně vyzářen stejným směrem nebo že intenzita emisní čáry bude vždy totožná s hloubkou absorpční čáry.
+\sub{Pozorovatel na Zemi}
+Spektrum hvězdy se po cestě k přístroji může ještě změnit. Atmosféra Země obsahuje plyny, které vytvářejí vlastní absorpční struktury.}{Astronomové musí při interpretaci rozlišovat čáry zdroje, mezihvězdné látky a zemské atmosféry. Spektrograf se kalibruje referenčními čarami, aby se poloha na detektoru převedla na vlnovou délku.
+
+Jednotlivý tmavý proužek sám o sobě nemusí stačit k identifikaci prvku. Vlnové délky různých přechodů mohou ležet blízko sebe. Hledá se proto celá skupina odpovídajících čar a posuzuje se jejich fyzikální kontext. Laboratorní databáze jsou při takovém srovnání nezastupitelné. \src{1}
+
+\begin{note}{Dvojí kalibrace}
+Poloha čáry a její intenzita jsou různé údaje. Přístroj může správně měřit vlnové délky, ale ještě vyžadovat korekci citlivosti pro různé barvy.
+\end{note}
+
+\sub{Jiný pohled}
+
+Absorpční spektrum připomíná hudební nahrávku, z níž filtr odstranil některé tóny. Chybějící tón nám prozradí něco o filtru, nikoli pouze o původním orchestru. Hvězda i atmosféra naší planety mohou do výsledku připsat vlastní stopu. Astronom tedy musí rozlišit několik vrstev příběhu a porovnávat snímky s laboratorní referencí. Poznání neviditelného světa někdy začíná právě tím, co v zaznamenaném světle schází.
+
+\concept{Spojité světlo}{Selektivní absorpce}{Tmavé čáry}
+
+\explore{Najdi v astronomickém archivu ukázku slunečního spektra. Nikdy se nedívej přímo do Slunce ani do něj nemiř optickými pomůckami.}}}
+\newpage
+\feature{06 / Historie objevu}{Prvek objevený na Slunci}{Spektrum umožnilo rozpoznat helium dříve, než bylo spolehlivě identifikováno na Zemi.}
+{\fontsize{11.66}{14.4}\selectfont\renewcommand{\figscale}{1}\articlecols{36-6}{Představ si objevení neznámého zvířete jen podle nezvyklého zpěvu, který se ozývá z neproniknutelného lesa. Podobnou cestou se zrodila představa helia. Vědci neměli možnost přivézt kousek Slunce do laboratoře, ale všimli si spektrálního podpisu, který neuměli přiřadit známé látce.
+
+\smallfig{Dvě blízké žluté}{\fill[navy] (1.6,1.75) rectangle (7.5,2.55);\fill[navy] (1.6,.6) rectangle (7.5,1.4);\draw[yellow,line width=2.5pt] (4.0,1.75)--(4,2.55);\draw[yellow!75!orange,line width=2.3pt] (4.95,.6)--(4.95,1.4);\draw[yellow!75!orange,line width=2.3pt] (5.17,.6)--(5.17,1.4);\node[left] at (1.5,2.15){He};\node[left] at (1.5,1){Na};\node at (4,.23){Rozdíl poloh, zvětšeno};}{Žluté čáry helia a sodíku se liší polohou. Detail je záměrně zvětšený.}
+
+Při pozorování slunečního zatmění roku 1868 zaznamenal Jules Janssen nápadnou žlutou spektrální čáru. Podobná měření prováděl Norman Lockyer. Čára neodpovídala přesně známým sodíkovým čarám. Výklad vedl k představě nového prvku, který dostal jméno od řeckého označení Slunce, Helios. Teprve později bylo helium izolováno také ze zemských minerálů.
+
+Příběh ukazuje, že spektrální analýza není pouhým rozlišováním barevných světel. Lidské oko by dva blízké odstíny žluté nemuselo rozeznat, ale vhodný spektroskop může oddělit jejich vlnové délky. Zároveň je nutné dávat pozor, aby nová čára nebyla artefaktem přístroje nebo přechodem již známé látky.
+\sub{Od vzácného plynu k fyzice vesmíru}
+Helium je po vodíku jedním z nejhojnějších prvků běžné hmoty ve vesmíru. Většina prvotního helia vznikla během raného vývoje vesmíru; další helium vzniká v nitru hvězd. Na Zemi se helium nachází mimo jiné v některých ložiscích zemního plynu, kam se dostává i jako produkt dlouhodobých radioaktivních přeměn v horninách.}{Spektrum neutrálního helia je složitější než spektrum vodíku, protože atom obsahuje dva elektrony, jejichž interakce ovlivňuje energetické hladiny. Jednoduchá vodíková rovnice pro něj tedy neplatí. Helium má zároveň význam v technice nízkých teplot, například v některých vědeckých a lékařských přístrojích. Z jednoho astronomického objevu se stala součást několika průmyslových a vědeckých oborů.
+
+Historie helia je připomínkou významu nezávislého ověření. Předpověď nového prvku získala pevnější postavení, když ji bylo možné spojit s izolovanou látkou a jejími laboratorně měřitelnými vlastnostmi. Podobně v dnešní astronomii nezávislé pozorování jiným přístrojem pomáhá oddělit reálný objev od závady detektoru.
+
+\begin{note}{Čtenářská zastávka}
+Porovnej představu barvy světla s přesnou vlnovou délkou. Dvě žlutá světla nemusí mít shodné spektrální složení.
+\end{note}
+
+\sub{Souvislosti}
+
+Na příběhu helia je působivé, že pozorování na obloze předběhlo pozemské ověření. Zároveň je to příklad vědecké opatrnosti. Neznámý tón může vzniknout i poruchou přístroje. Teprve další nezávislá měření a nalezení látky pomohou přesvědčivě spojit čáru s prvkem. Dnešní astronomové podobně porovnávají pozorování několika přístrojů a katalogy referenčních dat. Objev není jen okamžik překvapení; je to dlouhá cesta od podezření k důkazům.
+
+\concept{Neznámá čára}{Laboratorní vzorek}{Potvrzení}
+
+\explore{Porovnej v katalogu NIST [1] žluté čáry helia a sodíku. Všimni si, proč pouhý název barvy nestačí.}}}
+\newpage
+\feature{07 / Technika osvětlení}{Ulice pod žlutým světlem}{Sodíkové výbojky ukazují, jak se kvantové vlastnosti atomů promítají do každodenního života.}
+{\fontsize{11.79}{14.56}\selectfont\renewcommand{\figscale}{1}\articlecols{36-7}{Pod starou žlutou pouliční lampou může červená bunda vypadat téměř černá a barva zelené tašky zcela jinak než za dne. Není to závada textilu ani očí. Aby předmět mohl odrazit určitou barvu, musí ji nejprve dostat od osvětlení. Úzké spektrum nízkotlaké sodíkové výbojky ponechá jen malý výběr.
+
+\smallfig{Barvy pod lampou}{\fill[navy] (.5,2.05) rectangle (3.6,2.65);\foreach \x/\c in {.9/blue,1.5/green,2.1/yellow,2.7/red,3.3/cyan}{\draw[\c,line width=2.5pt] (\x,2.08)--(\x,2.62);}\fill[navy] (4.4,2.05) rectangle (7.5,2.65);\draw[yellow,line width=3pt] (6,2.08)--(6,2.62);\foreach \x/\c in {1/blue,2/green,3/red}{\fill[\c!75] (\x,.7) rectangle +(.65,.7);}\foreach \x/\c in {4.9/navy,5.9/olive,6.9/navy}{\fill[\c!85] (\x,.7) rectangle +(.65,.7);}\node at (2,.35){Široké spektrum};\node at (6,.35){Úzké spektrum};}{Při úzkém spektru se mohou různé povrchy jevit podobně. Barvy jsou pouze ilustrací.}
+
+V nízkotlaké sodíkové výbojce elektrický výboj excitoval atomy sodíku. Výrazné žluté záření pochází ze dvou velmi blízkých spektrálních čar v okolí 589 nm, známých jako sodíkový dublet D. Jeho rozštěpení souvisí s jemnou strukturou atomových stavů. Ve školním spektru je často zakreslen jediný žlutý proužek; kvalitnější spektrometr rozliší dvojici. \src{1}
+
+Takové světlo dobře osvětluje obrysy, ale omezuje vnímání barev. Předmět, který pod denním světlem silně odráží modrou část spektra, nemůže odrazit mnoho modrého světla, pokud je zdroj vůbec neobsahuje. Různé barevné předměty tak mohou působit podobně tmavě. Barva je výsledkem souhry zdroje, odrazových vlastností materiálu a zrakového systému.
+\sub{Stejný příkon, odlišný svět}
+Vysokotlaké sodíkové výbojky mají širší spektrum než nízkotlaké; interakce atomů v plynu ovlivňují spektrální čáry. Moderní LED osvětlení využívá jiné mechanismy: elektroluminiscenci polovodiče a u běžných bílých LED často také luminofor. Výběr zdroje proto neznamená jen výběr příkonu, ale také spektrálního složení, účinnosti, oslnění, směrování a věrnosti barev.}{Pro astronomii může být nevhodně navržené osvětlení problémem. Světlo rozptýlené atmosférou zvyšuje jas noční oblohy a zhoršuje pozorování slabých objektů. Úzké spektrální čáry lze v některých měřeních odlišit od okolního spektra snáze než široké světelné pozadí, ale žádný filtr nenahradí vhodné směrování a rozumnou intenzitu osvětlení.
+
+Spektrum zdroje lze porovnat s jeho vnímanou barvou: žárovka, zářivka a LED mohou všechny působit bíle, ačkoli jejich grafy intenzity se výrazně liší. Barevný vjem nezachovává úplnou spektrální informaci.
+
+\begin{note}{Pozorování}
+Z bezpečné vzdálenosti si všimni, jak se stejný barevný povrch jeví pod různými typy veřejného osvětlení. Nemusíš rozebírat ani upravovat žádnou lampu.
+\end{note}
+
+\sub{Jiný pohled}
+
+Barva předmětu je tedy výsledkem spolupráce světelného zdroje, vlastností povrchu a lidského zraku. Fotografové to znají z rozdílu mezi denním světlem a osvětlením interiéru. Vyvážení bílé v telefonu může napravit některé barevné posuny, ale nedokáže vyčarovat informaci, která ve světle vůbec nebyla. Při výběru osvětlení proto nestačí otázka, zda je lampa dost jasná. Je důležité, jaké barvy pod ní lze rozeznat.
+
+\concept{Spektrum zdroje}{Odraz od povrchu}{Vjem barvy}
+
+\explore{Porovnej barevný obrázek za denního světla a pod různými běžnými lampami. Sleduj vzhled barev, nikoli přímo jasný zdroj.}}}
+\newpage
+\feature{08 / Astronomie}{Mlhovina není barevná fotografie}{Spektrum zářícího plynu obsahuje informace o jeho složení, pohybu a fyzikálním stavu.}
+{\fontsize{11.64}{14.38}\selectfont\renewcommand{\figscale}{1}\articlecols{36-8}{Krásný obrázek mlhoviny může být současně výtvarným zážitkem a vědeckou mapou. Astronomická kamera dokáže odděleně zaznamenat světlo ve vybraných částech spektra. Přiřazením barev pak může zvýraznit oblasti, které by oko nerozeznalo. Důležité je vědět, co která barva na snímku označuje.
+
+\smallfig{Barevná mapa plynu}{\foreach \x/\c in {.5/red,3.0/teal,5.5/violet}{\fill[navy,rounded corners] (\x,.75) rectangle +(2,1.8);\foreach \i in {1,...,12}{\pgfmathsetmacro\xx{\x+.17+mod(\i*37,17)/10}\pgfmathsetmacro\yy{.94+mod(\i*29,13)/10}\fill[\c!75!white,opacity=.55] (\xx,\yy) circle (.20);}}\node at (1.5,.4){Filtr 1};\node at (4,.4){Filtr 2};\node at (6.5,.4){Filtr 3};}{Tři ilustrační datové vrstvy: odlišné filtry mohou zvýraznit odlišné struktury.}
+
+Mlhovina Orion je oblast, v níž se nachází plyn, prach a mladé hvězdy. Záření hvězd může ionizovat okolní plyn a při následných procesech vzniká charakteristické emisní spektrum. Vodíkové čáry jsou dobře známým příkladem, nikoli však jediným zdrojem světla v mlhovině. Pozorují se také čáry iontů kyslíku, dusíku a dalších prvků.
+
+Některé astronomické čáry patří přechodům, které jsou v běžném hustém laboratorním plynu potlačeny srážkami. Říká se jim zakázané přechody, přesto nejsou absolutně nemožné. Označení vyjadřuje omezení v určitém aproximačním popisu výběrových pravidel; jejich pravděpodobnost je obvykle nízká. V řídkém plynu se ale excitovaný stav může udržet dostatečně dlouho, aby takový přechod proběhl.
+\sub{Chemie, teplota i pohyb}
+Poměry intenzit vhodně vybraných čar lze využít jako diagnostiku teploty, hustoty nebo ionizačního stavu. Výpočet obvykle vyžaduje model atomových procesů a informace o přístroji. Čím širší je soubor nezávislých údajů, tím přesvědčivější může být výsledek. Změny polohy čar zase mohou prozradit pohyb zdroje ve směru pozorování.}{Odlišné rychlosti částic a další procesy se promítají do šířky čar.
+
+Astronomický snímek často vzniká kombinací několika filtrů. Barvy v publikované fotografii mohou odpovídat zvolenému přiřazení vybraných vlnových délek k barevným kanálům, nikoli tomu, jak by mlhovinu viděl člověk. Takové zpracování nemusí být klamavé: pokud je způsob přiřazení popsán, umožní zvýraznit struktury, které by jinak splývaly.
+
+Sára s Filipem si tedy zapisují nejen údaj o čáře, ale i to, jak byl obraz vytvořen. Pozorování se tím mění z obdivování fotografie na interpretaci fyzikálních dat.
+
+\begin{note}{Metoda}
+Porovnávej několik spektrálních znaků a vždy si ověř, zda jde o neutrální atom, nebo o určitý ion. Jde o rozdílné soustavy energetických hladin.
+\end{note}
+
+\sub{Souvislosti}
+
+Představ si mapu počasí: červená oblast na ní neznamená, že je krajina natřená červeně, ale že zvolený údaj má určitou hodnotu. Podobně může astronomický snímek využívat barvy jako jazyk dat. Spektroskopie přidává další vrstvu informací. Jednotlivé čáry a jejich rozložení vypovídají o plynu, který je pro nás nedostupný. Obraz tedy není nutně méně pravdivý proto, že používá přiřazené barvy; jeho význam musí být vysvětlen legendou.
+
+\concept{Snímek přes filtr}{Datová vrstva}{Barevná kompozice}
+
+\explore{Prohlédni si dva snímky stejné mlhoviny s odlišným barevným podáním. Přečti si jejich popisky a zjisti, které vlnové délky zobrazují.}}}
+\newpage
+\feature{09 / Měřicí přístroje}{Spektrometr jako převodník}{Záření se v měřicím přístroji mění v posloupnost čísel. Kvalita této posloupnosti určuje, co lze zjistit.}
+{\fontsize{11.49}{14.19}\selectfont\renewcommand{\figscale}{1}\articlecols{36-9}{Při vyřizování zásilky se čárový kód promění v posloupnost znaků. Podobný převod se odehrává ve spektrometru: rozložené světlo dopadne na snímač, který dodá čísla. Program z nich vytvoří graf, avšak teprve kalibrace umožní říci, která čára odpovídá které vlnové délce.
+
+\smallfig{Cesta signálu}{\draw[amber,very thick,->] (.4,1.6)--(2,1.6);\fill[navy] (2,1.85) rectangle (2.17,2.6);\fill[navy] (2,.6) rectangle (2.17,1.35);\draw[amber,thick] (2.17,1.6)--(3.6,1.6);\fill[teal!35] (3.4,.95)--(4.3,1.6)--(3.4,2.25)--cycle;\foreach \y/\c in {.8/red,1.25/yellow,1.7/green,2.15/blue,2.6/violet}{\draw[\c!80!black,thick] (3.9,1.6)--(7.1,\y);}\draw[navy,line width=3pt] (7.2,.65)--(7.2,2.75);\node at (2.1,.3){Štěrbina};\node at (3.8,.3){Rozklad};\node at (6.7,.3){Snímač};}{Optika rozloží světlo podle vlnových délek. Snímač převádí výsledek na data.}
+
+Optický spektrometr využívá rozklad světla podle vlnové délky. Difrakční mřížka přesměrovává různé vlnové délky do různých směrů, optika pak přivádí jednotlivé části spektra na detektor. Snímač naměří intenzitu v obrazových bodech. Aby bylo možné určit vlnovou délku čáry, musí se poloha na snímači spojit s referenční stupnicí.
+
+Rozlišovací schopnost říká, jak těsně mohou ležet dvě spektrální čáry, abychom je ještě rozeznali jako dvě samostatné struktury. Nejde o počet pixelů kamery; výsledné rozlišení ovlivňuje celý optický systém, šířka vstupní štěrbiny, kvalita optiky i vzorkování signálu. Dvě blízké čáry mohou být pozorovány jako jediná široká čára.
+\sub{Co dělá software}
+Počítač zpracovává temný signál snímače, odlišuje šum od významných struktur a přiřazuje jednotlivé body spektra k vlnovým délkám.
+
+\begin{note}{Informatická souvislost}
+Spektrum lze reprezentovat polem dvojic vlnová délka a intenzita. Vyhledávání vrcholů, interpolace a porovnání s referenčními daty jsou typické výpočetní úlohy.
+\end{note}}{Při automatické detekci maxim může vzniknout falešné maximum například v místě náhodného špičkového šumu nebo vadného pixelu. Vhodný algoritmus proto bere v úvahu nejen nejvyšší bod, ale i okolní průběh a předpokládanou šířku čáry.
+
+Databáze atomových spekter obsahuje referenční údaje z mnoha měření. \src{1} Při porovnávání neznámého spektra s knihovnou může program vyhledávat shody s tolerancí, zvažovat vzájemné vzdálenosti čar a nabídnout několik kandidátů. Samotná shoda v tabulce ještě není důkazem složení. Fyzik musí rozhodnout, zda jsou očekávané přechody pravděpodobné pro pozorovaný zdroj.
+
+Užitečným výsledkem není jen identifikace prvku, ale také odhad nejistoty. Číselný výstup s mnoha desetinnými místy neznamená odpovídající přesnost. Při zpracování spekter je stejně důležité uchovat původní data a informace o kalibraci, jako vytvořit konečný graf.
+
+\sub{Jiný pohled}
+
+Dva velmi blízké vrcholy mohou ve slabém přístroji splynout. Je to podobné jako s nápisem vyfotografovaným z dálky: zvětšit rozmazanou fotografii je snadné, znovu získat chybějící písmena už nikoli. Počet obrazových bodů proto není jediným měřítkem kvality. Podstatný je celý řetězec od optiky po zpracování signálu. Pokud graf vypadá uhlazeně, ještě to nezaručuje, že zobrazuje správné hodnoty. Vědecká data potřebují i popis metody.
+
+\concept{Světlo}{Spektrometr}{Datový graf}
+
+\explore{V LAB 36 si prohlédni dvě blízké spektrální čáry. Vysvětli, co by se stalo, kdyby přístroj zobrazil obě jako jednu širokou skvrnu.}}}
+\newpage
+\feature{10 / Měření času}{Atom jako přesný rytmus}{Když se podaří reprodukovat určitou frekvenci atomového přechodu, může sloužit jako časová reference.}
+{\fontsize{11.39}{14.07}\selectfont\renewcommand{\figscale}{1}\articlecols{36-10}{Když se dva počítače domlouvají prostřednictvím sítě, často potřebují vědět, kdy která událost nastala. Kyvadlové hodiny mají vlastní rytmus, ale citlivě reagují na své prostředí. Atomové hodiny hledají rytmus jinde: v reprodukovatelné frekvenci přechodu atomu. Nejde o sledování obíhajícího elektronu.
+
+\smallfig{Časová reference}{\draw[teal,thick] (.4,1.8) -- (7.4,1.8);\draw[amber,very thick] plot[domain=.5:7.3,samples=120] (\x,{1.8+.55*sin(360*(\x-.5)/1.15)});\foreach \x in {.5,1.65,2.8,3.95,5.1,6.25,7.4}{\draw[muted] (\x,.65)--(\x,.9);}\draw[muted,->] (.5,.65)--(7.6,.65);\node at (4,.28){Čas: počítání cyklů};\node at (4,2.8){Pravidelná reference};}{Pravidelný signál slouží jako reference. Nejde o přímý záznam pohybu elektronu.}
+
+Kyvadlové hodiny mají přirozenou frekvenci, kterou ovlivňuje délka kyvadla, tíhové zrychlení i okolní podmínky. Křemenný oscilátor je stabilnější, stále však závisí na materiálu a teplotě. Atomová časová reference vychází z frekvence přechodu mezi přesně definovanými kvantovými stavy. Taková reference je v principu reprodukovatelná v různých laboratořích.
+
+Sekunda soustavy SI je definována fixováním číselné hodnoty frekvence hyperjemného přechodu základního stavu neporušeného atomu cesia-133 na přesně 9 192 631 770 Hz. Nejde o viditelnou čáru cesia, nýbrž o mikrovlnný přechod. Přístroj porovnává vlastní oscilátor s atomovou rezonancí a průběžně koriguje jeho frekvenci. V praxi je třeba zohledňovat fyzikální vlivy, které mohou referenční frekvenci posunout.
+\sub{Proč na času záleží navigaci}
+Družicová navigace určuje polohu z časových vztahů mezi vyslanými a přijatými signály. Světlo urazí za jednu nanosekundu ve vakuu přibližně 30 cm. Nepřesnost časové reference se proto může přímo promítat do určování vzdálenosti. Přijímače zároveň řeší více neznámých a systém využívá korekce; jednoduchý součin času a rychlosti není celý navigační algoritmus.}{Optické atomové hodiny používají přechody v optické oblasti, které mají mnohem vyšší frekvence. Velmi stabilní laser lze s atomovou rezonancí porovnávat a pomocí frekvenčního hřebenu spojovat optické frekvence s elektronicky měřitelnými. Takové přístroje patří mezi nástroje přesného testování fyzikálních teorií a zkoumání gravitace.
+
+Přesný čas je také infrastrukturou telekomunikací a vědy. Jedním z důsledků atomové fyziky je tedy možnost koordinovat počítače a přístroje, které se navzájem nikdy nevidí. Spektrální čára už není jen barevná stopa v laboratoři: stává se referencí pro celý měřicí systém.
+
+\begin{note}{Souvislost s LAB 21}
+Kyvadlo a atomové hodiny využívají odlišné fyzikální systémy. V obou případech však čas odvozujeme od opakovatelného referenčního děje.
+\end{note}
+
+\sub{Souvislosti}
+
+Připomeň si ladičku z LAB 23. Když jí přizpůsobíme jiný tón, získáme společnou referenci. U atomových hodin je přirovnání užitečné, protože elektronika rovněž porovnává vlastní frekvenci s fyzikálním jevem a podle výsledku ji upravuje. Atomy však nevydávají tikání jako mechanický hodinový stroj. Spolehlivý čas má nečekané důsledky: pomáhá synchronizovat sítě a umožňuje navigačním systémům porovnávat časové údaje z různých míst.
+
+\concept{Oscilátor}{Atomový přechod}{Časový signál}
+
+\explore{Zjisti v pramenech, co znamená definice sekundy. Porovnej atomovou referenci s kyvadlem z LAB 21.}}}
+\newpage
+\feature{11 / Materiály a chemie}{Když atomy sdílejí elektrony}{Spektra molekul a pevných látek rozšiřují jazyk atomových hladin o další možnosti.}
+{\fontsize{11.61}{14.34}\selectfont\renewcommand{\figscale}{1}\articlecols{36-11}{Když se dva hudební nástroje rozezní vedle sebe, můžeme slyšet jejich samostatné zvuky. Pokud jsou však části jednoho nástroje mechanicky propojené, vznikají nové společné možnosti kmitání. Při spojení atomů je změna ještě hlubší: mění se elektronové stavy celé soustavy. Výsledné spektrum nemusí být prostým součtem spekter izolovaných atomů.
+
+\smallfig{Od atomu k látce}{\fill[teal!35] (1.15,1.75) circle (.65);\fill[teal!35] (2.65,1.75) circle (.65);\draw[teal,thick,->] (3.55,1.75)--(4.45,1.75);\fill[cyan!60,opacity=.8] (5.55,1.75) ellipse (.95 and .72);\fill[cyan!60,opacity=.8] (6.35,1.75) ellipse (.95 and .72);\fill[navy] (5.35,1.75) circle (.12);\fill[navy] (6.55,1.75) circle (.12);\node at (1.9,.45){Oddělené atomy};\node at (6,.45){Společný stav};}{Při vzniku vazby se mění elektronové stavy celé soustavy.}
+
+Izolovaný atom má určité kvantové stavy. Když se atomy spojí do molekuly, jejich elektronové stavy se vzájemně ovlivňují. Molekula může navíc rotovat a její atomy mohou kmitat vůči sobě. Ve spektru se tím objevují struktury, které nelze popsat pouze hladinami izolovaného vodíku. Molekulová spektroskopie dokáže rozlišovat látky podle jejich charakteristických absorpčních pásů.
+
+V krystalu s velkým množstvím navzájem působících atomů se původní hladiny rozšiřují do energetických pásů. Mezi některými pásy leží zakázané oblasti energie. Rozdíly v obsazení pásů a velikosti zakázaného pásu pomáhají vysvětlit elektrické vlastnosti kovů, polovodičů a izolantů. Způsob, jakým materiál pohlcuje světlo, může souviset právě s jeho elektronovou strukturou.
+\sub{Barva bez jednoduchého atomu}
+Barvu pevné látky nelze obecně připsat jediné čáře volného atomu.
+
+\begin{note}{Hranice školního modelu}
+Bohrova rovnice pro vodík není univerzální vzorec pro barvu jakéhokoli prvku, molekuly nebo krystalu.
+\end{note}}{Molekulová barviva, polovodiče i barevné sklo vykazují různé mechanismy absorpce. Na pozorované barvě se může podílet také rozptyl a interference. Červená barva předmětu může vzniknout tím, že v určité části spektra světlo pohlcuje méně než jinde; červené světlo přitom předmět nemusí sám vytvářet.
+
+V chemické analytice se měří, jak silně vzorek pohlcuje světlo při různých vlnových délkách. Na základě kalibrace lze odhadovat složení či koncentraci. Každá metoda má své předpoklady: při silném rozptylu, změně teploty nebo výskytu překrývajících se pásů nelze jednoduše vyvozovat koncentraci z jediného čísla.
+
+Kvantová fyzika tak propojuje spektroskopii s návrhem obrazových snímačů, elektronických součástek i materiálů pro energetiku. Periodická tabulka není izolovaný seznam značek, ale mapa chemických a elektronových vlastností hmoty.
+
+\sub{Jiný pohled}
+
+Tím se dostáváme od hvězd k předmětům na psacím stole. Barva pigmentu, průhlednost skla i schopnost polovodiče reagovat na světlo souvisejí s uspořádáním elektronových stavů v látce. Chemický vzorec sám nemusí prozradit všechny optické vlastnosti materiálu. V některých případech rozhoduje i způsob uspořádání atomů. Mikrosvět tak přestává být vzdálenou abstrakcí: ovlivňuje to, jak vnímáme obrazovku, světlo lampy i barvu listu.
+
+\concept{Izolované atomy}{Společné stavy}{Vlastnost materiálu}
+
+\explore{Porovnej průhledné sklo a barevné sklo při běžném osvětlení. Vysvětli, proč samotná tloušťka nevysvětluje veškeré rozdíly.}}}
+\newpage
+\feature{12 / Literatura a kultura}{Číst světlo jako zprávu}{Spektroskopie ukazuje, že poznávání přírody může připomínat rozluštění textu v neznámém jazyce.}
+{\fontsize{11.3}{13.96}\selectfont\renewcommand{\figscale}{1}\articlecols{36-12}{V románu Solaris se lidé snaží porozumět něčemu, co jejich vlastní zkušenost přesahuje. Spektroskopie má podobnou výchozí situaci: astronom dostane světelnou stopu, nikoli přímo materiál. Musí vytvořit několik možných vysvětlení a zjistit, která odpovídají všem dostupným údajům.
+
+\smallfig{Čtení stop}{\draw[navy,thick] (.5,.7) rectangle (2.3,2.55);\foreach \y in {1.1,1.4,1.7,2,2.3}{\draw[teal,line width=1.5pt] (.8,\y)--(1.95,\y);}\draw[amber,very thick,->] (2.5,1.6)--(3.2,1.6);\draw[navy,thick] (4,1.8) circle (.6);\draw[navy,line width=4pt] (4.43,1.37)--(5,.8);\draw[amber,very thick,->] (5.2,1.6)--(5.9,1.6);\draw[teal,thick] (6.2,.9) rectangle (7.55,2.35);\draw[teal,very thick] (6.45,1.62)--(6.75,1.3)--(7.25,2.0);\node at (1.4,.3){Stopy};\node at (4,.3){Výklad};\node at (6.85,.3){Kontrola};}{Pozorovaná stopa musí být spojena s vysvětlením a jeho nezávislou kontrolou.}
+
+V románu Solaris Stanisława Lema lidé zkoumají neznámý oceán na vzdálené planetě. Přestože shromáždili značné množství pozorování, jejich schopnost interpretovat je zůstává omezená. Vědecká fantastika zde nepředkládá reálnou metodu studia atomů, nabízí však zajímavou paralelu: samotná data ještě nejsou porozuměním. Důležité je, jaký model máme k dispozici a zda dokážeme odlišit své předpoklady od měření.
+
+Ve skutečné astronomii mají spektrální čáry význam právě proto, že byly nezávisle zkoumány v laboratorních podmínkách. Když teleskop zachytí známou sestavu čar, můžeme využít fyzikální zákony ověřené na Zemi. Nesmíme však přehlédnout, že prostředí ve vesmíru může být velmi odlišné. Interpretace vyžaduje nejen znalost referenčního spektra, ale i model zdroje a jeho okolí.
+\sub{Jak se mění výtvarný jazyk vědy}
+Atom bývá zobrazován jako centrální kulička s několika eliptickými drahami. Tento symbol se objevil také mimo fyzikální učebnice: objevuje se na značkách institucí a v ilustracích vědy. Je snadno rozpoznatelný, přestože moderní atomový model neodpovídá systému miniaturních planet.}{Vědecký symbol a odborné schéma plní rozdílné funkce.
+
+Podobná situace nastává u barevně zpracovaných astronomických fotografií. Jejich estetická působivost může přitáhnout pozornost k datům, ale dobrý popis musí odlišit přirozené barevné vjemy od účelového zobrazení fyzikálních veličin. Umění může rozšiřovat představivost, zatímco fyzika vyžaduje, aby její tvrzení bylo možné porovnat se skutečným pozorováním.
+
+Při čtení populárně-naučných knih je užitečné ptát se, co je analogie, co experimentální zjištění a co matematický model. Podobná otázka patří k práci s animacemi vytvořenými počítačem. Pohyblivá ilustrace je nástroj vysvětlení, nikoli automaticky přesný záznam mikrosvěta.
+
+\begin{note}{Tip ke čtení}
+Stanisław Lem: Solaris. Sleduj zejména, jak se střetává přání vědců porozumět neznámému světu s omezeními jejich interpretačních nástrojů.
+\end{note}
+
+\sub{Souvislosti}
+
+Při čtení detektivky se naučíme dávat pozor na rozdíl mezi stopou a závěrem. Ani vědecké měření se nevyhne interpretaci. Úzká čára může být důsledkem určitého atomového přechodu, ale rozhodnutí vyžaduje srovnání s dalšími informacemi. Literatura pomáhá pochopit, že přiznání nejistoty není prohrou. Je to způsob, jak neuzavřít pátrání příliš brzy a dát prostor lepšímu vysvětlení. V tom se dobrý čtenář a dobrý experimentátor překvapivě podobají.
+
+\concept{Pozorování}{Hypotéza}{Ověření}
+
+\explore{Přečti si ukázku ze Solaris. Najdi situaci, v níž postavy odlišují pozorování od vysvětlení.}}}
+\newpage
+\feature{13 / Epilog}{Z jedné čáry k celému vesmíru}{Atomové spektrum je jedním z nejpřesvědčivějších příkladů spojení mikrosvěta s astronomickými rozměry.}
+{\fontsize{11.64}{14.38}\selectfont\renewcommand{\figscale}{1}\articlecols{36-13}{Sára s Filipem se na konci vracejí ke slabému obláčku v dalekohledu. Vědí už, že malý proužek na monitoru může souviset s velikostí energie atomového přechodu. Tatáž fyzika platí v pouliční lampě i ve vzdálené mlhovině. To je jeden z nejpozoruhodnějších výsledků moderního poznání.
+
+\smallfig{Od atomu k vesmíru}{\draw[amber,very thick,->] (.4,1.6)--(2,1.6);\fill[navy] (2,1.85) rectangle (2.17,2.6);\fill[navy] (2,.6) rectangle (2.17,1.35);\draw[amber,thick] (2.17,1.6)--(3.6,1.6);\fill[teal!35] (3.4,.95)--(4.3,1.6)--(3.4,2.25)--cycle;\foreach \y/\c in {.8/red,1.25/yellow,1.7/green,2.15/blue,2.6/violet}{\draw[\c!80!black,thick] (3.9,1.6)--(7.1,\y);}\draw[navy,line width=3pt] (7.2,.65)--(7.2,2.75);\node at (2.1,.3){Štěrbina};\node at (3.8,.3){Rozklad};\node at (6.7,.3){Snímač};}{Optika rozloží světlo podle vlnových délek. Snímač převádí výsledek na data.}
+
+Sára a Filip opět otevírají spektrum mlhoviny. Tentokrát nesledují jedinou barvu, nýbrž soubor čar s různými vlnovými délkami. Umějí rozlišit přechod, energii fotonu, absorpci a emisi. Vědí také, proč školní obrázek atomu může být užitečný, i když elektron v moderním fyzikálním popisu nepředstavuje planetu obíhající jádro.
+
+Příběh Bohrova modelu má širší význam. Teorie nevzniká tak, že fyzik vymyslí co nejpůsobivější obrázek. Musí vysvětlit výsledky pozorování, formulovat kvantitativní předpovědi a otevřeně uvést své předpoklady. V atomové fyzice jsou tyto předpovědi často mimořádně přesné. Přesto vědci pokračují ve zkoumání drobných odchylek, protože právě ty mohou odhalit dosud nepoznané mechanismy.
+\sub{Co už dokážeme rozlišit}
+Přechod mezi stavy elektronového obalu nemění počet protonů v jádře.
+
+\begin{note}{Co si odnést}
+Při čtení spektra odděluj původ záření, změnu kvantového stavu, šíření záření prostředím a vlastnosti měřicího přístroje.
+\end{note}}{Vodík zůstane vodíkem, pokud se jeho elektron excituje nebo se atom ionizuje. V příští lekci se setkáme s ději, při nichž se mění samotné jádro. Radioaktivita přinese jiný typ spektra, jiné časové měřítko a potřebu odlišit náhodnou událost od statistického zákona.
+
+Propojení atomového a jaderného pohledu pomáhá pochopit, proč se energie chemických, optických a jaderných dějů obvykle pohybují na velmi rozdílných škálách. Slovo záření samo o sobě neříká, odkud energie pochází, jak je velká nebo jak interaguje s prostředím. Na každé z těchto otázek je třeba odpovědět samostatně.
+
+Nejdůležitější zkušeností z hvězdárny je myšlenka, že vzorek nemusí být v ruce pozorovatele. Někdy k nám přichází v podobě fotonů. Schopnost vyčíst z nich strukturu látky stojí na stovkách let laboratorní práce, přesném měření a odvaze měnit dosavadní představy.
+
+\sub{Jiný pohled}
+
+Kdyby se vlastnosti atomů v různých částech vesmíru libovolně měnily, naše laboratorní katalogy by byly pro astronomii málo užitečné. Opakování známých struktur ve vzdáleném světle nám dovoluje porovnávat prostředí, která nikdy nenavštívíme. Nesmíme však přehlédnout okolnosti: pohyb plynu nebo přístroj může čáry posunout či rozšířit. Dobré porozumění spočívá ve spojení jednoduchého principu s opatrným posouzením důkazů. Světlo je nositelem zprávy, nikoli hotovým komentářem k ní.
+
+\concept{Atom}{Světelná zpráva}{Astronomický závěr}
+
+\explore{Vytvoř vlastní mapu od atomového přechodu přes foton až ke spektrální čáře a astronomickému závěru.}}}
+\newpage
+\feature{Prameny a další čtení}{Odkud víme, co víme}{Úvodní reportáž je fiktivní. Odborné prameny doplňují laboratorní modely. Odkazy jsou převzaty z původního vydání; k dalšímu poznávání přidáváme čtenářský rozcestník.}
+{\fontsize{10.5}{13}\selectfont\begin{multicols}{2}\rubric{Fyzika, historie a technika}
+\entry{1}{NIST. Atomic Spectra Database: energetické hladiny, vlnové délky a spektrální přechody atomů a iontů.}{https://www.nist.gov/pml/atomic-spectra-database}
+\entry{2}{Nobel Prize. Vzdělávací materiály ke struktuře atomu a Bohrově modelu.}{https://educationalgames.nobelprize.org/educational/physics/quantised_world/structure-2.html}
+\entry{3}{NIST. Basic Atomic Spectroscopic Data Handbook.}{https://www.nist.gov/pml/handbook-basic-atomic-spectroscopic-data/basic-atomic-spectroscopic-data-handbook}
+\entry{4}{NIST. Atomic Spectroscopy Databases: přehled referenčních dat.}{https://www.nist.gov/pml/atomic-spectroscopy-databases}
+\rubric{Doplňkové čtení}
+Stanisław Lem: Solaris. Román o možnostech a hranicích vědeckého poznání.
+\rubric{Poznámka k hodnotám}
+Číselné hodnoty vodíkových čar a hladin jsou zaokrouhlené školní aproximace. Podrobnější údaje rozlišují jemnou strukturu, izotopy a podmínky měření. Schémata nejsou ve skutečném prostorovém měřítku.
+\rubric{Východisko laboratorního příběhu}\textbf{LAB 36 – Stavba atomu, Bohrův model a spektrální čáry.} Dodaná výuková stránka a interaktivní simulace. Rozšiřující články jsou samostatným populárně-naučným výkladem.
+\rubric{Jak číst prameny}
+Začni historickými materiály [2]. Potom si prohlédni databázi [1] a vyhledej vodík. Nejde o zapamatování všech čísel: sleduj, jak vědci přiřazují čáry atomovým přechodům. Další databáze [3–4] ukazují, jak se odborné údaje třídí a porovnávají.
+\rubric{Malý slovníček}
+\textbf{Atom}. Soustava jádra a elektronů.
+
+\textbf{Energetická hladina}. Dovolená hodnota energie kvantového stavu.
+
+\textbf{Excitace}. Přechod do vyššího energetického stavu.
+
+\textbf{Ionizace}. Změna nábojového stavu atomu či molekuly.
+
+\textbf{Orbital}. Popis elektronového stavu, ne oběžná dráha.
+
+\textbf{Spektrální čára}. Úzká spektrální struktura.
+
+\textbf{Spektrometr}. Přístroj k měření spektrálních vlastností.
+
+\textbf{Kalibrace}. Přiřazení výsledku známé referenci.
+\end{multicols}}\begin{note}{Zkus pokračovat v objevování} Vyber jednu otázku z titulní strany. Otevři příslušný odborný pramen, prohlédni si obrázky nebo grafy a zkus otázku zodpovědět vlastními slovy. Vysvětli, co je pozorovaný údaj a co jeho interpretace.\end{note}\vspace{3mm}\rubric{Ještě tři zastavení}Začni světlem: podívej se na barvy běžných svítidel a přemýšlej, čím se liší. Pokračuj virtuálním vodíkovým spektrem z LAB 36. Nakonec se vrať k příběhu helia a představ si, jak lze z několika čar odvodit existenci dosud neznámého prvku. Při čtení astronomických snímků hledej vysvětlení použitých barev, filtrů a zpracování. Dobrá fotografie může vzbudit zvědavost; spektrum může pomoci odpovědět na otázky o jejím původu.\par\vfill\captiontext{ITWORKSHOP – Čtení o fyzice. Původní vektorové ilustrace. Doplňkové čtení, nikoli laboratorní protokol, provozní nebo léčebný návod.}\end{document}

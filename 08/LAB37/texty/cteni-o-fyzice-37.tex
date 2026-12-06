@@ -1,0 +1,464 @@
+% !TeX program = xelatex
+% Samostatný zdroj bez externích obrazových souborů.
+% Překlad: xelatex cteni-o-fyzice-37-popularne.tex (dvakrát)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{TeXGyrePagella}{\setmainfont{TeXGyrePagella}}{\IfFontExistsTF{TeX Gyre Pagella}{\setmainfont{TeX Gyre Pagella}}{\setmainfont{Latin Modern Roman}}}
+\IfFontExistsTF{Lato}{\setsansfont{Lato}}{\setsansfont{Latin Modern Sans}}
+\usepackage[czech]{babel}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{multicol}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathmorphing}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,lastpage}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{102B43}
+\definecolor{ink}{HTML}{243648}
+\definecolor{teal}{HTML}{007F91}
+\definecolor{cyan}{HTML}{84D4DC}
+\definecolor{amber}{HTML}{B66C09}
+\definecolor{light}{HTML}{EAF3F5}
+\definecolor{cream}{HTML}{FCF5E7}
+\definecolor{muted}{HTML}{596B7D}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Čas ukrytý v jádře},pdfsubject={Čtení o fyzice – Radioaktivita a poločas rozpadu},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / Čtení o fyzice}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 37 / Fyzika mikrosvěta}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} Čas ukrytý v jádře}
+\fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\columnsep}{7mm}
+\setlength{\columnseprule}{0pt}
+\setlength{\multicolsep}{3pt}
+\raggedbottom
+\emergencystretch=1.5em
+\newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont#1}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{25}{28}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\vspace{1pt}}
+\newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm,before skip=4pt,after skip=4pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
+\newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm,before skip=4pt,after skip=4pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
+\newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
+\newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\par\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\typeout{ARTICLE #1 BUDGET: \the\dimexpr\pagegoal-\pagetotal-5pt\relax}\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+
+
+
+\newcommand{\smallfig}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{9.6}{11.4}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,3.10);\clip (0,0) rectangle (8,3.10);\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.10);
+#2
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9.2}{11}\selectfont #3\par}\end{minipage}\par\medskip}
+\newcommand{\concept}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}\sffamily
+{\bfseries\color{teal}\fontsize{9}{11}\selectfont Souvislosti v obraze\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+\path[use as bounding box] (0,0) rectangle (8,1.55);
+\foreach \x/\t in {0/1,2.83/2,5.66/3}{\fill[light,rounded corners=3pt] (\x,0.12) rectangle +(2.34,1.31);\node[text=teal,font=\sffamily\bfseries\scriptsize,anchor=north west] at (\x+.12,1.32){\t};}
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.8}\selectfont] at (1.17,.73){#1};
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.8}\selectfont] at (4,.73){#2};
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.8}\selectfont] at (6.83,.73){#3};
+\draw[teal,line width=.9pt] (2.43,.78)--(2.74,.78);\draw[teal,line width=.9pt] (5.26,.78)--(5.57,.78);
+\end{tikzpicture}}}\end{minipage}\par\medskip}
+\newcommand{\explore}[1]{\begin{note}{Na vlastní oči}#1\end{note}}
+
+
+\begin{document}\color{ink}\fontsize{11.5}{14.2}\selectfont
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont Fyzikální laboratoř / Magazín / 37\par}\vspace{4mm}
+{\sffamily\bfseries\color{white}\fontsize{36}{39}\selectfont Čas ukrytý v jádře\par}\vspace{2mm}
+{\sffamily\color{cyan}\fontsize{16}{20}\selectfont Jak se z náhodné proměny atomových jader staly hodiny geologů, archeologů a lékařů.\par}\vspace{5mm}
+\begin{center}\color{white}\begin{tikzpicture}[x=1.05cm,y=0.92cm,>=Latex,line cap=round,font=\sffamily\small]\draw[->,cyan] (0,0)--(12.1,0) node[right]{čas};\draw[->,cyan] (0,0)--(0,2.8) node[above]{$N/N_0$};\draw[cyan,very thick,domain=0:11.5,samples=60] plot (\x,{2.4*exp(-ln(2)*\x/3)});\foreach \x/\y/\t in {0/2.4/0,3/1.2/1,6/.6/2,9/.3/3}{\draw[dashed,cyan] (\x,0)--(\x,\y);\fill[amber] (\x,\y) circle (2pt);\node[below,text=white] at (\x,0){\t$T$};}\node[right,text=white] at (3,1.35){1/2};\node[right,text=white] at (6,.75){1/4};\node[right,text=white] at (9,.45){1/8};\end{tikzpicture}\end{center}\end{tcolorbox}
+\rubric{Úvodní reportáž / fiktivní příběh navazující na LAB 37}
+{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy} Vzorek z dávného ohniště\par}
+Hana přinesla do pracovny archeologického týmu malý sáček s označeným vzorkem zuhelnatělého dřeva. Nález pochází z vrstvy, v níž se zachovaly zbytky dávného ohniště. Tomáš si na stole rozložil fotografie z výzkumu. Kámen, keramika i dřevo vypadají na první pohled stejně staré, ale žádný z těchto předmětů nemá datum výroby. Laboratoř předává údaj o množství radioaktivního uhlíku, které ve vzorku zůstalo.
+
+V idealizovaném příkladu z LAB 37 zůstala osmina původního počtu radioaktivních jader. Hana upozorňuje, že nejde o lineární odpočítávání let. Během každého poločasu se v průměru přemění polovina dosud nepřeměněných jader. Po třech poločasech zůstává jedna osmina. Skutečné datování je ovšem složitější: původní množství uhlíku-14 v živém organismu nebylo v různých historických obdobích stejné. Výsledek musí projít kalibrací a odbornou interpretací.
+
+Když opustí archeologii, dostávají se ke stejnému zákonu v úplně jiném kontextu. V nemocnici se pracuje s radionuklidy, jejichž aktivita se v čase mění; v radiační ochraně je nutné rozlišovat počet přeměn od dávky. Zdánlivě abstraktní pravděpodobnost určuje konkrétní možnosti vědy, ale i hranice jejích měření.
+\begin{note}{Na následujících stranách}
+Becquerel a Curieovi • Izotopy • Náhoda • Poločas • Libbyho kalendář • Kalibrace • Geigerův detektor • Přírodní pozadí • Radiační ochrana • Radiofarmaka • Geologie • Kultura • Epilog
+\end{note}\vspace{3mm}\begin{tcolorbox}[colback=navy,colframe=navy,boxrule=0pt,arc=1mm,left=4mm,right=4mm,top=3mm,bottom=3mm]{\sffamily\bfseries\color{cyan} Tři otázky na cestu\par}\smallskip{\color{white}Proč jednotlivému jádru nelze přiřadit datum přeměny? Jak může kousek dřeva pomoci datovat minulost? A proč stejné cvakání detektoru nemusí znamenat stejnou dávku?}\end{tcolorbox}\newpage
+\feature{01 / Historie vědy}{Deska, která zčernala potmě}{Objev radioaktivity zpochybnil představu neměnných atomů a otevřel úplně novou oblast fyziky.}
+{\fontsize{11.56}{14.28}\selectfont\renewcommand{\figscale}{1}\articlecols{37-1}{Fotografická deska měla původně zachycovat světlo. Co když se na ní objeví záznam, přestože ležela ve tmě? Podivná skvrna v Becquerelově laboratoři byla víc než zkažená fotografie. Vědci dostali příležitost rozlišit děj vyvolaný osvětlením od samovolného působení samotného materiálu.
+
+\smallfig{Deska bez osvětlení}{\fill[navy!80] (.7,.8) rectangle (3.3,2.55);\fill[cream] (1.15,1.25) rectangle (2.85,2.1);\node[text=navy] at (2,1.7){Zakrytá deska};\draw[amber,thick,->] (3.45,1.65)--(4.6,1.65);\fill[cream] (4.8,.8) rectangle (7.3,2.55);\shade[inner color=navy!90,outer color=cream] (6,1.68) ellipse (.87 and .57);\node at (2,.35){Bez světla};\node at (6,.35){Zčernání};}{Působení na fotografický materiál lze zaznamenat i bez osvětlení.}
+
+V roce 1896 Henri Becquerel zkoumal látky obsahující uran a jejich schopnost ovlivňovat fotografické desky. Ukázalo se, že účinek nezávisí na předchozím osvětlení slunečním světlem. Uranové sloučeniny působily na fotografický materiál i bez něj. Tento výsledek odlišil pozorovaný jev od obyčejné fluorescence a fosforescence. Přístroj reagoval na něco, co lidské smysly samy nezaznamenaly.
+
+Marie Skłodowská-Curie zkoumala radioaktivitu jako měřitelnou vlastnost látky. Společně s Pierrem Curiem se věnovala minerálům, jejichž aktivita byla překvapivě vysoká. Jejich práce vedla k objevu polonia a radia. Měření elektrických účinků záření umožnilo porovnávat vzorky jinak než podle viditelného vzhledu. Becquerel a manželé Curieovi sdíleli Nobelovu cenu za fyziku roku 1903; Marie Curie získala roku 1911 také Nobelovu cenu za chemii.
+\sub{Od záznamu k vysvětlení}
+Teprve postupně se ukázalo, že radioaktivita souvisí s přeměnami jader. Nejde o uvolňování energie získané pouhým předchozím ohřátím látky. Ernest Rutherford se podílel na rozlišení různých druhů záření a na vysvětlení radioaktivních přeměn. Tato oblast výzkumu později přispěla k poznání struktury atomu.}{V počátcích výzkumu nebyly biologické účinky záření dostatečně pochopeny. Historické fotografie vědců s otevřenými vzorky proto nesmějí být chápány jako návod k současné práci. Moderní výzkum vyžaduje vhodné prostředí, monitorování a odpovědnost za bezpečné nakládání s materiálem. Přínos objevů se nehodnotí odděleně od poučení, která přinesly jejich nežádoucí následky.
+
+Příběh radioaktivity ukazuje, že detektor rozšiřuje lidské smysly. Zároveň však potřebujeme teorii, abychom pochopili, co vlastně jeho záznam znamená. Černá skvrna je důkazem interakce se záznamovým materiálem, nikoli sama o sobě identifikací záření.
+
+\begin{note}{Dějiny v souvislostech}
+Objev jevu, zavedení jednotky, výklad mechanismu a bezpečné využití jsou odlišné etapy vědeckého poznání.
+\end{note}
+
+\sub{Jiný pohled}
+
+Přístroj v tomto případě zastoupil smysl, který člověk nemá. Stejnou logiku dnes používáme při měření neviditelného infračerveného záření nebo chvění zemského povrchu. Záznam nevysvětluje sám sebe; vyžaduje kontrolní pokus a dobré otázky. Historické objevy radioaktivity zároveň ukázaly, že vědci potřebují poznat i nepříznivé účinky nových jevů. Pokrok v měření a radiační ochraně je stejně důležitý jako první překvapivá skvrna.
+
+\concept{Vzorek}{Citlivá deska}{Záznam}
+
+\explore{Prohlédni si životopisy Becquerela a Marie Curie v archivu Nobelovy ceny [5]. Porovnej jejich výzkumné otázky; historické experimenty doma neopakuj.}}}
+\newpage
+\feature{02 / Stavba jádra}{Stejný prvek, jiné jádro}{Izotopy stejného prvku mají stejný počet protonů, ale liší se počtem neutronů a mohou mít odlišnou stabilitu.}
+{\fontsize{11.43}{14.12}\selectfont\renewcommand{\figscale}{1}\articlecols{37-2}{Dva výtisky stejné knihy mohou mít stejný název, ale rozdílnou hmotnost. Podobně identita chemického prvku nezávisí na tom, kolik neutronů jeho jádro obsahuje. Uhlík zůstává uhlíkem, pokud má šest protonů. Jeho různé izotopy se však nemusejí chovat stejně při jaderných přeměnách.
+
+\smallfig{Dvě jádra uhlíku}{\foreach \cx/\count in {2/12,6/14}{\foreach \i in {0,...,5}{\fill[teal] ({\cx+.52*cos(60*\i)},{1.75+.52*sin(60*\i)}) circle (.21);\fill[amber] ({\cx+.97*cos(60*\i+30)},{1.75+.97*sin(60*\i+30)}) circle (.21);}\ifnum\count=14\fill[amber] (\cx-.20,1.75) circle (.18);\fill[amber] (\cx+.20,1.75) circle (.18);\fi\node at (\cx,.38){Uhlík-\count};}\fill[teal] (3.35,2.83) circle (.10);\node[right,font=\scriptsize] at (3.5,2.83){proton};\fill[amber] (4.7,2.83) circle (.10);\node[right,font=\scriptsize] at (4.85,2.83){neutron};}{Stejný počet protonů, odlišný počet neutronů. Symboly nejsou rozmístěním částic v jádře.}
+
+Chemický prvek určujeme podle počtu protonů v jádře. Nukleonové číslo vyjadřuje součet protonů a neutronů. Uhlík má vždy šest protonů. Uhlík-12 a uhlík-14 však mají různý počet neutronů. Jejich chemické chování je podobné, i když rozdíl hmotnosti může způsobit měřitelné izotopové efekty. Právě tato podobnost umožňuje sledovat uhlík-14 v koloběhu uhlíku.
+
+Nuklid je druh atomu charakterizovaný stavbou jádra a případně jeho energetickým stavem. Některé nuklidy jsou stabilní, jiné podléhají spontánním přeměnám. Není možné vyvozovat stabilitu jádra pouze z toho, zda je prvek běžný nebo vzácný. Vlastnosti jader závisejí na jaderných interakcích a jejich kvantových stavech.
+\sub{Tři tradiční druhy záření}
+Při alfa přeměně se uvolní jádro helia. Při beta přeměnách se uplatňují procesy spojené se slabou interakcí; může vzniknout elektron nebo pozitron a příslušné neutrino či antineutrino. Gama záření je elektromagnetické záření vznikající mimo jiné při přechodu jádra do nižšího energetického stavu. Na rozdíl od alfa a beta částic nemá elektrický náboj. \src{1}}{Při jaderných přeměnách se sleduje zachování energie, hybnosti a dalších fyzikálních veličin. Někdy se změní protonové číslo a vznikne jiný chemický prvek. Někdy jádro zůstane stejným nuklidem, ale přejde do nižšího energetického stavu. Záření lze zkoumat prostřednictvím jeho interakcí s detektorem. O jejich charakteru nerozhoduje pouhé označení řeckým písmenem, nýbrž také energie a prostředí.
+
+Izotopové označení je užitečné i mimo jadernou fyziku. V přírodovědných oborech se používají stabilní izotopy k výzkumu původu látek a jejich přeměn. Slovo izotop tedy neznamená automaticky radioaktivní látku. V jednom vzorku se navíc může vyskytovat více izotopů téhož prvku.
+
+\begin{warn}{Častý omyl}
+Radioaktivní přeměna není totéž co rozpad chemické molekuly. Mění se stav nebo složení atomového jádra, nikoli pouze chemická vazba.
+\end{warn}
+
+\sub{Souvislosti}
+
+Uhlík-12 a uhlík-14 vstupují do chemických dějů živého organismu. Radioaktivní izotop může být v malé míře přítomen spolu s neradioaktivním a po určité době se část jeho jader změní. Díky tomu lze získat časovou informaci. Jinde lze využít stabilní izotopy jako značky původu. Představ si soubor dopisů z jednoho města: všechny mají stejný poštovní směrovací údaj, ale pocházejí z různých období. Podobnost neznamená úplnou totožnost.
+
+\concept{Prvek: uhlík}{Různý počet neutronů}{Odlišný nuklid}
+
+\explore{Vyhledej v referenční tabulce izotopy uhlíku. Všimni si, který údaj zůstává stejný a který se mění.}}}
+\newpage
+\feature{03 / Statistika}{Náhoda, která dodržuje zákon}{Jednotlivý okamžik přeměny předpovědět neumíme, velký soubor však vykazuje pravidelné chování.}
+{\fontsize{11.54}{14.25}\selectfont\renewcommand{\figscale}{1}\articlecols{37-3}{Sto lidí hází současně mincí. U každého z nich je výsledek překvapením, ale celá skupina se při opakování obvykle chová předvídatelněji. Pro jednotlivé radioaktivní jádro nelze určit přesný okamžik přeměny; u mnoha stejných jader však lze popsat statistický průběh. Tato kombinace náhody a pravidla je překvapivým rysem mikrosvěta.
+
+\smallfig{Náhodná událost}{\foreach \i in {0,...,23}{\pgfmathsetmacro\xx{.65+mod(\i,8)*.48}\pgfmathsetmacro\yy{2.6-int(\i/8)*.60}\fill[teal!60] (\xx,\yy) circle (.19);}\draw[amber,thick,->] (4.35,1.85)--(5.1,1.85);\foreach \i in {0,...,10}{\pgfmathsetmacro\xx{5.35+mod(\i,4)*.50}\pgfmathsetmacro\yy{2.6-int(\i/4)*.60}\fill[teal!60] (\xx,\yy) circle (.19);}\node at (2.35,.35){Před kolem};\node at (6.1,.35){Po náhodném výběru};}{Jedna náhodná realizace, nikoli přesně polovina v každém kole.}
+
+Představ si soubor velkého množství stejných radioaktivních jader. U konkrétního jádra nelze určit, kdy přesně se přemění. V jednoduchém modelu je pravděpodobnost přeměny během krátkého časového intervalu stejná bez ohledu na to, jak dlouho dané jádro existovalo. Jádro se tedy nechová jako časovaná součástka, jejíž mechanismus se postupně opotřebovává.
+
+Statistika velkého souboru je přesto pravidelná. Čím více jader zbývá, tím více událostí se v průměru odehrává za stejně dlouhý interval. Jak se počet nepřeměněných jader zmenšuje, klesá i očekávaný počet nových přeměn. Tento princip vede k exponenciální závislosti. Její spojitá křivka představuje očekávané chování souboru, nikoli záznam přesně předem dané posloupnosti jednotlivých dějů.
+\sub{Když se statistika potká s počítačem}
+Simulace může ukazovat náhodné přeměny pomocí generátoru náhodných čísel.
+
+\begin{note}{Bezpečná analogie}
+Počítačová simulace náhodného procesu umožňuje studovat statistiku bez použití radioaktivních materiálů.
+\end{note}}{Vhodně sestavený model poskytne při každém opakování mírně odlišné výsledky, zatímco průměr velkého počtu opakování se bude blížit teoretické křivce. Pseudonáhodnost počítače není vysvětlením kvantové náhodnosti. Je to nástroj, pomocí něhož modelujeme její statistické vlastnosti.
+
+Rozdíl mezi průměrem a konkrétní realizací známe i z běžného života. Při mnoha hodech mincí očekáváme přibližně polovinu hlav, nikoli nutně přesně polovinu v každé krátké sérii. Analogii je však potřeba číst opatrně. Mince se hází znovu, kdežto již přeměněné jádro přestane patřit do původního souboru.
+
+Pro jednoduché nezávislé události může počet zaznamenaných impulsů v daném čase za vhodných podmínek vykazovat přibližně Poissonovo rozdělení. Relativní statistické výkyvy jsou pak u většího počtu událostí menší. To je jeden z důvodů, proč se výsledky měření uvádějí s nejistotou.
+
+\sub{Jiný pohled}
+
+Podobný rozdíl mezi jednotlivcem a souborem zná informatik z analýzy provozu sítě. Jednotlivý požadavek přijde v nečekaném okamžiku, zatímco souhrn poskytuje statistický obraz. Ani velmi pěkná hladká křivka nepopisuje přesně každý jednotlivý jev. Při měření malého počtu přeměn mohou být výkyvy výrazné. Důležité je vědět, zda graf ukazuje jeden konkrétní záznam, nebo průměr mnoha myslitelných opakování.
+
+\concept{Velký soubor}{Jednotlivé přeměny}{Statistický trend}
+
+\explore{Vytvoř model s mincemi nebo generátorem náhodných čísel. Po každém kole odlož mince s hlavou a sleduj zbývající soubor.}}}
+\newpage
+\feature{04 / Matematika rozpadu}{Každý poločas o polovinu}{Exponenciální zákon neznamená, že každý jednotlivý atom má stejný okamžik přeměny.}
+{\fontsize{12.1}{14.94}\selectfont\renewcommand{\figscale}{1}\articlecols{37-4}{Představ si misku s čokoládovými bonbony, z níž při každé návštěvě odebereš přibližně polovinu těch, které zůstaly. První návštěva znamená velký úbytek, později ubývá mnohem méně. Poločas radioaktivní přeměny vyjadřuje podobný poměr, nikoli pevný počet přeměněných jader za hodinu.
+
+\smallfig{Poločas v obraze}{\draw[muted,->] (.7,.55)--(7.6,.55) node[below left]{čas};\draw[muted,->] (.7,.55)--(.7,2.8);\draw[teal,very thick] plot[domain=0:3.2,samples=90] ({.7+2*\x},{.55+2.0*pow(0.5,\x)});\foreach \t/\v/\lab in {0/1/1,1/.5/{1/2},2/.25/{1/4},3/.125/{1/8}}{\fill[amber] ({.7+2*\t},{.55+2*\v}) circle (.065);\node[above right,font=\scriptsize] at ({.7+2*\t},{.55+2*\v}){\lab};}\node[above right] at (.7,2.7){Podíl zbytku};}{Hladká křivka znázorňuje očekávaný podíl původních jader.}
+
+Poločas vyjadřuje dobu, za kterou se v průměru přemění polovina dosud nepřeměněných jader. Po jednom poločasu zbývá polovina, po dvou čtvrtina a po třech osmina. Přírůstky času jsou stejné, ale absolutní úbytky jader se postupně zmenšují. To je hlavní rozdíl proti lineárnímu modelu.
+
+Aktivita jednoduchého souboru vyjadřuje četnost jaderných přeměn. U stejného radionuklidu s klesajícím počtem nepřeměněných jader klesá také aktivita. Jednotka becquerel (Bq) odpovídá jedné přeměně za sekundu. \src{1}
+\sub{Poločas není konečná životnost}
+Po mnoha poločasech může být očekávané množství původního nuklidu velmi malé.
+
+\begin{note}{Jednotky}
+Poločas má jednotku času; aktivita Bq má jednotku převráceného času. Ani jedna z těchto veličin sama o sobě neudává dávku člověka.
+\end{note}}{V konečném souboru ovšem nastane i stav, kdy nezbude žádné z původních jader. Spojitá exponenciála se matematicky blíží k nule, což neznamená, že fyzický vzorek obsahuje nekonečně malý zlomek jediného jádra. Model pracuje s očekávanou hodnotou.
+
+U skutečných vzorků mohou vedle původního radionuklidu vznikat další radionuklidy, které se rovněž přeměňují. Časový průběh celkového signálu pak nemusí mít podobu jediné exponenciály. Jednoduchá rovnice přesto zůstává základním stavebním kamenem složitějších modelů.
+
+\sub{Souvislosti}
+
+Právě proto se nehodí představa odpočítávajícího časovače připevněného ke každému atomu. Zbylá jádra nemají v jednoduchém modelu rostoucí sklon k přeměně jen proto, že už dlouho přežila. Křivka se postupně přibližuje k nule; v malém souboru samozřejmě může nastat okamžik, kdy nezbývá žádné původní jádro. Pro archeologa znamená nízký zbytek materiálu obtížnější měření, nikoli nekonečnou přesnost časového odhadu.
+
+\concept{Celý soubor}{Polovina zbytku}{Polovina poloviny}
+
+\explore{V LAB 37 pozoruj několik stejně dlouhých úseků křivky. Popiš, proč se jejich absolutní úbytky liší.}}}
+\newpage
+\feature{05 / Archeologie}{Libbyho neviditelný kalendář}{Uhlík-14 umožňuje odhadovat stáří materiálů, které byly součástí živých organismů.}
+{\fontsize{12.1}{14.94}\selectfont\renewcommand{\figscale}{1}\articlecols{37-5}{Malý kousek zuhelnatělého dřeva může být stejně zajímavý jako ozdobný archeologický předmět. V jeho atomech totiž zůstává statistická stopa doby, kdy byl součástí živé přírody. Když výměna uhlíku s okolím skončí, poměr radioaktivního uhlíku se postupně mění. Archeolog tak získává jednu z cest do minulosti.
+
+\smallfig{Uhlík v čase}{\fill[amber!45] (2,1.6) circle (1.22);\foreach \r in {.25,.45,.67,.91,1.12}{\draw[amber!85!black,thick] (2,1.6) circle (\r);}\draw[teal,thick,->] (3.4,1.6)--(4.7,1.6);\fill[navy!70] (5.0,1.1)--(5.9,.8)--(7.3,1.3)--(6.8,2.2)--(5.4,2.3)--cycle;\node[text=white] at (6.1,1.55){Vzorek};\node at (2,.22){Dřevo};}{Dřevo může uchovávat časovou informaci. Záleží na původu a historii vzorku.}
+
+V horních vrstvách atmosféry vzniká působením kosmického záření malé množství uhlíku-14. Tento izotop se stává součástí sloučenin uhlíku a koloběhu mezi atmosférou, vodou a organismy. Dokud organismus přijímá a vyměňuje uhlík s okolím, poměr jeho izotopů je ovlivňován okolním prostředím. Po ukončení výměny začne být radioaktivní přeměna důležitým ukazatelem uplynulého času. \src{2}
+
+Willard Libby a jeho spolupracovníci ve čtyřicátých letech dvacátého století rozvinuli metodu radiokarbonového datování. Její význam ocenila Nobelova cena za chemii v roce 1960. Archeologové tím získali nezávislou možnost datovat řadu organických materiálů, například zbytky dřeva, semen nebo kostí za vhodných podmínek zachování.
+
+\begin{note}{Co se datuje?}
+Měří se stáří uhlíku v určitém vzorku, nikoli přímo datum celé události, na kterou se archeolog ptá.
+\end{note}}{\sub{Výpočet a jeho předpoklady}
+Uhlík-14 má fyzikální poločas přibližně 5730 let. Ve školní úloze odpovídá osmina počátečního množství třem poločasům, tedy přibližně 17 190 let. Tato hodnota je výsledkem zjednodušeného modelu s předpokladem známého počátečního poměru a uzavřeného systému. Není automaticky skutečným kalendářním stářím archeologického nálezu.
+
+Radiokarbonová analýza poskytuje údaj o konkrétním materiálu. Kus starého dřeva mohl být použit dlouho po vzniku měřené letokruhové vrstvy. Jeho stáří tedy nemusí odpovídat okamžiku výstavby domu nebo zapálení ohniště. Archeolog proto spojuje laboratorní výsledek s kontextem nálezu, stratigrafií a dalšími datovacími metodami.
+
+\sub{Jiný pohled}
+
+Představ si detektiva, který neurčuje datum dopisu podle jeho barvy, ale podle nenápadného údaje o papíru. Ani radiokarbonové měření neříká automaticky, kdy člověk založil ohniště. Dřevo mohlo být starší než událost, při níž bylo spáleno, nebo mohlo dojít ke kontaminaci vzorku. Fyzika poskytne časový odhad materiálu a archeologie mu doplní příběh. Oba obory se potřebují, aby bylo možné rozumně vysvětlit nález.
+
+\concept{Živý organismus}{Konec výměny}{Měření pozůstatku}
+
+\explore{V materiálech Historic England [2] si prohlédni příklady radiokarbonového datování a zjisti, proč záleží na původu vzorku.}}}
+\newpage
+\feature{06 / Historie a metrologie}{Proč letokruhy opravují hodiny}{Přirozené množství uhlíku-14 v atmosféře se během dějin měnilo. Radiokarbonové stáří je proto nutné kalibrovat.}
+{\fontsize{11.56}{14.28}\selectfont\renewcommand{\figscale}{1}\articlecols{37-6}{Prkno z historického domu může nést v letokruzích záznam mnoha let. Strom v každém roce přirůstá a jeho dřevo uchovává informace o tehdejším prostředí. Pokud dokážeme datovat jednotlivé letokruhy nezávisle, můžeme je porovnat s radiokarbonovým měřením. Vzniká tak kontrola přírodních hodin.
+
+\smallfig{Dvoje přírodní hodiny}{\draw[muted,->] (.75,.55)--(7.5,.55) node[below left]{kalendářní čas};\draw[muted,->] (.75,.55)--(.75,2.8);\draw[teal,very thick] plot[smooth] coordinates {(1,.7)(1.8,1.04)(2.6,1.23)(3.4,1.1)(4.15,1.42)(5.0,1.65)(5.8,1.58)(6.6,2.1)(7.2,2.4)};\node[above right,font=\scriptsize] at (.78,2.75){Radiokarbonový údaj};\node[font=\scriptsize] at (5.6,2.65){Modelová křivka};}{Ilustrační křivka, nikoli kalibrační data použitelná k datování.}
+
+Jednoduchý školní výpočet předpokládá, že všechny živé organismy v minulosti začínaly s týmž poměrem izotopů uhlíku. Ve skutečnosti produkci uhlíku-14 a jeho rozdělení v prostředí ovlivňují různé přírodní i lidské procesy. Vzorek stejně starý jako jiný vzorek může mít odlišný radiokarbonový údaj, pokud pochází z odlišného rezervoáru uhlíku.
+
+Kalibrační křivky využívají nezávisle datované materiály, mezi nimiž mají významné postavení letokruhy stromů. Dendrochronologie může při vhodně navazujících záznamech určit jednotlivé roky růstu. Z těchto a dalších údajů vznikají mezinárodní kalibrační soubory, například IntCal20. Převádějí radiokarbonové stáří na pravděpodobnostní interval kalendářních dat. \src{2}\src{3}
+\sub{Jedno číslo, několik možných období}
+Kalibrační křivka není přímka. Může se stát, že jedno naměřené radiokarbonové stáří odpovídá několika možným kalendářním intervalům.
+
+\begin{note}{Čtení dat}
+Při porovnávání historických údajů rozlišuj konvenční radiokarbonové roky BP od kalibrovaných kalendářních let.
+\end{note}}{Laboratorní zpráva proto často obsahuje intervaly a jejich pravděpodobnosti, nikoli jedno přesné datum. U velmi starých vzorků hraje stále větší roli nejistota měření a možné příměsi mladšího uhlíku.
+
+Ledový muž Ötzi je příkladem situace, kdy datování biologického materiálu pomáhá zasadit mimořádný nález do historického rámce. K porozumění jeho životu však přispívají i analýzy nástrojů, oděvu, potravin a prostředí. Žádná jediná metoda neposkytuje úplný životopis člověka z minulosti.
+
+Radiokarbonové datování je zajímavé také pro informatiku. Zpracování nejistot vyžaduje reprezentaci pravděpodobnostního rozdělení, nikoli prosté zaokrouhlení výsledku na celé roky. Kvalitní datový záznam zachovává identifikátor vzorku, nekalibrovaný výsledek, použitou kalibrační křivku a kontext. Budoucí vědci jej tak mohou znovu interpretovat.
+
+\sub{Souvislosti}
+
+Kalibrace připomíná porovnání nepřesných hodinek s přesným časovým signálem. Radiokarbonová metoda má však zvláštnost: vztah mezi naměřeným radiokarbonovým stářím a kalendářním časem není vždy hladký a jednoznačný. Proto se někdy uvádí několik časových intervalů s různou pravděpodobností. Rozptyl není pouhá chyba archeologa, nýbrž součást poctivé informace o měření. Když u výstavy spatříš přibližné datum, může za ním být velmi propracovaný postup.
+
+\concept{Letokruhy}{Údaj z uhlíku}{Kalibrace}
+
+\explore{Otevři přehled kalibrační křivky [3]. Nesnaž se počítat; najdi místo, kde se vztah obou časových údajů mění.}}}
+\newpage
+\feature{07 / Detekce}{Cvaknutí v laboratoři}{Geigerův-Müllerův detektor převádí ionizační událost na elektrický impuls. Záznam impulsů vyžaduje interpretaci.}
+{\fontsize{12.1}{14.94}\selectfont\renewcommand{\figscale}{1}\articlecols{37-7}{V dokumentárním filmu se ozývá nepravidelné cvakání. Takový zvuk nás může znepokojit, ale sám o sobě ještě neprozrazuje ani druh záření, ani dávku. Detektor převádí neviditelnou interakci na zaznamenatelný signál. Je to podobné jako u dešťového snímače, který registruje dopady kapek.
+
+\smallfig{Od události k záznamu}{\draw[muted,->] (.45,.7)--(7.6,.7);\draw[teal,thick] (.45,.7)--(1.0,.7)--(1,2.2)--(1.12,2.2)--(1.12,.7)--(2.4,.7)--(2.4,2.2)--(2.52,2.2)--(2.52,.7)--(2.9,.7)--(2.9,2.2)--(3.02,2.2)--(3.02,.7)--(5.4,.7)--(5.4,2.2)--(5.52,2.2)--(5.52,.7)--(7.1,.7)--(7.1,2.2)--(7.22,2.2)--(7.22,.7);\node at (4,2.75){Modelové impulsy};\node at (7,.35){čas};}{Nepravidelné impulsy jsou záznamem detekce, nikoli přímým obrazem dávky.}
+
+Ionizující záření může při interakci s látkou uvolňovat elektrony z atomů či molekul. V plynovém detektoru se elektrické náboje vytvořené ionizací podílejí na vzniku měřitelného impulsu. Geigerova-Müllerova trubice je jedním z klasických typů detektorů. Výstupní cvaknutí, které známe z filmů, je zvuková reprezentace elektrického signálu, nikoli zvuk samotné radioaktivní přeměny.
+
+Přístroj zaznamenává jen část událostí, které v jeho okolí nastaly. Záleží na citlivosti, druhu záření, geometrii měření a vlastnostech detektoru. Geigerův čítač obvykle neposkytuje spolehlivou energii každé zachycené částice. Pro spektrální měření se používají jiné typy detektorů, například scintilační a polovodičové.
+\sub{Kolísavé údaje nejsou porucha}
+Při měření přirozeného pozadí se počet impulsů v jednotlivých stejně dlouhých intervalech mění. Rozumným způsobem popisu je průměr s nejistotou a uvedením doby měření.}{Krátká série může náhodou vykázat vyšší nebo nižší hodnotu. Další komplikací je vlastní pozadí měřicí soustavy a mrtvá doba, po kterou detektor po zachyceném impulsu nemusí být schopen zaregistrovat následující událost.
+
+Aktivita zdroje, četnost zaznamenaných impulsů a dávkový údaj jsou odlišné veličiny. K jejich vzájemnému převodu je nutná znalost přístroje a podmínek. Údaj v počtech za sekundu nelze bez odborné kalibrace jednoduše prohlásit za údaj o zdravotním riziku.
+
+\begin{note}{Fyzika a data}
+Surový časový záznam je cennější než samotná konečná hodnota, protože umožňuje kontrolovat výkyvy a způsob vyhodnocení.
+\end{note}
+
+\sub{Jiný pohled}
+
+Když počítáme dopady deště, potřebujeme vědět, jak velkou plochu zařízení sleduje a zda všechny kapky zachytí stejně. Také radiační detektor má omezené možnosti. Při posuzování výsledku je třeba znát typ přístroje, jeho kalibraci a okolnosti měření. Jedno cvaknutí není automaticky jedna přeměna ve zdroji. Ani ticho detektoru nedokazuje úplnou nepřítomnost záření. Dobré přístroje rozšiřují naše schopnosti, ale nenahrazují kritické uvažování.
+
+\concept{Interakce}{Elektrický impuls}{Počet záznamů}
+
+\explore{Využij pouze simulovaný záznam impulsů. Rozliš jednotlivé impulsy od průměrného počtu za delší čas.}}}
+\newpage
+\feature{08 / Příroda}{Neviditelné přírodní pozadí}{Ionizující záření není pouze výsledkem moderní techniky. Je součástí přirozeného prostředí.}
+{\fontsize{11.77}{14.54}\selectfont\renewcommand{\figscale}{1}\articlecols{37-8}{Neviditelné přírodní pozadí nás provází v horách, ve městech i doma. Není výsledkem jedné elektrárny či jednoho laboratorního zdroje. Přispívají k němu kosmické částice, přírodní radionuklidy v horninách i některé radionuklidy v našem těle. Velikost jednotlivých příspěvků se místně liší.
+
+\smallfig{Zdroje v přírodě}{\fill[cyan!45] (0,1) rectangle (8,3.1);\fill[amber!45] (0,0) rectangle (8,1);\draw[navy,thick,fill=white] (3,.85) rectangle (5.1,1.95);\fill[navy] (2.8,1.95)--(4.05,2.65)--(5.3,1.95)--cycle;\foreach \x in {.7,1.7,6.4,7.3}{\draw[teal,thick,->] (\x,2.9)--({\x+.25},2.1);}\foreach \x in {1,2.2,6,7}{\fill[amber!80!black] (\x,.3) circle (.11);}\node at (1.3,1.55){Kosmos};\node at (6.65,.55){Horniny};\node at (4.05,1.4){Dům};}{Přirozené prostředí obsahuje více odlišných zdrojů záření.}
+
+Člověk se setkává s kosmickým zářením i s přirozenými radionuklidy v horninách, půdě a biologických materiálech. Základní úroveň záření není ve všech oblastech stejná. Mění se například s nadmořskou výškou a geologickým podložím. V některých budovách má význam radon, radioaktivní plyn vznikající v přirozených přeměnových řadách.
+
+Radon může pronikat z podloží do vnitřních prostor. Jeho význam se neodvozuje z pouhé existence radionuklidu, ale z koncentrace, délky pobytu, přeměnových produktů a dalších podmínek. Při posuzování radonového rizika se využívá odborné měření. Jednorázový údaj z neznámého přístroje nemůže nahradit reprezentativní dlouhodobé sledování ani doporučení příslušných institucí.
+\sub{Záření přichází i shora}
+Při cestování ve velké nadmořské výšce se mění expozice kosmickému záření.
+
+\begin{warn}{Nezaměňuj}
+Radon je radioaktivní látka v plynném skupenství. Záření, které při přeměnách vzniká, není totéž co samotný plyn.
+\end{warn}}{Atmosféra působí jako přirozené prostředí, v němž částice interagují a vznikají sekundární částice. Astronauti jsou vystaveni odlišným podmínkám než lidé na zemském povrchu. Výzkum kosmického záření je důležitý pro bezpečnost dlouhodobého pobytu ve vesmíru i pro spolehlivost elektroniky.
+
+Přirozené pozadí je také výzvou pro detektory hledající velmi vzácné jevy. Experimenty v hlubokém podzemí využívají skutečnosti, že okolní hornina významně omezuje část kosmického pozadí. Současně však musejí počítat s přirozenou radioaktivitou materiálů uvnitř i v okolí zařízení.
+
+Informace o přírodním záření pomáhají vytvořit správnou představu o riziku. Přírodní původ není zárukou neškodnosti, stejně jako umělý původ neznamená automaticky vysokou expozici. Posuzuje se konkrétní situace na základě měřitelných veličin.
+
+\sub{Souvislosti}
+
+Zajímavým příkladem je radon, přírodní radioaktivní plyn související s přeměnami v horninách. Jeho výskyt v budovách závisí na místních podmínkách a stavbě. Nelze jej poznat čichem ani barvou. Přístup k přírodnímu pozadí nemá spočívat ve strachu z každého kamene, ale ani v přesvědčení, že přírodní znamená automaticky bezpečné. Právě zde mají smysl odborné mapy, měření a srozumitelná doporučení institucí radiační ochrany.
+
+\concept{Kosmické záření}{Horniny a radon}{Přírodní pozadí}
+
+\explore{Podívej se na veřejné radonové mapy České republiky. Rozliš mapu pravděpodobného výskytu od skutečného odborného měření konkrétního domu.}}}
+\newpage
+\feature{09 / Radiační ochrana}{Co znamená stínění}{Průchod záření materiálem závisí na interakcích částic s látkou. Jedno pravidlo nestačí pro všechny druhy záření.}
+{\fontsize{11.46}{14.15}\selectfont\renewcommand{\figscale}{1}\articlecols{37-9}{Když postavíš neprůhlednou desku před lampu, stín dobře ukáže, že určitý druh světla materiálem neprošel. U ionizujícího záření se interakce mohou výrazně lišit podle jeho druhu a energie. Neexistuje tedy jedna univerzální představa stěny, která všechno zastaví.
+
+\smallfig{Interakce s látkou}{\fill[teal!35] (3.1,.6) rectangle (4.9,2.65);\foreach \y in {1,1.35,1.7,2.05,2.4}{\draw[amber,thick,->] (.4,\y)--(2.9,\y);}\foreach \y in {1.35,2.05}{\draw[amber,thick,->] (5.1,\y)--(7.5,\y);}\node at (4,.3){Látka};\node at (1.55,2.85){Vstup};\node at (6.3,2.85){Záznam};}{Pojmové znázornění interakce s látkou; nevyjadřuje konkrétní účinnost stínění.}
+
+Alfa částice, elektrony a fotony gama mají odlišný způsob interakce s prostředím. Alfa částice v látce obvykle ztrácejí energii na krátké dráze; to však neznamená, že radionuklid vyzařující alfa částice je při vnitřní kontaminaci bezpečný. Beta záření má jiné vlastnosti a při jeho interakcích mohou vznikat sekundární fotony. Gama fotony mohou procházet látkou, přičemž jejich počet v původním směru se snižuje v důsledku interakcí.
+
+Exponenciální zeslabení je užitečný model pro určitý druh měření fotonů v dobře definovaném uspořádání. Skutečné radiační pole může obsahovat rozptýlené záření, různé energie a více druhů částic. Pouhé uvedení materiálu nebo údaj o jeho hustotě nestačí k závěru o bezpečnosti.
+\sub{Ochrana jako soustava opatření}
+Základní principy vnější radiační ochrany zahrnují omezení doby expozice, vhodný odstup a odborně navržené bariéry.
+
+\begin{warn}{Bezpečnost}
+Neznámý předmět s označením radioaktivity neotvírej ani s ním nemanipuluj. Bezpečné posouzení patří oprávněným odborníkům.
+\end{warn}}{V prostředí s možností kontaminace je navíc třeba zabránit šíření radioaktivní látky. Ochrana není jen otázkou materiálu, ale také organizace práce, monitorování, kontrolních postupů a odborné odpovědnosti.
+
+Rozlišujme ozáření od kontaminace. Ozáření je vystavení záření; kontaminace znamená nežádoucí přítomnost radioaktivní látky na povrchu, uvnitř organismu nebo v jiném prostředí. Například běžné rentgenové vyšetření nezanechává v těle radioaktivní látku. U některých vyšetření nukleární medicíny se naopak podává radiofarmakum, jehož chování podléhá zvláštním pravidlům.
+
+K hodnocení ochrany se používají kalibrovaná měřidla a příslušné veličiny. Školní graf pomáhá porozumět trendu, ale není podkladem k samostatnému navrhování stínění či manipulaci se zdroji. V České republice se odborným dohledem zabývá Státní úřad pro jadernou bezpečnost.
+
+\sub{Jiný pohled}
+
+V ochraně před zářením je třeba rozlišovat situaci, kdy člověka ovlivňuje vnější zdroj, a situaci, kdy se radionuklid dostane do organismu. Dále záleží na účelu a podmínkách expozice. Z těchto důvodů nelze posuzovat skutečnou bezpečnost podle domácího pokusu nebo jediného čísla na internetu. Magazín má vysvětlit souvislost mezi interakcí a měřením, nikoli navrhovat vlastní ochranná zařízení. Smyslem odborné ochrany je předcházet zbytečné expozici a současně umožnit oprávněné využití záření.
+
+\concept{Druh záření}{Vlastnosti prostředí}{Odborné posouzení}
+
+\explore{V pramenu [6] vyhledej vysvětlení rozdílu mezi ozářením a kontaminací. Oba pojmy zkus vysvětlit slovně.}}}
+\newpage
+\feature{10 / Medicína}{Izotop s vlastním kalendářem}{Radionuklid může sloužit jako součást diagnostického nebo léčebného přípravku. Význam má jeho fyzikální i biologické chování.}
+{\fontsize{11.6}{14.33}\selectfont\renewcommand{\figscale}{1}\articlecols{37-10}{Představ si zásilku vybavenou štítkem, jehož signál umožní sledovat její cestu. V nukleární medicíně může radionuklid sloužit jako součást vhodného přípravku, jehož rozložení v těle lze měřit. Nejde ale o obyčejný sledovací čip. Přípravek se účastní biologických dějů a jeho radioaktivní jádra se nezávisle přeměňují.
+
+\smallfig{Dvě časové stránky}{\fill[teal!20,rounded corners=6pt] (.6,.6) rectangle (3.5,2.6);\draw[teal,thick] (1.5,1.1) ellipse (.45 and .5);\draw[teal,thick] (2.5,1.8) ellipse (.5 and .5);\foreach \x/\y in {1.5/1.2,2.5/1.8,2.7/1.9,2.3/1.6,1.2/1}{\fill[amber] (\x,\y) circle (.1);}\draw[amber,thick,->] (3.7,1.6)--(4.6,1.6);\fill[navy] (4.8,.6) rectangle (7.5,2.6);\shade[inner color=yellow,outer color=navy] (5.65,1.25) circle (.5);\shade[inner color=amber,outer color=navy] (6.75,1.9) circle (.65);\node at (2.05,.27){Model rozložení};\node at (6.15,.27){Datová mapa};}{Fiktivní mapa rozložení značky, nikoli lékařský snímek.}
+
+Nukleární medicína využívá skutečnosti, že určité látky se v organismu rozdělují podle jeho biologických funkcí. Jestliže obsahují vhodný radionuklid, lze za odborně stanovených podmínek sledovat záření a získat informace o funkci orgánů. U některých léčebných postupů se využívá naopak předávání energie v určité tkáni. Diagnostické a terapeutické použití se tedy nesmí zaměňovat.
+
+Jód-131 má fyzikální poločas přibližně osm dní a známé využití zejména při některých onemocněních štítné žlázy. Pro různá vyšetření nebo druhy léčby jsou vhodné rozdílné radionuklidy. Samotný poločas není kritériem, které by dovolilo určit použití, přípravek nebo potřebné množství. Důležité jsou také druh záření, jeho energie, biologický transport a klinický účel.
+\sub{Dvě cesty úbytku}
+Množství radionuklidu v určité části těla může klesat nejen radioaktivními přeměnami, ale také biologickým vylučováním či přemísťováním. Při zjednodušeném popisu se rozlišuje fyzikální, biologický a efektivní poločas. Fyzikální poločas je vlastností daného nuklidu. Biologické chování závisí na konkrétní látce, tkáni a organismu.}{Nemusí být popsatelné jedinou jednoduchou exponenciálou.
+
+Plánování nukleárněmedicínských postupů patří kvalifikovaným zdravotnickým pracovníkům. Aktivita vyjádřená v becquerelech nevyjadřuje přímo dávku v jednotlivých tkáních a neumožňuje bez dalších údajů porovnat dva léčebné postupy. K těmto otázkám se vrátíme v LAB 40.
+
+Na radioaktivitě je zde pozoruhodné, že její časová proměnlivost není pouze nevýhodou. V konkrétním odborném kontextu je součástí toho, co umožňuje pozorovat biologický děj. Vždy však musí být vyvážen přínos a riziko.
+
+\begin{note}{Časové měřítko}
+Fyzikální poločas popisuje přeměnu jader; biologický poločas se vztahuje k úbytku látky v organismu či jeho části.
+\end{note}
+
+\sub{Souvislosti}
+
+Důležité jsou dva odlišné časové příběhy. Radioaktivní přeměnu popisuje fyzikální poločas, zatímco o pohybu a vylučování přípravku rozhoduje také biologie. Údaje z vyšetření tedy nelze vysvětlit jen jednou křivkou. O vhodnosti vyšetření, použitém přípravku a bezpečnostních opatřeních rozhoduje zdravotnické pracoviště. Pro laika je nejzajímavější možnost získat obraz fungování orgánu, nejen jeho tvar. V tom nukleární medicína rozšiřuje obyčejnou představu fotografie.
+
+\concept{Fyzikální poločas}{Biologický pohyb}{Obraz funkce}
+
+\explore{Prohlédni si veřejnou vzdělávací animaci nukleárního zobrazování. Všimni si, proč se sleduje rozložení přípravku v čase.}}}
+\newpage
+\feature{11 / Geologie}{Hodiny starší než lidstvo}{Radioizotopové metody umožňují studovat dějiny hornin, Země a sluneční soustavy.}
+{\fontsize{11.6}{14.33}\selectfont\renewcommand{\figscale}{1}\articlecols{37-11}{Hornina nemá na povrchu vytištěné datum. Přesto mohou některé minerály uchovávat dlouhodobý záznam jaderných přeměn, jenž pomáhá určit dobu jejich vzniku nebo pozdější změny. Geologové proto využívají řadu různých izotopových metod, které jsou vhodné pro odlišné materiály a děje.
+
+\smallfig{Přírodní časová razítka}{\fill[muted!75] (.5,.6)--(.8,2.1)--(2.6,2.7)--(3.9,1.8)--(3.4,.6)--cycle;\foreach \x/\y in {1.4/1.2,2/1.8,2.9/1.3,2.5/2.25}{\fill[amber!80!white] (\x,\y) -- +(0.28,.25)-- +(0.57,0)-- +(0.25,-.28)--cycle;}\draw[teal,thick,->] (4.1,1.6)--(5.1,1.6);\draw[navy,thick] (6.3,1.65) circle (.85);\draw[navy,thick] (6.3,1.65)--(6.3,2.3) (6.3,1.65)--(6.85,1.45);\node at (2.2,.3){Minerál};\node at (6.3,.3){Časový údaj};}{Minerály mohou uchovávat stopy vzniku i pozdějších geologických změn.}
+
+Radiokarbonové datování je užitečné pro materiály z relativně nedávné geologické minulosti. Pro horniny staré stovky milionů nebo miliardy let se používají jiné izotopové systémy. Vhodný časový rozsah závisí na poločasech a na tom, zda můžeme spolehlivě měřit množství mateřských a dceřiných nuklidů. Geologové využívají například uranovo-olověné či draslíko-argonové datování.
+
+Zirkon je minerál významný při zkoumání historie hornin. V jeho krystalové struktuře se mohou zachovat izotopové údaje o vzniku minerálu. Analýza však není pouhým výpočtem z jediné naměřené hodnoty. Je nutné posoudit, zda se během geologického vývoje nezměnilo složení vzorku například zahříváním, rekrystalizací nebo transportem látek.
+\sub{Kdy se spustily hodiny?}
+Datovací metoda poskytuje odpověď na otázku, která fyzikální nebo geochemická událost nastavila sledovaný izotopový systém.
+
+\begin{note}{Čtenářská otázka}
+Jak se liší otázka, kdy vznikl minerál, od otázky, kdy byl uložen v určité vrstvě sedimentu?
+\end{note}}{Stáří minerálu nemusí být totožné se stářím sedimentu, v němž byl později uložen. Různé metody mohou poskytovat rozdílné, a přitom správné údaje o odlišných událostech v historii jedné horniny.
+
+Zkoumání meteoritů a nejstarších materiálů sluneční soustavy pomáhá omezit možné scénáře jejího vzniku. Radioizotopové metody přinesly kvantitativní časovou osu, kterou lze porovnávat s astronomickými a geologickými modely. Čas se zde neodměřuje pravidelnými kmity přístroje jako u hodin, ale statistickými změnami poměrů nuklidů.
+
+Výhodou více nezávislých izotopových systémů je možnost vzájemného ověření výsledků. Jestliže odhady nesouhlasí, může to znamenat porušení předpokladu uzavřeného systému nebo skutečnou složitou historii vzorku. Rozpor nemusí automaticky znamenat poruchu přístroje; může být sám o sobě důležitým vědeckým výsledkem.
+
+\sub{Jiný pohled}
+
+Časový údaj horniny připomíná několik časových razítek v souboru: datum vytvoření dokumentu, datum poslední změny a datum kopie nemusejí být totožná. Podobně může izotopový systém zaznamenat vznik minerálu, ochlazení či událost, při níž se látka změnila. Interpretace vyžaduje znalost geologického příběhu a porovnání metod. Přesná čísla mají cenu jen tehdy, víme-li, k jakému ději se vztahují. Tak lze postupně sestavovat historii celé planety.
+
+\concept{Vznik minerálu}{Pozdější změna}{Izotopové měření}
+
+\explore{Podívej se na přehled geologických časových období. Uvažuj, proč je metoda pro několik tisíc let nevhodná pro všechny staré horniny.}}}
+\newpage
+\feature{12 / Kultura a společnost}{Neviditelné nebezpečí na plátně}{Radioaktivita ve filmu a literatuře často představuje něco, co nelze přímo spatřit. Fyzikální realita je složitější než dramatický symbol.}
+{\fontsize{11.4}{14.08}\selectfont\renewcommand{\figscale}{1}\articlecols{37-12}{Film umí neviditelné nebezpečí proměnit v dramatický zvuk nebo zvláštní záři. V realitě není běžné ionizující záření vidět ani slyšet. O tom, co se stalo, rozhodují měřicí přístroje, historické záznamy a odborná svědectví. V literatuře však může neviditelnost zároveň vyjadřovat společenskou nejistotu a nedostatek informací.
+
+\smallfig{Tři pohledy na událost}{\draw[navy,thick] (.5,.7) rectangle (2.3,2.55);\foreach \y in {1.1,1.4,1.7,2,2.3}{\draw[teal,line width=1.5pt] (.8,\y)--(1.95,\y);}\draw[amber,very thick,->] (2.5,1.6)--(3.2,1.6);\draw[navy,thick] (4,1.8) circle (.6);\draw[navy,line width=4pt] (4.43,1.37)--(5,.8);\draw[amber,very thick,->] (5.2,1.6)--(5.9,1.6);\draw[teal,thick] (6.2,.9) rectangle (7.55,2.35);\draw[teal,very thick] (6.45,1.62)--(6.75,1.3)--(7.25,2.0);\node at (1.4,.3){Stopy};\node at (4,.3){Výklad};\node at (6.85,.3){Kontrola};}{Pozorovaná stopa musí být spojena s vysvětlením a jeho nezávislou kontrolou.}
+
+V historických dokumentech o Marii Curie se objevují laboratorní přístroje, zápisníky, temné místnosti a fotografie vědců s nádobami. Tyto obrazy zprostředkovávají atmosféru doby, ale mohou nechtěně vytvářet představu, že radioaktivitu poznáme podle tajemného světélkování. Mnohé radioaktivní materiály pouhým okem nerozlišíme od neradioaktivních. Viditelné světlo některých materiálů může vznikat v důsledku dalších procesů, nikoli přímo jako viditelný obraz všech přeměn.
+
+Obraz Geigerova čítače se zrychlujícím se cvakáním je oblíbeným filmovým prostředkem, protože vytváří napětí. Zvuk ale pouze reprezentuje naměřené impulsy. Bez znalosti pozadí, detektoru a dalších okolností nelze z dramatického zvuku určit skutečnou dávku.
+\sub{Vědecká odpovědnost}
+V knize Černobylská modlitba Světlany Alexijevičové je pozornost věnována zkušenosti lidí, kteří se setkali s následky jaderné havárie. Literární svědectví přibližuje lidskou stránku události a komunikaci rizik. Neposkytuje samo o sobě náhradu dozimetrického výzkumu. Při čtení je důležité respektovat rozdíl mezi osobní výpovědí a technickým záznamem.}{Vědecká komunikace má zde mimořádný význam: lidé nemohou neviditelné záření přímo zkontrolovat svými smysly, a proto potřebují důvěryhodné instituce, srozumitelná měření a transparentní vyhodnocení. Poplašná formulace bez jednotek a kontextu může vyvolat nepřiměřený strach; bagatelizace skutečného rizika může mít opačný, stejně závažný důsledek.
+
+Dobře napsaná reportáž proto odděluje zjištěná data, nejistoty a osobní zkušenost. Radioaktivita není záhadná síla, která automaticky způsobuje fantastické změny, ale fyzikální jev s měřitelnými vlastnostmi. Úcta k jeho rizikům může existovat společně s pochopením jeho vědeckých a medicínských přínosů.
+
+\begin{note}{Tip ke čtení}
+Světlana Alexijevičová: Černobylská modlitba. Čti ji jako literaturu svědectví o lidské zkušenosti, nikoli jako učebnici jaderných přeměn.
+\end{note}
+
+\sub{Souvislosti}
+
+Černobylská modlitba nabízí jiný druh poznání než fyzikální graf. Prostřednictvím svědectví připomíná lidské důsledky katastrofy, které samotná tabulka neumí vyjádřit. Při četbě je důležité rozlišit osobní prožitek, historickou výpověď a odborné vysvětlení. Nejsou to soupeřící způsoby myšlení, mají však odlišné úlohy. Kritické čtení pomáhá odmítnout jak lhostejnost k riziku, tak senzační představu, že všechno spojené s radioaktivitou je stejné.
+
+\concept{Měřený údaj}{Lidské svědectví}{Společenský kontext}
+
+\explore{Při četbě či sledování dokumentu si zapiš jednu ověřitelnou fyzikální informaci a jeden osobní nebo společenský důsledek.}}}
+\newpage
+\feature{13 / Epilog}{Hodnota, která potřebuje souvislosti}{Poločas spojuje archeologii, geologii, lékařství a fyziku záření. V každém oboru se však vyhodnocuje jinak.}
+{\fontsize{11.94}{14.75}\selectfont\renewcommand{\figscale}{1}\articlecols{37-13}{Hana s Tomášem se vracejí k sáčku s uhlíky. Nález už není pouhým kusem dřeva; je zdrojem měřitelné informace o minulosti. Zároveň vědí, že odhad stáří potřebuje správné předpoklady. V nemocnici se stejně pojmenovaný poločas využívá k úplně jinému účelu, a proto ho nelze interpretovat stejně.
+
+\smallfig{Jedna zákonitost}{\draw[teal,line width=2pt,->] (.5,1.6)--(7.5,1.6);\foreach \x/\lab in {1/{Vznik},3.9/{Proměna},6.8/{Měření}}{\fill[amber] (\x,1.6) circle (.15);\draw[muted] (\x,1.75)--(\x,2.15);\node[above,align=center] at (\x,2.15){\lab};}\node at (4,.7){Časové souvislosti};}{Výsledek měření je třeba spojit s událostí, ke které se vztahuje.}
+
+Hana s Tomášem se vracejí k vzorku z ohniště. Už rozumějí, proč zůstává osmina původních jader po třech poločasech a proč tento výpočet ještě neurčuje jedno kalendářní datum. Záznam laboratoře musí spojit se skutečnou historií vzorku. Uvědomují si, že dobrá interpretace zahrnuje i nejistotu a předpoklady měření.
+
+Ve druhé části LAB 37 se setkali s detekcí záření. Naučili se rozlišovat aktivitu od četnosti impulsů a od dávky. Přístroj nevydává absolutní pravdu o neviditelném světě; poskytuje informaci, která závisí na mechanismu měření. Odborná kalibrace je proto stejně důležitá jako matematický model rozpadu.
+\sub{Příští krok: energie jádra}
+Při radioaktivních přeměnách vznikají různé produkty a uvolňuje se energie. Příští lekce se bude zabývat jadernými reakcemi a přeměnou energie v jaderné elektrárně. Zde se znovu projeví časová závislost. Ukončení řetězové reakce neznamená, že okamžitě přestaly všechny radioaktivní přeměny a s nimi spojené uvolňování tepla.}{Z fyzikálního pohledu je důležité rozlišovat počet jader, pravděpodobnost jejich přeměny, energii uvolněnou při jedné události a celkový účinek na prostředí. Tyto veličiny se sice navzájem vztahují, nelze je však libovolně zaměňovat. Tentýž princip platí v archeologii i medicíně: správná jednotka je začátkem interpretace, nikoli její konec.
+
+Při práci s grafem si vždy všímej, zda ukazuje teoretickou střední hodnotu, konkrétní náhodné měření, nebo zpracovaný údaj. Získáš tím návyk, který se hodí nejen v jaderné fyzice, ale také při čtení ekonomických, biologických nebo meteorologických dat.
+
+\begin{note}{Čtyři pojmy k zapamatování}
+Nuklid, poločas, aktivita a dávka. Zkus každý z nich vysvětlit bez použití ostatních jako synonyma.
+\end{note}
+
+\sub{Jiný pohled}
+
+Fyzikální zákon se podobá jazyku, v němž lze popsat různé příběhy. Tentýž statistický princip se objevuje při měření archeologických vzorků, geologických materiálů i při sledování radiofarmak. Každý obor ovšem doplňuje jiný kontext. Kdo chápe poločas, nemusí ještě umět samostatně posoudit zdravotní riziko. Porozumění začíná rozlišením veličin, ale pokračuje otázkou, jak byl údaj získán a k čemu je určen.
+
+\concept{Poločas}{Měřený údaj}{Kontext použití}
+
+\explore{Vytvoř tři kartičky s příklady z archeologie, geologie a medicíny. Napiš na ně, co měření může prozradit a co z něj nelze určit.}}}
+\newpage
+\feature{Prameny a další čtení}{Odkud víme, co víme}{Úvodní reportáž je fiktivní. Odborné prameny doplňují laboratorní modely. Odkazy jsou převzaty z původního vydání; k dalšímu poznávání přidáváme čtenářský rozcestník.}
+{\fontsize{10.5}{13}\selectfont\begin{multicols}{2}\rubric{Fyzika, historie a technika}
+\entry{1}{U.S. Nuclear Regulatory Commission. Full-Text Glossary: radioactivity a související fyzikální pojmy.}{https://www.nrc.gov/education-regulatory-research/glossary/full-text}
+\entry{2}{Historic England. Radiocarbon Dating: principy, měření a kalibrace.}{https://historicengland.org.uk/images-books/publications/radiocarbon-dating-chronological-modelling/radiocarbon-dating/}
+\entry{3}{Reimer et al. IntCal20 Northern Hemisphere Radiocarbon Age Calibration Curve (2020). Odborná studie uvedená v podkladu LAB 37.}{https://www.cambridge.org/core/journals/radiocarbon/article/intcal20-northern-hemisphereradiocarbon-age-calibration-curve-055-cal-kbp/83257B63DC3AF9CFA6243F59D7503EFF}
+\entry{4}{Historic England. Scientific Dating Methods.}{https://historicengland.org.uk/images-books/publications/scientific-dating-pleistocene-sites/scientific-dating-methods/}
+\entry{5}{Nobel Prize. Přehled nositelů Nobelových cen, včetně Becquerela, Curieových a Willarda Libbyho.}{https://www.nobelprize.org/prizes/lists/all-nobel-prizes/all/}
+\entry{6}{U.S. NRC. Frequently Asked Questions About Radiation Protection.}{https://www.nrc.gov/facilities-safety/radiation-protection/related-information/frequently-asked-questions}
+\rubric{Další četba}
+Světlana Alexijevičová: Černobylská modlitba. Literární svědectví a kulturní kontext.
+\rubric{Rozsah}
+Příklad radiokarbonového datování je školní idealizace. Informace o záření a nukleární medicíně nenahrazují individuální odborné posouzení.
+\rubric{Východisko laboratorního příběhu}\textbf{LAB 37 – Radioaktivita a poločas rozpadu.} Dodaná výuková stránka a interaktivní simulace. Rozšiřující články jsou samostatným populárně-naučným výkladem.
+\rubric{Jak číst prameny}
+Materiály Historic England [2, 4] ukazují spojení fyziky a archeologie. Studie [3] je vhodná pro prohlídku grafů a pochopení účelu kalibrace. Historii objevů doplňují stránky Nobelovy ceny [5]. Pro základní pojmy a ochranu použij materiály [1, 6].
+\rubric{Malý slovníček}
+\textbf{Izotop}. Varianta prvku s jiným počtem neutronů.
+
+\textbf{Nuklid}. Druh atomu určený jádrem.
+
+\textbf{Radioaktivita}. Samovolné jaderné přeměny.
+
+\textbf{Poločas}. Doba, za kterou se očekávaný počet původních jader zmenší na polovinu.
+
+\textbf{Aktivita}. Četnost radioaktivních přeměn.
+
+\textbf{Kalibrace}. Porovnání měření se známými referencemi.
+
+\textbf{Radon}. Přírodní radioaktivní vzácný plyn.
+
+\textbf{Radiofarmakum}. Léčivý přípravek obsahující radionuklid.
+\end{multicols}}\begin{note}{Zkus pokračovat v objevování} Vyber jednu otázku z titulní strany. Otevři příslušný odborný pramen, prohlédni si obrázky nebo grafy a zkus otázku zodpovědět vlastními slovy. Vysvětli, co je pozorovaný údaj a co jeho interpretace.\end{note}\vspace{3mm}\rubric{Ještě tři zastavení}Začni náhodou: vytvoř neškodný model rozpadu s mincemi nebo v počítači. Pokračuj historií konkrétního archeologického nálezu, u něhož je uvedeno radiokarbonové datování. Nakonec porovnej různé způsoby vyjadřování času v archeologii a medicíně. Sleduj rozdíl mezi výsledkem měření, nejistotou a interpretací. Pokud tě zajímá radon v budovách, využij veřejné materiály odborných institucí; mapu výskytu nepovažuj za měření konkrétní stavby.\par\vfill\captiontext{ITWORKSHOP – Čtení o fyzice. Původní vektorové ilustrace. Doplňkové čtení, nikoli laboratorní protokol, provozní nebo léčebný návod.}\end{document}

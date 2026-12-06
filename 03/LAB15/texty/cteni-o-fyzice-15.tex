@@ -9,9 +9,9 @@
 \usepackage[czech]{babel}
 \usepackage{microtype}
 \usepackage{xcolor}
-\usepackage{multicol}
+\usepackage{multicol,graphicx,array}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,babel}
 \usepackage[most]{tcolorbox}
 \usepackage{fancyhdr,lastpage}
 \usepackage{hyperref}
@@ -26,38 +26,60 @@
 \hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Třicet kilometrů nad zemí},pdfsubject={Čtení o fyzice – Atmosférický tlak a vztlak v plynech},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / ČTENÍ O FYZICE}
-\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 15 / MECHANIKA TEKUTIN A PLYNŮ}
-\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} TŘICET KILOMETRŮ NAD ZEMÍ}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / Čtení o fyzice}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 15 / Mechanika tekutin a plynů}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} Třicet kilometrů nad zemí}
 \fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4.2pt}
+\setlength{\parskip}{3.8pt}
 \setlength{\columnsep}{7mm}
 \setlength{\columnseprule}{0pt}
 \setlength{\multicolsep}{3pt}
 \raggedbottom
 \emergencystretch=1.5em
 \newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
-\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont\MakeUppercase{#1}}\par\vspace{2pt}}
-\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{27}{30}\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
-\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{14}{16}\selectfont #1\par}\vspace{1pt}}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont#1}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{24}{27}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\vspace{1pt}}
 \newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
 \newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
 \newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
 \newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\enspace\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
-\begin{document}
-\color{ink}\fontsize{11.5}{14.0}\selectfont
+\newcommand{\artfig}[4]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{8}{10}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{10}{12}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,#2);\clip (0,0) rectangle (8,#2);
+#3
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9}{11}\selectfont #4\par}
+\end{minipage}\par\medskip}
+\newcommand{\minor}[1]{{\sffamily\bfseries\color{teal}\fontsize{10}{12}\selectfont #1\par}}
+\newcommand{\metric}[2]{\par{\sffamily\bfseries\color{teal}\fontsize{21}{23}\selectfont #1\par}{\sffamily\small\color{ink}#2\par}}
+\newcommand{\eqpanel}[2]{\begin{note}{#1}\centering #2\end{note}}
+
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\typeout{ARTICLE #1 BUDGET: \the\dimexpr\pagegoal-\pagetotal-5pt\relax}\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+
+
+\errorcontextlines=30\begin{document}
+\color{ink}\fontsize{11.3}{14.1}\selectfont
 \begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
-{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont FYZIKÁLNÍ LABORATOŘ / MAGAZÍN / 15\par}
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont Fyzikální laboratoř / Magazín / 15\par}
 \vspace{4mm}
 {\sffamily\bfseries\color{white}\fontsize{36}{39}\selectfont Třicet kilometrů\\nad zemí\par}
 \vspace{2mm}
 {\sffamily\color{cyan}\fontsize{16}{20}\selectfont O tíze vzduchu, balonu, který během letu roste, a malé sondě, jež vypráví příběh atmosféry.\par}
 \vspace{5mm}
 \begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round]
+\begin{tikzpicture}[x=1cm,y=1.35cm,>=Latex,line cap=round]
 
 \draw[cyan!45,thin] (0,.1)--(12.6,.1) (0,1.3)--(12.6,1.3) (0,2.6)--(12.6,2.6);
 \foreach \x/\y/\r in {1.6/.65/.35,5.6/1.1/.59,10.6/1.75/1.04}{
@@ -66,9 +88,9 @@
 \fill[white] (\x-.11,\y-\r-.44) rectangle (\x+.11,\y-\r-.29);}
 \draw[white,thick,-{Latex}] (2.5,.75)--(4.5,1.1);
 \draw[white,thick,-{Latex}] (6.7,1.4)--(9.1,1.85);
-\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (1.6,-.37){START};
-\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (5.6,-.37){TROPOSFÉRA};
-\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (10.6,-.37){STRATOSFÉRA};
+\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (1.6,-.37){Start};
+\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (5.6,-.37){Troposféra};
+\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (10.6,-.37){Stratosféra};
 \end{tikzpicture}
 \end{center}
 \end{tcolorbox}
@@ -79,257 +101,353 @@ Ondřej sledoval záznam virtuální zkoušky meteorologického balonu. Sonda se
 Při dalším letu se balon postupně zvětšoval. Ve výšce několika desítek kilometrů už vypadal úplně jinak než při startu. Vzduch venku byl řidší, teplota se s výškou měnila a tlak klesal. Ondřej očekával, že vztlak bude stále menší. Lea ukázala na dvě křivky: hustotu okolního vzduchu a objem pružného balonu. Jedna klesala, druhá rostla. Ve zjednodušeném modelu LAB 15 se jejich součin dokonce neměnil. A přesto balon nakonec praskl.
 
 Nyní se vydáme od starých pokusů s barometrem až ke stratosférickým observatořím. Budeme sledovat nejen pohyb balonu, ale také to, co se prostřednictvím jeho letu dozvídáme o Zemi. Ukáže se, že malý přístroj zavěšený pod balonem může mít velký význam pro předpověď počasí, výzkum ozonu i poznávání jiných planet.
+Vzduch kolem nás je zároveň prostředím, materiálem i obrovskou zásobárnou informací. Malý přístroj na balonu může vyprávět příběh celého sloupce atmosféry. Stačí umět rozumět tomu, co jeho čidla skutečně měří.
+
 \begin{note}{Na následujících stranách}
 Barometr • Standardní atmosféra • Archimédův zákon ve vzduchu • Rok 1783 • Rozpínání balonu • Horký vzduch • Radiosondy • Dýchání a tlak • Stratosférické observatoře • Ozon • Venuše • Literatura, film a umění.
-\end{note}
+\par\smallskip{\sffamily\bfseries První otázka:} Zkus se podívat na oblohu jako na skutečné prostředí, nikoli jen modré pozadí. Při čtení sleduj, co se s ním děje, když se vzdálíme od země.\end{note}
 \newpage
+
 \feature{01 / Objev a objevitel}{Vzduch, který má vlastní tíhu}{Dlouho se zdálo samozřejmé, že vzduch vyplňuje prázdný prostor. Mnohem méně samozřejmé bylo, že tlak vzduchu lze zvážit a měřit.}
-\begin{multicols}{2}
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{1}{Nad hlavou máme obrovské množství vzduchu. Přesto ho zpravidla nevnímáme jako zátěž. Je kolem nás, v nás a tlačí ze všech stran. Jeho přítomnost si uvědomíme spíše při změně: když cestujeme do hor nebo když se promění počasí. Pro objevitele barometru bylo právě nalezení způsobu, jak tuto neviditelnou vlastnost měřit, cestou k pochopení atmosféry.
+
+\artfig{Od hladiny ke snímači}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[muted] (.35,.4) rectangle (3.45,.82);\draw[navy,thick] (.35,1)--(.35,.4)--(3.45,.4)--(3.45,1);\draw[navy,thick] (1.55,.65)--(1.55,3.2)--(2.15,3.2)--(2.15,.65);\fill[muted] (1.6,.65) rectangle (2.1,2.7);\draw[teal,thick,->] (.9,1.8)--(.9,.86);\draw[navy,thick,fill=white,rounded corners=3pt] (4.45,.8) rectangle (7.65,2.7);\draw[teal,very thick] (4.7,1.8) .. controls (5.5,1.35) and (6.6,1.35) .. (7.4,1.8);\foreach \x in {5.2,6,6.8}{\draw[amber,thick,->] (\x,3.1)--(\x,2.03);}\node at (1.9,.18){sloupec};\node at (6,.4){membrána};}{Historický kapalinový barometr a moderní membránový snímač překládají tlak do různých druhů údajů.}
+
 V sedmnáctém století měli stavitelé čerpadel problém, jehož původ nebyl na první pohled jasný. Vodu nebylo možné při použití běžného sacího čerpadla zvedat z neomezené hloubky. Zdánlivě záhadná mez souvisela s tlakem okolního vzduchu. Čerpadlo nepůsobí na vodu jakousi neomezenou přitažlivou silou shora; umožňuje, aby rozdíl tlaků způsobil pohyb vody. Pokud je tlak nahoře velmi malý, atmosféra dokáže vyrovnat jen určitou tíhu vodního sloupce.
 
 Evangelista Torricelli ve čtyřicátých letech sedmnáctého století uskutečnil pokus s trubicí naplněnou rtutí, obrácenou do nádoby s touto kapalinou. Rtuť v trubici neklesla úplně do nádoby, ale ustálila se na určité výšce. Její sloupec vyvažoval tlak působící na hladinu v otevřené nádobě. Nad ním zůstal prostor s velmi nízkým tlakem. Hustá rtuť vytvořila mnohem kratší sloupec, než by za srovnatelných podmínek vytvořila voda. Tím vznikl základ rtuťového barometru.
+
 \sub{Zkouška na hoře}
-Blaise Pascal si uvědomoval, že jestliže je tlak důsledkem tíhy vzduchu nad námi, měl by být na vysokém místě menší. Roku 1648 provedl Florin Périer na Pascalův podnět měření na hoře Puy de Dôme ve Francii. Výsledky potvrdily, že výška rtuťového sloupce závisí na nadmořské výšce.\src{10} Nebyl to jen nový údaj v tabulce. Experiment pomohl odlišit dvě soupeřící představy o tom, proč se kapalina v barometru udrží.
+Blaise Pascal si uvědomoval, že jestliže je tlak důsledkem tíhy vzduchu nad námi, měl by být na vysokém místě menší. Roku 1648 provedl Florin Périer na Pascalův podnět měření na hoře Puy de Dôme ve Francii.}{Výsledky potvrdily, že výška rtuťového sloupce závisí na nadmořské výšce.\src{10} Nebyl to jen nový údaj v tabulce. Experiment pomohl odlišit dvě soupeřící představy o tom, proč se kapalina v barometru udrží.
 
 V LAB 11 jsme se zabývali tíhou vody a v LAB 13 přenosem tlakového přírůstku v uzavřené tekutině. Atmosféra ukazuje příbuzný princip, ale s důležitou odlišností: vzduch je stlačitelný, takže jeho hustota není v celém sloupci stejná. Při výstupu vzhůru neubývá tlak tak pravidelně jako v jednoduchém modelu vody.
+
 \sub{Přístroj bez rtuti}
 Aneroidní barometr používá pružnou komoru, jejíž deformace závisí na okolním tlaku. Elektronické senzory často využívají mikroskopickou membránu a převádějí její deformaci na elektrickou veličinu. Princip je moderní, ale otázka zůstala stejná: jak převést neviditelný tlak na pozorovatelný účinek?
 
-Výška rtuťového sloupce se stala prostředkem měření tlaku, nikoli jeho samotnou definicí. Pokud místo rtuti použijeme méně hustou kapalinu, bude pro stejný tlak potřebný vyšší sloupec. Dnešní elektronický barometr nemusí obsahovat kapalinu vůbec. Při porovnávání historických a moderních přístrojů proto sledujeme společnou fyzikální veličinu a rozdílné způsoby jejího měření.
+\sub{Průhledná hromada}
+Zkus si představit hromadu lehkých polštářů. Každý váží málo, ale spodní se pod celou hromadou může zploštit. Vzduch je mnohem poddajnější a jednotlivé vrstvy nejsou samostatné předměty, přesto je obraz užitečný. V nižších vrstvách atmosféry působí větší tíha vzduchu nad nimi. Barometr jako by byl malým okénkem do této hromady. V LAB 11 jsme poznali tlak ve vodě; teď stejný princip obrátíme směrem vzhůru k obloze.
 
-\begin{note}{Víte, že…}
-Atmosférický tlak se v meteorologii běžně uvádí v hektopascalech. Hodnota 1013,25 hPa odpovídá 101 325 Pa; je to standardní referenční hodnota u mořské hladiny, nikoli každodenní konstanta.
-\end{note}
-\end{multicols}
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Tíha atmosféry};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Tlak};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Měřitelný údaj};}{Stejnou veličinu mohou zaznamenávat různé přístroje.}
+\begin{note}{Na vlastní oči}
+Pokud máš telefon s barometrickým čidlem, sleduj údaj na začátku a na konci běžné procházky do kopce. Uvažuj i změnu počasí. Jinak si prohlédni barometry v Museo Galileo \src{10}.
+\end{note}}}
+
 \newpage
+
 \feature{02 / Fyzika atmosféry}{Vzduch nekončí v určité výšce}{Atmosféra nemá ostrou horní hladinu jako voda v nádrži. Její tlak a hustota s výškou postupně klesají.}
-\begin{multicols}{2}
+{\fontsize{11.1}{13.76}\selectfont\renewcommand{\figscale}{0.96}\articlecols{2}{Na fotografiích z vysokého balonu je nad zemí tmavá obloha. Může to vypadat, že přístroj překročil hranici mezi vzduchem a vesmírem. Atmosféra ale nemá strop, na který bychom narazili. Řídne postupně. Cesta balonu nám připomíná spíše cestu krajinou, v níž se podmínky pomalu proměňují, než průchod jedinými dveřmi.
+
+\artfig{Vzduch postupně řídne}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[navy!86!teal] (0,.15) rectangle (8,3.35);\foreach \y/\c in {.4/15,.75/13,1.1/11,1.45/8,1.8/6,2.15/5,2.5/3,2.85/2}{\foreach \i in {1,...,\c}{\fill[cyan!70!white] ({.45+\i*5.7/(\c+1)},{\y+.07*sin(97*\i)}) circle(.055);}}\fill[amber!75] (0,.15) rectangle (8,.3);\node[text=white,anchor=west] at (6.35,2.8){výše};\node[text=white,anchor=west] at (6.35,.8){u země};}{Schematické rozložení částic v atmosféře, nikoli přesný počet molekul.}
+
 Na povrchu Země se nacházíme na dně sloupce vzduchu. Tlak v určité výšce souvisí s tíhou vzduchu ležícího nad daným místem. Pokud vystoupíme o stejný výškový rozdíl jednou v nížině a podruhé vysoko ve stratosféře, neodebereme nad sebou stejnou hmotnost vzduchu. V nižších vrstvách je vzduch zpravidla hustší. Proto tlak s výškou neklesá lineárně. Zákon hydrostatické rovnováhy vyjadřuje, že místní změna tlaku odpovídá hustotě vzduchu a tíhovému zrychlení.
 
-Aby mohli konstruktéři porovnávat letadla a další zařízení za stejných podmínek, používá se standardní atmosféra. Mezinárodní standardní atmosféra, označovaná ISA, je idealizovaný referenční model. V troposféře se v její základní části uvažuje pokles teploty přibližně o 6,5 kelvinu na kilometr, až k výšce kolem 11 km. Následuje vrstva s přibližně stálou teplotou a poté oblast, v níž teplota znovu roste. Tlak přitom dále klesá.\src{1}
-\sub{Teplota a tlak nejsou jedna veličina}
-V atmosféře se hustota plynu mění v souvislosti s tlakem, teplotou a složením. Stejná hustota může odpovídat různým kombinacím tlaku a teploty. Stlačitelnost vzduchu souvisí s tím, že vzdálenosti mezi jeho molekulami lze výrazně měnit. Zahřátí při stejném tlaku vede k rozpínání, zatímco při pevném objemu může vést ke zvýšení tlaku.
+\sub{Referenční atmosféra} Mezinárodní standardní atmosféra (ISA) je idealizovaný model. V troposféře v něm teplota zpravidla s výškou klesá; nad ní může zůstávat podobná a později i růst. Tlak dál klesá.\src{1}
 
-Model standardní atmosféry není předpověď konkrétního dne. Skutečná troposféra obsahuje oblačnost, teplotní inverze, proudění a proměnlivou vlhkost. Výška tropopauzy se mění s místem i časem. Právě tato proměnlivost je jedním z důvodů, proč meteorologové vypouštějí sondy a nespoléhají jen na referenční tabulku.
+\sub{Teplota a tlak nejsou jedna veličina}
+V atmosféře se hustota plynu mění v souvislosti s tlakem, teplotou a složením. Stejná hustota může odpovídat různým kombinacím tlaku a teploty. Stlačitelnost vzduchu souvisí s tím, že vzdálenosti mezi jeho molekulami lze výrazně měnit.}{Zahřátí při stejném tlaku vede k rozpínání, zatímco při pevném objemu může vést ke zvýšení tlaku.
+
 \sub{Kde začíná vesmír?}
 Ve výšce třiceti kilometrů lze z fotografie získat dojem, že balon opustil Zemi a dosáhl kosmického prostoru. Stále je však uvnitř stratosféry a jeho vztlak závisí na okolním vzduchu. Kosmický let na oběžné dráze představuje zcela jiný způsob pohybu, založený na dostatečné oběžné rychlosti. Samotná velká výška k němu nestačí.
-\begin{warn}{Častý omyl}
+
+\sub{Častý omyl}
 Nižší atmosférický tlak ve výšce není způsoben především dramatickým poklesem gravitace. Ve třiceti kilometrech se tíhové zrychlení od povrchové hodnoty liší jen mírně; hlavním důvodem je menší množství vzduchu nad daným místem.
-\end{warn}
-\end{multicols}
-\begin{center}\begin{tikzpicture}[x=1cm,y=.75cm,>=Latex,line cap=round]
-\draw[muted,-{Latex}] (0,0)--(10.5,0) node[right,font=\sffamily\small]{$p$};\draw[muted,-{Latex}] (0,0)--(0,3.2) node[above,font=\sffamily\small]{$h$};\foreach \y/\lab in {0/0,1/10,2/20,3/30}{\draw[muted] (-.1,\y)--(.1,\y);\node[left,font=\sffamily\scriptsize] at (-.1,\y){\lab\,km};}
-\draw[teal,very thick,domain=0:3,samples=60] plot ({9.8*exp(-1.37*\x)},\x);\node[font=\sffamily\small,anchor=west] at (3.2,2.45){tlak postupně klesá};\node[font=\sffamily\scriptsize] at (9.6,-.3){povrchová hodnota};
-\end{tikzpicture}\end{center}
-\captiontext{Schematický, nikoli numericky přesný profil tlaku s výškou: pokles není lineární.}
+
+\sub{Mapa a skutečná krajina}
+Při pohledu na profil atmosféry si představ mrak teček. U země jich je v daném prostoru mnoho, vysoko nad ní méně. Každá tečka představuje část plynného prostředí. Tlak i hustota se mění, ale teplota se nemusí snižovat pořád. Právě tato různorodost činí atmosféru zajímavou pro vědu. Referenční atmosféra je jako mapa pro orientaci; sonda přináší popis skutečné krajiny v určitém okamžiku. Obojí je užitečné, ale není to totéž.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Hustota vzduchu};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Tíha nad místem};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Tlak};}{S výškou se atmosférické podmínky mění.}
+\begin{note}{Na vlastní oči}
+V LAB 15 sleduj profil tlaku při letu. Potom porovnej skutečný vertikální profil z ČHMÚ \src{5}. Je každý den atmosféra stejná jako v referenční tabulce?
+\end{note}}}
+
 \newpage
+
 \feature{03 / Vztlak bez vody}{Když se vzduch stane nosným prostředím}{Archimédův zákon nepatří jen do loděnice. Vzduch vytváří vztlak stejně jako voda, byť obvykle mnohem menší.}
-\begin{multicols}{2}
-V LAB 12 jsme sledovali vztlakovou sílu působící na předmět ponořený do vody. Na spodní část tělesa působí tlak v poněkud větší hloubce, na horní část tlak menší. Po sečtení tlakových sil vzniká výsledná síla orientovaná vzhůru. Její velikost odpovídá tíze vytlačené tekutiny. Stejná myšlenka platí pro plyn. Každý člověk, dům nebo kus kovu obklopený vzduchem je proto vystaven vztlakové síle. U běžných pevných předmětů je však vzhledem k jejich tíze malá.
+{\fontsize{11.5}{14.26}\selectfont\renewcommand{\figscale}{0.96}\articlecols{3}{Narozeninový balonek naplněný heliem dokáže předvést stejnou fyziku jako loď na hladině. Zní to možná zvláštně, protože vzduch nevidíme a balonek přece nestojí v žádné nádrži. Ale také vzduch se skládá z hmoty, která podléhá gravitaci a vytváří tlak. Dolní část balonku pociťuje o trochu větší tlak než horní. Z tohoto nenápadného rozdílu vzniká vztlak.
+
+\artfig{Co balon vlastně nese}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[teal!55,draw=navy,thick] (3.65,2.12) ellipse (1.07 and 1.07);\draw[navy] (3.65,1.05)--(3.65,.6);\fill[muted,draw=navy] (3.27,.28) rectangle (4.03,.6);\draw[teal,very thick,->] (5.15,1.25)--(5.15,3.05);\node[anchor=west] at (5.3,2.65){vztlak};\draw[amber,very thick,->] (1.95,2.55)--(1.95,.75);\node[anchor=east] at (1.8,1.1){tíha};\node at (3.65,2.1){plyn};\node[anchor=west] at (4.2,.43){sonda};}{Tíha zahrnuje nejen měřicí přístroj, ale i obal a plyn. Vztlak je účinkem okolního vzduchu.}
 
 Balon je zvláštní tím, že vytlačuje velký objem vzduchu při relativně malé hmotnosti celé soustavy. Nosný plyn může být helium, vodík nebo ohřátý vzduch. Pro vztlak je rozhodující hustota okolního vzduchu a objem balonu. Pro výslednou sílu vzhůru musíme od vztlaku odečíst tíhu plynu, obalu a veškerého neseného nákladu. Pokud je tato výsledná síla nulová, zařízení se nemusí začít pohybovat vzhůru. Pokud už stoupá, může jej ovlivňovat odpor okolního vzduchu.
-\sub{Kolik váží metr krychlový vzduchu?}
-Při standardních podmínkách u mořské hladiny má metr krychlový suchého vzduchu hmotnost přibližně 1,225 kg. Metr krychlový helia má za stejného tlaku a teploty mnohem menší hmotnost. Rozdíl hmotností vzduchu a helia určuje, jak velkou hmotnost dalšího nákladu může za těchto idealizovaných podmínek daný objem nést. Údaj o vztlakové síle v newtonech však nesmíme zaměňovat s hmotností v kilogramech.
 
-V meteorologické misi může být balon přetížený, i když je plný helia. Nestačí zjistit, že helium má menší hustotu než vzduch. Záleží na jeho objemu a na celkové hmotnosti. Tuto skutečnost známe i od lodí: velká dutá ocelová konstrukce může plovat, zatímco stejně těžký kompaktní kus oceli klesne ke dnu.
-\sub{Stoupat neznamená neustále zrychlovat}
+\sub{Kolik váží metr krychlový vzduchu?}
+Kubík vzduchu u mořské hladiny má hmotnost řádově jednoho kilogramu. Helium ve stejném objemu je výrazně lehčí, ale samo má také hmotnost. Rozdíl hmotností vytlačeného vzduchu a nosného plynu je příčinou toho, že může balon nést obal i malou zátěž.}{\sub{Stoupat neznamená neustále zrychlovat}
 Po uvolnění balonu může rozdíl vztlaku a tíhy způsobit zrychlení vzhůru. Jak však rychlost roste, roste zpravidla i odpor vzduchu. V určitém režimu se síly mohou přiblížit rovnováze a rychlost ustálit. Balon pak stoupá, přestože jeho výsledná síla je malá. Podmínka rovnoměrného pohybu není stejná jako podmínka vznášení v klidu.
-\begin{note}{Víte, že…}
+
+\sub{Víte, že…}
 Vztlak okolního vzduchu ovlivňuje i velmi přesné vážení. Při metrologických měřeních se zohledňuje rozdílný objem vážených těles a závaží.
-\end{note}
-\end{multicols}
-\begin{center}\begin{tikzpicture}[x=1cm,y=.75cm,>=Latex,line cap=round]
-\draw[teal,thick,fill=cyan!30] (4.3,1.4) circle (.8);\draw[navy] (4.3,.6)--(4.3,.2);\fill[navy] (4.1,-.05) rectangle (4.5,.2);\draw[teal,very thick,-{Latex}] (4.3,2.2)--(4.3,3.1);\draw[amber,very thick,-{Latex}] (4.3,1.1)--(4.3,-.4);\node[font=\sffamily\small,anchor=west] at (4.6,2.85){vztlak okolního vzduchu};\node[font=\sffamily\small,anchor=west] at (4.6,-.3){tíha celé soustavy};
-\end{tikzpicture}\end{center}
-\captiontext{Vztlak a tíha působí proti sobě. Při pohybu je třeba počítat také s odporem okolí.}
+
+\sub{Balon jako loď}
+U velkého meteorologického balonu je navíc třeba myslet na přístroj, který má nést. Je to podobné jako s lehkou lodí plnou nákladu: skutečnost, že je vyrobena z vhodného materiálu, ještě nezaručuje plování. Balon musí vytlačit dostatečně velký objem okolního vzduchu, aby jeho vztlak překonal tíhu celé soustavy. Množství nosného plynu je jen jedna položka v tomto příběhu. Dalšími jsou obal, sonda a všechny ostatní části.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Vytlačený vzduch};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Hmotnost soustavy};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Směr pohybu};}{O vzletu rozhoduje výsledný účinek sil.}
+\begin{note}{Na vlastní oči}
+V LAB 15 porovnej stejný model balonu s lehkou a těžší sondou. Zkus vysvětlit, proč se změnou nákladu může balon přestat vznášet, i když nosný plyn zůstal stejný.
+\end{note}}}
+
 \newpage
+
 \feature{04 / Dějiny vynálezů}{Rok, kdy lidé opustili zem}{V roce 1783 se objevily dva odlišné způsoby balonového létání. Oba využívaly stejný zákon, ale každý jiný prostředek ke zmenšení hustoty uvnitř balonu.}
-\begin{multicols}{2}
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{4}{Představ si náměstí v době, kdy žádné letadlo neexistovalo. Lidé sledují velký neznámý předmět, který se pomalu vzdaluje od země. Podobný okamžik dnes známe ze startů raket, tehdejší diváci však neměli leteckou zkušenost, s níž by nový děj porovnali. Rok 1783 nabídl hned dva rozdílné způsoby, jak využít vzduch k letu.
+
+\artfig{Dva způsoby letu}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\foreach \x/\c in {2/amber,6/teal}{\fill[\c!45,draw=navy,thick] (\x,2.1) ellipse (.94 and 1.05);\draw[navy] (\x-.25,1.1)--(\x-.35,.65) (\x+.25,1.1)--(\x+.35,.65);\fill[muted!75] (\x-.45,.25) rectangle (\x+.45,.65);}\foreach \x in {1.5,2,2.5}{\draw[amber!80!navy,thick] (\x,1.5) .. controls (\x+.15,1.8) and (\x-.15,2.2) .. (\x,2.6);}\node at (6,2.15){lehký plyn};\node at (2,.1){teplý vzduch};\node at (6,.1){plynový balon};}{Montgolfiéra s ohřátým vzduchem a plynový balon. Stylizované ilustrace, nikoli dobové reprodukce.}
+
 Joseph-Michel a Jacques-Étienne Montgolfierové pocházeli z rodiny spojené s výrobou papíru ve Francii. V červnu 1783 předvedli v Annonay veřejný let balonu využívajícího ohřátý vzduch. Účinek byl pozoruhodný: objemný lehký obal se mohl bez křídel a bez mechanického pohonu zvednout ze země. Zkoušky postupně vedly k letům s živými tvory a nakonec k pilotovanému letu. V listopadu 1783 uskutečnili Pilâtre de Rozier a markýz d'Arlandes volný let v horkovzdušném balonu.\src{2}
 
 Ve stejném roce pracoval na jiném řešení fyzik Jacques Charles. Místo ohřevu vzduchu využíval vodík. Jeho plynový balon nepotřeboval během letu udržovat vysokou teplotu nosného plynu, aby byl v porovnání s okolím lehčí. V prosinci 1783 se Charles a Nicolas-Louis Robert vydali na pilotovaný let s vodíkovým balonem. Vynález se tak během krátké doby vyvíjel dvěma cestami.\src{2}
-\sub{Pozorování místo správného vysvětlení}
-Historický úspěch vynálezu nemusí znamenat, že jeho tvůrci od počátku správně chápali všechny podrobnosti principu. Montgolfierové pracovali se zkušeností, že ohřátý plyn stoupá. Dnešní vysvětlení využívá vztah hustoty, teploty a tlaku a Archimédův zákon. Podstatné bylo vytvoření dostatečně lehkého obalu, který udržel dostatečný objem teplejšího vzduchu. Fyzika umožňuje tento úspěch vysvětlit, ale sama o sobě nezajišťuje technické provedení.
 
-Vzlet balonu znamenal proměnu pohledu na krajinu. Lidé již nemuseli pozorovat město pouze z věže nebo z kopce. Z výšky se začaly jevit jinak řeky, silnice i vzdálenosti. Balon se stal prostředkem pozorování, experimentování i veřejné podívané. Dobové rytiny zachycují nejen technické zařízení, ale i překvapení přihlížejících.
+\sub{Pozorování místo správného vysvětlení}
+Historický úspěch vynálezu nemusí znamenat, že jeho tvůrci od počátku správně chápali všechny podrobnosti principu. Montgolfierové pracovali se zkušeností, že ohřátý plyn stoupá. Dnešní vysvětlení využívá vztah hustoty, teploty a tlaku a Archimédův zákon.}{Podstatné bylo vytvoření dostatečně lehkého obalu, který udržel dostatečný objem teplejšího vzduchu. Fyzika umožňuje tento úspěch vysvětlit, ale sama o sobě nezajišťuje technické provedení.
+
 \sub{Od volného balonu ke vzducholodi}
 Balon bez vlastního pohonu se převážně pohybuje s okolní vzdušnou masou. Pozdější vzducholodě přidaly pohon a řídicí prvky, které umožňovaly ovlivňovat směr pohybu vůči vzduchu. Zůstávaly však závislé na vztlaku plynu. K jejich konstrukci bylo třeba řešit pevnost a hmotnost obalu, odpor vzduchu a energetickou náročnost pohonu. Zatímco první balon předvedl možnost vzletu, vzducholoď řešila mnohem obtížnější problém dopravy do vybraného místa.
 
-Dobové rytiny a obrazy jsou cenným svědectvím o tom, jak lidé nový vynález vnímali. Jejich proporce a počet přihlížejících však nemusí být přesným měřením. Historik proto porovnává obrazové prameny s písemnými záznamy. Fyzikovi zase mohou poskytnout podnět k otázce, jak bylo možné vytvořit dostatečně lehký obal a současně zajistit jeho mechanickou pevnost.
-
-\begin{note}{Tři okamžiky roku 1783}
+\sub{Tři okamžiky roku 1783}
 4. června: veřejná demonstrace Montgolfierů. 21. listopadu: volný pilotovaný let horkovzdušného balonu. 1. prosince: pilotovaný let vodíkového balonu.\src{2}
-\end{note}
-\end{multicols}
+
+\sub{Dva recepty na vzlet}
+Oba způsoby připomínají dva recepty na tutéž myšlenku. Buď zahřejeme běžný vzduch tak, že jeho hustota klesne, nebo použijeme jiný, méně hustý plyn. V obou případech je rozhodující okolní vzduch, který musí ustoupit. Dějiny techniky často nabízejí právě takovou situaci: lidé naleznou různé cesty k témuž fyzikálnímu cíli. Způsoby létání se potom liší nároky na materiály, ovládání a zajištění bezpečnosti.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (3.885,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=3.51cm] at (2.052,1.285) {Zahřátý vzduch};\draw[muted,thick] (3.885,1.285)--(4.115,1.285);\fill[navy,rounded corners=2pt] (4.115,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=3.51cm] at (5.947,1.285) {Méně hustý plyn};}{Dva způsoby, jak získat vztlak převyšující tíhu.}
+\begin{note}{Na vlastní oči}
+V archivu Smithsonian \src{2} si prohlédni dobové vyobrazení balonu. Jakou roli v obraze hraje velikost balonu ve srovnání s lidmi pod ním?
+\end{note}}}
+
 \newpage
+
 \feature{05 / Pružnost a stav plynu}{Balon, který cestou roste}{Na fotografii z výšky vypadá meteorologický balon mnohem větší než u země. Důvodem je změna rovnováhy tlaků a teploty.}
-\begin{multicols}{2}
+{\fontsize{11.3}{14.01}\selectfont\renewcommand{\figscale}{0.96}\articlecols{5}{Kdyby meteorologický balon pořizoval během cesty vlastní portréty, na každém by vypadal trochu jinak. Čím výše stoupá, tím více prostoru může jeho nosný plyn zabrat. Připomíná to pružný vak, jehož okolí mu povoluje prostor. Plyn se nerozmnožuje; jeho molekuly mohou být ve zvětšeném objemu dále od sebe.
+
+\artfig{Stejný plyn, větší prostor}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\foreach \x/\r in {1.9/.7,5.75/1.35}{\fill[cyan!35,draw=navy,thick] (\x,1.77) circle(\r);\foreach \a in {20,70,120,170,220,270,320}{\fill[teal] ({\x+\r*.63*cos(\a)},{1.77+\r*.63*sin(\a)}) circle(.065);}\fill[teal] (\x,1.77) circle(.065);}\draw[amber,thick,->] (2.8,1.77)--(4.18,1.77);\node at (1.9,.34){u země};\node at (5.75,.22){ve výšce};}{Pružný balon se při nižším okolním tlaku může zvětšovat. Počet symbolických částic je stejný.}
+
 Pružný balon naplněný plynem obsahuje určité množství molekul. Při stoupání do řidší atmosféry klesá vnější tlak. Plyn uvnitř se může rozpínat, takže jeho hustota klesá. U ideálního plynu souvisí tlak, objem, množství látky a absolutní teplota. Zůstane-li množství plynu stejné, je objem při poklesu tlaku a stejné teplotě větší. Teplota se však během letu mění, a proto ji nelze při přesnějším výpočtu vynechat.
 
-Školní simulace LAB 15 předpokládá, že se objem pružného balonu mění nepřímo úměrně hustotě okolního vzduchu. Tento model odpovídá přibližné situaci, kdy nosný plyn sleduje změny teploty okolí, rozdíl mezi vnitřním a vnějším tlakem je zanedbatelný a plyn neuniká. Součin hustoty okolního vzduchu a objemu pak zůstává stejný. Hrubá vztlaková síla je v modelu konstantní, přestože vzduch řídne.
 \sub{Proč se balon nerozpíná libovolně?}
-Latexový obal klade rozpínajícímu se plynu odpor. Vnitřní tlak se proto může od vnějšího lišit. Obal se během letu natahuje, jeho vlastnosti závisejí na teplotě a může dosáhnout meze roztažnosti. Skutečný balon může být navíc různě ohříván sluncem a ochlazován okolním vzduchem. Teplota nosného plynu nemusí okamžitě kopírovat teplotu atmosféry. Zjednodušený model tak umožňuje odhadovat chování, nikoli přesně předpovědět místo a okamžik prasknutí skutečného obalu.
+Latexový obal klade rozpínajícímu se plynu odpor. Vnitřní tlak se proto může od vnějšího lišit. Obal se během letu natahuje, jeho vlastnosti závisejí na teplotě a může dosáhnout meze roztažnosti. Skutečný balon může být navíc různě ohříván sluncem a ochlazován okolním vzduchem. Teplota nosného plynu nemusí okamžitě kopírovat teplotu atmosféry. Zjednodušený model tak umožňuje odhadovat chování, nikoli přesně předpovědět místo a okamžik prasknutí skutečného obalu.}{Na tvaru balonu je dobře vidět, že objem roste mnohem rychleji než jeho šířka. Představ si nafukovací balonek, jehož průměr se zdvojnásobil. V každém ze tří prostorových směrů je dvakrát větší, ale objem je osmkrát větší. Pro pružný obal to představuje velkou změnu, i když se na obrázku šířka změnila jen trochu.
 
-V LAB 15 se objevuje poloměr a objem balonu. U přibližně kulového tělesa roste objem s třetí mocninou poloměru. Jestliže poloměr naroste na dvojnásobek, objem se zvětší osmkrát. Pozorovatel si může všimnout relativně mírné změny rozměru, a přesto se uvnitř odehrává výrazné rozpínání.
 \sub{Od prasknutí k návratu}
 Meteorologický balon bývá navržen tak, aby po určitém výstupu ukončil svou nosnou funkci. Sonda může klesat na padáku. Její trajektorie závisí na větru, odporu a průběhu sestupu. Prasknutí obalu není okamžikem, kdy by se zastavil čas měření; některé sondy mohou poskytovat údaje také během sestupu.
-\begin{warn}{Častý omyl}
-Rostoucí objem sám o sobě neznamená rostoucí vztlak. Je třeba současně sledovat hustotu vytlačeného vzduchu. Přesná kompenzace je předpokladem zde použitého idealizovaného modelu.
-\end{warn}
-\end{multicols}
-\begin{center}\begin{tikzpicture}[x=1cm,y=.75cm,>=Latex,line cap=round]
-\foreach \x/\r/\lab in {1.7/.42/nízko,5.5/.72/výše,10/.99/stratosféra}{\draw[teal,thick,fill=cyan!30] (\x,1.2) circle (\r);\draw[navy] (\x,1.2-\r)--(\x,1.2-\r-.2);\fill[navy] (\x-.08,1.2-\r-.34) rectangle (\x+.08,1.2-\r-.2);\node[font=\sffamily\small] at (\x,-.55){\lab};}\draw[amber,thick,-{Latex}] (2.3,1.2)--(4.3,1.2);\draw[amber,thick,-{Latex}] (6.5,1.2)--(8.6,1.2);
-\end{tikzpicture}\end{center}
-\captiontext{Při výstupu klesá okolní tlak a pružný balon se rozpíná. Velikosti jsou schematické.}
+
+\sub{Když obal povolí}
+Za zajímavý paradox lze považovat srovnání s pevným uzavřeným předmětem. Stejná změna okolní hustoty se u něj neprojeví zvětšením objemu, kdežto pružný obal může růst. V idealizaci, kterou ukazuje LAB 15, se úbytek hustoty okolního vzduchu vyrovnává změnou objemu pružného balonu. Skutečný obal má ovšem vlastní pružnost, plyn mění teplotu a balon není neomezeně roztažitelný. Pochopíme-li, kde se model liší od skutečnosti, získáme víc než pouhé číslo o výšce letu.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Nižší okolní tlak};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Zvětšování objemu};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Mez pružnosti};}{Obal se nemůže rozpínat bez omezení.}
+\begin{note}{Na vlastní oči}
+Při virtuálním letu sleduj zároveň objem a hustotu okolního vzduchu. Co bys viděl v grafu u balonu s pevným objemem? Zkus vysvětlit rozdíl bez vzorce.
+\end{note}}}
+
 \newpage
+
 \feature{06 / Technický portrét}{Vzduch lehčí než vzduch}{Horkovzdušný balon nemusí obsahovat vzácný plyn. Stačí, že se hustota vzduchu uvnitř obalu liší od hustoty okolí.}
-\begin{multicols}{2}
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{6}{Horkovzdušný balon připomíná obrovskou průhlednou myšlenku: obyčejný vzduch se může stát prostředkem letu. Nemusí se změnit v jinou látku. Při podobném tlaku se zahřátím rozpíná a jeho hustota klesá. Má-li celý balon dostatečně malou hmotnost vzhledem k objemu, který okolnímu vzduchu zabírá, může vystoupat.
+
+\artfig{Teplejší a chladnější vzduch}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\foreach \x/\c in {2/teal,6/amber}{\fill[\c!16,draw=navy,thick,rounded corners=3pt] (\x-1.6,.7) rectangle (\x+1.6,2.9);}\foreach \x in {.7,1.3,1.9,2.5,3.1}{\foreach \y in {1,1.45,1.9,2.35,2.7}{\fill[teal] (\x,\y) circle(.055);}}\foreach \x/\y in {4.8/1,5.7/1.45,6.9/1.1,5.1/2.5,6.3/2.5,7.1/2.0,6.25/1.65,5.2/1.8,7.3/2.7,6/1}{\fill[amber] (\x,\y) circle(.07);}\node at (2,.3){chladnější};\node at (6,.3){teplejší};}{Za srovnatelného tlaku má teplejší vzduch nižší hustotu. Tečky jsou symboly částic, nikoli měření.}
+
 Horkovzdušný balon má velký obal, který je při letu naplněn vzduchem s teplotou vyšší než teplota okolí. Obal je u spodní části otevřený, takže jeho vnitřní tlak může být přibližně stejný jako tlak venku, s určitými rozdíly souvisejícími s výškou a prouděním. Teplejší vzduch má za srovnatelného tlaku nižší hustotu. Rozdíl mezi tíhou vytlačeného venkovního vzduchu a tíhou vzduchu uvnitř pomáhá nést koš, obal a další náklad.
 
 Zdroj tepla musí nahrazovat energii, která uniká okolí vedením, prouděním a zářením. Množství energie potřebné k letu proto nezávisí jen na velikosti vztlaku, ale i na tepelné izolaci, povětrnostních podmínkách a průběhu letu. Na rozdíl od pružného meteorologického balonu je geometrický objem horkovzdušného balonu při běžném letu přibližně daný tvarem rozvinutého obalu.
+
 \sub{Dvě různá omezení výstupu}
-V LAB 15 porovnáváme pružný balon s pevným modelovým objemem horkovzdušného balonu. V případě helia objem roste, pokud se plyn může volně rozpínat. U modelu s pevným objemem roste při řídnutí vzduchu objem jen zanedbatelně, a proto klesá hrubý vztlak. Také hmotnost vzduchu uvnitř se ovšem mění. Rozhodující je výsledný rozdíl mezi tíhou vytlačeného vzduchu a celkovou tíhou soustavy. Výška, v níž tento rozdíl v idealizovaném modelu zmizí, je rovnovážnou výškou pro dané podmínky.
+V LAB 15 porovnáváme pružný balon s pevným modelovým objemem horkovzdušného balonu. V případě helia objem roste, pokud se plyn může volně rozpínat. U modelu s pevným objemem roste při řídnutí vzduchu objem jen zanedbatelně, a proto klesá hrubý vztlak. Také hmotnost vzduchu uvnitř se ovšem mění.}{Rozhodující je výsledný rozdíl mezi tíhou vytlačeného vzduchu a celkovou tíhou soustavy. Výška, v níž tento rozdíl v idealizovaném modelu zmizí, je rovnovážnou výškou pro dané podmínky.
 
 Rovnovážná výška v modelu není zárukou, že skutečný pilotovaný balon bude létat bezpečně nebo se přesně v této výšce zastaví. Proměnlivá teplota, stav obalu, počasí, dynamika letu a požadavky provozu mají vlastní význam. Pro pochopení vztlaku však rozdíl obou modelů dobře ukazuje, proč je potřeba uvést, zda se objem tělesa mění.
+
 \sub{Balon není letadlo}
 Horkovzdušný balon nepotřebuje k vytvoření vztlaku pohyb vpřed vůči vzduchu. Křídlo letadla naproti tomu využívá aerodynamické účinky obtékání, jak jsme poznali v LAB 14. Obě síly mohou být orientovány vzhůru, ale jejich fyzikální mechanismus se liší. V běžném balonu se nadnášení udržuje i v relativním klidu vůči okolní vzdušné mase.
 
-Při výkladu hustoty je důležité používat absolutní teplotu v kelvinech, nikoli přímo hodnotu ve stupních Celsia. Vzduch při 20 stupních Celsia nemá dvojnásobnou hustotu vzduchu při 40 stupních Celsia. Odpovídající absolutní teploty jsou přibližně 293 K a 313 K. Rozdíl hustot za stejného tlaku vyplývá z poměru těchto absolutních hodnot.
+\sub{Vzduch v obyčejném domě}
+Když v zimě otevřeme dveře mezi vytápěným a chladným prostorem, může se projevit přirozené proudění vzduchu. Teplejší a chladnější oblasti mají různé hustoty. U balonu je však situace zvláštní: obal vymezuje prostor, v němž může být teplejší vzduch udržován, a přidává vlastní hmotnost. Vztlak není výhoda pouze pro balony. Rozdíly hustot pomáhají rozumět i proudění v místnostech, stoupajícím vzdušným proudům a vzniku některých oblaků.
 
-\begin{note}{Bezpečný myšlenkový pokus}
-Představ si dvě stejně velké, lehké nádoby se vzduchem při stejném tlaku, ale odlišné teplotě. Teplejší vzduch má menší hustotu. Nejde o návod k výrobě létajícího zařízení ani k pokusům s otevřeným ohněm.
-\end{note}
-\end{multicols}
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Ohřev};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Menší hustota};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Vztlak okolí};}{Pro stoupání je důležitá bilance celého balonu.}
+\begin{note}{Na vlastní oči}
+V LAB 15 si prohlédni model horkovzdušného balonu. Zkus vysvětlit rozdíl mezi hustotou vzduchu uvnitř a vně. Nezaměňuj teplotu s množstvím vzduchu.
+\end{note}}}
+
 \newpage
+
 \feature{07 / Reportáž z meteorologické stanice}{Krabička, která vysílá z oblohy}{Předpověď počasí potřebuje znát nejen stav vzduchu u země, ale i rozložení jeho vlastností ve výšce.}
-\begin{multicols}{2}
-Meteorologická stanice měří teplotu, tlak, vlhkost a vítr v blízkosti zemského povrchu. Tyto údaje ovšem neprozrazují celý stav atmosféry. Nad stanicí může ležet teplotní inverze, vlhká vrstva, suchá oblast nebo silné výškové proudění. Radiosonda je přístroj nesený meteorologickým balonem, který dokáže během výstupu zaznamenávat fyzikální veličiny a odesílat je rádiovým signálem. Měřicí zařízení nemusí být po letu nalezeno, aby byla naměřená data k dispozici.\src{3}
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{7}{V předpovědi počasí vidíme mraky, slunečné symboly a čísla. Za nimi se skrývá práce přístrojů, které měří i daleko od země. Radiosonda je v jistém smyslu malá reportérka: během cesty si všímá okolí a posílá informace zpátky. Nevypráví ovšem slovy, ale řadou údajů o tlaku, teplotě, vlhkosti a poloze.
+
+\artfig{Reportérka na obloze}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[teal!40,draw=navy,thick] (2,2.65) ellipse (.63 and .63);\draw[navy] (2,2.02)--(2,1.6);\fill[navy,rounded corners=2pt] (1.65,1.1) rectangle (2.35,1.6);\draw[amber,line width=1.5pt] (2.1,1.6)--(2.45,1.88);\draw[teal,dashed,thick,->] (2.4,1.35)--(6.25,.78);\draw[navy,line width=2pt] (6.2,.35)--(6.2,1.25);\draw[navy,thick] (5.55,1.25) arc(180:360:.65);\foreach \x/\y in {3.8/1.45,4.7/1.3,5.5/1.15}{\fill[amber] (\x,\y) circle(.06);}\node at (2,.52){měření};\node at (6.2,.15){stanice};}{Balon nese radiosondu, která měří okolí a předává záznamy pozemní stanici.}
 
 První radiosondy se vyvíjely na konci dvacátých a začátku třicátých let dvacátého století. Mezi významné průkopníky patřil finský inženýr Vilho Väisälä. Převést hodnoty senzorů na vysílaný signál bylo tehdy mnohem obtížnější než dnes. Moderní sonda může obsahovat polovodičová čidla, mikrokontrolér, baterii, rádiový vysílač a přijímač družicového navigačního systému. Z opakovaných určení polohy lze odhadovat rychlost a směr výškového větru.\src{4}
+
 \sub{Praha-Libuš: česká kapitola}
 Český hydrometeorologický ústav provádí aerologická měření mimo jiné pomocí radiosond vynášených meteorologickými balony. Stanice Praha-Libuš je součástí sítě aerologických pozorování. Údaje z výstupu tvoří vertikální profily atmosféry. ČHMÚ zpřístupňuje informace o těchto měřeních a jejich výsledcích.\src{5} Záznam není pouhá fotografie vzduchu. Jedná se o časově a prostorově uspořádaná měření, která umožňují rozpoznat strukturu atmosféry.
 
-Senzor teploty může být ovlivněn slunečním zářením, prouděním a vlastní tepelnou setrvačností. Poloha sondy se během výstupu mění i vodorovně, takže naměřený profil ve skutečnosti není vždy dokonale svislou čarou nad jedním místem. Měřicí postupy zahrnují korekce a kontroly kvality; ani digitální údaj není automaticky přesným obrazem prostředí.
+Senzor teploty může být ovlivněn slunečním zářením, prouděním a vlastní tepelnou setrvačností. Poloha sondy se během výstupu mění i vodorovně, takže naměřený profil ve skutečnosti není vždy dokonale svislou čarou nad jedním místem.}{Měřicí postupy zahrnují korekce a kontroly kvality; ani digitální údaj není automaticky přesným obrazem prostředí.
+
 \sub{Měření a předpověď}
 Numerické modely počasí používají fyzikální rovnice pro pohyb, teplotu, vlhkost a další vlastnosti atmosféry. Potřebují přitom znát počáteční stav. Radiosondy doplňují pozemní, radarová, družicová i jiná pozorování. Jejich údaje mohou pomoci zlepšit odhad stavu atmosféry před spuštěním výpočtu. Nejde o to, že jediný balon předpoví počasí. Je součástí rozsáhlého pozorovacího systému.
 
 Při čtení meteorologického profilu se můžeme setkat s pojmem rosný bod. Udává teplotu, při níž by se vzduch při vhodném ochlazování dostal do stavu nasycení vodní parou. Jeho srovnání s aktuální teplotou pomáhá meteorologům posoudit vlhkost vzduchu. Sonda tak poskytuje podklady i pro veličiny, které nejsou měřeny samostatným čidlem.
 
-\begin{note}{Kam se podívat}
-Na webu ČHMÚ vyhledej aerologická měření a vertikální profily. Porovnej průběh teploty s nadmořskou výškou. Skutečná křivka nemusí přesně kopírovat standardní atmosféru.
-\end{note}
-\end{multicols}
+\sub{Příběh bez popisků}
+Jedno měření u země připomíná informaci o teplotě v přízemí domu. Chceme-li vědět, co se děje na schodišti nebo v podkroví, potřebujeme další údaje. Sonda pomáhá prozkoumat atmosféru podobně po výškových úsecích. Záznam přitom musí obsahovat nejen hodnotu, ale také informaci o okamžiku a místě měření. Bez ní by příběh z oblohy připomínal album fotografií bez popisků a data pořízení. Meteorologie je krásným příkladem spolupráce fyziky a zpracování dat.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Čidla};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Čas a poloha};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Přenos dat};}{Údaj získává význam teprve v souvislostech.}
+\begin{note}{Na vlastní oči}
+Vyhledej skutečný záznam radiosondy na stránkách ČHMÚ \src{5} nebo NOAA \src{3}. Nejprve najdi výškovou osu; potom si všimni, které údaje se s výškou mění nejrychleji.
+\end{note}}}
+
 \newpage
+
 \feature{08 / Fyzika člověka a prostředí}{Když vzduch nestačí k dýchání}{Řídký vzduch ve velké výšce není jiným chemickým druhem vzduchu. Jeho tlak a množství molekul v daném objemu jsou však menší.}
-\begin{multicols}{2}
-V běžných vrstvách atmosféry tvoří kyslík přibližně pětinu objemu suchého vzduchu. Při výstupu do vyšší nadmořské výšky tento podíl sám o sobě dramaticky neklesá. Klesá však celkový tlak a s ním parciální tlak kyslíku. V jednom nádechu se za srovnatelných podmínek může dostat do dýchacích cest menší množství molekul. Pro zásobování organismu kyslíkem je právě tento tlakový rozdíl podstatný.
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{8}{Někdy při cestě do hor zjistíme, že se stejná chůze zdá obtížnější než dole v údolí. Ve vysoké výšce je vzduch řidší. Nejde pouze o to, že by se dramaticky změnilo složení atmosféry. Ve stejném objemu se nachází méně molekul, a tedy také méně molekul kyslíku. Pro lidské tělo záleží nejen na procentuálním složení vzduchu, ale na jeho tlaku.
+
+\artfig{Podíl není množství}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\foreach \x in {2,6}{\draw[navy,thick,fill=white,rounded corners=3pt] (\x-1.65,.55) rectangle (\x+1.65,2.95);}\foreach \i in {0,...,4}{\foreach \j in {0,...,3}{\pgfmathtruncatemacro{\k}{mod(\i+\j,5)}\ifnum\k=0\fill[amber] ({.7+.65*\i},{.9+.52*\j}) circle(.115);\else\fill[teal] ({.7+.65*\i},{.9+.52*\j}) circle(.115);\fi}}\foreach \x/\y in {4.8/.95,5.55/2.55,6.5/1.7,7.15/2.5}{\fill[teal] (\x,\y) circle(.115);}\fill[amber] (5.8,1.2) circle(.115);\node at (2,.24){hustší};\node at (6,.24){řidší};}{Oranžové body představují stejný podíl jednoho druhu částic. V řidším plynu je jich v daném prostoru méně.}
 
 Vysokohorské prostředí vyžaduje postupné přizpůsobování a má své hranice. Zcela jinou situaci představuje výška, v níž letí stratosférická sonda. Meteorologický přístroj může pracovat v prostředí, v němž člověk bez odpovídající ochrany nemůže přežít. Proto nelze meteorologický let s lehkým latexovým balonem považovat za jednoduchou variantu pilotovaného výškového letu.
+
 \sub{Kabina jako malá atmosféra}
 Dopravní letadlo udržuje v kabině prostředí vhodnější pro člověka, než by odpovídalo venkovnímu tlaku ve výšce letu. Přetlak působí na stěny kabiny, a tak je nutné zohlednit namáhání konstrukce. Podobnou otázku jsme řešili v LAB 11 u průzoru batyskafu, jen s opačným směrem tlakového rozdílu. Pod vodou může být tlak zvenku výrazně větší než uvnitř, zatímco v přetlakové kabině bývá tlak uvnitř vyšší než venku.
 
-Konstrukční prvky musí snášet nejen jednotlivé zatížení, ale i jeho opakování. Během letů se tlakové poměry mění a materiál prochází cykly namáhání. Fyzika tlaku se tak setkává s naukou o materiálech, podobně jako při zkoumání nepružné deformace v předchozích mechanických lekcích.
+Konstrukční prvky musí snášet nejen jednotlivé zatížení, ale i jeho opakování. Během letů se tlakové poměry mění a materiál prochází cykly namáhání.}{Fyzika tlaku se tak setkává s naukou o materiálech, podobně jako při zkoumání nepružné deformace v předchozích mechanických lekcích.
+
 \sub{Voda ve vzduchu i na horách}
 Bod varu vody závisí na tlaku. Na vysoké hoře může voda v otevřené nádobě vřít při nižší teplotě než u mořské hladiny. Potraviny vařené ve vodě se pak nemusí připravovat stejně rychle. Opačný princip využívá tlakový hrnec, v němž je tlak vyšší než v okolí a bod varu se zvýší. Nejde o porušení vlastností vody; změnily se podmínky její fázové rovnováhy. Stejná vazba tlaku a varu byla důležitá u kavitace v LAB 14.
 
-Tlakový výškoměr převádí tlak na odhad výšky pomocí předpokládaného modelu atmosféry. Dvě místa ve stejné nadmořské výšce ale mohou mít rozdílný tlak v důsledku počasí. Výškoměr proto potřebuje referenční nastavení a jeho údaj není totéž co geometrická výška získaná družicovou navigací. Oba způsoby měření mají vlastní zdroje nejistoty.
-
-\begin{warn}{Častý omyl}
+\sub{Častý omyl}
 Plyn s menší hustotou než vzduch není automaticky vhodný k dýchání. Helium neobsahuje potřebný kyslík. Nevdechuj helium z balonů ani z tlakových nádob.
-\end{warn}
-\end{multicols}
+
+\sub{Méně kuliček ve stejné misce}
+Představ si dvě stejně velké misky s barevnými kuličkami. V obou je přibližně stejný podíl oranžových kuliček, v jedné je však všech kuliček méně. Oranžových tam proto bude také méně. Tento obraz pomáhá odlišit podíl od skutečného množství v daném objemu. Ve fyziologii je důležitý i tlak jednotlivých plynů a transport kyslíku v těle. Velká výška proto představuje nejen technickou, ale i zdravotní výzvu.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Stejný podíl};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Jiné množství};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Jiný dílčí tlak};}{Pro organismus je důležitá dostupnost kyslíku.}
+\begin{note}{Na vlastní oči}
+Prohlédni si ilustraci atmosféry na straně 3. Zkus s její pomocí vysvětlit rozdíl mezi množstvím kyslíku a jeho podílem. Neprováděj pokusy s dýcháním plynů ani s omezením přívodu vzduchu.
+\end{note}}}
+
 \newpage
+
 \feature{09 / Věda ve stratosféře}{Observatoř bez rakety}{Balony nejsou jen dopravním prostředkem pro malé meteorologické sondy. Mohou nést také rozsáhlé vědecké přístroje.}
-\begin{multicols}{2}
-Většina teleskopů pozoruje vesmír ze zemského povrchu, ale atmosféra ovlivňuje průchod záření. Některé části elektromagnetického spektra jsou pohlcovány, jiné ovlivňuje kolísání hustoty vzduchu a oblačnost. Vědecký balon může vynést přístroj nad velkou část atmosféry, aniž by bylo nutné umisťovat jej na oběžnou dráhu. Stratosférické observatoře proto umožňují zkoumat některé jevy za podmínek, které jsou na zemi obtížně dosažitelné.
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{9}{Dalekohled se obvykle snažíme umístit tam, kde mu atmosféra co nejméně překáží. Z povrchu Země nemusíme dobře pozorovat všechny druhy záření. Namísto vyslání přístroje do kosmu se někdy vyplatí zvednout ho vysoko pomocí balonu. Není to univerzální náhrada družice, ale zajímavý mezistupeň mezi pozemní observatoří a kosmickým letem.
+
+\artfig{Observatoř ve stratosféře}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[navy!85!teal] (0,0) rectangle (8,3.5);\fill[cyan!50!white,draw=cyan,thick] (3.5,2.45) ellipse (1.4 and .95);\draw[white,thin] (3.5,1.5)--(3.5,.92);\draw[white,thick] (3.5,1.5)--(2.75,.92) (3.5,1.5)--(4.25,.92);\fill[muted] (2.65,.38) rectangle (4.35,.92);\draw[amber,line width=5pt] (3.85,.78)--(5.1,1.37);\draw[cyan,thick,dashed] (5.1,1.37)--(7.5,2.55);\node[text=white] at (6.2,.42){pozorování};}{Stylizovaný vědecký balon s pozorovacím přístrojem. Velikosti nejsou v měřítku.}
 
 NASA provozuje program vědeckých balonů. Používá velké obaly, které se od běžného latexového meteorologického balonu liší konstrukcí a způsobem letu. Balony označované jako zero-pressure jsou navrženy tak, aby se tlak plynu mohl přibližovat okolnímu tlaku a přebytečný plyn mohl při rozpínání unikat. Super-pressure balony jsou uzavřené konstrukce navržené pro provoz s malým kladným přetlakem; mohou umožňovat dlouhodobější let v přibližně stejné výšce.\src{6}
+
 \sub{Den, noc a energie}
 Ve stratosféře může být balon vystaven výrazným změnám radiační bilance mezi denní a noční částí letu. Sluneční záření ohřívá obal a přístroje, zatímco vyzařování do okolí může způsobovat ochlazování. Změny teploty nosného plynu se projeví ve vztahu mezi tlakem a objemem. U konstrukce s jiným způsobem regulace tlaku se proto mění chování při stejných vnějších podmínkách.
 
-Přístroj zavěšený pod balonem musí řešit napájení, tepelnou ochranu, přenos dat, orientaci a mechanické zatížení. I relativně malé kývání může zhoršit měření, jestliže je potřeba přesně zaměřit vzdálený objekt. Vědecká mise proto není jen otázka, zda se zátěž odlepí od země. Musí být schopna plnit svůj úkol po určitou dobu.
 \sub{Balon není levná družice za všech okolností}
-Výhodou výškového balonu může být možnost použít větší přístroj a po skončení mise jej případně získat zpět. Na druhou stranu jeho dráhu výrazně ovlivňuje proudění v atmosféře a nemůže libovolně nahradit oběžnou dráhu. Vědecké přístroje se volí podle pozorovacího cíle, dostupné energie, trvání letu i potřebného prostoru. Balon, letadlo, raketa a družice jsou rozdílné nástroje.
+Výhodou výškového balonu může být možnost použít větší přístroj a po skončení mise jej případně získat zpět.}{Na druhou stranu jeho dráhu výrazně ovlivňuje proudění v atmosféře a nemůže libovolně nahradit oběžnou dráhu. Vědecké přístroje se volí podle pozorovacího cíle, dostupné energie, trvání letu i potřebného prostoru. Balon, letadlo, raketa a družice jsou rozdílné nástroje.
 
 Vědecké zařízení může během letu posílat část dat k pozemnímu přijímači a další ukládat do paměti. Při omezené kapacitě spojení je třeba rozhodnout, která data mají přednost. Je to úloha pro informatiku i vědce: získat co nejvíce informací, přitom udržet kontrolu nad stavem přístroje a nezaměňovat chybějící údaje za nulové hodnoty.
 
-\begin{note}{Víte, že…}
+\sub{Víte, že…}
 NASA ve vědeckém programu rozlišuje mimo jiné balony s nulovým přetlakem a supertlakové balony. Ne každý stratosférický balon tedy musí skončit letem, při němž se pružný obal spontánně roztrhne.\src{6}
-\end{note}
-\end{multicols}
+
+\sub{Dočasná laboratoř}
+Vědecký balon si představ jako dočasnou pohyblivou laboratoř. Musí řešit napájení, komunikaci, teplotní podmínky a orientaci přístroje. Přitom nelétá jako běžné letadlo: jeho cestu významně ovlivňuje okolní atmosféra. Pro výzkumníky proto není podstatná jen dosažená výška. Potřebují vědět, kam se dívá jejich přístroj, jak dlouho může pozorovat a jak získají naměřená data. Každá z těchto otázek může vést k jiné technické úloze.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Výška};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Měřicí přístroj};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Výsledky};}{Let je prostředek pro vědu, nikoli její cíl.}
+\begin{note}{Na vlastní oči}
+Na stránkách NASA Scientific Balloon Program \src{6} si prohlédni velikost vědeckého balonu ve srovnání s přístrojem pod ním. Proč potřebuje přístroj tak velký nosný objem?
+\end{note}}}
+
 \newpage
+
 \feature{10 / Atmosféra a životní prostředí}{Ozonová vrstva není pevná skořápka}{Díky balonům lze sledovat i látky, jejichž koncentrace se v jednotlivých výškách výrazně liší.}
-\begin{multicols}{2}
+{\fontsize{11.1}{13.76}\selectfont\renewcommand{\figscale}{0.96}\articlecols{10}{Ozonovou vrstvu si někdy představujeme jako ochranný štít, který Zemi obaluje podobně jako sklo skleníku. Ve skutečnosti nejde o pevnou plochu a ozon netvoří samostatnou souvislou skořápku. Je rozptýlený v atmosféře. Záleží na tom, v jaké výšce se nachází a kolik ho je. Přesto je obraz štítu v jednom smyslu výstižný: ozon pomáhá pohlcovat část ultrafialového záření.
+
+\artfig{Vrstva bez pevného okraje}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[navy!82!teal] (0,.15) rectangle (8,3.35);\fill[teal!50] (0,.15) rectangle (8,.35);\foreach \x/\y in {1/.9,2.2/1.45,3.2/1.8,4.6/1.85,5.8/2.1,1.8/2.2,2.6/2.55,3.6/2.25,4.8/2.5,6.8/2.4,6.2/1.65,7.3/1.9,7.2/2.75,4.1/2.95}{\fill[amber!75!white] (\x,\y) circle(.07);}\draw[cyan,very thick,->] (1,3.25)--(1.4,2.35);\draw[cyan,dashed,->] (1.4,2.35)--(1.85,1.3);\node[text=white] at (5.4,.62){zemský povrch};}{Oranžově vyznačené symboly ukazují, že množství ozonu se s výškou liší. Nejde o měřený profil.}
+
 Ozon je molekula tvořená třemi atomy kyslíku. Ve stratosféře se podílí na pohlcování části ultrafialového záření přicházejícího ze Slunce. Přítomnost ozonu má proto velký význam pro podmínky života na zemském povrchu. Ozonová vrstva není tenká souvislá blána. Jde o výškovou oblast, ve které je rozložení ozonu odlišné od jiných vrstev. Naopak u zemského povrchu může ozon ve zvýšených koncentracích představovat škodlivinu.
 
-Při zkoumání ozonové vrstvy je důležité rozlišovat celkové množství ozonu v atmosférickém sloupci a jeho rozložení podle výšky. Družicové přístroje mohou poskytovat rozsáhlý prostorový obraz, zatímco ozonová sonda nesená balonem zaznamenává změny během průchodu jednotlivými vrstvami. Některé typy sond využívají chemickou reakci, která vede ke vzniku elektrického signálu souvisejícího s množstvím ozonu v odebíraném vzduchu.
 \sub{Měření nad Antarktidou}
 Na jižním pólu provádí NOAA dlouhodobá měření ozonu pomocí sond nesených balony; její program začal v roce 1986. Výsledky umožňují sledovat sezónní změny i dlouhodobý vývoj ozonové vrstvy.\src{7} Rozložení ozonu v atmosféře závisí na chemických reakcích, teplotě, slunečním záření i pohybu vzduchu. Není proto vhodné odvozovat stav ozonové vrstvy jen z okamžité teploty na zemském povrchu.
 
-Historie výzkumu ozonu je ukázkou toho, jak důležité je měřit dlouhodobě. Jedno mimořádné pozorování může upozornit na problém, ale opakovaná měření umožňují rozlišovat proměnlivost od soustavného vývoje. Podstatná je návaznost měřicích metod, kalibrace a dostupnost údajů pro další analýzy.
-\sub{Co se stane s balonem po letu?}
+Historie výzkumu ozonu je ukázkou toho, jak důležité je měřit dlouhodobě. Jedno mimořádné pozorování může upozornit na problém, ale opakovaná měření umožňují rozlišovat proměnlivost od soustavného vývoje. Podstatná je návaznost měřicích metod, kalibrace a dostupnost údajů pro další analýzy.}{\sub{Co se stane s balonem po letu?}
 Běžná radiosondáž spotřebuje obal, nosný plyn a část vybavení, které se ne vždy podaří získat zpět. Proto se řeší dopady použitých materiálů, možnosti zpětného získání sond a volba pozorovací metody. Helium je také využíváno v medicíně, výzkumu a průmyslu a získává se mimo jiné ze zemního plynu.\src{8} Vhodnost jeho použití nelze posuzovat jen podle schopnosti nadnášet balon.
 
 Vědecké pozorování má přínosy i náklady. Kvalitní měření atmosféry přispívá k pochopení životního prostředí a předpovědím, zároveň vyžaduje materiály, energii a odpovědné nakládání s vybavením.
 
-Také při měření koncentrace plynu je třeba rozlišit, zda údaj vyjadřuje podíl molekul, hmotnost na jednotku objemu nebo jinou veličinu. Plyn může mít stejný relativní podíl ve dvou vzorcích vzduchu, a přesto může být počet jeho molekul v litru rozdílný, pokud se liší tlak nebo teplota. Správná interpretace grafu tedy začíná u jednotek.
+\sub{Knihovna po patrech}
+Při pohledu na graf celkového množství ozonu nesledujeme nutně rozložení ozonu v jednotlivých výškách. Je to jako vědět, kolik knih je v celé knihovně, ale nevědět, jak jsou rozdělené mezi patra. Sonda umožňuje toto rozdělení zkoumat podrobněji. Srovnávání mnoha let měření pak odhaluje proměny, které by při jediné cestě atmosférou zůstaly neviditelné. Pochopit životní prostředí často znamená pozorovat dlouho a důsledně, ne jen získat jeden zajímavý snímek.
 
-\begin{note}{Tip pro práci s daty}
-Záznam celkového množství ozonu a vertikální profil ozonu jsou odlišné druhy údajů. Při porovnávání grafů sleduj jejich jednotky, výškovou souřadnici a datum pozorování.
-\end{note}
-\end{multicols}
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (3.885,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=3.51cm] at (2.052,1.285) {Rozložení\\ve výšce};\draw[muted,thick] (3.885,1.285)--(4.115,1.285);\fill[navy,rounded corners=2pt] (4.115,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=3.51cm] at (5.947,1.285) {Celkový obsah};}{Odlišné pohledy na ozon v atmosféře.}
+\begin{note}{Na vlastní oči}
+Na webu NOAA \src{7} najdi přehled dlouhodobých údajů o ozonu. Rozliš, zda vidíš údaj o atmosférickém sloupci nebo vertikální profil. Co lze z každého zjistit?
+\end{note}}}
+
 \newpage
+
 \feature{11 / Kosmické souvislosti}{Balon na jiné planetě}{Archimédův zákon platí i mimo Zemi. Aby balon mohl létat, potřebuje ovšem dostatečně hustou okolní atmosféru.}
-\begin{multicols}{2}
-Představme si meteorologický balon, který by se ocitl na Měsíci. V prostředí bez významné atmosféry by neměl co vytlačovat. Přestože uvnitř obsahuje lehký plyn, nemohl by získat vztlak srovnatelný se zemským balonem. Malá gravitace by zmenšila tíhu nákladu, ale sama nevytvoří nosnou sílu. Archimédův zákon vyžaduje tekutinu, jejíž tlakové rozložení na těleso působí.
+{\fontsize{11.0}{13.64}\selectfont\renewcommand{\figscale}{0.96}\articlecols{11}{Co by se stalo s narozeninovým balonkem na Měsíci? Bez okolní atmosféry by se z něj nemohl stát létající předmět ve stejném smyslu jako u nás. Ztratil by prostředí, které vytváří vztlak. A co na Venuši, kde naopak existuje hustá atmosféra? Taková otázka nás vede k myšlence, že létání závisí nejen na samotném stroji, ale i na planetě, která ho obklopuje.
+
+\artfig{Tři odlišná prostředí}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[navy] (0,0) rectangle (8,3.5);\foreach \x/\c/\t in {1.5/muted/Měsíc,4/teal/Země,6.5/amber/Venuše}{\fill[\c] (\x,1.65) circle(.83);\node[text=white] at (\x,.35){\t};}\draw[cyan,line width=2pt] (4,1.65) circle(.97);\draw[amber!60!white,line width=5pt] (6.5,1.65) circle(1.06);\fill[white] (4,2.88) circle(.19);\draw[white] (4,2.69)--(4,2.53);\fill[white] (6.5,3.0) circle(.19);\draw[white] (6.5,2.81)--(6.5,2.65);}{Měsíc nemá významnou atmosféru, Země a Venuše ano. Vlastní schematická ilustrace.}
 
 Venuše má oproti Měsíci mimořádně hustou atmosféru, tvořenou převážně oxidem uhličitým. Na povrchu panují velmi nepříznivé podmínky, ale ve větší výšce jsou tlak a teplota odlišné. To nabízí možnost pozorovat atmosféru prostřednictvím plovoucího přístroje. Takové řešení není pouhou fantastickou představou: v červnu 1985 dopravily sovětské meziplanetární sondy Vega 1 a Vega 2 do atmosféry Venuše dva vědecké balony.\src{9}
+
 \sub{Dvě sondy u cizí planety}
 Balony nesly měřicí přístroje a pohybovaly se ve výškové oblasti venušanské atmosféry. Jejich záznamy poskytly údaje o tamním prostředí a pohybu vzdušných mas. Pro vědce bylo důležité sledovat vývoj veličin v čase, nikoli pouze jeden okamžik při průletu atmosférou. Data z těchto misí jsou uchovávána v planetárních archivech a mohou být předmětem dalších analýz.\src{9}
 
-Při podobné misi není možné pouze převzít výpočty pro pozemskou standardní atmosféru. Je nutné uvažovat místní gravitaci, hustotu a složení plynu, tlak, teplotu a chemické působení prostředí na materiály. Vztlak je stejný fyzikální princip, zatímco okolní podmínky a konstrukční požadavky jsou zásadně jiné. Vhodný nosný plyn se musí posuzovat ve vztahu ke konkrétní atmosféře.
 \sub{Proč nejde použít stejný balon na Marsu?}
-Mars má mnohem řidší atmosféru než Země. Při menší hustotě vytlačeného plynu je vztlak na jednotku objemu menší. To představuje omezení pro hmotnost obalu a přístrojů. Nižší gravitace částečně mění velikosti sil, avšak v podmínce rovnováhy se objevuje jak ve vztlaku, tak v tíze nákladu. Balon je tedy třeba přizpůsobit místu, nikoli pouze gravitačnímu zrychlení.
+Mars má mnohem řidší atmosféru než Země. Při menší hustotě vytlačeného plynu je vztlak na jednotku objemu menší.}{To představuje omezení pro hmotnost obalu a přístrojů. Nižší gravitace částečně mění velikosti sil, avšak v podmínce rovnováhy se objevuje jak ve vztlaku, tak v tíze nákladu. Balon je tedy třeba přizpůsobit místu, nikoli pouze gravitačnímu zrychlení.
 
 Při plánování mimozemské atmosférické mise vzniká také otázka přenosu dat. Signál mezi přístrojem a Zemí se šíří konečnou rychlostí. Přístroj proto musí umět alespoň některé činnosti vykonávat samostatně a zaznamenávat čas měření. Vztlak řeší dopravu přístroje v atmosféře, ale získání výsledků závisí na celé komunikační a měřicí soustavě.
 
-\begin{note}{Myšlenkový pokus}
+\sub{Myšlenkový pokus}
 Představ si dva stejně velké balony s totožnou hmotností v prostředích s různou hustotou. Který z nich bude více nadnášen? Teprve poté uvažuj rozdílné gravitační zrychlení.
-\end{note}
-\end{multicols}
+
+\sub{Jiná planeta, jiný příběh}
+Balon na jiné planetě připomíná loď, kterou bychom chtěli přenést z vody do úplně jiného prostředí. Její konstrukce nemusí být vhodná pro nové podmínky. U planetárního balonu záleží na složení atmosféry, teplotě, tlaku, gravitaci a vlastnostech materiálů. Překvapivé je, že vědci nemusí spoléhat pouze na představy. Mise Vega poskytly skutečná měření z atmosféry Venuše. Fyzika, kterou známe ze zemského vzduchu, získala nový svět k ověření.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Okolní atmosféra};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Vlastnosti plynu};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Možnost vztlaku};}{Ne každý svět poskytuje stejné podmínky pro let.}
+\begin{note}{Na vlastní oči}
+V archivu Vega \src{9} se podívej, jaké údaje poskytovaly balony na Venuši. Vysvětli, proč balon nelze stejným způsobem využít na Měsíci.
+\end{note}}}
+
 \newpage
+
 \feature{12 / Literatura, film a umění}{Cesta do neznámé výšky}{Balon umožnil lidem pozorovat svět z nové perspektivy. V literatuře a filmu se stal prostředkem dobrodružství i symbolem lidské představivosti.}
-\begin{multicols}{2}
+{\fontsize{11.0}{13.64}\selectfont\renewcommand{\figscale}{0.96}\articlecols{12}{Balon v dobrodružném románu dává člověku zvláštní schopnost: měnit krajinu na mapu. Z koše jsou cesty, domy a řeky součástí jednoho velikého obrazu. V době Julese Verna mohla tato představa čtenáře fascinovat jinak než dnes. Neexistovaly běžně dostupné letecké ani družicové snímky. Vyprávění otevíralo nový pohled na svět.
+
+\artfig{Krajina jako mapa}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[cyan!20] (0,0) rectangle (8,3.5);\fill[teal!35] (0,.1)--(0,1.25)--(1.7,1.9)--(3.5,1.15)--(5.5,1.7)--(8,1)--(8,.1)--cycle;\draw[cyan!70!teal,line width=3pt] (.1,.8) .. controls (2.2,.1) and (4.4,1.7) .. (7.9,.4);\fill[amber!60,draw=navy,thick] (4.85,2.65) ellipse (.67 and .72);\draw[navy] (4.6,1.98)--(4.56,1.65) (5.1,1.98)--(5.14,1.65);\fill[navy] (4.54,1.45) rectangle (5.16,1.65);\foreach \x in {1.2,1.75,2.3}{\fill[navy!55] (\x,.85) rectangle (\x+.25,1.08);}\node at (2.1,3.05){nová perspektiva};}{Vlastní ilustrace balonu nad stylizovanou krajinou, nikoli snímek či reprodukce knihy.}
+
 \sub{Jules Verne: Afrika z koše balonu}
 V románu \textit{Pět neděl v baloně} (1863)\src{11} využil Jules Verne novou technologii jako prostředek výpravy nad africkou krajinou. Cestující se pohybují v prostředí, jehož proudění nemohou zcela ovládat. Tato vlastnost má pro dobrodružný příběh zvláštní význam: technika poskytuje možnost překonávat překážky, ale neodstraňuje závislost na přírodních podmínkách. Román lze číst jako dobovou představu o možnostech vzduchoplavby, nikoli jako spolehlivý provozní popis skutečného letu.
 
-Verneova kniha připomíná také proměnu mapy. Při pohledu shora se propojují místa, mezi nimiž se na zemi obtížně cestuje. Vypravěč však nezískává automaticky úplnou znalost prostředí. Podobně moderní družicová fotografie neodhalí všechny údaje o atmosféře. Z výšky lze mnoho vidět, ale některé veličiny je třeba měřit přímo v místě, kde se vyskytují.
 \sub{Film: výška jako zdroj napětí}
-Film \textit{The Aeronauts} (2019) vypráví o výškové balonové výpravě inspirované historickým výzkumem atmosféry. Dramatický příběh mění některé historické okolnosti a postavy. Pro čtenáře se znalostí mechaniky tekutin je zajímavé sledovat, jak se ve filmu projevuje řídnutí vzduchu, ochlazování, proměnlivost počasí a omezená schopnost člověka ovlivňovat volný balon. Filmové ztvárnění může být podnětné, aniž by každá zobrazená situace byla přesnou rekonstrukcí.
-
-Ve fantastickém animovaném filmu \textit{Vzhůru do oblak} (Up, 2009) se dům vznese pomocí velkého množství balonků. Fyzikální princip je rozpoznatelný: vytlačený vzduch působí vztlakovou silou a každý balonek nese určitou malou část celkové tíhy. Skutečná konstrukce by ale vyžadovala zohlednit celkovou hmotnost, objem nosného plynu, pevnost spojů, pohyb ve větru i přistání. Obraz funguje především jako filmová metafora svobody a překonání překážek.
-\sub{Vzduch jako umělecký materiál}
+Film \textit{The Aeronauts} (2019) vypráví o výškové balonové výpravě inspirované historickým výzkumem atmosféry. Dramatický příběh mění některé historické okolnosti a postavy. Pro čtenáře se znalostí mechaniky tekutin je zajímavé sledovat, jak se ve filmu projevuje řídnutí vzduchu, ochlazování, proměnlivost počasí a omezená schopnost člověka ovlivňovat volný balon. Filmové ztvárnění může být podnětné, aniž by každá zobrazená situace byla přesnou rekonstrukcí.}{\sub{Vzduch jako umělecký materiál}
 Nafukovací objekty v současném umění umožňují vytvořit velký tvar s relativně malým množstvím pevného materiálu. Některé konstrukce udržuje přetlak vzduchu, jiné se vznášejí. Nejde o stejný mechanismus: nafukovací plastika může držet svůj tvar, i když není lehčí než okolní vzduch. Umělec pracuje s objemem, světlem, pružností a pohybem, zatímco fyzik může rozlišit síly, které objekt tvarují nebo nesou.
-\begin{note}{Otázka pro diváka}
+
+\sub{Otázka pro diváka}
 Je možné rozlišit, zda filmový nebo umělecký objekt drží tvar díky tlaku uvnitř, nebo se skutečně vznáší díky vztlaku? Obě vlastnosti spolu mohou souviset, ale nejsou totožné.
-\end{note}
-\end{multicols}
+
+\sub{Fantazie a skutečnost}
+Fantazie se však nemusí zastavit u skutečných možností techniky. Ve filmu Vzhůru do oblak může balonový motiv představovat svobodu a odchod do neznáma. Fyzikální úvaha nás přitom může dovést k zajímavé otázce, jak veliký objem plynu by bylo potřeba vytlačit a co všechno bychom museli nést. Nemusíme tento příběh kazit výpočtem. Stačí si uvědomit rozdíl mezi filmovou metaforou a skutečnou konstrukcí. Vědecká představivost může krásu fikce doplňovat.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Pohyb balonu};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Pohled shora};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Příběh};}{Technika může inspirovat umění a naopak.}
+\begin{note}{Na vlastní oči}
+Přečti si část románu Pět neděl v baloně \src{11} a zkus sledovat, jak se mění vypravěčův pohled na krajinu. Co se v knize podobá reálnému létání a co je součástí dobrodružné fikce?
+\end{note}}}
+
 \newpage
+
 \feature{13 / Epilog a čtenářské tipy}{Zpráva, která dorazila z oblohy}{Meteorologický balon připomíná, že pohyb není vždy cílem techniky. Někdy je jen prostředkem, jak se dostat k informaci.}
-\begin{multicols}{2}
+{\fontsize{11.2}{13.89}\selectfont\renewcommand{\figscale}{0.96}\articlecols{13}{Celá kapitola o tekutinách nás zavedla z hlubin oceánu až vysoko nad zem. Na začátku jsme se ptali, jak může voda tlačit, i když se vůbec nepohybuje. Potom jsme poznali, že dokáže předměty nadlehčovat, přenášet sílu a měnit rychlost proudění. V atmosféře se všechny tyto myšlenky setkaly znovu, tentokrát v prostředí, jehož hustota se výrazně mění.
+
+\artfig{Od oceánu k obloze}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[cyan!25] (0,0) rectangle (8,3.5);\fill[teal!65!navy] (0,0) rectangle (3.8,1.75);\draw[cyan,thick] (0,1.75)--(3.8,1.75);\fill[navy] (.65,.65) ellipse (.95 and .4);\fill[cyan] (1.15,.65) circle(.13);\draw[teal,line width=4pt] (3.9,.15)--(4.2,1.35)--(5.0,1.35);\fill[amber!60,draw=navy,thick] (6.3,2.45) ellipse (.67 and .85);\draw[navy] (6.3,1.6)--(6.3,1.16);\fill[muted] (6.07,.91) rectangle (6.53,1.16);\node[text=white] at (1.8,.22){oceán};\node at (6.25,.3){atmosféra};}{Příbuzné principy působí v kapalinách i plynech. Vztlak, tlak a pohyb se podle prostředí projevují odlišně.}
+
 Když Ondřej na konci laboratorního experimentu prohlíží grafy letu, nesleduje už jen bod představující výšku balonu. Zajímá jej tlak okolního vzduchu, hustota, změna objemu, teplota a bilance sil. Všiml si také, že pružný balon a balon s pevným modelovým objemem reagují na stejnou atmosféru rozdílně. Výsledek jednoduché simulace tak má cenu zejména tehdy, když lze vyslovit podmínky, z nichž vychází.
 
 Atmosféra není ani ve třiceti kilometrech prázdným prostorem. Je proměnlivým prostředím, jehož vlastnosti zkoumáme přímo i nepřímo. Když někdo naměří tlak, teplotu nebo koncentraci určité látky, poskytne jen část popisu. Zpráva meteorologické sondy vzniká kombinací čidel, časových a polohových údajů, elektroniky a zpracování signálu. Teprve po jejich spojení lze sledovat, jak se prostředí mění s výškou.
+
 \sub{Kde hledat další čtení}
-Na webu Českého hydrometeorologického ústavu najdeš informace o aerologických měřeních. Otevřené vzdělávací materiály NASA Glenn Research Center poskytují přehled modelů atmosféry a NASA Scientific Balloon Program představuje různé typy vědeckých balonů. Smithsonian Institution uchovává dobové rytiny související s ranými lety. Každý z těchto zdrojů odpovídá na jinou otázku: fyzikální model, skutečné měření, konstrukce zařízení nebo jeho historický význam.
+Na webu Českého hydrometeorologického ústavu najdeš informace o aerologických měřeních.}{Otevřené vzdělávací materiály NASA Glenn Research Center poskytují přehled modelů atmosféry a NASA Scientific Balloon Program představuje různé typy vědeckých balonů. Smithsonian Institution uchovává dobové rytiny související s ranými lety. Každý z těchto zdrojů odpovídá na jinou otázku: fyzikální model, skutečné měření, konstrukce zařízení nebo jeho historický význam.
 
 Zajímavým úkolem pro čtenáře je porovnat referenční profil atmosféry s reálným záznamem radiosondy. Není potřeba kopírovat všechny údaje. Už při srovnání teploty a tlaku v několika výškách lze rozpoznat, že jejich průběhy nejsou stejné. Pokud se naměřená křivka liší od ISA, nemusí to znamenat poruchu senzoru. Může právě vypovídat o konkrétním stavu atmosféry.
-\sub{Co si odnášíme z mechaniky tekutin}
-Pět posledních laboratorních lekcí propojilo hydrostatický tlak, vztlak, přenos tlaku, proudění a chování atmosféry. Každý problém měl jiný příběh, ale opakovaně jsme se setkávali s několika stejnými otázkami: jak působí síly, která veličina se zachovává, odkud se bere energie a jaké podmínky umožňují použít zvolený model. Při zkoumání tekutin je přitom nutné dobře rozlišit stav v klidu a stav v pohybu, kapalinu a stlačitelný plyn.
-\begin{note}{Otázka na cestu}
-Které z principů LAB 11 až 15 se setkávají v jediné radiosondě? Zkus vysvětlit, proč se vztlak ve vzduchu podobá plování ve vodě a proč se její obal při výstupu na rozdíl od pevného tělesa mění.
-\end{note}
-\end{multicols}
+
+\sub{Jedno vyprávění místo seznamu}
+Představ si, že máš vysvětlit fotografii meteorologického balonu někomu, kdo nikdy nečetl školní fyziku. Můžeš začít obyčejnou lodí, přejít k tomu, že i vzduch má tíhu, a potom vyprávět, proč se pružný balon cestou mění. Teprve na konci přidej zprávu, kterou vysílá jeho malá sonda. Z jednoho obrázku se stane spojení několika myšlenek. Nejdůležitější není umět vyjmenovat jejich názvy. Je to schopnost rozpoznat, kde se s nimi setkáváme v novém světě.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Tekutiny v klidu};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Tekutiny v pohybu};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Měření a poznání};}{Jedna kapitola, množství cest k pochopení světa.}
+\begin{note}{Na vlastní oči}
+Propoj LAB 11 až 15: tlak, vztlak, přenos tlaku, proudění a atmosféru. Vyber jeden přístroj a popiš jeho fungování vlastním příběhem. Pak si zkus jeho princip ověřit v simulaci.
+\end{note}}}
+
 \newpage
 \feature{Prameny / Další čtení}{Odkud víme, co víme}{Úvodní příběh vychází z fiktivního rámce LAB 15. Historické a technické příklady doplňují uvedené prameny; fyzikální výklad a kulturní souvislosti jsou autorským zpracováním.}
 {\fontsize{10.5}{13}\selectfont\begin{multicols}{2}
@@ -354,6 +472,23 @@ Které z principů LAB 11 až 15 se setkávají v jediné radiosondě? Zkus vysv
 \rubric{Jak číst prameny}
 Učebnicové vztahy jsou idealizované a platí za uvedených předpokladů. Institucionální prameny poskytují další informace o historii, měření a konkrétních technických zařízeních. Film a literatura jsou předmětem interpretace, nikoli zdrojem technických parametrů. Laboratorní simulace nepředstavuje provozní dokumentaci ani potvrzení bezpečnosti reálného zařízení.
 \end{multicols}}
+\rubric{Slovníček pro zvídavé čtenáře}
+\begin{multicols}{2}
+\textbf{Atmosféra} — Plynné prostředí obklopující planetu.
+
+\textbf{Stratosféra} — Vrstva atmosféry nad troposférou.
+
+\textbf{Radiosonda} — Měřicí přístroj vysílající data rádiem.
+
+\textbf{Vztlak} — Výsledná síla tlaku okolní tekutiny směrem vzhůru.
+\end{multicols}
+\rubric{Tři cesty k dalšímu objevování}
+\begin{multicols}{2}
+\textbf{Den ve stratosféře} — Na stránkách ČHMÚ \src{5} a NOAA \src{3} vyhledej informace o skutečných sondážích. Představ si, co každá část grafu znamená pro letící přístroj.
+
+\textbf{Vědecké balony} — V materiálech NASA \src{6} si prohlédni rozdílné typy vědeckých balonů. Jejich velikost, konstrukce a účel se mohou výrazně lišit.
+
+\textbf{Planeta jako laboratoř} — V archivu mise Vega \src{9} najdi údaje o zkoumání Venuše. Proč by podmínky atmosféry jiné planety vyžadovaly jiné technické řešení?\end{multicols}
 \vfill
 \captiontext{Východisko: LAB 15 – Atmosférický tlak a vztlak v plynech. Schémata jsou původní vektorové ilustrace. Dokument je doplňkovým populárně-naučným čtením, nikoli laboratorním protokolem či provozním návodem.}
 \end{document}

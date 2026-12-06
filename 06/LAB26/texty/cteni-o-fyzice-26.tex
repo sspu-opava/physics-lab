@@ -1,0 +1,526 @@
+% !TeX program = xelatex
+% Samostatný zdroj bez externích obrazových souborů.
+% Překlad: xelatex cteni-o-fyzice-26-popularne.tex (dvakrát)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{TeXGyrePagella}{\setmainfont{TeXGyrePagella}}{\IfFontExistsTF{TeX Gyre Pagella}{\setmainfont{TeX Gyre Pagella}}{\setmainfont{Latin Modern Roman}}}
+\IfFontExistsTF{Lato}{\setsansfont{Lato}}{\setsansfont{Latin Modern Sans}}
+\usepackage[czech,shorthands=off]{babel}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{multicol,graphicx,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,babel,shapes.geometric}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,lastpage}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{102B43}
+\definecolor{ink}{HTML}{243648}
+\definecolor{teal}{HTML}{007F91}
+\definecolor{cyan}{HTML}{84D4DC}
+\definecolor{amber}{HTML}{B66C09}
+\definecolor{light}{HTML}{EAF3F5}
+\definecolor{cream}{HTML}{FCF5E7}
+\definecolor{muted}{HTML}{596B7D}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Barva, která našla cestu},pdfsubject={Čtení o fyzice – Elektřina a magnetismus},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / Čtení o fyzice}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 26 / Elektřina a magnetismus}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} Barva, která našla cestu}
+\fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\columnsep}{7mm}
+\setlength{\columnseprule}{0pt}
+\setlength{\multicolsep}{3pt}
+\raggedbottom
+\emergencystretch=1.5em
+\newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont#1}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{24}{27}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{12.5}{14.5}\selectfont #1\par}\vspace{1pt}}
+\newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm,before skip=3pt,after skip=3pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
+\newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm,before skip=3pt,after skip=3pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
+\newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
+\newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\enspace\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
+\newcommand{\artfig}[4]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{8}{10}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{10}{12}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,#2);\clip (0,0) rectangle (8,#2);
+#3
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9}{11}\selectfont #4\par}
+\end{minipage}\par\medskip}
+\newcommand{\minor}[1]{{\sffamily\bfseries\color{teal}\fontsize{10}{12}\selectfont #1\par}}
+\newcommand{\metric}[2]{\par{\sffamily\bfseries\color{teal}\fontsize{21}{23}\selectfont #1\par}{\sffamily\small\color{ink}#2\par}}
+\newcommand{\eqpanel}[2]{\begin{note}{#1}\centering #2\end{note}}
+
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\typeout{ARTICLE #1 BUDGET: \the\dimexpr\pagegoal-\pagetotal-5pt\relax}\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+
+
+
+\newcommand{\smallfig}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{9.5}{11}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,3.10);\clip (0,0) rectangle (8,3.10);\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.10);
+#2
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9.2}{11}\selectfont #3\par}\end{minipage}\par\medskip}
+\newcommand{\concept}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}\sffamily
+{\bfseries\color{teal}\fontsize{9}{11}\selectfont Souvislosti v obraze\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+\path[use as bounding box] (0,0) rectangle (8,1.55);
+\foreach \x/\t in {0/1,2.83/2,5.66/3}{\fill[light,rounded corners=3pt] (\x,0.12) rectangle +(2.34,1.31);\node[text=teal,font=\sffamily\bfseries\scriptsize,anchor=north west] at (\x+.12,1.32){\t};}
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.17,.73){#1};
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,.73){#2};
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.83,.73){#3};
+\draw[teal,line width=.9pt] (2.43,.78)--(2.74,.78);\draw[teal,line width=.9pt] (5.26,.78)--(5.57,.78);
+\end{tikzpicture}}}\end{minipage}\par\medskip}
+\newcommand{\explore}[1]{\begin{note}{Na vlastní oči}#1\end{note}}
+
+\begin{document}
+\color{ink}\fontsize{11.3}{14.0}\selectfont
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont Fyzikální laboratoř / magazín / 26\par}\vspace{4mm}
+{\sffamily\bfseries\color{white}\fontsize{35}{38}\selectfont Barva, která\newline našla cestu\par}\vspace{2mm}
+{\sffamily\color{cyan}\fontsize{16}{20}\selectfont O náboji, který přitahuje prach, o krajině neviditelných sil a o okamžiku, kdy se obloha stane elektrickým obvodem.\par}\vspace{5mm}
+\begin{center}\begin{tikzpicture}[x=1cm,y=1.3cm,>=Latex]
+\filldraw[fill=cyan!30!navy,draw=cyan,thick] (.35,1.15) rectangle (2,1.8);\foreach \x/\y in {2.5/1.0,2.7/2.2,3.4/1.65,3.7/2.5,4.3/1.1,4.6/2.3}{\fill[amber!75!white] (\x,\y) circle(.11);\draw[cyan,->] (\x,\y)--(5.1,\y);}\draw[white,very thick] (5.3,.5)--(5.3,2.65)--(6.5,2.65)--(6.5,1.85)--(5.9,1.85)--(5.9,1.2)--(6.5,1.2)--(6.5,.5)--cycle;\foreach \y in {.6,1,1.4,1.8,2.2,2.6}{\fill[amber!80!white] (5.15,\y) circle(.08);}\draw[cyan,thick] (7.6,2.05)..controls (7.4,2.75) and (9,3)..(9.4,2.45)..controls (10.4,3) and (11.8,2.5)..(11.45,2.05)--cycle;\draw[amber!70!white,very thick] (9.5,2.05)--(8.9,1.55)--(9.7,1.55)--(8.95,.65);\draw[white,thick] (7.5,.5)--(11.7,.5);\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (2.8,.1){Nabité částice};\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (5.9,.1){Vodič};\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (9.6,.1){Bouřka};
+\end{tikzpicture}\end{center}\end{tcolorbox}
+\rubric{Úvodní reportáž / fiktivní příběh navazující na LAB 26}
+{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy} Případ nenalakovaného koutu\par}
+Iva přejela pohledem kovový díl. Zvenčí byl pokrytý rovnoměrnou vrstvou barvy, v hlubším záhybu však prosvítal podklad. V protokolu stálo, že elektrostatické nanášení mělo omezit ztráty prášku. Technik Marek namítl, že zařízení skutečně přitahuje částice k výrobku. Iva mu ukázala na okraj součástky: právě tam se jich zachytilo více, než bylo potřeba. Nešlo tedy pouze o to, jak velkou sílu pole vyvolá, ale také kam tato síla míří.
+
+V laboratoři začali dvěma nepatrnými náboji, pak mezi ně vložili v modelu olej a vodu. Nakonec se na monitoru objevila střecha s bleskosvodem. Co má společného nalakovaný plech s bouřkou, kopírkou a pamětí počítače? Všude rozhoduje rozmístění náboje, vlastnosti prostředí a geometrie elektrického pole. Právě tuto neviditelnou architekturu se vydáme prozkoumat.
+
+Možná znáš elektrické přitahování z hřebenu nebo svetru. Na následujících stranách se ukáže, že podobné působení může vytvořit obraz, uchovat informaci i pomoci s čištěním vzduchu. Zkus se na tyto příklady dívat jako na různé projevy stejné neviditelné architektury.\begin{note}{V tomto čísle}Jantar a elektrický náboj • Coulombovy váhy • Millikanovy kapky • Faraday a elektrické pole • dielektrika • lakovny a čistý vzduch • kopírky • paměti a dotykové displeje • blesky • průmyslová bezpečnost • literatura a výtvarné umění.\end{note}
+\newpage
+\feature{01 / Objev a objevitel}{Jantar, který se stal vědou}{Proč se hřeben po učesání chová jinak než před ním? Odpověď začíná u obyčejného kontaktu dvou povrchů a vede k dosud živé oblasti výzkumu.}
+{\fontsize{10.19}{12.43}\selectfont\renewcommand{\figscale}{0.95}\articlecols{26-1}{Když po sundání fleecové mikiny přitáhne rukáv chomáček vlasů, je to malá ukázka téhož světa, v němž pracuje průmyslová lakovna. Náboj si nepředstavuj jako novou látku vyrobenou třením. Spíš jako drobné přeskupení obyvatel dvou domů: celkový počet zůstává stejný, jen jeden dům získal přebytek a druhý má nedostatek.
+
+\smallfig{Princip ve zkratce}{\filldraw[fill=cyan!30,draw=navy,thick,rounded corners=2pt] (.6,2.05) rectangle (3.1,2.43);\foreach \x in {.8,1.12,...,2.8}{\draw[navy,thick] (\x,2.05)--(\x,1.5);}\foreach \x in {3.8,4.6,5.4,6.2}{\filldraw[fill=white,draw=muted] (\x,1.35) rectangle +(0.45,.38);}\foreach \x in {1,1.6,2.2,2.8}{\node[text=teal] at (\x,2.75){–};}\draw[amber,thick,-{Latex}] (4.8,1.2)--(3.2,1.7);\foreach \x in {3.8,4.6,5.4,6.2}{\node[text=teal,font=\scriptsize] at (\x+.32,1.52){--};\node[text=amber,font=\scriptsize] at (\x+.09,1.52){+};}\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){nabitý hřeben};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){neutrální papír};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){přeskupení náboje};}{Nabitý předmět může přitahovat i původně neutrální materiál.}
+
+Kdyby se elektřina vyskytovala pouze v kabelech, její historie by byla krátká. Lidé však dávno před vznikem prvních zdrojů proudu znali schopnost třeného jantaru přitahovat drobné předměty. Řecké slovo pro jantar, elektron, dalo později jméno celé oblasti přírodních věd. V roce 1600 vydal anglický lékař William Gilbert spis De Magnete, v němž systematicky rozlišoval magnetické a elektrické jevy. Zjistil, že schopnost přitahovat lehké předměty po tření nemá jen jantar.\src{1}
+
+Zkuste si představit důsledky jeho pozorování. Magnet přitáhne železnou jehlu, ale obvykle ne kousek papíru. Nabitý předmět může přitáhnout obojí. Rozdíl není jen v použité látce. Magnetické a elektrické působení mají odlišné vlastnosti, byť pozdější fyzika ukázala jejich hlubokou souvislost.
+
+\sub{Dva druhy elektřiny}
+Stephen Gray v roce 1729 ukázal, že elektrické působení lze přenášet některými materiály na velké vzdálenosti, zatímco jiné je oddělují. Charles du Fay roku 1733 rozlišil dva druhy elektřiny, tehdy nazývané skelná a pryskyřičná. Stejné druhy se odpuzovaly a opačné přitahovaly.\src{1} Nebylo ještě jasné, co přesně se mezi předměty přemisťuje. Pojem náboje se rodil z pozorovaných vztahů, nikoli z fotografie elektronu.}{Dnešní kladné a záporné znaménko je konvence. Elektron má záporný náboj, proton kladný. Běžné tření nevytváří náboj z ničeho: odděluje již existující náboje. V uzavřené soustavě se jejich algebraický součet nemění. Pokud se jeden předmět nabije záporně, musí se někde jinde objevit odpovídající změna kladným směrem.
+
+\begin{note}{Víte, že... / Tření není nezbytné}K nabíjení může dojít už při dotyku a následném oddělení povrchů. Tření zvětšuje počet kontaktů a mění vlastnosti povrchu. Není samostatným zdrojem elektrického náboje.\end{note}
+
+\sub{Proč papír neposlechne pravidlo o znaménkách?}
+Přitahování neutrálního papírku nabitým hřebenem není porušením pravidla o odpuzování stejných nábojů. V papíru se elektrické náboje nepatrně přeskupí: bližší část získá vzhledem k hřebenu příznivější orientaci nábojů. Přitažlivá síla působí z kratší vzdálenosti než odpudivá. Jejich rozdíl může papírek uvést do pohybu, i když jeho celkový náboj zůstává nulový.
+
+Tento jev nazýváme polarizace. V kovu se mohou přemístit vodivostní elektrony na poměrně velkou vzdálenost, v izolantu se zpravidla mění rozložení vázaných nábojů a orientace molekul. Výsledný účinek může vypadat podobně, jeho mikroskopický mechanismus však není stejný.\src{2}
+
+\begin{note}{Omyl / Dokonalý seznam látek}Tabulky triboelektrické řady jsou užitečná pomůcka, ne neporušitelný zákon. Výsledek závisí na povrchu, vlhkosti a historii kontaktu. Přehled Daniela Lackse a Troye Shinbrota i další výzkum ukazují, že v různých situacích se mohou uplatňovat elektrony, ionty i přenos materiálu.\src{3}\end{note}
+
+\concept{kontakt povrchů}{oddělení náboje}{přitažlivost}
+
+\explore{Na suchém stole přibliž plastový hřeben k lehkým papírkům po učesání. Porovnej výsledek před učesáním a po něm.}}}
+\newpage
+\feature{02 / Měření neviditelného}{Váhy, na které se nic nepokládá}{Charles-Augustin de Coulomb potřeboval změřit síly, které byly příliš malé pro běžné váhy. Využil pružnosti tenkého vlákna.}
+{\fontsize{10.51}{13.14}\selectfont\renewcommand{\figscale}{1.0}\articlecols{26-2}{V cukrárně by váhy ukázaly hmotnost, ale Coulomb potřeboval něco citlivějšího než misku se závažím. Představ si jemnou nit, na které visí vodorovná tyčka. I téměř neznatelná síla ji dokáže pootočit. Je to podobné jako u kliky dveří: důležitá je nejen síla, ale i vzdálenost místa, kde působí, od osy.
+
+\smallfig{Princip ve zkratce}{\draw[navy,very thick] (1,2.75)--(7,2.75);\draw[muted,thick] (4,2.75)--(4,1.8);\draw[teal,very thick] (1.45,1.55)--(6.6,2.0);\filldraw[fill=amber!28,draw=amber!75!navy,thick] (1.45,1.55) circle(.24);\node[text=navy,font=\sffamily\bfseries] at (1.45,1.55){+};\filldraw[fill=teal!28,draw=teal!75!navy,thick] (6.6,2.0) circle(.24);\node[text=navy,font=\sffamily\bfseries] at (6.6,2.0){–};\filldraw[fill=amber!28,draw=amber!75!navy,thick] (7.5,2.25) circle(.24);\node[text=navy,font=\sffamily\bfseries] at (7.5,2.25){+};\draw[teal,thick,-{Latex}] (6.75,2.2)--(7.3,2.65);\draw[muted,dashed] (1.4,1.8)--(6.6,1.8);\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){zkroucené vlákno};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){rameno};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){elektrická síla};}{Jemné pootočení závěsu je měřitelným následkem malé síly.}
+
+Někdy se vědecký pokrok pozná podle toho, že experimentátor nahradí neurčité slovo číslem. U elektrického působení bylo dlouho možné říci, že bližší tělesa se přitahují silněji. Ale jak silněji? Dvakrát menší vzdálenost znamená dvojnásobnou sílu, čtyřnásobnou, nebo snad něco úplně jiného?
+
+Francouzský inženýr Charles-Augustin de Coulomb předložil v roce 1785 výsledky měření pomocí torzních vah. Jejich princip je jemný: síla působící na konec zavěšeného ramene vyvolá zkroucení vlákna. Z velikosti úhlu a známých vlastností závěsu lze určit moment síly, a tedy za vhodných podmínek i sílu samotnou.\src{4} Závěs je v podstatě pružina pro otáčivý pohyb; podobnou myšlenku jsme už potkali při kmitání.
+
+Výsledek známý jako Coulombův zákon říká, že velikost síly mezi dvěma nehybnými bodovými náboji v daném homogenním prostředí klesá s druhou mocninou vzdálenosti. Zdvojnásobení vzdálenosti ji zmenší na čtvrtinu, ztrojnásobení na devítinu. Síla má směr spojnice obou nábojů a její orientace závisí na jejich znaménkách.
+
+\concept{blízké náboje}{velká síla}{rychlé slábnutí s odstupem}}{\begin{note}{V laboratoři / Číslo s významem}V LAB 26 můžeme sledovat, jak se vzájemné působení nábojů vzdáleností rychle oslabuje. Zdvojnásobíme-li vzdálenost, zbude jen čtvrtina původní síly. Model dvojice bodových nábojů však není měřením síly skutečné kapky barvy.\end{note}
+
+\sub{Vzdálenost není jen číslo na pravítku}
+Proč právě druhá mocnina? Představme si osamocený náboj a soustředné kulové plochy okolo něj. Plocha koule roste s druhou mocninou poloměru. Pokud stejný celkový elektrický tok prochází větší plochou, připadne na jednotku plochy menší díl. Tak nabízí Gaussův zákon prostorovou interpretaci Coulombova výsledku. Není to mechanická představa částic rozmazaných po kouli; je to geometrie pole v trojrozměrném prostoru.\src{2}
+
+Podobný zákon známe z gravitace bodových těles. Elektrická síla však může být přitažlivá i odpudivá. Na atomových vzdálenostech je nesmírně významná, zatímco v běžných velkých předmětech se příspěvky kladných a záporných nábojů téměř vyruší. Proto nás na zemském povrchu obvykle více zajímá gravitace než elektrostatická síla mezi Zemí a židlí.
+
+\begin{note}{Historická poznámka / Objev nemá vždy jedno datum}Henry Cavendish zkoumal zákon elektrických sil ještě před Coulombem nepřímou metodou. Jeho nepublikované elektrické výzkumy vyšly později v edici Jamese Clerka Maxwella. Jméno zákona připomíná veřejně doložený výsledek, nikoli všechny cesty, které k němu vedly.\src{5}\end{note}
+
+\explore{V simulaci změň pouze vzdálenost dvojice nábojů. Sleduj, jak rychle slábnou šipky, a zkus změnu nejprve předpovědět bez počítání.}}}
+\newpage
+\feature{03 / Měřítko a nejistota}{Kapka, která prozradila elektron}{Robert Millikan neusiloval o zvážení elektronu na vahách. Zjišťoval, jaký elektrický náboj mohou nést velmi malé olejové kapky.}
+{\fontsize{10.28}{12.54}\selectfont\renewcommand{\figscale}{0.95}\articlecols{26-3}{Vysypeme-li na stůl hromádku stejných mincí, celková hodnota nemůže být libovolná: mění se po malých krocích. Millikanovy kapky byly jakýmsi pokusem najít takovou nejmenší minci v elektrickém světě. Neviděl jednotlivé elektrony přímo. Pozoroval účinek jejich náboje a hledal pravidelnost ukrytou v množství měření.
+
+\smallfig{Princip ve zkratce}{\filldraw[fill=white,draw=navy,thick] (1.3,2.48) rectangle (6.7,2.72);\filldraw[fill=white,draw=navy,thick] (1.3,.88) rectangle (6.7,1.12);\foreach \x/\y in {2/1.7,3.3/2.1,4.6/1.45,5.8/1.9}{\fill[amber] (\x,\y) circle(.13);}\foreach \x in {1.8,3.3,4.8,6.2}{\draw[teal,-{Latex},thick] (\x,2.4)--(\x,1.2);}\draw[navy,thick] (6.9,1.8) circle(.36);\draw[navy,thick] (6.6,1.8)--(6.3,1.8);\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){olejové kapky};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){pole};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){pozorování};}{Kapka mezi elektrodami reaguje na pole i na tíhu; kresba není návodem k pokusu.}
+
+Představte si, že byste nevěděli, zda se peníze dělí na libovolně malé částky, nebo existuje nejmenší mince. K dispozici máte pouze seznam celkových částek. Je-li každá částka násobkem téže hodnoty, získáte silný důkaz, že existuje základní jednotka. Podobná otázka stála na počátku dvacátého století před fyziky studujícími elektrický náboj.
+
+Robert Andrews Millikan a jeho spolupracovníci zkoumali drobné nabité kapky v elektrickém poli. Pohyb kapky ovlivňuje tíha, vztlak, odpor vzduchu a elektrická síla. Z pozorování pohybu při různých podmínkách bylo možné odvodit její náboj. Výsledky ukazovaly diskrétní hodnoty. Millikan za práci o elementárním náboji a fotoelektrickém jevu obdržel Nobelovu cenu za fyziku roku 1923.\src{6}
+
+Kapka oleje nebyla zmenšenou baterií ani izolovaným elektronem. Obsahovala obrovské množství atomů a pouze nepatrný přebytek či nedostatek elektronů. Právě tato nepatrná nerovnováha určovala, jak se kapka pohybuje v poli. Je pozoruhodné, že z pohybu objektu viditelného mikroskopem lze získat informaci o vlastnosti elementární částice.
+
+\sub{Kolik elektronů je jeden nanocoulomb?}
+Od redefinice soustavy SI v roce 2019 má velikost elementárního náboje přesně stanovenou hodnotu 1,602 176 634 $\times$ $10^{-19}$ C.\src{7} Jediný nanocoulomb odpovídá přibližně 6,24 miliardy elementárních nábojů. To zní nesmírně, avšak i malé zrnko látky obsahuje mnohem více elektronů. Elektricky nabitý předmět proto nemusí vypadat nebo vážit viditelně jinak než před nabitím.}{\begin{note}{Víte, že... / Přesná konstanta}Dnes už nejde o to znovu určit číselnou hodnotu elementárního náboje v coulombech s větší přesností. Tato hodnota je součástí definice jednotek. Experimenty ověřují fyzikální vztahy a umožňují jednotky realizovat.\end{note}
+
+\sub{Čísla a hranice přístroje}
+Olejový pokus je také příkladem nepřímého měření. Velikost kapky nebyla známa dokonale; záleželo na vlastnostech vzduchu, jeho viskozitě, teplotě a na modelu odporové síly. Při velmi malých rozměrech se proudění kolem částice může odchylovat od obvyklé spojité aproximace. Změnit matematický popis někdy znamená změnit výsledek více než vylepšit odečet na stupnici.
+
+Náboj má znaménko, ale jeho velikost neříká, kolik energie se při výboji uvolní. Ta závisí také na rozdílu potenciálů, kapacitě a průběhu děje. To je důležité pro rozdíl mezi jiskrou ze svetru a poruchou napájeného elektrického zařízení.
+
+\begin{note}{Omyl / Experiment je jen správný výsledek}Kvalita pokusu se pozná i podle toho, zda známe předpoklady, nejistoty a podmínky výběru dat. Samotná shoda se známou konstantou není důkazem, že je měření bez chyby. Vědecká metoda vyžaduje, aby jiní badatelé mohli postup kriticky posoudit.\end{note}
+
+Podobně dnes astronomové odvozují vlastnosti neviditelné planety z pohybu hvězdy. Měřicí přístroj nám nedá vždy fotografii hledaného objektu. Může nám dát stopu, kterou musíme správně interpretovat. V tom je kouzlo nepřímých měření.
+
+\concept{mnoho kapek}{opakující se kroky}{elementární náboj}
+
+\explore{Vyhledej v pramenech historický obrázek Millikanova přístroje. Které části sloužily k pozorování kapek a které k působení pole?}}}
+\newpage
+\feature{04 / Fyzika neviditelných map}{Nula, která táhne}{Uprostřed mezi dvěma stejně velkými opačnými náboji může být potenciál nulový, a přesto zde elektrické pole působí velmi silně.}
+{\fontsize{11.45}{14.31}\selectfont\renewcommand{\figscale}{1.0}\articlecols{26-4}{Na turistické mapě může být u rozcestí stejná nadmořská výška jako na jiném místě, ale cesta se tam svažuje mnohem prudčeji. Elektrický potenciál připomíná výšku, intenzita pole spíš sklon terénu. Výška sama neříká, kam se po puštění rozjede kulička. Podobně nulový potenciál neznamená automaticky nulové působení na náboj.
+
+\smallfig{Princip ve zkratce}{\filldraw[fill=amber!28,draw=amber!75!navy,thick] (1.55,1.65) circle(.24);\node[text=navy,font=\sffamily\bfseries] at (1.55,1.65){+};\filldraw[fill=teal!28,draw=teal!75!navy,thick] (6.45,1.65) circle(.24);\node[text=navy,font=\sffamily\bfseries] at (6.45,1.65){–};\foreach \y in {1.2,2.1,2.55}{\draw[teal,thick,-{Latex}] (1.9,1.65) .. controls (3,\y) and (5,\y) .. (6.1,1.65);}\draw[teal,thick,-{Latex}] (2,1.65)--(6.0,1.65);\fill[navy] (4,1.65) circle(.07);\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){kladný náboj};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){záporný náboj};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){směr pole};}{Siločáry vyjadřují směr elektrické intenzity, nikoli dráhu částice.}
+
+Když Iva v simulaci posunula sondu do středu mezi dvojici kladných nábojů, výsledná šipka zmizela. Poté obrátila znaménko jednoho náboje a šipka se znovu objevila. Na displeji potenciálu se přitom stalo něco opačného. Který údaj je správný? Oba. Každý totiž měří něco jiného.
+
+Elektrická intenzita říká, jakou silou by pole působilo na jednotkový kladný zkušební náboj. Má velikost a směr. Potenciál určuje potenciální energii připadající na jednotkový náboj vzhledem ke zvolené referenci. Je to číslo bez směru. Zatímco dvě šipky je třeba skládat geometricky, dva potenciály se obyčejně sečtou.
+
+Dobrou analogií je krajina. Nadmořská výška je číslo, sklon svahu má také směr. Ve výšce nula metrů můžete stát na prudkém svahu, ve výšce tisíc metrů na dokonale vodorovné plošině. Podobně v elektrostatice souvisí intenzita s tím, jak rychle a kterým směrem se potenciál v prostoru mění.\src{2}}{\begin{note}{Dvě nuly / Dva různé významy}Uprostřed mezi dvěma kladnými stejnými náboji se intenzity ruší, potenciály se sčítají. Uprostřed mezi kladným a záporným nábojem stejné velikosti se potenciály ruší (při nulové referenci v nekonečnu), intenzity se sčítají.\src{2}\end{note}
+
+\sub{Michael Faraday a proměna jazyka fyziky}
+Faradayův způsob uvažování o siločarách pomohl přesunout pozornost od pouhé síly mezi vzdálenými objekty k popisu prostoru kolem nich. Maxwell dal představám o elektrickém a magnetickém poli matematickou podobu. Dnes pole není jen pohodlný obrázek: elektromagnetické pole může přenášet energii a hybnost a jeho změny se nešíří okamžitě.\src{2}
+
+Siločáry se nekříží v bodě, kde je intenzita jednoznačně nenulová. Pokud by se křížily, mělo by tam pole dva různé směry. Počet nakreslených čar volí autor obrázku; skutečný prostor není protkaný hmotnými nitěmi. A pohybující se nabitá částice nemusí po siločáře letět: má setrvačnost, může mít počáteční rychlost jiným směrem a působí na ni také jiné síly.
+
+Při jízdě na kole si dobře uvědomujeme rozdíl mezi výškou a sklonem. Na náhorní plošině se může jet snadno, zatímco u moře může být svah prudký. Tato představa pomáhá číst mapu potenciálu: rozhodující pro pole je změna potenciálu v prostoru, nikoli samotná jeho hodnota.
+
+\concept{potenciál: výška}{intenzita: sklon}{různé informace}
+
+\explore{V laboratoři porovnej střed mezi dvěma shodnými náboji se středem mezi opačnými. Sleduj samostatně hodnotu potenciálu a šipku intenzity.}}}
+\newpage
+\feature{05 / Molekuly a materiály}{Voda mění pravidla hry}{Vložíme-li mezi náboje jiné prostředí, nezměníme jen kulisy pokusu. Změníme elektrickou odezvu celého systému.}
+{\fontsize{10.71}{13.39}\selectfont\renewcommand{\figscale}{1.0}\articlecols{26-5}{Molekula vody se trochu podobá drobné směrovce s dvěma elektricky odlišnými konci. V poli může mít určitá orientace přednost, přestože tepelný pohyb molekul neustává. Voda z vodovodu navíc obsahuje rozpuštěné ionty. Proto je třeba rozlišovat schopnost materiálu měnit elektrické pole a schopnost vést elektrický proud.
+
+\smallfig{Princip ve zkratce}{\draw[muted,dashed] (4,.72)--(4,2.85);\begin{scope}[shift={(1,1.25)},rotate=35]\fill[teal!55] (-.25,0) circle(.18);\fill[amber!75] (.25,0) circle(.18);\draw[muted] (-.08,0)--(.08,0);\end{scope}\begin{scope}[shift={(2.2,1.25)},rotate=120]\fill[teal!55] (-.25,0) circle(.18);\fill[amber!75] (.25,0) circle(.18);\draw[muted] (-.08,0)--(.08,0);\end{scope}\begin{scope}[shift={(3.3,1.25)},rotate=-80]\fill[teal!55] (-.25,0) circle(.18);\fill[amber!75] (.25,0) circle(.18);\draw[muted] (-.08,0)--(.08,0);\end{scope}\begin{scope}[shift={(1.2,2.25)},rotate=175]\fill[teal!55] (-.25,0) circle(.18);\fill[amber!75] (.25,0) circle(.18);\draw[muted] (-.08,0)--(.08,0);\end{scope}\begin{scope}[shift={(2.4,2.25)},rotate=-30]\fill[teal!55] (-.25,0) circle(.18);\fill[amber!75] (.25,0) circle(.18);\draw[muted] (-.08,0)--(.08,0);\end{scope}\begin{scope}[shift={(3.4,2.25)},rotate=65]\fill[teal!55] (-.25,0) circle(.18);\fill[amber!75] (.25,0) circle(.18);\draw[muted] (-.08,0)--(.08,0);\end{scope}\begin{scope}[shift={(4.7,1.25)},rotate=0]\fill[teal!55] (-.25,0) circle(.18);\fill[amber!75] (.25,0) circle(.18);\draw[muted] (-.08,0)--(.08,0);\end{scope}\begin{scope}[shift={(5.9,1.25)},rotate=20]\fill[teal!55] (-.25,0) circle(.18);\fill[amber!75] (.25,0) circle(.18);\draw[muted] (-.08,0)--(.08,0);\end{scope}\begin{scope}[shift={(7,1.25)},rotate=-15]\fill[teal!55] (-.25,0) circle(.18);\fill[amber!75] (.25,0) circle(.18);\draw[muted] (-.08,0)--(.08,0);\end{scope}\begin{scope}[shift={(4.8,2.25)},rotate=0]\fill[teal!55] (-.25,0) circle(.18);\fill[amber!75] (.25,0) circle(.18);\draw[muted] (-.08,0)--(.08,0);\end{scope}\begin{scope}[shift={(6,2.25)},rotate=10]\fill[teal!55] (-.25,0) circle(.18);\fill[amber!75] (.25,0) circle(.18);\draw[muted] (-.08,0)--(.08,0);\end{scope}\begin{scope}[shift={(7.1,2.25)},rotate=-10]\fill[teal!55] (-.25,0) circle(.18);\fill[amber!75] (.25,0) circle(.18);\draw[muted] (-.08,0)--(.08,0);\end{scope}\draw[teal,thick,-{Latex}] (4.5,2.85)--(7.4,2.85);\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){bez pole};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){v poli};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){uspořádání molekul};}{Uspořádání vlevo a vpravo je schematické; tepelný pohyb a vnitřní struktura se neztrácejí.}
+
+V laboratoři LAB 26 se síla mezi stejnými náboji zmenší, když místo vzduchu vybereme olej a následně vodu. V ideálním modelu je relativní permitivita vzduchu přibližně jedna, modelového oleje 2,2 a vody 80. V posledním případě tedy při pevných volných nábojích a geometrii vyjde síla asi osmdesátkrát menší. Proč by ale mělo několika molekulám mezi náboji záležet na jejich vztahu?
+
+Molekula vody nemá kladný a záporný náboj rozmístěný zcela symetricky. Má elektrický dipólový moment: jeden konec je částečně záporný a druhý částečně kladný. Bez vnějšího pole mají molekuly v kapalině v důsledku tepelného pohybu proměnlivou orientaci. Pole vytváří statistickou tendenci k uspořádání. Výsledná polarizace látky mění celkové pole. U nepolárních molekul může vnější pole naopak vyvolat posun elektronového obalu vůči jádrům.\src{8}
+
+\sub{Voda není univerzální izolant}
+V běžné vodě jsou rozpuštěné ionty. Ty se mohou pohybovat a přenášet náboj. Permitivita charakterizuje polarizační odezvu materiálu; elektrická vodivost popisuje přenos volného náboje. Obě vlastnosti jsou důležité, ale nesmějí se zaměňovat. Model LAB 26 používá idealizované homogenní dielektrikum bez vodivosti. Skutečné chování závisí na čistotě, teplotě, frekvenci a době působení pole.}{Vodivost může významně ovlivnit i tenká vrstva vody na povrchu izolantu. Ve vlhkém prostředí proto často mizí elektrostatický náboj rychleji než v suchém. Vysvětluje to jeden z důvodů, proč se statická elektřina výrazněji projevuje v zimě v přetápěných, suchých místnostech. Samotná relativní vlhkost ale není spolehlivou ochranou citlivé elektroniky.\src{9}
+
+\begin{note}{Víte, že... / Kapacita není vodivost}Kondenzátor se skládá ze dvou vodivých elektrod oddělených dielektrikem. Izolační vrstva umožňuje udržet náboj na oddělených elektrodách a ovlivňuje množství náboje při daném napětí. Ideální dielektrikum se neprojevuje jako běžný vodivý spoj.\end{note}
+
+\sub{Rozhoduje i to, co držíme konstantní}
+U odpojeného nabitého kondenzátoru zůstává při vložení dielektrika náboj přibližně stejný. Pole a napětí se zmenší. Pokud je však kondenzátor připojen ke zdroji stálého napětí, mohou se na elektrody přesunout další náboje. V ideálním deskovém kondenzátoru při úplném vyplnění mezery zůstává pole určené napětím a vzdáleností desek, zatímco kapacita roste. Stejná látka tedy vyvolá rozdílný výsledek podle podmínek pokusu.\src{2}
+
+Přesně tento druh otázky klade důsledný výklad fyziky: co se mění a co bylo ponecháno stejné? Bez této informace můžeme ze správného vzorce získat nesprávný závěr.
+
+\concept{polarizace}{změna pole}{odlišná vlastnost než vodivost}
+
+\explore{Prohlédni si ve virtuální laboratoři dvě různá prostředí. Ptej se, co se změnilo: samotné náboje, nebo jejich elektrické okolí?}}}
+\newpage
+\feature{06 / Průmyslová reportáž}{Barva, která nechce do kouta}{Elektrostatika pomáhá šetřit materiál při lakování. Stejná vlastnost pole, která je užitečná na hladkém povrchu, však komplikuje pokrývání členitých výrobků.}
+{\fontsize{11.14}{13.93}\selectfont\renewcommand{\figscale}{1.0}\articlecols{26-6}{Když se venku snáší sníh, některé části zábradlí zůstávají téměř holé a jinde se vytvoří závěje. U práškového lakování nejde o stejný mechanismus, ale také zde nestačí vědět, kolik materiálu je ve vzduchu. Důležité je, kudy se částice pohybují. Konstruktér zkoumá geometrii výrobku, rozložení pole i proudění vzduchu.
+
+\smallfig{Princip ve zkratce}{\draw[navy,very thick] (5,2.6)--(6.8,2.6)--(6.8,1.0)--(5,1.0)--(5,1.55)--(6,1.55)--(6,2.05)--(5,2.05)--cycle;\filldraw[fill=cyan!35,draw=teal] (.45,1.6) rectangle (1.4,2.05);\foreach \x/\y in {2/1.2,2.5/2.4,3.2/1.6,3.9/2.5,4.4/1.05,4.6/2.8}{\fill[amber] (\x,\y) circle(.09);\draw[teal!65,-{Latex}] (\x,\y)--(4.9,{1.9+(\y-1.9)*.8});}\foreach \x/\y in {5/1.05,5/2.6,5.15/2.6,6.7/2.6}{\fill[amber] (\x,\y) circle(.09);}\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){částice prášku};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){vnější hrana};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){hluboký kout};}{Geometrie výrobku ovlivňuje, kde se částice zachytí; hluboký kout je hůře dostupný.}
+
+Vraťme se do lakovny. Na závěsu se pomalu pohybuje kovová skříň. Její povrch má získat souvislou vrstvu práškové barvy, která bude po vytvrzení chránit materiál i dobře vypadat. Kdyby se prášek pohyboval pouze s proudícím vzduchem, značná část by mohla minout výrobek. Elektrické pole nabízí další způsob, jak jeho pohyb ovlivnit.
+
+V průmyslových systémech získávají částice prášku elektrický náboj a vodivý díl se udržuje na vhodném referenčním potenciálu, zpravidla uzemněním. Na částice pak působí elektrická síla. Výhodou je možnost zachytit část materiálu, který by jinak skončil mimo výrobek. Nepoužitý prášek lze v některých systémech zachytit a za vhodných podmínek znovu využít.\src{10}
+
+Uzemněný díl přitom nemusí mít předem záporný celkový náboj. Uzemnění umožňuje výměnu náboje se zemí a vyrovnání potenciálu. Vnější elektrické pole vyvolává přerozdělení náboje po povrchu kovu. Přitažlivost tedy nemusí vycházet z prosté dvojice předem nabitých těles, jakou ukazuje první část simulace.}{\sub{Ostrý okraj a hluboká dutina}
+Náboj na povrchu vodiče v elektrostatické rovnováze není obecně rozložen rovnoměrně.
+
+Jeho rozložení se přizpůsobí geometrii vodiče a okolí. U výrazně zakřivených částí může být intenzita pole velká, zatímco v hlubších dutinách bývá pole slabší. V lakovnách se tento jev označuje jako efekt Faradayovy klece. Otevřený záhyb není dokonalým uzavřeným stíněním, přesto může být pokrytí v jeho hloubce obtížnější než na vnějším okraji.\src{10}
+
+\begin{note}{Omyl / Větší síla všechno vyřeší}Silnější pole nemusí zlepšit rovnoměrnost vrstvy. Prášek může být zachycován hlavně na přístupných okrajích. Inženýři řeší dohromady vlastnosti částic, geometrii výrobku, proudění vzduchu, bezpečnost a kvalitu výsledné vrstvy.\end{note}
+
+\sub{Když je úspěch měřitelný}
+Výhodnost postupu nelze posoudit pouze podle počtu částic, které zasáhly cíl. Záleží také na tloušťce a rovnoměrnosti povlaku, jeho přilnavosti, vlastnostech po vytvrzení, spotřebě energie a množství odpadu. Náklady na opakovanou povrchovou úpravu vadného dílu mohou převážit nad úsporou prášku. Smilův způsob posuzování technologií připomíná, že jednotlivý hezký parametr nikdy nenahrazuje bilanci celého procesu.\src{23}
+
+\concept{nabití prášku}{pohyb v poli}{povlak}
+
+\explore{Na fotografii složitého kovového dílu označ místa, která jsou dobře přístupná, a hluboké záhyby. Potom je porovnej s modelem pole v LAB 26.}}}
+\newpage
+\feature{07 / Ekologie a průmysl}{Prach, který nedoletěl do komína}{V lakovně je částice žádoucím materiálem. V kouřových plynech je často znečišťující látkou. Elektrické pole může pomoci v obou případech.}
+{\fontsize{10.49}{12.8}\selectfont\renewcommand{\figscale}{0.95}\articlecols{26-7}{Po úklidu zůstává na tmavé skříni prach, který byl před chvílí rozptýlený ve vzduchu. Průmyslový elektrostatický odlučovač využívá řízené zachycení částic: nejdřív jim udělí náboj a potom vytvoří podmínky, aby skončily na sběrných plochách. Je to fyzika třídění, nikoli kouzelné zmizení nečistot.
+
+\smallfig{Princip ve zkratce}{\draw[navy,thick] (.4,.9) rectangle (7.6,2.75);\foreach \x in {3.4,4.4,5.4}{\filldraw[fill=cyan!45,draw=teal] (\x,1.05) rectangle +(0.12,1.55);}\foreach \x/\y in {.8/1.2,1.2/2.2,1.7/1.75,2.4/2.5,2.8/1.4,3.2/2.1,4.25/1.4,5.25/2.2}{\fill[amber] (\x,\y) circle(.08);}\foreach \y in {1.35,1.9,2.4}{\draw[muted,-{Latex}] (.5,\y)--(2.6,\y);\draw[muted,-{Latex}] (5.8,\y)--(7.4,\y);}\draw[teal,-{Latex}] (2.7,2.4)--(3.35,2.4);\draw[teal,-{Latex}] (4,1.5)--(4.35,1.5);\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){prašný vzduch};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){sběrné desky};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){čistší proud};}{Proud plynu a pohyb nabitých částic k deskám jsou dva souběžné děje.}
+
+Když se díváme na komín elektrárny, nejviditelnější je obvykle to, co z něj uniká. Mnohem méně nápadné je zařízení, které se snaží část emisí zadržet ještě předtím, než se dostanou do atmosféry. Jednou z technologií používaných k odstraňování částic z proudícího plynu je elektrostatický odlučovač.
+
+V odlučovači se částice v plynu elektricky nabíjejí a pole je usměrňuje k sběrným elektrodám. Tam se zachytávají a následně odstraňují. Za vhodných podmínek lze zpracovávat značné objemy plynu, aniž by veškerý plyn musel procházet jemnou mechanickou filtrační tkaninou. Americká agentura EPA uvádí elektrostatické odlučování mezi technikami kontroly průmyslových emisí.\src{11}
+
+Tím se ale nevyřeší všechno. Úspěch závisí na velikosti částic, elektrických vlastnostech prachu, průtoku, konstrukci zařízení a údržbě. Zachycené částice nezmizely. Je třeba s nimi nakládat jako s materiálem, který může mít další využití nebo představovat odpad. Ani velmi účinné zachytávání pevných částic neodstraní automaticky oxid uhličitý a všechny plynné znečišťující látky.
+
+\sub{Kouř a pára nejsou totéž}
+Bílý oblak nad chladicí věží tvoří zejména drobné kapky kondenzované vody; samotná vodní pára je neviditelná. Částice kouře mohou mít úplně jiné složení, rozměry a zdravotní dopady. Barva oblaku na fotografii tedy sama o sobě neumožňuje přesně určit množství škodlivin. K tomu jsou nutná měření a znalost konkrétního provozu.}{\begin{note}{Víte, že... / Pole a proudění}Částice se v odlučovači pohybuje pod vlivem elektrické síly, odporu proudícího plynu a případně gravitace. Nejde o mechanický pohyb po pevné elektrické kolejnici. Důležité je, zda se částice stihne přemístit k elektrodě během průchodu zařízením.\end{note}
+
+\sub{Stejný princip, opačné zadání}
+Lakovna chce zachytit barvu na přesně určeném místě; odlučovač potřebuje především snížit koncentraci částic v odcházejícím plynu. V obou případech je elektrické pole nástrojem k oddělování látek. Podobnou logiku mají i některé systémy třídění materiálů: po rozdílném nabití se částice mohou v elektrickém poli vychylovat různě.
+
+Zajímavé je, že žádná z těchto technologií nevyžaduje, aby se elektrická energie stala součástí výsledného materiálu v podobě trvale uloženého náboje. Energie se používá k usměrnění pohybu, podobně jako mechanický dopravník přemisťuje zboží bez toho, aby se jeho motor stal součástí zásilky.
+
+\begin{note}{Praktická poznámka / Čistička není jen název}Při posuzování domácího čištění vzduchu je třeba odlišovat mechanickou filtraci, elektrostatický záchyt a ionizaci. Některé ionizační technologie mohou vytvářet ozon. Sleduj doložené parametry a nezaměňuj pocit svěžího vzduchu za ověřený účinek.\src{12}\end{note}
+
+\concept{zachytit}{odstranit nános}{nezaměňovat s odstraněním plynů}
+
+\explore{V dokumentaci EPA najdi schéma odlučovače. Rozliš, kde proudí plyn, kde se částice nabíjejí a kde se zachytávají.}}}
+\newpage
+\feature{08 / Dějiny informací}{Obraz, který nejprve nebyl vidět}{Kopírka a laserová tiskárna umějí zviditelnit elektrický náboj. Jejich historie začala frustrací z pracného rozmnožování dokumentů.}
+{\fontsize{10.4}{12.69}\selectfont\renewcommand{\figscale}{0.95}\articlecols{26-8}{Představ si razítko, které nejdřív vytváří neviditelný obraz. Teprve když na něj dopadnou drobné částečky toneru, stane se viditelným. Elektrofotografie pracuje s rozdíly elektrického stavu povrchu. Papír je až posledním místem, na kterém se tato informace promění v trvalý obraz; toner se na něm nakonec upevní.
+
+\smallfig{Princip ve zkratce}{\foreach \x in {.4,3.02,5.65}{\filldraw[fill=white,draw=navy,rounded corners=1pt] (\x,1.1) rectangle +(1.95,1.5);}\foreach \x in {.7,1.1,1.5,1.9}{\node[text=teal] at (\x,1.4){+};\node[text=teal] at (\x,2.25){+};}\foreach \x in {3.4,3.8,4.2,4.6}{\fill[amber] (\x,1.8) circle(.08);}\draw[navy,line width=1.5pt] (6,1.45)--(7.2,1.45)--(6,2.2)--(7.2,2.2);\draw[teal,-{Latex},thick] (2.4,1.85)--(2.93,1.85);\draw[teal,-{Latex},thick] (5.05,1.85)--(5.58,1.85);\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){skrytý vzor};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){toner};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){papír};}{Skrytý elektrický obraz se pomocí toneru změní na viditelný záznam.}
+
+Chester Carlson pracoval v New Yorku v oblasti patentů. Rozmnožování textů a výkresů bylo tehdy složitější než dnes, a proto hledal metodu, která by nevyžadovala klasické fotografické vyvolávání každé kopie. Jeho cesta vedla přes elektrostatiku a fotovodivost, tedy změnu elektrické vodivosti materiálu vlivem osvětlení.
+
+Dne 22. října 1938 se Carlsonovi a jeho pomocníkovi Ottu Korneiovi podařilo vytvořit první úspěšný xerografický obraz. Zachycený text obsahoval místo a datum pokusu: Astoria a 10-22-38. Dochovaný skleněný předmět z experimentů je součástí sbírek Smithsonian Institution.\src{13}\src{14} Od tohoto nenápadného záznamu vedla cesta k přístrojům, které proměnily kanceláře, školství i šíření informací.
+
+\sub{Elektrická matrice}
+V moderní elektrofotografické tiskárně se používá fotocitlivý povrch, často ve formě válce. Nejprve se jeho povrch elektricky připraví. Osvětlení změní vodivost vybraných míst, takže se na povrchu vytvoří rozložení potenciálu odpovídající obrazu. Je to latentní obraz: zatím nemá podobu viditelných černých písmen.
+
+Následuje vyvolání obrazu tonerem. Elektricky nabité částice prášku reagují na rozložení pole. Při dalším kroku se toner přenese na papír a v běžných laserových tiskárnách se za působení tepla a tlaku zafixuje. Způsob nabíjení a znaménka se mohou v různých konstrukcích lišit; podstatné je řízené vytváření a přenášení obrazu.\src{15}}{\begin{note}{Víte, že... / Suchý zápis}Název xerografie odkazuje na řecká slova pro suchý a psaní. Záznam nevzniká tím, že by laser vypaloval písmena přímo do listu. Světlo nejprve připraví neviditelný elektrický obraz na fotocitlivé vrstvě.\end{note}
+
+\sub{Co má společného text s lakovnou?}
+Prášková barva i toner se mohou pomocí pole zachytávat na vhodných místech. V lakovně má vrstva obvykle pokrýt celý určený povrch, zatímco v tiskárně má být obrazec co nejpřesnější. Tady se geometrie náboje stává nositelem informace: pokud se elektrický obraz naruší, projeví se to jako chyba obrazu na papíře.
+
+Carlsonův příběh také připomíná, že vědecký princip a výrobek jsou dvě rozdílné věci. Mezi prvním obrazem a rozšířením automatických kopírek uplynula dlouhá doba. Bylo nutné vyřešit fotocitlivé materiály, dávkování toneru, mechaniku papíru, spolehlivost i ekonomiku výroby. Význam vynálezu se ukázal až v propojení celého systému.
+
+\begin{note}{Praktický tip / Když tisk špiní}Při potížích s tiskem je vhodné řídit se diagnostikou výrobce. Neotvírej vysokonapěťové části ani se nedotýkej horké fixační jednotky. Jemný toner nevysypávej a neodstraňuj neověřenými postupy.\end{note}
+
+\concept{elektrický obraz}{zachycení toneru}{fixace}
+
+\explore{Podívej se na historické přístroje v odkazu Smithsonian. Zkus najít, které součásti odpovídají dnešnímu válci, toneru a přenosu obrazu.}}}
+\newpage
+\feature{09 / Informatika a fyzika}{Paměť, která nesmí usnout}{Miliardy paměťových buněk ukazují, jak lze velmi malé množství elektrického náboje využít k uchování informace.}
+{\fontsize{11.07}{13.84}\selectfont\renewcommand{\figscale}{1.0}\articlecols{26-9}{Kdyby každá buňka paměti byla malinkým zápisníkem, DRAM by připomínala zápis provedený mizícím inkoustem. Informace musí být včas obnovena, protože elektrický stav buňky není věčný. Nejde o to, že by počítač neustále znovu načítal soubor z disku; stará se o zachování údaje přímo v pracovní paměti.
+
+\smallfig{Princip ve zkratce}{\draw[navy,thick] (.55,1.85)--(2.15,1.85);\draw[navy,thick] (2.15,1.85)--(3.0,2.25);\draw[navy,thick] (3.1,1.85)--(4.6,1.85)--(4.6,2.3)--(5.2,2.3);\draw[navy,very thick] (5.2,1.15)--(5.2,2.65) (5.65,1.15)--(5.65,2.65);\draw[navy,thick] (5.65,1.85)--(7.35,1.85);\draw[teal,thick] (2.6,2.8)--(2.6,2.4);\foreach \y in {1.35,1.75,2.15,2.55}{\node[text=amber] at (4.94,\y){+};\node[text=teal] at (5.9,\y){–};}\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){tranzistor};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){kondenzátor};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){stav buňky};}{Schematický model paměťové buňky: řízený spínač a kondenzátor.}
+
+Na základní desce počítače vypadají paměťové čipy jako nenápadné černé obdélníky. Kdybychom se však mohli podívat dovnitř jejich struktury, našli bychom obrovské pravidelné soustavy mikroskopických elektrických obvodů. Zvláště zajímavá je dynamická paměť DRAM, jejíž elementární buňka využívá kondenzátor a tranzistor.
+
+Robert Heath Dennard, inženýr firmy IBM, přišel v šedesátých letech dvacátého století s koncepcí paměťové buňky, v níž se informace uchovává pomocí náboje kondenzátoru a přístup k ní řídí jeden tranzistor. Patent byl udělen roku 1968.\src{16}\src{17} Zmenšení počtu potřebných prvků bylo důležité pro hustotu a cenu budoucích pamětí. Nešlo o to vyrobit větší kondenzátor, ale uložit spolehlivě čitelnou informaci do co nejmenšího prostoru.
+
+Nabitý a méně nabitý stav se při čtení rozlišují jako dva logické stavy. Skutečné buňky ovšem nejsou dokonale izolované a jejich náboj se postupně mění. Čtecí operace navíc obvykle stav buňky naruší, takže obvod jej musí obnovit. Řadič proto paměť pravidelně obnovuje, i když uživatel právě nic nepíše. Odtud pochází označení dynamická.}{\sub{Proč nelze kapacitu zmenšovat donekonečna?}
+Při zmenšování součástek se současně zmenšuje množství náboje, které lze při daném napětí uložit. Měřicí obvody musí odlišit velmi malé rozdíly napětí od šumu a dalších rušivých vlivů. Konstruktéři proto využívají trojrozměrné struktury kondenzátorů a vhodná dielektrika, aby získali dostatečnou kapacitu i na malé ploše.
+
+Tady se stýká elektrostatika s informatikou ve velmi konkrétním smyslu. Bit je abstraktní jednotka informace, jeho fyzická reprezentace však závisí na látce, elektrickém poli a dostupné energii. Elektronické zařízení musí být schopné oba stavy spolehlivě rozeznat.
+
+\begin{note}{Víte, že... / RAM a flash}DRAM potřebuje napájení a obnovování. Flash paměť ukládá informaci změnou elektrických vlastností tranzistoru prostřednictvím zachyceného náboje; například ve struktuře s plovoucím hradlem nebo vrstvou zachycující náboj. Po odpojení napájení informace přetrvává. Obě technologie využívají elektrostatiku, ale jinak.\end{note}
+
+\sub{Od fyziky k algoritmu}
+Obnovování pamětí, korekce chyb a řízení přístupu patří k místům, kde počítačová architektura přímo reaguje na fyzikální omezení. Petzoldova kniha Code nabízí dobrý způsob, jak tuto cestu od elektrického obvodu k abstrakci sledovat.\src{24}
+
+\concept{zapsat bit}{náboj postupně uniká}{obnovit stav}
+
+\explore{Sleduj v nastavení počítače rozdíl mezi kapacitou operační paměti a úložiště. Co se běžně ztratí po vypnutí napájení?}}}
+\newpage
+\feature{10 / Technologie dotyku}{Obrazovka, která poznala prst}{Než se na displeji pohne ikona, změří elektronika velmi malou změnu elektrických vlastností v okolí skla.}
+{\fontsize{10.61}{13.26}\selectfont\renewcommand{\figscale}{1.0}\articlecols{26-10}{Telefon nepoznává otisk prstu pokaždé, když posunuješ ikonu. Dotykový snímač v běžném kapacitním displeji sleduje, jak vodivý prst ovlivnil elektrické vazby v síti elektrod. Je to jako hledání neviditelné stopy v mřížce mapy. Z naměřených změn elektronika odhadne souřadnice a software rozhodne, jak na ně reagovat.
+
+\smallfig{Princip ve zkratce}{\filldraw[fill=white,draw=navy,rounded corners=3pt] (1,.9) rectangle (7,2.65);\foreach \x in {1.5,2,2.5,...,6.5}{\draw[teal!55] (\x,1.0)--(\x,2.55);}\foreach \y in {1.3,1.7,2.1,2.5}{\draw[teal!55] (1.1,\y)--(6.9,\y);}\fill[amber!50,opacity=.7] (4.3,2) circle(.72);\draw[amber,thick] (4.3,2) circle(.72);\fill[navy] (4.3,2) circle(.07);\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){síť elektrod};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){prst};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){změna kapacity};}{Dotyk mění elektrické vazby v části sítě elektrod; elektronika z nich odhaduje polohu.}
+
+Dotykový displej se může zdát obyčejnější než klávesnice. Vždyť stačí položit prst na obrázek. Ve skutečnosti je pod sklem složitý snímací systém, který musí z elektrických měření odhadnout polohu jednoho nebo více prstů. U běžných kapacitních displejů je základním jevem změna kapacity mezi vodivými strukturami.
+
+Průhledné elektrody vytvářejí síť. Elektronika je opakovaně budí a měří jejich elektrickou odezvu. Přiblíží-li se k povrchu prst, změní se rozložení pole a kapacitní vazby. U snímání vzájemné kapacity lze sledovat změny mezi křížícími se elektrodami, a tak určit více dotyků současně.\src{18}
+
+Důležité je, že přes sklo nemusí mezi prstem a elektrodou protékat stejnosměrný proud. Izolační vrstva obě strany odděluje. Elektrické pole však v izolantu existovat může, což jsme už viděli u kondenzátoru. Displej tedy není jen velkým spínačem, který se při doteku mechanicky sepne.
+
+\sub{Rukavice a déšť}
+Běžná silná izolační rukavice může kapacitní vazbu oslabit natolik, že zařízení dotyk správně nezaznamená. Některé rukavice mají vodivé části, jiné přístroje umějí zvýšit citlivost nebo využívají další způsoby vyhodnocování. Kapky vody mohou vytvářet vlastní kapacitní vazby a způsobit chybné dotyky. Řadiče proto často používají algoritmy, které se snaží vodu odlišit od prstu.}{Není to jediný typ dotykové technologie. Rezistivní displeje obvykle reagují na mechanický tlak, kterým se přiblíží nebo spojí vodivé vrstvy. Existují též optické a další snímače. Zvenčí mohou všechny vypadat podobně, ale principy i vhodné podmínky používání se liší.
+
+\begin{note}{Víte, že... / Senzor neví, že se ho dotýkáš}Senzor poskytuje naměřená data. Teprve firmware rozhoduje, co je skutečný dotyk, jakou má polohu a kdy jej považovat za gesto. Elektrické měření a interpretace informace jsou dvě různé části systému.\end{note}
+
+\sub{Od pole k souřadnicím}
+Pro informatika je zajímavé, že úloha připomíná počítačové vidění: z nedokonalých měření je třeba získat spolehlivý výsledek. Systém sleduje změny vůči výchozímu stavu, potlačuje šum a interpoluje polohu. Program přitom nesmí zaměnit trvale změněnou elektrickou odezvu za nepřetržitý dotyk.
+
+Stejně jako Iva v laboratoři nehledala pouze největší sílu, nýbrž její prostorové rozložení, musí i snímač správně rozlišit, kde změna nastala. V obou případech se z neviditelného pole stává mapa. V lakovně určuje pohyb částic, v telefonu pomáhá popsat lidskou činnost.
+
+\begin{note}{Praktický tip / Falešné dotyky}Je-li displej mokrý nebo znečištěný, očisti a osuš jej podle pokynů výrobce. Při přetrvávajících potížích může být příčina i v poškození snímače či jeho elektronice; není rozumné zaměňovat každé selhání za statickou elektřinu.\end{note}
+
+\concept{fyzikální změna}{souřadnice}{gesto v aplikaci}
+
+\explore{Srovnej ovládání displeje holým prstem a běžnou suchou rukavicí. Nepoužívej vodu; stačí pozorovat rozdíl v odezvě.}}}
+\newpage
+\feature{11 / Atmosférická fyzika}{Mrak, který si rozdělil náboj}{Bouřkový mrak není velkou baterií ukrytou na obloze. Je to pohybující se soustava vody, ledu, vzduchu a elektrických nábojů.}
+{\fontsize{10.95}{13.69}\selectfont\renewcommand{\figscale}{1.0}\articlecols{26-11}{Bouřkový oblak není obří baterie s úhledně vyznačenými svorkami. Připomíná neklidnou dílnu, ve které proudění, ledové částice a jejich srážky průběžně přerozdělují náboj. Vznikají oblasti s různými elektrickými vlastnostmi. Když je pole dostatečně silné a vznikne vodivá cesta, původně izolující vzduch se může stát součástí výboje.
+
+\smallfig{Princip ve zkratce}{\filldraw[fill=cyan!40,draw=teal] (1.5,2.0) .. controls (.7,2.4) and (2,2.9) .. (2.9,2.5) .. controls (3.4,3.15) and (4.7,3) .. (5,2.6) .. controls (6.7,2.95) and (7.3,2.1) .. (6.2,1.8)--(2,1.8)--cycle;\foreach \x in {2.3,3.4,4.5,5.6}{\node[text=navy] at (\x,2.48){+};\node[text=navy] at (\x,2.02){–};}\draw[amber,very thick] (4.5,1.8)--(3.7,1.4)--(4.4,1.37)--(3.9,.87);\draw[navy,thick] (.3,.8)--(7.7,.8);\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){nábojové oblasti};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){výboj};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){zemský povrch};}{Model nábojových oblastí a výboje. Skutečné bouřkové oblaky mají složitější strukturu.}
+
+Když se nad krajinou objeví vysoký bouřkový oblak, vidíme především výsledek atmosférického proudění. Uvnitř probíhají děje, které mají s elektrostatikou překvapivě mnoho společného. Vzestupné proudy vzduchu vynášejí drobné ledové částice, zatímco větší částice krupkového ledu mohou klesat. Při srážkách v prostředí s přechlazenými vodními kapkami dochází k přenosu náboje. Rozdílný pohyb částic následně odděluje oblasti s odlišným nábojem.\src{19}
+
+V častém zjednodušeném obrazu bouře převažuje kladný náboj ve vyšší části oblaku a záporný v nižší. Skutečná struktura bývá komplikovanější a liší se mezi bouřemi. Elektrické pole ovlivňuje i povrch Země. Pod záporně nabitou oblastí mraku se v zemi a vodivých předmětech mění rozložení náboje.
+
+\sub{Kdy přestane vzduch izolovat?}
+Za běžných podmínek je vzduch špatným vodičem. Při velmi silném poli mohou volné nosiče náboje získávat mezi srážkami s molekulami energii, která umožní další ionizaci. Vznikají vodivější kanály a elektrický výboj. Průběh skutečného blesku je složitý; není to pouze přeskočení jiskry mezi dvěma dokonale hladkými elektrodami. Velkou roli hrají místní podmínky a geometrie.\src{19}}{Bleskový kanál rychle ohřívá okolní vzduch. Prudká expanze vytváří tlakovou vlnu, kterou slyšíme jako hrom. Světlo k pozorovateli dorazí mnohem rychleji než zvuk, a proto obvykle nejprve vidíme záblesk. Členitá dráha výboje a různá vzdálenost jednotlivých částí kanálu mohou vysvětlit, proč se hrom ozývá jako dlouhé dunění namísto jediného krátkého zvuku.
+
+\begin{note}{Víte, že... / Tři sekundy na kilometr}Při běžné teplotě urazí zvuk přibližně kilometr za tři sekundy. Prodleva mezi zábleskem a hromem tedy poskytuje jen hrubý odhad vzdálenosti. Není ukazatelem bezpečí: blesk může zasáhnout i mimo oblast, kde právě prší.\end{note}
+
+\sub{Bouřka jako předmět pozorování}
+Moderní meteorologie sleduje výboje sítěmi senzorů a družicovými optickými detektory. Záznamy pomáhají zkoumat vývoj bouře i její elektrickou aktivitu. Vědecký význam spočívá ve schopnosti propojit data o proudění, srážkách a elektrickém působení. Jediná fotografie ukazuje působivý výsledek, ale neprozradí celou historii jeho vzniku.
+
+\begin{note}{Praktický tip / Hrom je varování}Při zaslechnutí hromu vyhledej bezpečný úkryt v pevné uzavřené budově nebo v uzavřeném automobilu s pevnou kovovou střechou. Nezůstávej pod osamělým stromem, na otevřené ploše ani u vody. Návrat ven je vhodný nejdříve 30 minut po posledním hromu.\src{20}\end{note}
+
+\concept{oddělení náboje}{silné pole}{výboj}
+
+\explore{Bouřku sleduj pouze z bezpečného uzavřeného prostoru. Na záznamu si všimni, že záblesk a hrom nepřicházejí současně.}}}
+\newpage
+\feature{12 / Dějiny objevů a bezpečnost}{Když se věda přestěhovala na střechu}{Benjamin Franklin a Prokop Diviš patří k osobnostem, které spojily výzkum elektřiny s otázkou ochrany lidí a budov.}
+{\fontsize{10.49}{12.8}\selectfont\renewcommand{\figscale}{0.95}\articlecols{26-12}{Představa bleskosvodu jako kopí, které má blesk odradit, je příliš jednoduchá. Smyslem ochranné soustavy je zajistit předvídatelnější cestu elektrického působení a omezit nebezpečné rozdíly potenciálů. Je to podobné jako dobře vyřešené odvodnění budovy: nestačí mít okap, musí fungovat i zbytek cesty. Blesk přitom zůstává mimořádně nebezpečný přírodní děj.
+
+\smallfig{Princip ve zkratce}{\filldraw[fill=white,draw=navy,thick] (2.2,.85) rectangle (5.8,2.05);\draw[navy,very thick] (1.8,2.05)--(4,2.85)--(6.2,2.05);\draw[teal,very thick] (4,2.92)--(4,2.65)--(5.8,2.0)--(5.8,.85);\draw[teal,very thick] (5.8,.85)--(6.6,.85)--(6.6,.65);\draw[amber,very thick] (4.55,3.02)--(4.05,2.85);\draw[muted] (.7,.7)--(7.3,.7);\fill[cyan!45] (3.1,1.1) rectangle (3.65,1.65);\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){střecha};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){svod};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){ochranná soustava};}{Ochrana stavby je soustava, nikoli samostatný hrot na střeše. Ilustrační kresba.}
+
+V osmnáctém století bylo zjištění, že jiskra v laboratoři a blesk na obloze mají společnou povahu, nesmírně odvážnou představou. Zatímco malou jiskru bylo možné pozorovat opakovaně, bouřku nemohl badatel řídit. Benjamin Franklin navrhl způsob, jak elektrickou povahu atmosférických dějů ověřit. Ve Francii provedli pokus založený na jeho návrhu u Marly-la-Ville 10. května 1752 pod vedením Thomase-Françoise Dalibarda.\src{21}
+
+Slavný Franklinův příběh s drakem se stal součástí populární ikonografie vědy. Přímý zásah bleskem však nebyl podmínkou jeho experimentu. Důkazem bylo získání elektrických projevů z atmosférického pole, nikoli přežití přímého zásahu. Opakování historických pokusů v bouřce je mimořádně nebezpečné. Roku 1753 zemřel při výzkumu atmosférické elektřiny Georg Wilhelm Richmann.\src{21}
+
+\sub{Moravská povětrnostní mašina}
+Dne 15. června 1754 vztyčil premonstrát Prokop Diviš v Příměticích u Znojma zařízení, které mělo ovlivňovat atmosférickou elektřinu. Jeho původním záměrem bylo mimo jiné předcházet bouřkovým projevům. Zařízení bývá připomínáno jako jedna z raných uzemněných konstrukcí spojených s dějinami ochrany před bleskem. Není třeba rozhodovat o absolutním světovém prvenství bez upřesnění, zda jde o návrh, ověřený pokus, uzemněné zařízení nebo praktickou ochranu stavby.\src{22}}{Diviš spojoval výzkum elektřiny i s hudebním zájmem. Jeho jméno se pojí s pozoruhodným nástrojem Denis d’or (Zlatý Diviš). Připomíná dobu, kdy hranice mezi přírodní filosofií, řemeslem a veřejnou demonstrací nových vynálezů ještě nebyly tak zřetelné jako dnes.\src{22}
+
+\begin{note}{Víte, že... / Faradayova klec nemusí být uzemněna}V ideálním uzavřeném vodivém plášti bez náboje v dutině je v elektrostatické rovnováze vnitřní pole nulové i bez uzemnění. Uzemnění má význam pro řízení potenciálu a odvod náboje. Pro časově proměnlivá pole záleží také na materiálu, spojích a otvorech.\src{2}\end{note}
+
+\sub{Proč samotný hrot nechrání dům?}
+V okolí ostrého konce vodiče může vznikat velká intenzita pole. Ochrana stavby ale musí bezpečně zvládnout samotný výboj i jeho další účinky. Zahrnuje ucelený systém jímacích prvků, svodů, uzemnění, pospojování a podle návrhu přepěťových ochran. Bleskosvod není zárukou, že blesk do okolí nikdy neudeří. Jeho úlohou je omezit škodlivé následky zásahu.
+
+\begin{note}{Omyl / Gumové pneumatiky}Ochrana posádky běžného uzavřeného automobilu při bouřce souvisí hlavně s vodivou karoserií, nikoli s izolačním účinkem pneumatik. Kabriolet nebo otevřený přístřešek stejnou ochranu neposkytují.\src{20}\end{note}
+
+\concept{zachycení}{vedení}{omezení následků}
+
+\explore{Na fotografii střechy si zkus všimnout viditelných částí ochrany. Skutečné posouzení instalace patří kvalifikovaným odborníkům.}}}
+\newpage
+\feature{13 / Katastrofa jako zdroj poznání}{Jiskra, která neměla být důležitá}{V průmyslovém provozu může mít elektrostatický výboj zcela jiné následky než podobně vypadající jiskra od kliky dveří.}
+{\fontsize{10.76}{13.45}\selectfont\renewcommand{\figscale}{1.0}\articlecols{26-13}{Malá jiskra je v obývacím pokoji obvykle jen nepříjemným překvapením. V prostoru, kde se mohou nacházet hořlavé páry, však podobný jev získává úplně jiný význam. Nebezpečnost neurčuje efektní vzhled jiskry, ale prostředí a množství předané energie. Průmyslová bezpečnost proto sleduje souhru několika okolností, nikoli pouze jeden naměřený údaj.
+
+\smallfig{Princip ve zkratce}{\draw[amber,very thick,fill=cream,rounded corners=2pt] (1.4,1.0)--(2.55,2.85)--(3.7,1.0)--cycle;\node[text=amber,font=\sffamily\bfseries\Large] at (2.55,1.7){!};\filldraw[fill=white,draw=navy,rounded corners=2pt] (4.4,1.0) rectangle (7.1,2.65);\draw[teal,thick] (4.65,2.2)--(5.15,1.7)--(5.65,2.3)--(6.1,1.45)--(6.8,2.05);\draw[muted,dashed] (4.65,1.55)--(6.8,1.55);\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){náboj};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){prostředí};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){citlivost soustavy};}{Riziko je výsledkem souhry zdroje, prostředí a citlivosti soustavy.}
+
+Dne 29. října 2007 došlo v závodě společnosti Barton Solvents v Des Moines v americkém státě Iowa k požáru a sérii výbuchů. Vyšetřovatelé americké Chemical Safety and Hazard Investigation Board (CSB) dospěli k závěru, že iniciačním jevem byl elektrostatický výboj související s nedostatečným elektrickým pospojováním a uzemněním zařízení při manipulaci s hořlavou kapalinou.\src{25}
+
+Nebezpečí zde nepředstavovala primárně energie samotné jiskry. Ta zahájila chemický děj, při němž se uvolnila mnohem větší energie uložená v hořlavé látce. Podobnou situaci známe ze zápalky: malý plamen není zdrojem veškerého tepla z hořícího dřeva. Pouze umožní, aby se rozběhla reakce. U průmyslových nehod proto nestačí zkoumat velikost elektrického zdroje, musíme rozumět i prostředí, ve kterém se výboj odehraje.
+
+V témže roce se společnost potýkala i s vážnou havárií provozu ve Valley Center v Kansasu. Vyšetřování upozornilo na nebezpečí hromadění náboje v málo vodivých hořlavých kapalinách a na význam kvalitních informací o jejich vlastnostech. CSB zdůraznila, že běžné uzemnění vodivého vybavení nemusí samo odstranit veškerý náboj uvnitř kapaliny.\src{26} Nejde tedy o jedinou univerzální technickou poučku, ale o soustavu opatření založenou na posouzení rizik.}{\sub{Náboj má svoji paměť}
+Kov umožňuje rychlé přeskupení volných nábojů. V izolantu se naopak může náboj udržet místně dlouhou dobu. Z tohoto rozdílu vyplývá, že spojení kovových částí s referenčním potenciálem má jiný účinek než totéž u špatně vodivého materiálu. V reálném provozu je třeba sledovat i to, jak náboj vzniká, kudy může odcházet a jak dlouho přetrvává.
+
+\begin{note}{Omyl / Nevidím jiskru, neexistuje riziko}Absence viditelného nebo slyšitelného výboje není důkazem bezpečnosti. Hodnocení průmyslových rizik vyžaduje znalost látek, vybavení, prostředí a odborných bezpečnostních postupů. Žádné pokusy s výboji nepatří do prostoru s hořlavinami.\end{note}
+
+\sub{Co má dělat dobrý vyšetřovatel?}
+Vyšetřovací zpráva není hledáním jediného člověka, který udělal chybu. Důležité je zjistit, jaké ochranné mechanismy měly události zabránit, proč nebyly účinné a jak omezit opakování. Přístup bezpečnostních inženýrů je pozoruhodně blízký práci Ivy v naší fiktivní lakovně: od prvotního pozorování se postupuje k vysvětlení, které musí souhlasit s vlastnostmi celého systému.
+
+U nehody je dobré rozlišovat příčinu, okolnosti a následky. Stejná jiskra ve dvou odlišných prostředích může mít odlišné účinky. Úkolem vyšetřovatele je doložit, které podmínky skutečně nastaly, a ne pouze najít jeden dramatický okamžik.
+
+\concept{malý výboj}{různé okolnosti}{různé následky}
+
+\explore{V pramenech vyhledej veřejnou zprávu o průmyslovém incidentu. Všímej si, jak vyšetřovatelé oddělují možnou příčinu od skutečně doložené.}}}
+\newpage
+\feature{14 / Počítačová dílna}{Blesk, který nikdo neslyšel}{Elektrostatický výboj nemusí být dost silný, abychom jej pocítili. Přesto může narušit citlivou strukturu polovodičového čipu.}
+{\fontsize{10.76}{13.45}\selectfont\renewcommand{\figscale}{1.0}\articlecols{26-14}{Mikročip má uvnitř velmi malé struktury. Když jej ovlivní nečekaný elektrostatický výboj, nemusí se na povrchu objevit žádná stopa. Je to jako vlasová prasklina v jemné keramice, kterou zvenku těžko uvidíš. Některé poškození se projeví hned, jiné až během pozdějšího používání.
+
+\smallfig{Princip ve zkratce}{\filldraw[fill=navy!86,draw=navy,rounded corners=2pt] (2.65,1.05) rectangle (5.35,2.65);\filldraw[fill=cyan!25,draw=cyan] (3.05,1.32) rectangle (4.95,2.38);\foreach \x in {3.0,3.45,3.9,4.35,4.8,5.15}{\draw[amber!80!black,thick] (\x,.82)--(\x,1.05);\draw[amber!80!black,thick] (\x,2.65)--(\x,2.9);}\foreach \x in {3.3,3.8,4.3,4.7}{\draw[teal] (\x,1.45)--(\x,2.25);}\foreach \y in {1.5,1.85,2.15}{\draw[teal] (3.15,\y)--(4.85,\y);}\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){čip};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){citlivá struktura};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){výboj};}{Miniaturní struktury uvnitř čipu rozhodují o elektrickém chování zařízení.}
+
+Člověk sáhne po kovové klice a ucítí drobné štípnutí. Poté se dotkne počítače a už nic necítí. Mohlo by se zdát, že druhá situace je zcela neškodná. Pro elektroniku však není lidská citlivost spolehlivým měřítkem. Elektrické struktury uvnitř čipů mohou být rozměrově tak malé, že krátký výboj poškodí jejich izolační vrstvu nebo vodivý spoj.
+
+Při elektrostatickém výboji, anglicky ESD (Electrostatic Discharge), dojde k rychlému přenosu náboje mezi místy s různým potenciálem. Může jít o přenos při přímém dotyku či průrazu mezery. Poškození součástky závisí nejen na maximálním napětí, ale také na energii, časovém průběhu a na tom, jakými částmi zařízení proud protekl.\src{9}
+
+V polovodičové technice se proto rozlišují různé modely elektrostatických událostí. Jednou se modeluje nabitý člověk a jeho kontakt se součástkou, jindy výboj samotné nabité součástky. Různé modely mohou mít zcela odlišný průběh. Neexistuje jedno číslo v katalogu, které by popisovalo všechny možné druhy výbojů.}{\sub{Pohroma bez okamžité poruchy}
+Některá poškození se projeví ihned úplným selháním funkce. Jiná mohou změnit elektrické parametry součástky nebo snížit její spolehlivost. Při opravách tedy neplatí, že funkční start počítače je neomylným důkazem nepoškozenosti všech jeho částí. Přesná diagnostika poruch vyžaduje více než jedinou kontrolu.
+
+\begin{note}{Praktický tip / Práce s hardwarem}Při manipulaci s deskami a paměťovými moduly dodržuj postup výrobce, pracuj s odpojeným napájením a používej určené ESD ochranné pomůcky a pracoviště. Součástky ponechávej v ochranném obalu do doby instalace a nedotýkej se zbytečně kontaktů. Neimprovizuj s připojováním k elektrické síti.\end{note}
+
+\sub{Napětí a energie nejsou totéž}
+Malá kapacita může při vysokém potenciálu uchovávat relativně málo energie. Naproti tomu zdroj s poměrně nízkým napětím může dlouhodobě dodávat velký proud. Proto vysoké napětí není samo o sobě úplnou charakteristikou nebezpečí. Z toho ovšem nikdy neplyne, že neznámý vysokonapěťový zdroj lze bezpečně zkoušet dotykem. Kondenzátory v přístrojích mohou navíc zůstat nabité po vypnutí napájení.
+
+V této kapitole se elektrostatika znovu setkává s předchozími svazky o skutečném zdroji napětí a elektrických obvodech. Teprve společně vysvětlují, jak vznikne výboj, kudy teče proud a kde se jeho energie promění v teplo či poškození materiálu.
+
+\concept{neviditelný impuls}{lokální poškození}{možná pozdější porucha}
+
+\explore{Při četbě dokumentace k elektronickým součástkám si všimni symbolů citlivosti na elektrostatický výboj. Ochranné postupy prováděj podle pokynů výrobce.}}}
+\newpage
+\feature{15 / Literatura a umění}{Čtyři sta tyčí a jedna bouřka}{Elektrostatika není pouze zásobárnou vynálezů. Dokáže podnítit i otázky o vztahu člověka k přírodním silám a jejich ovládání.}
+{\fontsize{10.94}{13.67}\selectfont\renewcommand{\figscale}{1.0}\articlecols{26-15}{Umění nemusí zobrazovat elektrické pole jako učebnicové šipky. Může nás přimět čekat na změnu světla v krajině, pozorovat siluety nebo vnímat napětí mezi přírodou a technikou. Instalace Waltera De Marii i příběhy o Frankensteinovi nás vedou k otázce, co lidé očekávají od neviditelných sil a co je jejich vlastní fantazie.
+
+\smallfig{Princip ve zkratce}{\fill[white] (.4,.86) rectangle (7.6,2.78);\fill[cyan!30] (.4,1.35) rectangle (7.6,2.78);\draw[muted,thick] (.4,1.35)--(7.6,1.35);\foreach \x in {.8,1.55,2.3,3.05,3.8,4.55,5.3,6.05,6.8,7.4}{\draw[navy,thick] (\x,1.15)--(\x,2.4);}\fill[amber!65] (6.8,2.45) circle(.31);\foreach \x in {1,2,3,4,5,6}{\draw[muted!65] (\x,1.15)--({\x+.6},.95);}\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){krajina};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){pravidelná řada};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){světlo};}{Autorské ilustrační schéma: umění umožňuje klást otázky i bez laboratorního měření.}
+
+V románu Frankenstein z roku 1818 popisuje Mary Shelleyová scénu, kdy mladý Victor sleduje bouřku a úder blesku do dubu. Zničený strom probudí jeho zájem o vysvětlení elektrických jevů. Scéna je pozoruhodná tím, že elektřina vstupuje do vyprávění především jako důvod vědecké zvědavosti.\src{27} Pozdější filmová ikonografie spojila oživování netvora s efektními elektrickými výboji mnohem výrazněji než samotná literární předloha.
+
+Román není návodem k oživování organismů a neposkytuje fyzikální mechanismus, který by tento děj uskutečňoval. Otevírá však skutečnou otázku odpovědnosti za vědecké poznání a jeho aplikaci. Jeho autorce bylo zřejmé, že schopnost něco vykonat sama o sobě neodpovídá na otázku, zda a za jakých podmínek bychom to měli udělat.
+
+\sub{Krajina jako výstavní síň}
+Americký umělec Walter De Maria vytvořil roku 1977 v Novém Mexiku dílo The Lightning Field. Tvoří je čtyři sta tyčí z leštěné nerezové oceli rozmístěných v pravidelné síti v pouštní krajině. Jejich vrcholy vytvářejí společnou rovinu, ačkoli povrch země není dokonale rovný.\src{28}}{Název navozuje představu přírodního elektrického výboje. Dílo však nepotřebuje skutečný blesk, aby mohlo působit: jeho charakter mění poloha Slunce, světlo, počasí, vzdálenost a pohyb diváka. Není demonstrací Coulombova zákona ani návodem na ochranu před bouřkami. Umělecký záměr spočívá ve vztahu přesné geometrie lidské konstrukce a proměnlivosti krajiny.
+
+\begin{note}{Kam se podívat / Obraz neviditelného}Na webu Dia Art Foundation najdeš dokumentaci díla The Lightning Field. Porovnej jeho fotografie s vědeckým snímkem blesku. Obě mohou vyvolat podobný úžas, jedna však sleduje výtvarný záměr a druhá umožňuje zkoumat přírodní děj.\src{28}\end{note}
+
+\sub{Blesk v laboratoři filmového štábu}
+V populární kultuře často představuje elektrický výboj zkratku pro mimořádnou energii nebo vznik nové technologie. Filmový obraz má být přesvědčivý a dramatický; fyzikální model musí být především slučitelný s pozorováním. Obojí potřebuje představivost, ale každé jiného druhu.
+
+V Čapkových úvahách o moderní technice se opakovaně setkáváme s otázkou společenských důsledků vynálezu. Clarke zase využívá vědecké možnosti k výstavbě nových světů. V kontextu elektrostatiky nám obě perspektivy připomínají, že objev náboje je pouze začátek příběhu: z téže fyziky mohou vzniknout kopírky, paměti, čističe vzduchu i nové druhy nebezpečí.
+
+\concept{umělecká metafora}{pozorování}{fyzikální vysvětlení}
+
+\explore{Prohlédni si dokumentaci The Lightning Field v pramenech. Zkus popsat, jak se mění dojem z díla při různém osvětlení, nikoli při domnělé bouřce.}}}
+\newpage
+\feature{16 / Epilog a všední fyzika}{Neviditelná architektura světa}{Zákon, který popisuje působení dvou bodových nábojů, je jedním ze základních kamenů techniky. Jeho síla spočívá i v poznání toho, kdy už samotný zákon nestačí.}
+{\fontsize{10.97}{13.71}\selectfont\renewcommand{\figscale}{1.0}\articlecols{26-16}{Na začátku jsme měli barevný povrch s nenalakovaným koutem. Na konci už dokážeme vnímat elektrostatiku jako společný jazyk mnoha předmětů. Kopírka, displej a bouřkový mrak se navzájem nepodobají, ale každý z nich nás vede k otázce, kde jsou náboje, jak se mohou přeskupit a jak se projevuje jejich pole.
+
+\smallfig{Princip ve zkratce}{\filldraw[fill=amber!28,draw=amber!75!navy,thick] (1.55,1.65) circle(.24);\node[text=navy,font=\sffamily\bfseries] at (1.55,1.65){+};\filldraw[fill=teal!28,draw=teal!75!navy,thick] (6.45,1.65) circle(.24);\node[text=navy,font=\sffamily\bfseries] at (6.45,1.65){–};\foreach \y in {1.2,2.1,2.55}{\draw[teal,thick,-{Latex}] (1.9,1.65) .. controls (3,\y) and (5,\y) .. (6.1,1.65);}\draw[teal,thick,-{Latex}] (2,1.65)--(6.0,1.65);\fill[navy] (4,1.65) circle(.07);\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (1.38,0.43){náboje};\node[text=navy,align=center,text width=2.55cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (4,0.43){pole};\node[text=navy,align=center,text width=2.5cm,font=\sffamily\fontsize{9}{10.5}\selectfont] at (6.62,0.43){pozorovaný účinek};}{Siločáry vyjadřují směr elektrické intenzity, nikoli dráhu částice.}
+
+Na konci dne předložila Iva výsledky modelového vyšetřování. Dvojice nábojů jí pomohla pochopit citlivost síly na vzdálenost. Olej a voda ukázaly, že okolní látka není pasivní kulisou. Dva údaje z téže sondy mohly mít odlišné hodnoty, aniž by si odporovaly. A problém s nenalakovaným koutem ji přiměl uvažovat o poli jako o prostorově uspořádaném celku.
+
+Případ neskončil doporučením, aby někdo prostě zvýšil napětí. Takové řešení by bylo lákavě jednoduché, ale nevycházelo by z úplného popisu situace. Pro skutečný návrh lakovny je nutné vycházet z měření, parametrů zařízení a odborného posouzení. Virtuální laboratoř může ukázat fyzikální souvislosti, nikoli nahradit práci kvalifikovaného konstruktéra.
+
+\sub{Co stojí za to vidět jinak}
+Když se při svlékání svetru ozve praskání, přemýšlej o oddělování nábojů při kontaktu materiálů. Když se na plastovém krytu usazuje prach, vzpomeň si na působení pole i na neutrální částice. Když se displej zdráhá reagovat na ruku v rukavici, nejde nutně o mechanickou závadu. Když se kopírka probudí a vytiskne list, sleduješ výsledek práce s neviditelným obrazem náboje.}{Ve všech případech je užitečné nejprve rozlišit tři různé věci: zdroj elektrického pole, prostředí a předmět, na který pole působí. Teprve potom má smysl ptát se na velikost síly a její směr. Stejná otázka patří i do informatiky: máme problém ve vstupních datech, v prostředí, v algoritmu, nebo ve způsobu, jímž měříme jeho výsledek?
+
+\begin{note}{Víte, že... / Siločáry nejsou dráhy}Zobrazení pole a záznam pohybu částice jsou dvě různé mapy. První popisuje, jak by v různých bodech působila síla; druhá zachycuje výsledek pohybu s určitou počáteční rychlostí a dalšími silami. Rozdíl je stejně důležitý v lakovně, v atmosféře i v počítačové simulaci.\end{note}
+
+\sub{Čtení, kterým můžeme pokračovat}
+Feynmanovy přednášky o fyzice vysvětlují, proč má smysl vnímat pole jako fyzikální objekt a ne jen matematickou pomůcku.\src{2} Petzoldova kniha Code pomáhá sledovat proměnu elektrických stavů v informaci.\src{24} A práce Daniela Lackse a Troye Shinbrota o kontaktní elektrizaci je dobrým připomenutím, že i nejběžnější jevy mohou mít mikroskopické mechanismy, které nejsou zcela vyjasněné.\src{3}
+
+Elektrostatika není kapitolou o tom, jak se správně naučit dvě znaménka. Učí nás pozorovat prostor kolem věcí: oblast, která se na první pohled zdá prázdná, ale v níž se rozhoduje o tom, co se stane s prachem, daty, člověkem či kusem kovu. Známe-li pravidla této neviditelné architektury, dokážeme s ní zacházet s větším porozuměním.
+
+\concept{otázka}{model}{důkaz}
+
+\explore{Zvol si jeden předmět z domácnosti a zkus jej popsat třemi větami: jaký jev pozoruješ, jaké je možné vysvětlení a co bys ještě chtěl ověřit.}}}
+\newpage
+\feature{Prameny / 1 z 2}{Odkud víme, co víme}{Zdroje fyzikálního výkladu, historických údajů a technických souvislostí. Čísla v textu odkazují na tyto položky; úvodní reportáž s Ivou a Markem je autorská fikce.}
+{\fontsize{11.3}{14.2}\selectfont\begin{multicols}{2}
+\entry{1}{National Academies, Beyond Discovery. Discovery of Electricity. Historický přehled Gilberta, Graye a du Faye.}{https://beyonddiscovery.org/articles/discovery-of-electricity/}
+\entry{2}{Richard P. Feynman, Robert B. Leighton, Matthew Sands. The Feynman Lectures on Physics, sv. II, zejména kap. 4–11. Caltech.}{https://www.feynmanlectures.caltech.edu/II_toc.html}
+\entry{3}{Daniel J. Lacks, Troy Shinbrot. Long-standing and unresolved issues in triboelectric charging. Nature Reviews Chemistry 3, 465–476 (2019).}{https://doi.org/10.1038/s41570-019-0115-1}
+\entry{4}{American Physical Society. June 1785: Coulomb Measures the Electric Force. APS News (2016).}{https://www.aps.org/apsnews/2016/06/coulomb-measures-electric-force}
+\entry{5}{Max Planck Research Library. Electricity. Historická studie Cavendishových elektrických výzkumů.}{https://www.mprl-series.mpg.de/studies/7/12/index.html}
+\entry{6}{Nature Reviews Physics. Nobel 1923: determining the charge of the electron (2023).}{https://www.nature.com/articles/s42254-023-00646-4}
+\entry{7}{NIST / CODATA. Elementary charge. Přesná hodnota elementárního náboje.}{https://physics.nist.gov/cuu/Constants/Value/e.html}
+\entry{8}{OpenStax. University Physics Volume 2, 8.5 Molecular Model of a Dielectric.}{https://openstax.org/books/university-physics-volume-2/pages/8-5-molecular-model-of-a-dielectric}
+\entry{9}{EOS/ESD Association. ESD Fundamentals, část 1: vznik, projevy a následky elektrostatického výboje.}{https://www.esda.org/esd-overview/esd-fundamentals/part-1-an-introduction-to-esd/}
+\entry{10}{Powder Coating Institute. Frequently Asked Questions. Práškové povlaky a vliv geometrie na nanášení.}{https://www.powdercoating.org/page/FAQ}
+\entry{11}{U.S. EPA. Monitoring by Control Technique – Electrostatic Precipitators.}{https://www.epa.gov/air-emissions-monitoring-knowledge-base/monitoring-control-technique-electrostatic-precipitators}
+\entry{12}{U.S. EPA. Guide to Air Cleaners in the Home. Filtrace a možná tvorba ozonu.}{https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home}
+\entry{13}{Smithsonian Institution. Story of the First Xerography Experiments. Katalog muzejního předmětu.}{https://www.si.edu/object/story-first-xerography-experiments\%3Anmah_1029106}
+\entry{14}{American Physical Society. October 22, 1938: Invention of Xerography. APS News (2003).}{https://www.aps.org/apsnews/2003/10/october-1938-invention-xerography}
+\entry{15}{Society for Imaging Science and Technology. Electrophotography Overview.}{https://www.imaging.org/IST/IST/Resources/Tutorials/Xerography.aspx}
+\end{multicols}}
+\begin{note}{Jak číst prameny}Začni u historického přehledu [1]. Potom si prohlédni Coulombovy váhy [4] a porovnej je s pokusem s olejovými kapkami [6]. V obou případech badatelé měří účinek, nikoli neviditelný náboj přímo. Pro hlubší výklad pole a dielektrik navazují Feynmanovy přednášky [2] a OpenStax [8].\end{note}
+\newpage
+\feature{Prameny / 2 z 2}{Další cesty ke čtení}{Institucionální zdroje, literatura a umění. Odkazy vedou přímo na publikace nebo jejich informační stránky.}
+{\fontsize{11.3}{14.2}\selectfont\begin{multicols}{2}
+\entry{16}{IBM. Dynamic random-access memory (DRAM). Historie paměťových technologií.}{https://www.ibm.com/history/dram}
+\entry{17}{MIT Lemelson Program. Robert Dennard. Portrét vynálezce paměťové buňky.}{https://lemelson.mit.edu/award-winners/robert-dennard}
+\entry{18}{Texas Instruments. Capacitive Sensing Basics. CapTIvate Technology Guide.}{https://software-dl.ti.com/msp430/msp430_public_sw/mcu/msp430/CapTIvate_Design_Center/latest/exports/docs/users_guide/html/CapTIvate_Technology_Guide_html/markdown/ch_basics.html}
+\entry{19}{NOAA National Severe Storms Laboratory. Lightning FAQ. Elektrizace bouřkových oblaků a blesk.}{https://www.nssl.noaa.gov/education/svrwx101/lightning/faq/}
+\entry{20}{NOAA National Weather Service. Lightning Tips. Bezpečnost při bouřce.}{https://www.weather.gov/safety/lightning-tips}
+\entry{21}{American Physical Society. May 10, 1752: First Experiment to Draw Electricity from Lightning. APS News (2000).}{https://www.aps.org/apsnews/2000/05/electricity-from-lightning-1752}
+\entry{22}{Historický ústav AV ČR. Diviš Prokop Václav 1698–1765. Biografický slovník českých zemí.}{https://biography.hiu.cas.cz/wiki/DIVI\%C5\%A0_Prokop_V\%C3\%A1clav_1698\%E2\%80\%931765}
+\entry{23}{Vaclav Smil. Materials and Dematerialization: Making the Modern World. 2. vyd., Wiley, 2023. Doporučená literatura k materiálovým bilancím.}{https://www.wiley.com/en-fr/making-the-modern-world-materials-and-dematerialization-p-9781394181209}
+\entry{24}{Charles Petzold. Code: The Hidden Language of Computer Hardware and Software. 2. vyd., 2022. Doprovodné interaktivní ilustrace.}{https://www.codehiddenlanguage.com/Chapter00/}
+\entry{25}{U.S. Chemical Safety Board. Barton Solvents Flammable Liquid Explosion and Fire. Des Moines, 2007; vyšetřování uzavřeno 2008.}{https://www.csb.gov/barton-solvents-flammable-liquid-explosion-and-fire/}
+\entry{26}{U.S. Chemical Safety Board. Barton Solvents Explosions and Fire. Valley Center, 2007.}{https://www.csb.gov/barton-solvents-explosions-and-fire/}
+\entry{27}{Mary Shelley. Frankenstein; or, The Modern Prometheus (1818). Elektronické vydání Project Gutenberg.}{https://www.gutenberg.org/cache/epub/41445/pg41445-images.html}
+\entry{28}{Dia Art Foundation. Walter De Maria, The Lightning Field (1977). Dokumentace landartového díla.}{https://www.diaart.org/exhibition/exhibitions-projects/walter-de-maria-the-lightning-field-site}
+\end{multicols}}
+\begin{note}{Kam pokračovat v četbě}\textbf{Elektrické pole:} Představ si pole jako mapu: zdroj a prostředí určují směr a velikost působení. Feynmanovy přednášky [2] a OpenStax [8]\par\smallskip\textbf{Historie a technika:} Smithsonian [13], IBM [16] a dokumentace dotykových snímačů [18]\par\smallskip\textbf{Bouřky a bezpečnost:} NOAA [19, 20], CSB [25, 26] a dokumentace uměleckého díla [28]\end{note}
+\begin{note}{Malý slovníček}Náboj: vlastnost částic a těles spojená s elektrickým působením.\par Pole: popis elektrického působení v prostoru.\par Potenciál: energie připadající na jednotkový kladný zkušební náboj vzhledem ke zvolené referenci.\par Polarizace: změna rozložení vázaných nábojů nebo orientace dipólů.\par Dielektrikum: izolační materiál ovlivňující elektrické pole.\end{note}
+\end{document}

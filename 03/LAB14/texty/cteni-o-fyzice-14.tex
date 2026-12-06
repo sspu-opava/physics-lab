@@ -9,9 +9,9 @@
 \usepackage[czech]{babel}
 \usepackage{microtype}
 \usepackage{xcolor}
-\usepackage{multicol}
+\usepackage{multicol,graphicx,array}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,babel}
 \usepackage[most]{tcolorbox}
 \usepackage{fancyhdr,lastpage}
 \usepackage{hyperref}
@@ -26,47 +26,69 @@
 \hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Voda, která nabírá rychlost},pdfsubject={Čtení o fyzice – Rovnice kontinuity a Bernoulliho rovnice},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / ČTENÍ O FYZICE}
-\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 14 / MECHANIKA TEKUTIN A PLYNŮ}
-\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} VODA, KTERÁ NABÍRÁ RYCHLOST}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / Čtení o fyzice}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 14 / Mechanika tekutin a plynů}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} Voda, která nabírá rychlost}
 \fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4.2pt}
+\setlength{\parskip}{3.8pt}
 \setlength{\columnsep}{7mm}
 \setlength{\columnseprule}{0pt}
 \setlength{\multicolsep}{3pt}
 \raggedbottom
 \emergencystretch=1.5em
 \newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
-\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont\MakeUppercase{#1}}\par\vspace{2pt}}
-\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{27}{30}\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
-\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{14}{16}\selectfont #1\par}\vspace{1pt}}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont#1}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{24}{27}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\vspace{1pt}}
 \newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
 \newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
 \newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
 \newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\enspace\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
-\begin{document}
-\color{ink}\fontsize{11.5}{14.0}\selectfont
+\newcommand{\artfig}[4]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{8}{10}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{10}{12}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,#2);\clip (0,0) rectangle (8,#2);
+#3
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9}{11}\selectfont #4\par}
+\end{minipage}\par\medskip}
+\newcommand{\minor}[1]{{\sffamily\bfseries\color{teal}\fontsize{10}{12}\selectfont #1\par}}
+\newcommand{\metric}[2]{\par{\sffamily\bfseries\color{teal}\fontsize{21}{23}\selectfont #1\par}{\sffamily\small\color{ink}#2\par}}
+\newcommand{\eqpanel}[2]{\begin{note}{#1}\centering #2\end{note}}
+
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\typeout{ARTICLE #1 BUDGET: \the\dimexpr\pagegoal-\pagetotal-5pt\relax}\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+
+
+\errorcontextlines=30\begin{document}
+\color{ink}\fontsize{11.3}{14.1}\selectfont
 \begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
-{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont FYZIKÁLNÍ LABORATOŘ / MAGAZÍN / 14\par}
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont Fyzikální laboratoř / Magazín / 14\par}
 \vspace{4mm}
-{\sffamily\bfseries\color{white}\fontsize{36}{39}\selectfont Voda, která\\abírá rychlost\par}
+{\sffamily\bfseries\color{white}\fontsize{36}{39}\selectfont Voda, která\\nabírá rychlost\par}
 \vspace{2mm}
 {\sffamily\color{cyan}\fontsize{16}{20}\selectfont O řece v potrubí, o bublinách ničících kov a o energii, která se skrývá v tekoucí vodě.\par}
 \vspace{5mm}
 \begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round]
+\begin{tikzpicture}[x=1cm,y=1.35cm,>=Latex,line cap=round]
 
 \draw[cyan,line width=2.2pt] (.2,2.4)--(3.0,2.4)--(4.5,1.85)--(7.5,1.85)--(9.2,2.4)--(12.6,2.4);
 \draw[cyan,line width=2.2pt] (.2,.6)--(3.0,.6)--(4.5,1.15)--(7.5,1.15)--(9.2,.6)--(12.6,.6);
 \foreach \y in {.93,1.5,2.07}{\draw[white,thick,-{Latex}] (.45,\y)--(2.4,\y);}
 \foreach \y in {1.32,1.5,1.68}{\draw[white,thick,-{Latex}] (4.65,\y)--(7.35,\y);}
 \foreach \y in {.93,1.5,2.07}{\draw[white,thick,-{Latex}] (9.5,\y)--(11.9,\y);}
-\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (1.7,-.02){PŘÍVOD};
-\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (6,-.02){ZÚŽENÍ};
-\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (10.7,-.02){ROZŠÍŘENÍ};
+\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (1.7,-.02){Přívod};
+\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (6,-.02){Zúžení};
+\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (10.7,-.02){Rozšíření};
 \end{tikzpicture}
 \end{center}
 \end{tcolorbox}
@@ -77,271 +99,355 @@ Bára sledovala na monitoru zkoušku požární proudnice. Hasiči chtěli v mod
 V další části laboratoře se voda pohybovala uzavřeným potrubím. V nejužším místě proudila nejrychleji, přesto tam manometr ukazoval nižší statický tlak. „Kde se ta energie vzala?“ ptala se Bára. Mirek místo odpovědi ukázal snímek lodní vrtule. Voda za lopatkou obsahovala světlé dutiny, které mohly vzniknout i bez vaření v obvyklém smyslu. Při dostatečně nízkém absolutním tlaku se totiž voda může začít místně měnit v páru.
 
 Tento případ z LAB 14 nás zavede od švýcarského matematika Daniela Bernoulliho až do vodáren, strojoven, letadel a na břeh řeky. Budeme sledovat, jak se zachování hmotnosti a energie projevuje v proudící tekutině a proč ani dobrá rovnice nenahrazuje měření skutečného stroje.
+Voda v řece a voda v potrubí mají společné zákony. Odlišit proudění od klidu ovšem znamená přidat do příběhu pohyb. Zkus se při čtení dívat na proud jako na cestu vody, nikoli jen jako na tvar, který vidíš.
+
 \begin{note}{Na následujících stranách}
 Daniel Bernoulli • Kontinuita • Energie proudění • Venturiho trubice • Kavitace • Vodárenství • Požární technika • Fontány • Letecká měření • Řeky • Turbulence a simulace • Literatura, film a umění.
-\end{note}
+\par\smallskip{\sffamily\bfseries První otázka:} Pozoruj někdy obyčejnou fontánu. Vypadá nehybně, ale voda v ní stále putuje. Co umožňuje její pohyb a proč se tvar proudu mění?\end{note}
 \newpage
+
 \feature{01 / Objev a objevitel}{Matematik, který nechal vodu téct}{Daniel Bernoulli spojil zdánlivě nesourodé otázky: pohyb kapalin, měření tlaku a zákonitosti energie.}
-\begin{multicols}{2}
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{1}{Když si při mytí rukou pustíš vodu, vypadá to jako nejjednodušší pohyb na světě. Než však voda vystoupí z kohoutku, prošla složitou cestou. Daniel Bernoulli si v osmnáctém století kladl otázky, jejichž odpovědi se dnes skrývají v rozvodech vody, letadlech i lékařských přístrojích. Zkoumal něco, co lidé viděli každý den, ale o čem dosud neměli ucelenou fyzikální představu.
+
+\artfig{Řeka v trubici}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[cyan!45] (.35,.55)--(2.4,.55)--(4,1.05)--(5.2,1.05)--(7.7,2.1)--(7.7,2.65)--(5.2,1.65)--(4,1.65)--(2.4,1.85)--(.35,1.85)--cycle;\draw[navy,thick] (.35,.55)--(2.4,.55)--(4,1.05)--(5.2,1.05)--(7.7,2.1) (.35,1.85)--(2.4,1.85)--(4,1.65)--(5.2,1.65)--(7.7,2.65);\foreach \x/\y/\d in {1/1.2/.9,4.1/1.35/1.0,6/1.8/.8}{\draw[teal,thick,->] (\x,\y)--++(\d,0);}\node at (1.7,2.25){přívod};\node at (4.5,.55){zúžení};\node at (6.6,3){výška};}{Schematická cesta kapaliny od širší části do užší a do výše položeného úseku.}
+
 Daniel Bernoulli se narodil v roce 1700 v Groningenu do rodiny, jejíž několik členů výrazně zasáhlo do vývoje matematiky. Jeho otec Johann patřil k průkopníkům diferenciálního a integrálního počtu. Daniel se věnoval mimo jiné lékařství, matematice a fyzice. Část života působil v Petrohradě a později v Basileji. V jeho práci se setkávaly matematické prostředky s otázkami, které měly velmi konkrétní původ: co se děje uvnitř tepen, jak proudí voda a jak poznat tlak tekutiny, která se pohybuje?
 
 V roce 1738 vydal spis \textit{Hydrodynamica}.\src{7} Význam knihy nespočívá jen v jediném dnes používaném vzorci. Bernoulli se snažil popsat kapaliny v pohybu jako mechanické soustavy, v nichž se navzájem mění různé formy energie. V jeho době ještě nebyla současná terminologie energie ustálena. Myšlenka, že účinky pohybu lze spojit s prací a rychlostí, se teprve formovala. Dnešní Bernoulliho rovnice je výsledkem pozdějšího rozvoje mechaniky tekutin, nikoli doslovným přepisem jedné věty z knihy.
-\sub{Od nádoby k potrubí}
-V předchozích lekcích nás zajímal tlak v kapalině, která je v klidu. Jestliže voda proudí, nestačí znát výšku hladiny. Je nutné uvažovat také její rychlost a způsob, jakým tlakové síly konají práci. Když se voda pohybuje do užšího průřezu, může zrychlovat díky rozdílu tlaků. Tento rozdíl není samostatným zákonem bez vazby na mechaniku; je součástí energetické bilance.
 
-Bernoulliho práce tak nabízí pěkný příklad, jak se fyzika rozvíjí. Z jednoho oboru přebírá matematické nástroje, v druhém získává měřitelné veličiny a ve třetím nalézá praktické využití. Pozdější hydrodynamika využila také Eulerovy pohybové rovnice, které umožňují vyjádřit zrychlení tekutiny pomocí sil působících na její malé objemy. Dnes pracujeme s celými poli rychlosti a tlaku; výpočet v jediném řezu je jen zjednodušeným pohledem.
+\sub{Od nádoby k potrubí}
+V předchozích lekcích nás zajímal tlak v kapalině, která je v klidu. Jestliže voda proudí, nestačí znát výšku hladiny. Je nutné uvažovat také její rychlost a způsob, jakým tlakové síly konají práci.}{Když se voda pohybuje do užšího průřezu, může zrychlovat díky rozdílu tlaků. Tento rozdíl není samostatným zákonem bez vazby na mechaniku; je součástí energetické bilance.
+
 \sub{Vědec v rodině vědců}
 Bernoulliové připomínají, že slavné příjmení v názvu rovnice nemusí jednoznačně identifikovat autora. Bernoulliho čísla, Bernoulliho rozdělení a Bernoulliho rovnice neoznačují jeden společný vynález. Jsou to různé pojmy spojené s různými členy matematické rodiny. Pro studenta informatiky je takový rozdíl stejně důležitý jako pro historika vědy: název je zkratka, nikoli vysvětlení podstaty.
 
 Výzkumná otázka, zda je možné z výšky sloupce kapaliny určit tlak při proudění, je důležitá i pro medicínu. Krevní oběh ovšem není soustava rigidních trubic s ustáleným proudem vody. Srdce pracuje pulzně, cévy jsou pružné a krev má složitější vlastnosti než voda. Převzetí hydrodynamického principu proto ještě neznamená, že lze zanedbat biologické podmínky.
 
-\begin{note}{Víte, že…}
-Slovo hydrodynamika spojuje řecké výrazy pro vodu a sílu. Dnes se v mechanice tekutin zabýváme i plyny, u nichž se však často nesmíme spokojit s předpokladem stálé hustoty.\src{1}
-\end{note}
-\end{multicols}
+\sub{Energetická cesta}
+Můžeme si představit kapalinu jako dlouhý zástup cestujících, kteří neustále mění svou polohu. V jedné části cesty je někdo tlačí, v jiné se pohybují rychleji a jinde musejí překonat výškový rozdíl. Tlak, rychlost a výška nejsou tři názvy pro tutéž věc. Umožňují sledovat různé stránky společného energetického příběhu. Bernoulliho myšlenka nás učí nezastavit se u toho, co voda právě dělá, ale ptát se, co jí tento pohyb umožnilo.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Tlakové působení};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Pohyb};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Výška};}{Tři pohledy na mechanickou energii proudící kapaliny.}
+\begin{note}{Na vlastní oči}
+V životopise Daniela Bernoulliho \src{7} si všimni, jak se jeho práce pohybovala mezi obory. Které otázky o tekutinách by mohl zkoumat lékař a které konstruktér?
+\end{note}}}
+
 \newpage
+
 \feature{02 / Fyzika bez rovnic}{Stejná voda, jiná rychlost}{Zúžením potrubí se při ustáleném proudění nemůže voda libovolně ztrácet ani hromadit.}
-\begin{multicols}{2}
+{\fontsize{11.4}{14.14}\selectfont\renewcommand{\figscale}{0.96}\articlecols{2}{Představ si, že se velkým tunelem pohybuje nepřetržitý proud vody. Tunel se zúží, ale žádná voda nemůže uniknout ani se někde schovat. Má-li na konci stále vytékat stejné množství, musí užší částí projít rychleji. Podobnou geometrickou zkušenost můžeme najít u řeky, mezi břehy nebo v průhledném potrubí. Jen si musíme dát pozor, zda se skutečně zachoval průtok.
+
+\artfig{Užším místem rychleji}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[cyan!45] (.2,.6)--(2.5,.6)--(3.9,1.25)--(5.3,1.25)--(7.8,.6)--(7.8,2.9)--(5.3,2.25)--(3.9,2.25)--(2.5,2.9)--(.2,2.9)--cycle;\draw[navy,thick] (.2,.6)--(2.5,.6)--(3.9,1.25)--(5.3,1.25)--(7.8,.6) (.2,2.9)--(2.5,2.9)--(3.9,2.25)--(5.3,2.25)--(7.8,2.9);\foreach \y in {1,1.75,2.5}{\draw[teal,thick,->] (.7,\y)--(1.7,\y);}\draw[amber,very thick,->] (3.45,1.75)--(5.55,1.75);\node at (1.3,.28){širší};\node at (4.55,.93){užší};}{Při stejném průtoku nestlačitelné kapaliny musí být v užším řezu větší střední rychlost.}
+
 Představme si průhledné potrubí, kterým protéká voda. Do jednoho místa vstoupí během sekundy deset litrů. Pokud potrubí nemá odbočku ani únik, musí při ustáleném proudění stejný objem za sekundu opustit také druhý konec. Užší část má ovšem méně místa, jímž mohou jednotlivé části kapaliny procházet. Aby se stejný objem dostal skrz menší průřez, musí se voda pohybovat rychleji. Objemový průtok je součinem průřezové plochy a střední rychlosti kolmé k průřezu.\src{1}
 
-Tuto situaci můžeme srovnat s dopravou v jednoproudém tunelu. Kdyby vozidla měla stálou velikost, žádná v tunelu nepřibývala ani neubývala a nebylo možné měnit jejich hustotu, musela by souviset rychlost s počtem dostupných pruhů. U skutečných vozidel je analogie omezená: vzdálenosti mezi nimi se mohou měnit a řidiči dokážou zastavit. Voda je při běžných tlacích mnohem méně stlačitelná.
 \sub{Průměr není průřez}
 Kruhová trubice s polovičním průměrem nemá poloviční plochu, ale čtvrtinovou. Při zachovaném objemovém průtoku proto střední rychlost vzroste čtyřikrát. To je důležité i v LAB 14, kde změna průměru hrdla ovlivňuje několik veličin najednou. Velmi malá změna rozměru může znamenat výraznější změnu rychlosti, než by člověk usoudil pouze ze vzhledu potrubí.
 
-Z rovnice kontinuity ovšem neplyne, že přivřením každého kohoutku skutečně získáme stejný průtok a vyšší rychlost. Čerpadlo a potrubí tvoří soustavu. Změna odporu může způsobit změnu celkového průtoku. Podobně v domovním rozvodu při otevření druhého kohoutku často poklesne průtok prvního. Zákon zachování hmotnosti tím není porušen; pouze se změnily podmínky, za nichž voda proudí.
+Z rovnice kontinuity ovšem neplyne, že přivřením každého kohoutku skutečně získáme stejný průtok a vyšší rychlost. Čerpadlo a potrubí tvoří soustavu.}{Změna odporu může způsobit změnu celkového průtoku. Podobně v domovním rozvodu při otevření druhého kohoutku často poklesne průtok prvního. Zákon zachování hmotnosti tím není porušen; pouze se změnily podmínky, za nichž voda proudí.
+
 \sub{Co se děje u plynu?}
 U plynu je třeba rozlišovat objemový a hmotnostní průtok. Jestliže plyn prochází z oblasti vyššího tlaku do oblasti nižšího, může se rozpínat. Stejná hmotnost pak zabírá větší objem. Rovnice kontinuity musí zahrnout hustotu a při neustáleném proudění také případné hromadění hmoty v uvažovaném prostoru. Vzorec se součinem plochy a rychlosti proto není univerzální rovnicí pro všechny tekutiny bez dalších předpokladů.
-\begin{warn}{Častý omyl}
-Proudění může být v různých řezech potrubí různě rychlé. Zachovávat se má hmotnost, nikoli rychlost nebo kinetická energie samotná.
-\end{warn}
-\end{multicols}
-\begin{center}\begin{tikzpicture}[x=1cm,y=.75cm,>=Latex,line cap=round]
-\draw[navy,thick] (0,1.8)--(3,1.8)--(4,1.2)--(8,1.2) (0,0)--(3,0)--(4,.6)--(8,.6);
-\foreach \y in {.3,.9,1.5}{\draw[teal,thick,-{Latex}] (.3,\y)--(2.2,\y);}
-\draw[teal,very thick,-{Latex}] (4.3,.9)--(7.7,.9);
-\node[font=\sffamily\small] at (1.6,2.1){větší plocha};\node[font=\sffamily\small] at (6,1.5){menší plocha};
-\end{tikzpicture}\end{center}
-\captiontext{Při stejném průtoku nestlačitelné kapaliny roste v užším řezu střední rychlost.}
+
+\sub{Kohoutek a dveře do kina}
+Tento rozdíl je důležitý i při pohledu na kuchyňský kohoutek. Když ho přivřeme, nemusí z něj voda vytékat stejným množstvím. Změnili jsme totiž součást celého systému, nejen šířku jednoho místa. Je to podobné jako s dveřmi do kina. Zúžení dveří samo nezaručí, že jimi projde stejný počet lidí za minutu. Model kontinuity je užitečný právě tehdy, když víme, která veličina se zachovává a které podmínky se změnily.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Stejný průtok};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Menší průřez};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Vyšší rychlost};}{Za předpokladu ustáleného proudění bez odboček.}
+\begin{note}{Na vlastní oči}
+V LAB 14 změň průřez při stejném průtoku. Sleduj rychlost v různých řezech a zkus předpovědět, co se stane při změně směru proudění.
+\end{note}}}
+
 \newpage
+
 \feature{03 / Energie a pohyb}{Tlak není totéž co rychlost}{Bernoulliho rovnice vyjadřuje energetické účetnictví tekutiny, nikoli prosté pravidlo, že rychlejší proudění má vždy menší tlak.}
-\begin{multicols}{2}
+{\fontsize{11.3}{14.01}\selectfont\renewcommand{\figscale}{0.96}\articlecols{3}{Cyklista před kopcem nabere rychlost a při výjezdu ji postupně ztrácí. V jeho jízdě se mění pohybová a polohová energie. Voda v potrubí má navíc jiný způsob, jak si předávat energii: tlakové síly, které na sebe její sousední části vyvíjejí. Neviditelný tlak může takto pomáhat zrychlit proud vody i bez toho, aby se v příslušném místě nacházel motor.
+
+\artfig{Tlaková a pohybová energie}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\foreach \x/\a/\t in {1.8/1.75/širší,5.8/.72/užší}{\fill[teal] (\x-.75,.45) rectangle (\x+.75,.45+\a);\fill[amber] (\x-.75,.45+\a) rectangle (\x+.75,2.95);\draw[navy] (\x-.75,.45) rectangle (\x+.75,2.95);\node at (\x,.18){\t};}\node[text=white] at (1.8,1.15){tlak};\node[text=navy] at (5.8,2.05){pohyb};\draw[muted,dashed] (.8,2.95)--(6.8,2.95);}{Modelová výměna mechanických forem energie podél proudu bez ztrát a změny výšky; sloupce nejsou měřená data.}
+
 Když na píst hydraulického zařízení působí tlak, může kapalina konat práci. V LAB 13 jsme tuto skutečnost využívali k pohybu velkého pracovního pístu. V proudícím potrubí se obdobná práce odehrává uvnitř kapaliny: sousední části na sebe působí tlakovými silami. Pokud se malý objem vody pohybuje směrem k nižšímu tlaku, výsledná síla jej může urychlit. Část mechanické energie, kterou přenáší tlakové síly, se projeví jako pohybová energie.
 
 Bernoulliho rovnice pro ideální ustálené proudění nestlačitelné kapaliny srovnává statický tlak, příspěvek kinetické energie a příspěvek výšky. Všechny tři členy lze vyjádřit jako energii vztaženou k objemu; jednotkou je pascal, který odpovídá joulu na metr krychlový. Podél proudnice zůstává jejich součet za daných předpokladů stálý. Jestliže se při stejné výšce zvětší rychlost, musí se v tomto modelu zmenšit statický tlak.\src{2}
-\sub{Odkud se bere energie čerpadla?}
-Jestliže se do proudící vody vkládá energie čerpadlem, nemůžeme srovnat stav před čerpadlem a za ním, jako by se nic nestalo. Právě čerpadlo dodává mechanickou energii. Turbína naopak část energie odebírá. Tření a víření způsobují přeměnu mechanické energie v jiné formy, zejména vnitřní energii. Vodárenský inženýr proto uvažuje rozšířenou energetickou bilanci zahrnující přírůstky a ztráty.
 
-Při pohledu na řeku můžeme najít místo, kde voda teče rychle, a jiné, kde je pomalá. Nemusí přitom platit, že statický tlak v rychlejším místě je nižší. Rozhoduje výška, hloubka, tvar proudnic i podmínky pohybu. Obě místa nemusí ležet na téže proudnici a v reálném turbulentním proudu se mohou neustále měnit.
+\sub{Odkud se bere energie čerpadla?}
+Jestliže se do proudící vody vkládá energie čerpadlem, nemůžeme srovnat stav před čerpadlem a za ním, jako by se nic nestalo.}{Právě čerpadlo dodává mechanickou energii. Turbína naopak část energie odebírá. Tření a víření způsobují přeměnu mechanické energie v jiné formy, zejména vnitřní energii. Vodárenský inženýr proto uvažuje rozšířenou energetickou bilanci zahrnující přírůstky a ztráty.
+
 \sub{Manometr na stěně potrubí}
 Tlakový otvor ve stěně, který je vhodně upraven a nevyčnívá do proudu, umožňuje měřit statický tlak. Jinak orientovaná sonda může proudění před sebou zpomalovat a měřit takzvaný celkový tlak. Rozdíl mezi celkovým a statickým tlakem má pro měření rychlosti značný význam. Přístroj, který má měřit tlakovou veličinu, tedy musí být popsán i svou geometrií a orientací.
-\begin{warn}{Častý omyl}
-Z naměřeného tlaku bez další informace nelze určit rychlost vody. Je třeba znát podmínky proudění, porovnávané místo a případné ztráty. Údaj o přetlaku navíc není totéž jako absolutní tlak.
-\end{warn}
-\end{multicols}
-\begin{center}\begin{tikzpicture}[x=1cm,y=.75cm,>=Latex,line cap=round]
-\foreach \x/\w/\label in {0/3.5/statický tlak,4.2/3.5/rychlost,8.4/3.5/výška}{\draw[teal,rounded corners=3pt,fill=light] (\x,0) rectangle ++(\w,1);\node[font=\sffamily\small] at (\x+1.75,.5){\label};}
-\node[font=\sffamily\bfseries] at (3.85,.5){+};\node[font=\sffamily\bfseries] at (8.05,.5){+};\node[font=\sffamily\small] at (5.95,1.5){$p+\frac12\rho v^2+\rho gh=\mathrm{konst.}$};
-\end{tikzpicture}\end{center}
-\captiontext{Bernoulliho rovnice: bilance mechanické energie na jednotku objemu podél proudnice, bez ztrát.}
+
+\sub{Jeden účet, různé položky}
+Jednoduché heslo o rychlejší vodě a menším tlaku má svůdnou vlastnost: snadno se pamatuje. Může nás ale zavést, pokud je použijeme bez souvislostí. V různých částech skutečného vodovodu mohou být čerpadla, změny výšky a odpory. Představ si účet, na kterém se zároveň objevují převody, příjmy i výdaje. Bez znalosti jejich původu nelze z jediného čísla vyvodit, kolik peněz bylo na účtu jinde. S energií v proudění je to podobné.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Stejná výška};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Bez čerpadla\\a ztrát};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Výměna energie};}{Teprve podmínky dávají pravidlu význam.}
+\begin{note}{Na vlastní oči}
+V LAB 14 sleduj dva tlakové údaje při proudění v různých řezech. Co bys potřeboval vědět, kdyby mezi místy bylo čerpadlo nebo velká změna výšky?
+\end{note}}}
+
 \newpage
+
 \feature{04 / Technický portrét}{Venturiho trubice: měřit bez vrtulky}{Dobře navržené zúžení může proměnit obtížně měřitelný průtok v měřitelný rozdíl tlaků.}
-\begin{multicols}{2}
+{\fontsize{11.0}{13.64}\selectfont\renewcommand{\figscale}{0.96}\articlecols{4}{Někdy se při měření vyplatí hledat stopu místo samotného jevu. Průtok vody v zavřeném potrubí nemůžeme přímo odhadnout pohledem. Pokud však v jistém místě proud zrychlí a změní tlak, může být tento rozdíl vodítkem. Venturiho měřidlo používá právě takový převod neviditelné vlastnosti na něco, co umíme zaznamenat.
+
+\artfig{Dva odběry tlaku}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[cyan!42] (.2,.5)--(2.8,.5)--(4,.95)--(5.4,.95)--(7.8,.5)--(7.8,1.95)--(5.4,1.5)--(4,1.5)--(2.8,1.95)--(.2,1.95)--cycle;\draw[navy,thick] (.2,.5)--(2.8,.5)--(4,.95)--(5.4,.95)--(7.8,.5) (.2,1.95)--(2.8,1.95)--(4,1.5)--(5.4,1.5)--(7.8,1.95);\foreach \x/\y/\h in {1.75/1.95/3.05,4.6/1.5/2.5}{\draw[navy] (\x-.12,\y)--(\x-.12,3.35) (\x+.12,\y)--(\x+.12,3.35);\fill[teal!55] (\x-.10,\y) rectangle (\x+.10,\h);}\draw[amber,<->,thick] (6.5,2.5)--(6.5,3.05);\node[anchor=west] at (6.65,2.77){rozdíl};\draw[teal,thick,->] (3.5,1.24)--(5.7,1.24);}{V zúžené části je při příslušných podmínkách nižší statický tlak; výšky sloupců jsou ilustrační.}
+
 Venturiho trubice se skládá z přívodní části, postupného zúžení, hrdla a pozvolného rozšíření. Základní myšlenka připomíná laboratorní potrubí z LAB 14. Do širší části vstupuje voda pomaleji než do hrdla. Mezi oběma místy vzniká za běžných podmínek rozdíl statických tlaků, který lze měřit. Známe-li geometrii trubice a vlastnosti kapaliny, můžeme z něj odvodit průtok.
 
 Přístroj dostal jméno podle italského fyzika Giovanniho Battisty Venturiho, který se zabýval prouděním a účinky zúžených trubic. Praktické průtokoměry tohoto typu se rozšířily v technice vodních rozvodů. V americkém Holyoke například sloužily k měření vody odebírané jednotlivými průmyslovými závody.\src{8} Na rozdíl od měřidla s otáčivým kolečkem nemusí Venturiho měřidlo obsahovat pohyblivou část přímo v proudu. V jeho široké části a hrdle jsou vhodně umístěné tlakové odběry.\src{3}
+
 \sub{Ztráta a návrat tlaku}
-Ve zužujícím se úseku se kapalina urychluje. Za hrdlem se průřez znovu zvětšuje a část kinetické energie se může projevit jako obnovení statického tlaku. Tlak za celým měřidlem však bývá nižší než před ním, pokud porovnáváme stejné průřezy ve stejné výšce. Část energie se při proudění nevratně rozptýlila. Pozvolná rozšiřující se část, označovaná jako difuzor, pomáhá omezit ztráty související s odtržením proudu a vířením.
+Ve zužujícím se úseku se kapalina urychluje. Za hrdlem se průřez znovu zvětšuje a část kinetické energie se může projevit jako obnovení statického tlaku. Tlak za celým měřidlem však bývá nižší než před ním, pokud porovnáváme stejné průřezy ve stejné výšce. Část energie se při proudění nevratně rozptýlila.}{Pozvolná rozšiřující se část, označovaná jako difuzor, pomáhá omezit ztráty související s odtržením proudu a vířením.
 
 Ne každý průtokoměr s diferenciálním tlakem má tvar dlouhé trubice. Clona je kompaktní a může být levnější, ale zpravidla vytváří větší trvalou tlakovou ztrátu. Rozdíl mezi těmito zařízeními není patrný z prosté rovnice kontinuity. Je výsledkem detailů proudění, výroby, kalibrace a údržby.
+
 \sub{Když trubice začne měřit špatně}
 V reálném vodovodu může být měření ovlivněno usazeninami, ucpaným tlakovým odběrem nebo nerovnoměrným prouděním po průchodu kolenem. Naměřený signál proto musí být zpracován ve spojení se znalostí skutečné instalace. Voda s bublinami či směs vody a dalších látek navíc nemusí odpovídat jednoduchému jednofázovému modelu. Přístroj může být přesný za podmínek, pro něž byl navržen, a přesto dávat nepřesné výsledky v jiné situaci.
 
-Vodárenský technik tak není člověk, který jen dosadí dvě hodnoty do vzorce. Musí rozlišit, co je předpověď fyzikálního modelu a co skutečně zaznamenalo měřicí zařízení.
-\begin{note}{Víte, že…}
-Protože rozdíl tlaků v ideálním Venturiho měřidle roste s druhou mocninou průtoku, dvojnásobný průtok může znamenat přibližně čtyřnásobný tlakový rozdíl.
-\end{note}
-\end{multicols}
-\begin{center}\begin{tikzpicture}[x=1cm,y=.75cm,>=Latex,line cap=round]
-\draw[navy,thick] (0,1.2)--(3,1.2)--(4,.75)--(7,.75)--(8.5,1.2)--(12,1.2) (0,0)--(3,0)--(4,.45)--(7,.45)--(8.5,0)--(12,0);
-\draw[teal,thick] (1.5,1.2)--(1.5,3.0) (1.9,1.2)--(1.9,3.0) (5.3,.75)--(5.3,3.0) (5.7,.75)--(5.7,3.0) (10,1.2)--(10,3) (10.4,1.2)--(10.4,3);
-\fill[cyan] (1.53,1.2) rectangle (1.87,2.55);\fill[cyan] (5.33,.75) rectangle (5.67,1.65);\fill[cyan] (10.03,1.2) rectangle (10.37,2.32);
-\foreach \x in {0.6,4.5,8.7}{\draw[teal,thick,-{Latex}] (\x,.6)--(\x+1,.6);}
-\node[font=\sffamily\small] at (1.7,3.35){před zúžením};\node[font=\sffamily\small] at (5.5,3.35){hrdlo};\node[font=\sffamily\small] at (10.2,3.35){za difuzorem};
-\end{tikzpicture}\end{center}
-\captiontext{Schematické znázornění tlakových odběrů v reálném Venturiho měřidle: v difuzoru se část tlaku obnoví.}
+\sub{Měřit stopu místo jevu}
+Představ si, že posuzuješ návštěvnost divadla nikoli pohledem do sálu, ale pomocí počítadla u vstupu. Přístroj sleduje jiný, lépe dostupný údaj a z něj odvozuje to, co nás zajímá. Venturiho měřidlo má ovšem vlastní vztah mezi průtokem a tlakovým rozdílem a závisí na podmínkách proudění. Technika nepřeskakuje mezi těmito údaji náhodně. Kalibrace vytváří spolehlivý most mezi jevem a ukazatelem.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Průtok};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Tlakový rozdíl};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Odečet};}{Měření nepřímým způsobem.}
+\begin{note}{Na vlastní oči}
+Prohlédni si obrázek měřidla v prameni \src{3}. Najdi místa odběru tlaku. Co se měří přímo a jakou veličinu z toho přístroj teprve odvozuje?
+\end{note}}}
+
 \newpage
+
 \feature{05 / Materiály a nebezpečí}{Bubliny, které rozbíjejí kov}{Kavitace může vzniknout v kapalné vodě při nízké teplotě. Rozhodující není pouze ohřev, ale místní absolutní tlak.}
-\begin{multicols}{2}
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{5}{Bublinky v limonádě vypadají neškodně, ale v okolí lodní vrtule mohou být podobně světlé dutiny stopou mimořádně náročného děje. V kapalné vodě totiž nemusí vznikat pára pouze zahříváním na plotně. Dostane-li se místní tlak dostatečně nízko, vznik parní dutiny je možný i v poměrně chladném prostředí. Když se potom ocitne v oblasti vyššího tlaku, situace se rychle změní.
+
+\artfig{Život parní dutiny}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[cyan!40] (0,.25) rectangle (8,3.25);\draw[navy,thick] (0,.25)--(8,.25);\foreach \x/\r in {1.5/.24,4/.76,6.6/.16}{\fill[white,draw=teal,thick] (\x,1.7) circle(\r);}\draw[teal,thick,->] (1.95,1.7)--(3.08,1.7);\draw[teal,thick,->] (4.95,1.7)--(6.15,1.7);\foreach \a in {45,135,225,315}{\draw[amber,thick,->] ([shift={(\a:.65)}]6.6,1.7)--([shift={(\a:.22)}]6.6,1.7);}\node at (1.5,.57){vznik};\node at (4,.57){růst};\node at (6.6,.57){kolaps};}{Při nízkém tlaku dutina vzniká či roste; při návratu k vyššímu tlaku se může zhroutit.}
+
 Voda v hrnci začne za běžných podmínek vřít kolem sta stupňů Celsia. Kdyby se však tlak nad její hladinou zmenšil, bod varu by poklesl. K podobnému ději může docházet uvnitř proudící kapaliny, kde statický tlak klesá v důsledku rychlosti a geometrie. Pokud místní absolutní tlak dosáhne tlaku nasycené páry, mohou se za vhodných podmínek začít tvořit parní dutiny.
 
-V LAB 14 se používá hodnota přibližně 2,34 kPa pro vodu při 20 stupních Celsia. Jde o absolutní tlak, nikoli přetlak proti atmosféře. V běžném tlakoměru v potrubí bývá nula spojena s tlakem okolního vzduchu. Při porovnávání s tlakem nasycené páry musíme tento rozdíl respektovat. Tlak může v modelu vycházet pod stanovenou mezí, ale pokračovat v dosazování záporných absolutních tlaků jako v běžné jednofázové vodě nemá smysl.\src{2}
-\sub{Bublina se zhroutí}
-Nebezpečný může být zejména okamžik, kdy parní dutina doputuje do oblasti vyššího tlaku. Pára kondenzuje a dutina rychle zaniká. Při zhroucení blízko povrchu kovu mohou vznikat výrazné místní tlakové účinky a velmi rychlé mikroproudy kapaliny. Opakované působení může způsobovat drobné prohlubně, ztrátu materiálu, hluk a vibrace. Na lopatce vrtule nebo turbíny se postupně objevuje poškození, které na první pohled připomíná korozi.
+Ve virtuálním LAB 14 lze sledovat okamžik, kdy tlak vody klesne k hranici vzniku parních dutin. Rozhoduje absolutní tlak i teplota vody. Podmínky u skutečného čerpadla jsou složitější.\src{2}
 
-Konstruktéři čerpadel proto řeší nejen tlak na výtlaku, ale i podmínky na vstupu do čerpadla. Vliv má teplota vody, výška a průběh sacího vedení, tlak okolí a hydraulické ztráty. Samotné Bernoulliho číslo z laboratorního výpočtu neříká, jak dlouho vydrží reálný stroj. V praxi se využívají zkoušky a údaje výrobce.
+\sub{Bublina se zhroutí}
+Nebezpečný může být zejména okamžik, kdy parní dutina doputuje do oblasti vyššího tlaku. Pára kondenzuje a dutina rychle zaniká. Při zhroucení blízko povrchu kovu mohou vznikat výrazné místní tlakové účinky a velmi rychlé mikroproudy kapaliny. Opakované působení může způsobovat drobné prohlubně, ztrátu materiálu, hluk a vibrace. Na lopatce vrtule nebo turbíny se postupně objevuje poškození, které na první pohled připomíná korozi.}{Konstruktéři čerpadel proto řeší nejen tlak na výtlaku, ale i podmínky na vstupu do čerpadla. Vliv má teplota vody, výška a průběh sacího vedení, tlak okolí a hydraulické ztráty. Samotné Bernoulliho číslo z laboratorního výpočtu neříká, jak dlouho vydrží reálný stroj. V praxi se využívají zkoušky a údaje výrobce.
+
 \sub{Kavitace pod dohledem}
 Výzkumné vodní tunely umožňují pozorovat modely lodních vrtulí v podmínkách, při nichž lze měnit tlak a rychlost proudu. Vhodně zvolená podobnost mezi modelem a skutečnou vrtulí umožňuje zkoumat, jak změna tvaru ovlivní vznik dutin. Kavitace nemusí mít pouze nežádoucí účinky: řízené tlakové jevy v kapalinách lze využívat například při ultrazvukovém čištění. Nejde ale o stejný provozní problém jako nežádoucí kavitace na lopatce.
 
-Důležitou úlohu hraje také doba, po kterou se dutina může zvětšovat. Tlak v rychlém proudu se může měnit velmi rychle a vznik dutin ovlivňuje přítomnost zárodků, například drobných plynových bublin. Hranice tlaku nasycené páry je důležitým orientačním kritériem, ale podrobný popis zahrnuje i dynamiku vznikajícího dvoufázového proudění.
+\sub{Co zůstane po bublinách}
+Za fascinující vlastnost kavitace lze považovat právě její malá měřítka. Jednotlivá dutinka může působit nenápadně, ale opakované zhroucení mnoha dutin poblíž povrchu dokáže postupně měnit jeho strukturu. Připomíná to kapky deště, které samy mnoho nezmohou, ale v dlouhém čase zanechají na měkkém materiálu stopy. Mechanismus poškození při kavitaci je ovšem jiný a mnohem rychlejší. Zkoumání povrchu umožňuje inženýrům hledat příčinu i poté, co se stroj zastavil.
 
-\begin{warn}{Častý omyl}
-Každá bublinka není kavitační dutina. Voda může obsahovat rozpuštěný plyn, vzduch přisávaný netěsností nebo bubliny z jiného zdroje. Původ dutin je potřeba rozlišovat.
-\end{warn}
-\end{multicols}
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Místní nízký tlak};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Parní dutina};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Vyšší tlak};}{Kavitace není obyčejné uvolnění rozpuštěného vzduchu.}
+\begin{note}{Na vlastní oči}
+Vyhledej snímky kavitační eroze v odborných materiálech. Všimni si rozdílu mezi parní dutinou v kapalině a bublinou vzduchu. Ve skutečném zařízení kavitaci nevyvolávej.
+\end{note}}}
+
 \newpage
+
 \feature{06 / Krajina a infrastruktura}{Město jako soustava potrubí}{Tlak na konci vodovodu není jen vlastností zdroje. Závisí na výšce, odběru a celé trase vody.}
-\begin{multicols}{2}
-Vodárenská věž ze vzdálenosti vypadá jako stavba určená výhradně k uskladnění vody. Její výška je však současně součástí hydraulického systému. Voda v nádrži má tíhovou polohovou energii a zajišťuje tlakový rozdíl vůči níže položeným odběrným místům. Pokud nikdo vodu neodebírá, můžeme za jednoduchých podmínek tlak odhadnout z rozdílu výšek. Při odběru se situace změní, neboť voda proudí a část mechanické energie se rozptýlí.
+{\fontsize{11.0}{13.64}\selectfont\renewcommand{\figscale}{0.96}\articlecols{6}{Když v bytě teče voda slabě, někdy máme pocit, jako by se někdo daleko od nás rozhodl kohoutek přivřít. Ve skutečnosti žijeme na konci sítě. Vodovod je podobný mapě města pod městem, složené z ulic různých šířek, odboček, zásobníků a překážek. Jen místo lidí po těchto cestách putuje voda.
+
+\artfig{Síť pod městem}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[teal,line width=5pt] (.65,2.8)--(2,2.8)--(2,.7)--(7.45,.7);\foreach \x/\h in {3/1.7,4.9/2.45,6.8/1.5}{\draw[teal,line width=3pt] (\x,.7)--(\x,\h);\fill[muted!55,draw=navy] (\x-.38,\h) rectangle (\x+.38,\h+.6);\fill[navy] (\x-.45,\h+.6)--(\x,\h+.95)--(\x+.45,\h+.6)--cycle;}\fill[cyan!65,draw=navy,rounded corners=3pt] (.15,2.45) rectangle (1.25,3.15);\draw[amber,thick,->] (2.35,.7)--(3.45,.7);\node at (4.8,.24){společný rozvod};}{Odbočky a odběrná místa jsou součástí společné soustavy. Schéma není plán konkrétního vodovodu.}
 
 Když ve stejném domě otevřou vodu dva lidé najednou, může být proud v jednom odběrném místě slabší. V rozvodu roste průtok a s ním mohou růst tlakové ztráty. Problém nelze zjednodušit na tvrzení, že v každé užší trubce musí být tlak menší bez ohledu na ostatní podmínky. Vodovod je síť větví, ventilů, změn průměrů a výškových poměrů. Jeho chování vyplývá ze současného řešení zachování hmotnosti a energetických bilancí.
+
 \sub{Tlaková pásma}
 Ve městě s výraznými výškovými rozdíly může jediný zdroj vytvářet velmi rozdílné tlaky. Vysoko položená čtvrť by mohla mít tlak malý, zatímco v nízkých částech by byl příliš vysoký. Používají se tlaková pásma, čerpací stanice a regulační zařízení. Vhodný tlak není jen otázkou pohodlí: příliš vysoký tlak může zvětšovat úniky a namáhat potrubí a jeho součásti.
 
-Voda se přitom při rychlém zavření ventilu nezastaví v celém rozvodu okamžitě. Změna rychlosti vyvolá tlakovou vlnu, která se šíří kapalinou a pružnými stěnami trubek. Jev označovaný jako vodní ráz může být slyšet jako úder v rozvodu. Takový děj už není ustáleným prouděním z jednoduché Bernoulliho rovnice. Pro výpočet je významná i stlačitelnost vody, která byla v předchozí kapitole zanedbána.
-\sub{Neviditelná spotřeba}
+Voda se přitom při rychlém zavření ventilu nezastaví v celém rozvodu okamžitě. Změna rychlosti vyvolá tlakovou vlnu, která se šíří kapalinou a pružnými stěnami trubek. Jev označovaný jako vodní ráz může být slyšet jako úder v rozvodu. Takový děj už není ustáleným prouděním z jednoduché Bernoulliho rovnice. Pro výpočet je významná i stlačitelnost vody, která byla v předchozí kapitole zanedbána.}{\sub{Neviditelná spotřeba}
 Čerpadlo nemusí zvedat vodu výhradně do výšky nádrže. Dodává také energii potřebnou k překonání odporů. Změní-li se trasa, drsnost vnitřního povrchu nebo průměr potrubí, změní se energetická náročnost. Velké potrubí může mít za stejných podmínek menší třecí ztráty, ale je dražší a zabírá více prostoru. Technický návrh se proto neřídí jediným extrémem, nýbrž souborem požadavků na dodávku, životnost a provoz.
 
 V jednoduchém potrubním úseku se obvykle rozlišují ztráty podél jeho délky a místní ztráty například v kolenech a ventilech. Je-li voda vedena komplikovanou trasou, jednotlivé změny směru a průřezu ovlivní výslednou bilanci. Pro dlouhodobý provoz proto může být důležité i to, jak účinně se přenáší energie při běžných, nikoli jen nejvyšších odběrech.
 
-\begin{note}{Pohled do krajiny}
-Vodárenská věž, čerpací stanice a vodojem jsou součásti různých technických řešení. Z veřejného místa můžeš pozorovat jejich polohu vzhledem k okolnímu terénu, aniž bys vstupoval do provozních objektů.
-\end{note}
-\end{multicols}
+\sub{Město pod městem}
+Při otevření dalšího odběrného místa se může změnit proudění i v části potrubí, kterou oba odběry sdílejí. V informatice známe podobnou zkušenost ze sítě, v níž se mnoho uživatelů dělí o jednu přenosovou cestu. Analogie není úplná: voda podléhá tlakům a gravitaci, zatímco datové pakety se chovají jinak. V obou případech je ale důležité vidět celý systém a nepřisuzovat každý problém jen poslednímu článku řetězce.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Zdroj};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Společná větev};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Odběry};}{Podmínky jednoho místa mohou souviset s druhým.}
+\begin{note}{Na vlastní oči}
+Na dostupné mapě města najdi vodojem, vyšší a nižší části zástavby. Zkus slovně vysvětlit, proč se poměry v síti mohou měnit mezi ránem a nocí.
+\end{note}}}
+
 \newpage
+
 \feature{07 / Reportáž z výcviku}{Proud vody není pevná tyč}{Proudnice uděluje vodě rychlost a směr. Zda vodní proud dosáhne určitého místa, závisí na více veličinách než na jeho maximální výšce.}
-\begin{multicols}{2}
+{\fontsize{11.3}{14.01}\selectfont\renewcommand{\figscale}{0.96}\articlecols{7}{Proud vody z proudnice může na snímku vypadat jako pevná tyč, která se dotkne vzdáleného místa. Je to však stále nová a nová voda, která opouští otvor, letí vzduchem a postupně se rozpadá na části. Pro porozumění je užitečné vrátit se k balíčku v čísle 01. Jakmile voda opustí proudnici, její pohyb ovlivňuje gravitace a okolní vzduch.
+
+\artfig{Proud a kapky}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[muted!65,draw=navy] (.15,.45)--(1.65,.45)--(1.65,.95)--(.15,.95)--cycle;\draw[teal,line width=3pt] (1.65,.75) .. controls (2.5,2.95) and (4.5,3.35) .. (5.8,2.2);\foreach \x/\y in {5.9/2.15,6.25/1.9,6.4/1.55,6.65/1.3,7.1/.95,7.35/.5}{\fill[teal] (\x,\y) ellipse (.13 and .07);}\draw[amber,->,thick] (4.15,2.65)--(4.15,2.02);\node at (4.1,.42){gravitace a vzduch};}{Voda po opuštění otvoru prochází zakřivenou cestou a může se rozpadat na kapky. Není zobrazeno měřítko.}
+
 Když voda opustí otvor do okolního vzduchu, přibližuje se za vhodných podmínek její statický tlak okolnímu atmosférickému tlaku. Dále se pohybuje jako proud kapaliny ovlivňovaný především gravitací, odporem vzduchu a povrchovými jevy. Jednotlivé části vody již nejsou uzavřeny stěnami hadice. Představa o trajektorii malého tělesa vrženého šikmo vzhůru proto může poskytnout první přiblížení.
 
-V simulaci LAB 14 sleduje Bára výšku čtrnáct metrů. Ideální trajektorie může této výšky dosáhnout jednou či dvakrát, nebo vůbec. Záleží na počáteční rychlosti, úhlu a výšce vyústění. Bod na fasádě je ovšem určen dvěma souřadnicemi. Nestačí porovnat výšku nejvyššího bodu oblouku a výšku cíle; musí se zkoumat, v jaké vodorovné vzdálenosti se proud v dané výšce nachází.
 \sub{Rozpad proudu}
 Skutečná voda netvoří bezchybnou souvislou čáru z geometrie. Povrchové napětí se snaží omezit povrch kapaliny, zatímco rychlý pohyb a nestability rozdělují proud na kapky a nepravidelné části. Malé kapky mohou výrazně zpomalovat odporem vzduchu a být unášeny větrem. Tvar vodní trysky, stav zařízení a okolní proudění tak mění skutečný účinek. Proto je laboratorní model vhodný k pochopení mechaniky, nikoli k určení bezpečných parametrů skutečného zásahu.
 
-Proud vody nese také hybnost. Aby hadice a proudnice vodu urychlily a změnily její směr, musí na ni působit silou. Voda působí opačnou silou na zařízení. Tento účinek může být velmi podstatný, zvláště při velkém průtoku. V LAB 08 jsme rozlišovali energii a hybnost: zde se obě veličiny setkávají v jediném ději, ale nelze je zaměňovat. Dva proudy mohou přenášet odlišné množství vody a mít odlišnou rychlost, přestože jejich některé energetické parametry vypadají podobně.
+Proud vody nese také hybnost. Aby hadice a proudnice vodu urychlily a změnily její směr, musí na ni působit silou.}{Voda působí opačnou silou na zařízení. Tento účinek může být velmi podstatný, zvláště při velkém průtoku. V LAB 08 jsme rozlišovali energii a hybnost: zde se obě veličiny setkávají v jediném ději, ale nelze je zaměňovat. Dva proudy mohou přenášet odlišné množství vody a mít odlišnou rychlost, přestože jejich některé energetické parametry vypadají podobně.
+
 \sub{Zkouška a zkušenost}
 Skutečné hasičské vybavení se posuzuje z hlediska účinku, bezpečnosti a spolehlivosti za různých podmínek. Znalost fyziky umožňuje pochopit, proč se provádějí zkoušky, nikoli je nahrazovat. Důležité je odlišit měřený průtok a tlak od idealizovaných vstupních údajů z počítačového modelu.
-\begin{warn}{Pozor na záměnu}
-Tlak v hadici, dynamický tlak a reakční síla proudnice jsou různé veličiny. Samotný údaj o tlaku nedává úplný popis proudící vody.
-\end{warn}
-\end{multicols}
-\begin{center}\begin{tikzpicture}[x=1cm,y=.75cm,>=Latex,line cap=round]
-\draw[muted,thick,-{Latex}] (0,0)--(11,0) node[right,font=\sffamily\small]{$x$};\draw[muted,thick,-{Latex}] (0,0)--(0,2.8) node[above,font=\sffamily\small]{$h$};
-\draw[teal,very thick,domain=0:9,samples=60] plot (\x,{.95*\x-.105*\x*\x});\draw[amber,dashed] (0,1.8)--(10,1.8);\fill[amber] (7,1.8) circle (.075);\node[font=\sffamily\small,anchor=west] at (7.2,1.8){cíl};\node[font=\sffamily\small] at (4.5,2.5){vrchol};
-\end{tikzpicture}\end{center}
-\captiontext{Ilustrativní ideální trajektorie: konkrétní cíl je dán výškou i vodorovnou vzdáleností.}
+
+\sub{Mapa není terén}
+Ve virtuálním modelu můžeme oddělit jednotlivé vlivy a pozorovat například změnu rychlosti na výstupu. Reálný proud ale není jediná částice. Má svůj tvar, šířku, pohyb kapek a interakci se vzduchem. Proto krásný oblouk v animaci není úplným popisem skutečného zásahu. Hlavním přínosem modelu je možnost pochopit, proč se obrazec mění, a ne získat z něj provozní instrukce. Podobně mapa pomáhá orientaci, ale nezastupuje znalost skutečného terénu.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Voda v potrubí};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Volný proud};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Kapky};}{Pohyb se po opuštění otvoru mění.}
+\begin{note}{Na vlastní oči}
+V LAB 14 porovnej dvě idealizované trajektorie. Popiš, jak se jejich tvar mění. Nepřenášej hodnoty z virtuálního pokusu na skutečnou požární techniku.
+\end{note}}}
+
 \newpage
+
 \feature{08 / Fyzika a architektura}{Fontána, která vypadá nehybně}{Vodní oblouk je neustále obnovovaný obrazec. Jeho stálý vzhled neznamená, že se voda zastavila.}
-\begin{multicols}{2}
-Na náměstí můžeme pozorovat fontánu, jejíž vodní oblouk po dlouhou dobu vypadá stejně. Kdybychom sledovali jednu malou označenou část vody, zjistili bychom, že se pohybuje, stoupá a klesá. Za ní následuje další část po podobné dráze. Fontána má tedy stabilní tvar, i když se její materiál nepřetržitě mění. Rozdíl mezi pohledem na pohyb jednotlivých částic a na stav proudění v určitém místě má velký význam pro celou mechaniku tekutin.
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{8}{V parku se někdy zastavíme před fontánou a obdivujeme, jak pravidelný je oblouk vody. Z dálky působí téměř jako skleněná socha. Kdybychom ale mohli označit jedinou kapku, nezůstala by v oblouku. Za okamžik by byla někde úplně jinde. Krásný nehybný tvar je výsledkem nepřetržité proměny.
+
+\artfig{Vodní socha}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[cyan!35] (.25,.4) rectangle (7.75,.65);\draw[navy,thick] (.25,.65)--(.65,.25)--(7.35,.25)--(7.75,.65);\draw[navy,line width=3pt] (4,.55)--(4,1.2);\foreach \x in {1,2.3,5.7,7}{\draw[teal,thick] (4,1.2) .. controls (4,3.7) and (\x,3.1) .. (\x,.68);}\foreach \x/\y in {1.2/1.2,2.4/1.7,5.7/2.1,6.9/1.4}{\fill[cyan] (\x,\y) circle(.07);}\node at (4,.13){nádrž};}{Stylizovaná fontána; každá kapka prochází obloukem a tvar je stále obnovován.}
 
 Historické zahrady využívaly přírodních výškových rozdílů, vodních nádrží a složitých rozvodů. Ve Versailles se vodní efekty staly součástí kompozice královského areálu. Vyžadovaly však značné množství vody a vybudování infrastruktury pro její dopravu.\src{9} Samotný ozdobný prvek nelze oddělit od techniky, která umožňuje jeho provoz. Když voda tryská vzhůru, část její mechanické energie přechází do polohové; když dopadá, energie se opět rozptyluje.
+
 \sub{Proč voda vypadá jako sklo?}
 Některé moderní fontány vytvářejí velmi hladké souvislé proudy, které působí dojmem průhledného skleněného prutu. Konstruktéři usilují o omezení nepravidelností v proudu na výstupu, neboť vířivé poruchy a povrchové nestability by se později projevily jeho rozpadem. Světlo přiváděné do proudu může vytvářet zajímavé optické účinky včetně částečného vedení světla v důsledku úplného odrazu na rozhraní vody a vzduchu.
 
-Voda sama není dokonale hladký světlovod. Povrchové vlny, příměsi, rozpad proudu a dopadající kapky mění rozložení světla. Fotograf při dlouhé expozici zachytí zprůměrovaný pohyb, takže rozstřik může vypadat jako mléčná plocha. Krátká expozice naopak odhalí jednotlivé kapky, které lidské oko při běžném pozorování obtížně rozlišuje.
+Voda sama není dokonale hladký světlovod. Povrchové vlny, příměsi, rozpad proudu a dopadající kapky mění rozložení světla. Fotograf při dlouhé expozici zachytí zprůměrovaný pohyb, takže rozstřik může vypadat jako mléčná plocha.}{Krátká expozice naopak odhalí jednotlivé kapky, které lidské oko při běžném pozorování obtížně rozlišuje.
+
 \sub{Voda a časový program}
 U hudebních fontán čerpadla a ventily mění průtoky podle předem připravené časové osy. Podobně jako v animaci nejde pouze o souřadnice, ale i o okamžik změny. Fyzikální systém má setrvačnost a odezva ventilu není okamžitá. Pohyb vody proto nemusí přesně kopírovat elektrický řídicí signál. Programátor musí uvažovat i to, jak rychle dokáže skutečný mechanismus na požadavek reagovat.
 
 Kromě obloukových proudů existují také plošné vodní clony. Na jejich povrchu lze někdy promítat obraz. Voda zde funguje jako dočasná projekční plocha, kterou je nutné nepřetržitě obnovovat. Kvalitu obrazu ovlivňuje rovnoměrnost proudění a velikost kapek: světlo se na nich rozptyluje a divák v různých místech vidí odlišný účinek.
 
-\begin{warn}{Tip pro pozorování}
-Zkus u bezpečně přístupné fontány porovnat záznam s krátkou a delší expozicí. Fotografie mohou ukázat odlišný obraz stejného proudění. Nevstupuj do bazénu fontány ani nemanipuluj s jejími rozvody.
-\end{warn}
-\end{multicols}
+\sub{Obraz složený z okamžiků}
+Podobný jev pozorujeme u světelné reklamy tvořené mnoha postupně rozsvěcenými body. Jednotlivé body se mohou měnit, zatímco oko vnímá stálý obraz. Fontána potřebuje především skutečný přísun vody a energie. Historická zahrada ve Versailles je příkladem místa, kde se estetická představa setkala s velikým vodohospodářským úkolem. Nádherný obrazec na hladině skrývá příběh zásobování, výškových poměrů a strojů, které návštěvník nemusí vůbec vidět.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Jednotlivá kapka};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Mění místo};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Obrazec zůstává};}{Stálý vzhled nemusí znamenat klid.}
+\begin{note}{Na vlastní oči}
+Prohlédni si historické materiály o vodě ve Versailles \src{9}. U bezpečně přístupné fontány zkus pohledem sledovat místo, kde se proud rozpadá na jednotlivé kapky.
+\end{note}}}
+
 \newpage
+
 \feature{09 / Letecká technika}{Rychloměr, který poslouchá tlak}{Letadlo nepotřebuje znát jen pohyb vůči mapě. Pro jeho aerodynamické chování je důležitý pohyb vůči okolnímu vzduchu.}
-\begin{multicols}{2}
-Když se automobil pohybuje po silnici, jeho rychlost vůči zemi je zpravidla veličinou, která řidiče zajímá nejvíce. Letadlo se však pohybuje uvnitř pohybujícího se vzduchu. Letí-li proti větru, může být jeho rychlost vůči zemi menší než rychlost vůči vzduchu. V opačném případě může uletět za stejný čas větší vzdálenost po zemi. Vztlak a aerodynamický odpor závisejí právě na obtékání letadla.
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{9}{Vítr na tváři prozrazuje rychlost pohybu vůči vzduchu. Cyklista jedoucí proti větru může mít stejnou rychlost podle mapy jako jiný cyklista, ale na jeho tělo působí jiné proudění. Letadlo má podobnou potřebu vědět, jak se pohybuje vůči vzduchu, nikoli jen vůči zemi. K tomu může využít tlakové působení.
+
+\artfig{Dva tlakové údaje}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\foreach \y in {.8,1.5,2.2,2.9}{\draw[teal,thick,->] (.25,\y)--(2.0,\y);}\draw[navy,line width=3pt] (2.4,1.62)--(6.1,1.62)--(6.1,2.65);\draw[navy,line width=3pt] (2.4,1.98)--(6.45,1.98)--(6.45,2.65);\draw[amber,thick,->] (1.65,1.8)--(2.9,1.8);\fill[navy] (4.55,2.12) circle(.09);\draw[muted] (4.55,2.12)--(4.55,2.85)--(5.15,2.85);\node[anchor=west] at (5.2,2.85){statický};\node at (4.15,.42){proudící vzduch};}{Koncepční schéma Pitotova-statického měření; nejde o konstrukci leteckého přístroje.}
 
 Pitotova-statická soustava využívá rozdíl tlaků k měření rychlosti. Otvor orientovaný do proudu umožňuje jeho místní zpomalení, zatímco vhodně umístěné statické otvory poskytují údaj o okolním statickém tlaku. Za předpokladu dostatečně malé stlačitelnosti je rozdíl těchto tlaků úměrný hustotě vzduchu a druhé mocnině rychlosti.\src{4} Elektronický systém musí rozlišovat naměřené tlakové veličiny, jejich kalibraci a skutečnou rychlost, jejíž určení závisí i na hustotě.
+
 \sub{Co se děje u křídla?}
 Při výkladu vztlaku křídla bývá Bernoulliho rovnice uváděna jako vysvětlení, proč je nad křídlem nižší tlak. Často se k tomu připojuje tvrzení, že dvě částice vzduchu rozdělené na přední hraně se musejí znovu setkat na zadní hraně. Tato podmínka ale neexistuje. Vhodné proudové pole je výsledkem tvaru křídla, úhlu náběhu, cirkulace a podmínek proudění, nikoli snahy jednotlivých částic dodržet stejný čas letu.\src{5}
 
-Tlakové rozložení na povrchu křídla vytváří výslednou aerodynamickou sílu. Zároveň se mění hybnost proudícího vzduchu. Newtonův a Bernoulliho popis si v této situaci nekonkurují. Jeden zdůrazňuje bilanci sil a hybnosti, druhý vztahy mezi tlakem a rychlostí za vhodných předpokladů. Potřebujeme ale vědět, jak vznikne proudění okolo křídla, abychom mohli kterýkoli z popisů využít.
+Tlakové rozložení na povrchu křídla vytváří výslednou aerodynamickou sílu. Zároveň se mění hybnost proudícího vzduchu. Newtonův a Bernoulliho popis si v této situaci nekonkurují. Jeden zdůrazňuje bilanci sil a hybnosti, druhý vztahy mezi tlakem a rychlostí za vhodných předpokladů.}{Potřebujeme ale vědět, jak vznikne proudění okolo křídla, abychom mohli kterýkoli z popisů využít.
+
 \sub{Když se měřicí otvor ucpe}
 Soustava tlakových otvorů je citlivá na podmínky prostředí, včetně nečistot a námrazy. Proto se v letectví používají vhodné konstrukční a kontrolní postupy. Z fyzikálního hlediska je to připomínka rozdílu mezi skutečným stavem a jeho měřením. Pokud senzor poskytuje chybný údaj, neznamená to, že se změnily zákony proudění. Znamená to, že nelze bez další kontroly použít naměřenou hodnotu jako popis reality.
 
 Tlakové měření rychlosti má své příbuzné i v laboratořích. Ve větrném tunelu lze sledovat, jak se mění síly a tlakové rozložení na modelu. Pouhé zmenšení rozměrů letadla však nezaručuje stejný charakter proudění. Fyzikální podobnost závisí na dalších bezrozměrných veličinách, například na Reynoldsově čísle, a při velkých rychlostech také na Machově čísle.
 
-\begin{warn}{Častý omyl}
-Rychlost vůči zemi z GNSS a rychlost vůči okolnímu vzduchu nejsou zaměnitelné. Oba údaje jsou užitečné, ale odpovídají na různé otázky.
-\end{warn}
-\end{multicols}
+\sub{Pohyb vůči čemu?}
+Měření pomocí tlaku je vzdálený příbuzný Venturiho trubice. Přístroj porovnává údaj, který souvisí se zastavením proudu v měřicím místě, s okolním statickým tlakem. Z rozdílu lze při vhodných předpokladech odvodit rychlost. Výsledný údaj není jednoduše rychlostí pohybu po mapě. Rozdíl mezi oběma může pomoci pochopit, proč se doba letu v opačných směrech liší i při podobném chování letadla vůči vzduchu.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (3.885,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=3.51cm] at (2.052,1.285) {Rychlost\\vůči zemi};\draw[muted,thick] (3.885,1.285)--(4.115,1.285);\fill[navy,rounded corners=2pt] (4.115,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=3.51cm] at (5.947,1.285) {Rychlost\\vůči vzduchu};}{Dva odlišné údaje pro tutéž cestu.}
+\begin{note}{Na vlastní oči}
+V materiálu NASA \src{4} hledej, kudy přístroj přijímá tlak. Zkus nakreslit dvě šipky, jednu pro pohyb letadla vůči zemi a druhou vůči okolnímu vzduchu.
+\end{note}}}
+
 \newpage
+
 \feature{10 / Řeky a měření}{Kolik vody teče pod mostem?}{Šířka řeky ani samotná výška hladiny neříkají, kolik vody protéká jejím korytem za sekundu.}
-\begin{multicols}{2}
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{10}{Na mostě se nám může zdát, že velká řeka musí přepravovat spoustu vody. Jak bychom ale poznali, kolik jí proteče během jedné minuty? Hladina sama to neprozradí. Pod ní se skrývá tvar koryta a rychlost se v různých místech liší. Řeka není dokonale hladká trubice, jejíž vnitřek bychom znali.
+
+\artfig{Neviditelný průřez řeky}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\fill[cyan!45] (.2,2.65)--(1.05,1.5)--(2.05,.72)--(4.3,.45)--(6.2,1.1)--(7.8,2.65)--cycle;\draw[navy,thick] (.2,2.65)--(1.05,1.5)--(2.05,.72)--(4.3,.45)--(6.2,1.1)--(7.8,2.65);\draw[teal,thick] (.2,2.65)--(7.8,2.65);\foreach \x/\y in {1.4/1.24,2.6/.65,3.8/.51,5/.7,6.2/1.1}{\draw[muted,dashed] (\x,\y)--(\x,2.65);\fill[amber] (\x,1.95) circle(.075);}\node at (4,3.05){měření po částech};}{Rozdělení průřezu do částí pomáhá odhadnout, kolik vody prochází celým korytem.}
+
 Řeka se od potrubí liší tím, že má volnou hladinu. Můžeme však použít stejný princip: průtok je součtem objemů, které za určitou dobu projdou pomyslným příčným řezem. Voda se obvykle nepohybuje stejně rychle u dna, u břehu a uprostřed toku. Měření proto musí zohlednit skutečné rozložení rychlosti a tvar průřezu. Při metodě rychlost–plocha se příčný řez rozděluje na části a průtoky jednotlivých částí se sčítají.\src{6}
 
 Historický způsob měření využívá hydrometrické vrtule, jejíž otáčení souvisí s rychlostí místního proudu. Moderní akustické přístroje mohou využívat Dopplerův jev. Přístroj vysílá akustické vlny a zaznamenává jejich odraz od drobných částic pohybujících se ve vodě. Z posuvu frekvence se odvozují složky rychlosti. Způsob měření není založen na tom, že by zvuk nesl hotovou informaci o průtoku. Přístroj odhaduje rychlosti v různých částech vody a výpočet z nich sestaví celkový údaj.
+
 \sub{Vodočet a povodeň}
-Běžná vodočetná stanice může průběžně zaznamenávat výšku hladiny. Tato veličina je pro pozorovatele velmi názorná. Pro převod na průtok se vytváří vztah mezi výškou hladiny a průtokem, který je charakteristický pro daný profil. Při změnách koryta, ledu, vzdutí nebo výjimečných průtocích se může vztah měnit. Převod jedné veličiny na jinou proto vyžaduje průběžnou kontrolu a opakovaná měření.
+Běžná vodočetná stanice může průběžně zaznamenávat výšku hladiny. Tato veličina je pro pozorovatele velmi názorná. Pro převod na průtok se vytváří vztah mezi výškou hladiny a průtokem, který je charakteristický pro daný profil.}{Při změnách koryta, ledu, vzdutí nebo výjimečných průtocích se může vztah měnit. Převod jedné veličiny na jinou proto vyžaduje průběžnou kontrolu a opakovaná měření.
 
 Při povodni nemusí být největší rychlost v místech, kde je voda nejhlubší. Proudění může být složité, proměnlivé a ovlivněné překážkami. Přitom působí síly na stavby, odnáší materiál a mění tvar dna. Při zkoumání toku je nutné uvažovat také přenos sedimentů a proměnlivou geometrii, nejen pohyb čisté kapaliny.
+
 \sub{Voda v informačním systému}
 Hydrologická data tvoří časové řady. Výšku hladiny nebo průtok je možné vizualizovat v grafu, spojovat s údaji o srážkách a porovnávat s dřívějším obdobím. Senzor má omezenou přesnost a záznam může obsahovat mezery. Počítačová interpolace pomáhá při zpracování, ale nevytvoří nové pozorování. Právě u neobvyklých událostí je rozlišování měřených a dopočtených údajů důležité.
 
-Stejné měřidlo nemusí vyhovovat klidnému nízkému průtoku i mimořádně rozvodněné řece. Při vysokém průtoku může voda zaplavit část okolního terénu, takže se změní tvar proudícího průřezu. Záznam výšky hladiny, geometrická data a měření rychlosti mají proto různý význam. V hydrologii může být odhad nejistoty stejně důležitý jako samotná číselná hodnota.
+\sub{Počítání v různých částech}
+Je to trochu jako počítat návštěvníky velkého nádraží. Nestačí postavit se k jedněm dveřím a údaje bez rozmyslu násobit počtem všech vchodů. Některé jsou rušné, jiné téměř prázdné. Při měření průtoku řeky se proto skládají informace o rychlosti a ploše v různých částech průřezu. Z těchto dílčích měření vzniká celková představa o množství tekoucí vody. Až příště uvidíš graf průtoku řeky, představ si práci, která stojí za každým bodem grafu.
 
-\begin{note}{Praktický tip}
-Při čtení hydrologického grafu sleduj jednotky: výška hladiny v centimetrech a průtok v metrech krychlových za sekundu vypovídají o různých vlastnostech řeky.
-\end{note}
-\end{multicols}
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Plocha průřezu};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Různé rychlosti};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Celkový průtok};}{Jeden bod není celá řeka.}
+\begin{note}{Na vlastní oči}
+Na stránkách USGS \src{6} si prohlédni způsob měření průtoku. Proč nestačí změřit rychlost jediného plovoucího listu na hladině?
+\end{note}}}
+
 \newpage
+
 \feature{11 / Počítače a skutečné proudění}{Svět za hranicí rovnice}{Voda v simulaci může být dokonale poslušná. Ve skutečnosti proudění vytváří víry od velikosti celé trubky až po jemné struktury.}
-\begin{multicols}{2}
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{11}{Při míchání mléka do kávy se chvíli dají pozorovat velké světlé víry. Postupně vznikají jemnější obrazce a nakonec se barva téměř vyrovná. Proudění může být neuvěřitelně složité, přestože vzniklo v obyčejném hrnku. Při studiu kapaliny často záměrně začínáme jednodušším obrazem, než je takový vířící nápoj.
+
+\artfig{Hladké a vířivé proudění}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[navy,thick] (.25,.65)--(7.75,.65) (.25,2.85)--(7.75,2.85);\foreach \y in {1.15,1.75,2.35}{\draw[teal,thick,->] (.45,\y)--(3.35,\y);}\draw[muted,dashed] (3.85,.65)--(3.85,2.85);\foreach \x/\y/\r in {4.65/1.6/.48,6.15/2.15/.58,6.85/1.15/.36,5.5/.98/.25}{\draw[teal,thick,->] (\x+\r,\y) arc(0:305:\r);}\node at (1.85,.27){pravidelnější};\node at (5.8,.27){vířivé};}{Dva stylizované obrazy proudnic; skutečné proudění vyžaduje měření nebo model.}
+
 Bernoulliho rovnice je velmi účinná, protože umožňuje přesně oddělit několik podstatných vlivů a vynechat mnoho detailů. V reálném proudění ovšem tekutina vykazuje viskozitu, tedy vnitřní odpor proti vzájemnému posouvání jejích vrstev. U pevné nepohyblivé stěny se rychlost běžné kapaliny v klasickém modelu blíží nule. Uprostřed trubice může být podstatně větší. Průřezová střední rychlost tak nepopisuje všechny rychlosti uvnitř proudu.
 
 Při vhodných podmínkách může být proudění laminární, s poměrně uspořádaným pohybem vrstev. Turbulentní proudění obsahuje nepravidelné víry a rychlostní fluktuace. Přechod mezi režimy souvisí mimo jiné s Reynoldsovým číslem, které porovnává vlivy setrvačnosti a viskozity. Změna charakteru proudu ovlivňuje tření, mísení, hluk i přenos tepla. U tekutiny v komplikovaném prostoru nelze režim určit pouze z názvu kapaliny nebo z jedné hodnoty rychlosti.
+
 \sub{Mřížka místo jedné rovnice}
-Výpočetní dynamika tekutin (CFD) popisuje prostorové rozložení fyzikálních veličin. Oblast se často rozdělí na množství malých buněk nebo prvků. Numerická metoda umožní přibližně řešit rovnice zachování hmotnosti, hybnosti a případně energie. Výsledkem může být obrazec tlaku, směry proudění či odhad zatížení stěn. Barevné mapy v odborných vizualizacích nejsou snímky skutečné vody; jsou grafickým vyjádřením vypočtených hodnot.
+Výpočetní dynamika tekutin (CFD) popisuje prostorové rozložení fyzikálních veličin. Oblast se často rozdělí na množství malých buněk nebo prvků. Numerická metoda umožní přibližně řešit rovnice zachování hmotnosti, hybnosti a případně energie. Výsledkem může být obrazec tlaku, směry proudění či odhad zatížení stěn.}{Barevné mapy v odborných vizualizacích nejsou snímky skutečné vody; jsou grafickým vyjádřením vypočtených hodnot.
 
 Důležitá je kvalita vstupních údajů, okrajové podmínky, zvolený model turbulence i velikost sítě. Jemnější síť může snížit některé numerické chyby, ale nevyřeší nesprávné fyzikální předpoklady. Model, který nezahrnuje změnu skupenství, například nedokáže věrohodně předpovědět všechny účinky kavitace.
+
 \sub{Ověřit i hezký výsledek}
 V technice se rozlišuje ověřování numerického řešení a validace modelu vzhledem ke skutečným pozorováním. Je možné správně naprogramovat nesprávný model, nebo naopak chybně vyřešit správně formulované rovnice. V obou případech může výstup vypadat velmi přesvědčivě.
 
 V laboratoři ITWORKSHOP je animace názorným prostředkem k výkladu. Pokud se částice v hrdle pohybují rychleji, jde o vizualizaci vztahu mezi veličinami. Animace sama o sobě však nepotvrzuje platnost vztahu v každém skutečném potrubí.
 
-Na počítači lze například sledovat, zda se celkové množství vody v uzavřené výpočetní oblasti nemění jinak než prostřednictvím jejích vstupů a výstupů. Taková kontrola hmotnostní bilance neověří všechny vlastnosti modelu, ale může odhalit základní numerický problém. Podobně v databázové aplikaci kontrolujeme nejen formát údajů, ale také jejich vzájemnou konzistenci.
+\sub{Mřížka není skutečnost}
+Počítačová simulace připomíná mapu, která rozděluje prostor do menších oblastí. V každé z nich se snaží vystihnout, jak se kapalina pohybuje a jak se její stav mění. Jemnější rozdělení umožní zachytit menší struktury, ale je náročnější na výpočet. Ani krásný barevný obrázek není automaticky důkazem správnosti modelu. Nejzajímavější částí práce je porovnávání s pozorováním a hledání důvodu, proč se některé obrazy shodují a jiné ne.
 
-\begin{note}{Tip pro programátora}
-Při tvorbě vlastní simulace odděl výpočet fyziky od vykreslování. Můžeš pak automatickým testem ověřit, že změna průřezu při pevném průtoku zachovává objemovou bilanci.
-\end{note}
-\end{multicols}
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Model};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Výpočetní obraz};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Skutečné měření};}{Hezká vizualizace sama nezaručuje správnost.}
+\begin{note}{Na vlastní oči}
+Pozoruj v průhledném hrnku, jak se při běžném promíchání nápoje mění viditelné víry. Ve vizualizaci proudění si všimni legendy barev a zeptej se, co skutečně vyjadřují.
+\end{note}}}
+
 \newpage
+
 \feature{12 / Literatura, film a umění}{Když se voda stane dějem}{Pohyb vody je pro vypravěče zdrojem napětí, pro filmaře vizuálním problémem a pro umělce materiálem, který se nikdy úplně nezastaví.}
-\begin{multicols}{2}
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{12}{Voda má ve filmu zvláštní vlastnost: ani když není hlavní postavou, nedokáže zůstat nenápadná. Odrazí světlo, změní tvar a při pohybu vytvoří množství detailů. Věrohodně natočit nebo digitálně vytvořit vodní scénu znamená rozhodnout, jak budou tyto detaily společně působit. Filmař potřebuje, aby divák uvěřil pohybu, zatímco fyzik chce pochopit jeho příčiny.
+
+\artfig{Záznam vody v čase}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\foreach \x in {.2,4.15}{\fill[navy,rounded corners=3pt] (\x,.4) rectangle (\x+3.65,3.1);}\foreach \x/\y in {.75/2.7,1.6/2.35,2.7/2.85,1.05/1.6,2.2/1.5,2.9/.85,1.45/.9}{\fill[cyan!80!white] (\x,\y) circle(.09);}\foreach \x in {4.7,5.45,6.1,6.8,7.3}{\draw[cyan!70!white,line width=3pt] (\x,2.85) .. controls (\x-.3,2.2) and (\x+.25,1.4) .. (\x,.65);}\node at (2,.18){krátký čas};\node at (6,.18){delší čas};}{Stylizované srovnání krátkého a dlouhého fotografického záznamu pohybující se vody.}
+
 \sub{Jules Verne a podmořská cesta}
 V románu \textit{Dvacet tisíc mil pod mořem} (1870)\src{11} vypravěč poznává svět oceánu prostřednictvím technicky výjimečného plavidla. Nautilus není dokumentací skutečné ponorky. Verne však vybízí k přemýšlení o tom, jak se člověk může pohybovat v prostředí, jehož hustota a tlak se od běžného života dramaticky liší. Čtenář, který už zná hydrostatiku a vztlak, se zde může zaměřit na další otázku: jakou energii vyžaduje pohyb plavidla vůči vodě a jak proudění ovlivňuje jeho odpor?
 
 Oceán není pouze hluboká nádrž. Pohybuje se v něm voda různých teplot a hustot, vznikají proudy, turbulence i vlny. Podmořský příběh tedy lze číst jako podnět k rozlišování prostředí v klidu a prostředí v pohybu. Technická fantazie má přitom jiná pravidla než výpočet skutečného pohonu.
+
 \sub{Film: voda jako vizuální výzva}
-Film \textit{Propast} (The Abyss, 1989) pracuje s představou izolované podmořské základny i s vodou jako fantastickou formou inteligence. Záběry, v nichž voda nabývá neobvyklých tvarů, vyvolávají otázku, jaké síly by musely takový tvar udržovat. V běžných podmínkách určuje podobu volné hladiny gravitace, povrchové napětí a pohyb kapaliny. Filmový trik má právo tyto vztahy záměrně překročit, ale nemá povinnost je vysvětlovat.
+Film \textit{Propast} (The Abyss, 1989) pracuje s představou izolované podmořské základny i s vodou jako fantastickou formou inteligence. Záběry, v nichž voda nabývá neobvyklých tvarů, vyvolávají otázku, jaké síly by musely takový tvar udržovat.}{V běžných podmínkách určuje podobu volné hladiny gravitace, povrchové napětí a pohyb kapaliny. Filmový trik má právo tyto vztahy záměrně překročit, ale nemá povinnost je vysvětlovat.
 
 Také animovaný vodní efekt vytvořený počítačem potřebuje alespoň některé vlastnosti skutečného pohybu. Obraz bude působit věrohodněji, pokud se kapky, vlny a pěna chovají způsobem, který divák zná ze zkušenosti. Úspěšná vizuální simulace však nemusí být dostatečně přesná pro návrh vodárenského zařízení. V počítačové grafice se často volí kompromis mezi dojmem, výpočetní náročností a možností tvůrčího řízení.
+
 \sub{Umění, které žije z proudu}
 Fyzikální pohyb vody využívají městské fontány, světelné instalace i vodní plastiky. Příkladem přístupu k vodě jako proměnlivému materiálu jsou vodní objekty japonského umělce Susumu Šingua.\src{10} Pohyb je součástí díla, nikoli překážkou mezi divákem a neměnnou sochou. Pozorovatel sleduje vztah mezi tvarem a prouděním, ačkoli autor nemusí výsledek interpretovat jako ilustraci Bernoulliho rovnice.
 
-Užitečným příkladem na hranici výtvarného umění a techniky je dlouhá fotografická expozice vodopádu. Během snímání světlocitlivý prvek shromažďuje světlo z mnoha následných poloh vody. Obraz jejího hladkého pohybu pak není vlastností jediného okamžiku. Fotografie vybírá způsob, jak zaznamenat čas, zatímco měřicí přístroj má zaznamenat předem určenou veličinu.
+\sub{Čas jako výtvarný nástroj}
+Představ si dlouhou expozici vodopádu. Místo jednotlivých kapek získáme měkké bílé pruhy. Nejde o přesný záznam každého okamžiku, nýbrž o stopu po světle přicházejícím během delší doby. Změní-li fotograf způsob záznamu, stejná voda může vytvořit velmi odlišný obraz. Také kinetické umění pracuje s prouděním, rovnováhou a pohybem jako s materiálem. Fyzika nevyžaduje, aby všechny pohledy na vodu byly stejné; pomáhá pochopit, proč se liší.
 
-\begin{note}{Otázka pro diváka}
-Voda ve filmovém záběru může být skutečná, digitální nebo kombinovaná. Co by pomohlo rozpoznat, že její pohyb je pouze stylizací? Uvažuj kapky, kontakt s povrchem, měřítko, stíny a časový průběh.
-\end{note}
-\end{multicols}
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Pohyb vody};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Způsob záznamu};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Výsledný obraz};}{Viditelný tvar závisí i na způsobu pozorování.}
+\begin{note}{Na vlastní oči}
+Prohlédni si díla Susumu Shingu \src{10} a srovnej je s fotografií vody s dlouhou expozicí. Co je na každém zobrazení skutečně v pohybu?
+\end{note}}}
+
 \newpage
+
 \feature{13 / Epilog a čtenářské tipy}{Jedna trubice, mnoho příběhů}{Zákony zachování jsou užitečné právě proto, že stejnou myšlenku rozpoznáme v odlišných prostředích a technologiích.}
-\begin{multicols}{2}
+{\fontsize{10.5}{13.02}\selectfont\renewcommand{\figscale}{0.96}\articlecols{13}{Od kohoutku k fontánám a od lodní vrtule k letadlu se neustále vracela stejná dvojice otázek. Kam se pohybující hmota poděla? A co jí umožnilo změnit rychlost, tlak či výšku? První otázka nás vede k zachování hmotnosti, druhá k energii. Jejich odpovědi se doplňují. Právě v jejich spojení se skrývá kouzlo pochopení proudění.
+
+\artfig{Jeden proud, dva příběhy}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[navy,thick] (.45,1.2)--(7.55,1.2) (.45,2.3)--(7.55,2.3);\fill[cyan!45] (.45,1.21) rectangle (7.55,2.29);\draw[teal,very thick,->] (.6,1.75)--(7.3,1.75);\node at (4,2.82){kolik vody projde?};\node at (4,.65){co mění její pohyb?};}{Hmotnostní a energetická bilance popisují odlišné vlastnosti téhož proudu.}
+
 Bára se na závěr vrací k původním dvěma problémům. Ve zúženém hrdle potrubí již nevidí jen rychleji se pohybující částice. Vidí podmínku zachování hmotnosti a práci tlakových sil. U požární proudnice zase rozlišuje rychlost při výstupu, dráhu jednotlivé části proudu, reakční sílu a skutečný účinek vody. V každém případě je třeba nejprve určit, jakou část soustavy popisujeme a které veličiny se mezi jejími částmi přenášejí.
 
 Z fyzikálního hlediska je důležité, že rovnice kontinuity a Bernoulliho rovnice nemají stejnou úlohu. První vyjadřuje bilanci hmoty, druhá za určitých předpokladů bilanci mechanické energie. Pokud klesne tlak v hrdle pod oblast platnosti jednoduchého modelu kapaliny, obě rovnice nelze bezmyšlenkovitě používat v původní podobě. Změní se fyzikální popis, protože vznikají parní dutiny, mění se místní hustota a výrazně se uplatní další jevy.
+
 \sub{Kam se podívat}
-Při návštěvě technického muzea lze hledat průtokoměry, manometry, čerpadla a turbíny. Nemusí to být právě Venturiho trubice: zajímavé je porovnat, jak různé přístroje převádějí pohyb tekutiny na otáčení, změnu tlaku nebo elektrický signál. U veřejně dostupných fontán si lze všímat závislosti tvaru proudu na větru a časovém řízení. U řeky může být zajímavé srovnat veřejně publikovaný stav hladiny a průtok v téže stanici.
+Při návštěvě technického muzea lze hledat průtokoměry, manometry, čerpadla a turbíny. Nemusí to být právě Venturiho trubice: zajímavé je porovnat, jak různé přístroje převádějí pohyb tekutiny na otáčení, změnu tlaku nebo elektrický signál.}{U veřejně dostupných fontán si lze všímat závislosti tvaru proudu na větru a časovém řízení. U řeky může být zajímavé srovnat veřejně publikovaný stav hladiny a průtok v téže stanici.
 
 K hlubšímu studiu se hodí otevřená učebnice OpenStax s kapitolami věnovanými dynamice tekutin a Bernoulliho rovnici. Americký Bureau of Reclamation zpřístupňuje technické výklady měření vody, včetně diferenciálních průtokoměrů. NASA nabízí didaktická vysvětlení měření rychlosti v letectví a častých omylů o aerodynamickém vztlaku. Tyto zdroje odpovídají na různé otázky a není nutné je všechny číst stejným způsobem.
-\sub{Tři otázky na závěr}
-Když potkáš neznámou simulaci proudění, zkus nejprve zjistit, jakou veličinu skutečně zobrazuje. Mění se rychlost, tlak, hustota nebo průtok? Dále zjisti, odkud do soustavy vstupuje energie a kde může opouštět sledovaný prostor. Nakonec se zeptej, které jevy autor zanedbal. Voda, vzduch a jejich pohyb mohou být popsány stejnými zákony, ale každý konkrétní model má vymezený obor platnosti.
-\begin{note}{Příští zastávka: LAB 15}
+
+\sub{Příští zastávka: LAB 15}
 Opustíme vodu v trubici a vydáme se do atmosféry. Vzduch je tekutina stejně jako voda, avšak jeho hustota se při výstupu do velké výšky výrazně mění. Ukáže se, že i bez pevné opory lze využívat vztlak.
-\end{note}
-\end{multicols}
+
+\sub{Otázky, které lze přenést jinam}
+Na závěr si vybav potok, který teče krajinou. Voda za kamenem víří, v jiném místě zrychlí a pak se rozlije do širšího prostoru. Nemusíš ihned určovat všechny tlaky a rychlosti. Můžeš si však položit otázku, kde proud získal energii, kde ji ztratil pro uspořádaný pohyb a zda se mezi dvěma místy voda také přidává či odtéká jinam. Tím začíná zkoumání, jehož další úroveň může nabídnout virtuální laboratoř. Rovnice se pak stane odpovědí na smysluplnou otázku, ne pouhým řádkem znaků.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (3.885,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=3.51cm] at (2.052,1.285) {Zachování\\hmotnosti};\draw[muted,thick] (3.885,1.285)--(4.115,1.285);\fill[navy,rounded corners=2pt] (4.115,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=3.51cm] at (5.947,1.285) {Přeměny energie};}{Dvě užitečné otázky, které nejsou totožné.}
+\begin{note}{Na vlastní oči}
+Zvol v LAB 14 dva různé tvary potrubí. Popiš, co se v každém zachovává a co se mění. Potom zkus v OpenStax \src{1} a \src{2} najít přesnější vysvětlení.
+\end{note}}}
+
 \newpage
 \feature{Prameny / Další čtení}{Odkud víme, co víme}{Úvodní příběh vychází z fiktivního rámce LAB 14. Historické a technické příklady doplňují uvedené prameny; fyzikální výklad a kulturní souvislosti jsou autorským zpracováním.}
 {\fontsize{10.5}{13}\selectfont\begin{multicols}{2}
@@ -365,6 +471,23 @@ Opustíme vodu v trubici a vydáme se do atmosféry. Vzduch je tekutina stejně 
 \rubric{Jak číst prameny}
 Učebnicové vztahy jsou idealizované a platí za uvedených předpokladů. Institucionální prameny poskytují další informace o historii, měření a konkrétních technických zařízeních. Film a literatura jsou předmětem interpretace, nikoli zdrojem technických parametrů. Laboratorní simulace nepředstavuje provozní dokumentaci ani potvrzení bezpečnosti reálného zařízení.
 \end{multicols}}
+\rubric{Slovníček pro zvídavé čtenáře}
+\begin{multicols}{2}
+\textbf{Průtok} — Množství tekutiny procházející místem za jednotku času.
+
+\textbf{Statický tlak} — Místní tlak proudící tekutiny.
+
+\textbf{Kavitace} — Vznik parních dutin při nízkém místním tlaku.
+
+\textbf{Turbulence} — Složité nepravidelné proudění s víry různých velikostí.
+\end{multicols}
+\rubric{Tři cesty k dalšímu objevování}
+\begin{multicols}{2}
+\textbf{Když měření zastoupí pohled} — Na ilustracích Venturiho měřidla \src{3} a Pitotovy trubice \src{4} hledej místa, kde přístroj získává tlakové údaje. Co z nich odvozuje?
+
+\textbf{Řeky a zahrady} — USGS \src{6} vysvětluje měření průtoku, Versailles \src{9} připomíná důmyslné využívání vody v historii. Zkus porovnat dvě různé otázky, které lidé kladou tekoucí vodě.
+
+\textbf{Zkusit a potom číst} — V LAB 14 změň tvar virtuální trubice a pozoruj chování vody. K přesnějšímu popisu se potom vrať v OpenStax \src{1} a \src{2}.\end{multicols}
 \vfill
 \captiontext{Východisko: LAB 14 – Rovnice kontinuity a Bernoulliho rovnice. Schémata jsou původní vektorové ilustrace. Dokument je doplňkovým populárně-naučným čtením, nikoli laboratorním protokolem či provozním návodem.}
 \end{document}

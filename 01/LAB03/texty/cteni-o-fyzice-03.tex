@@ -1,6 +1,6 @@
 % !TeX program = xelatex
 % Samostatný zdroj bez externích obrazových souborů.
-% Překlad: xelatex cteni-o-fyzice-03.tex (dvakrát)
+% Překlad: xelatex cteni-o-fyzice-03-popularne.tex (dvakrát)
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
 \usepackage{fontspec}
@@ -9,9 +9,9 @@
 \usepackage[czech]{babel}
 \usepackage{microtype}
 \usepackage{xcolor}
-\usepackage{multicol}
+\usepackage{multicol,graphicx,array}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,babel}
 \usepackage[most]{tcolorbox}
 \usepackage{fancyhdr,lastpage}
 \usepackage{hyperref}
@@ -23,34 +23,57 @@
 \definecolor{light}{HTML}{EAF3F5}
 \definecolor{cream}{HTML}{FCF5E7}
 \definecolor{muted}{HTML}{596B7D}
-\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Šestatřicet metrů pravdy},pdfsubject={Čtení o fyzice – Brzdná dráha a rekonstrukce pohybu},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Šestatřicet metrů pravdy},pdfsubject={Čtení o fyzice – Brzdná dráha},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / ČTENÍ O FYZICE}
-\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 03 / MECHANIKA}
-\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ŠESTATŘICET METRŮ PRAVDY}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / Čtení o fyzice}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 03 / Mechanika}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} Šestatřicet metrů pravdy}
 \fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5.2pt}
+\setlength{\parskip}{4.0pt}
 \setlength{\columnsep}{7mm}
 \setlength{\columnseprule}{0pt}
 \setlength{\multicolsep}{3pt}
 \raggedbottom
 \emergencystretch=1.5em
 \newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
-\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont\MakeUppercase{#1}}\par\vspace{2pt}}
-\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{27}{30}\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
-\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{14}{16}\selectfont #1\par}\nobreak\vspace{1pt}\nobreak}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont#1}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{24}{27}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\nobreak\vspace{1pt}\nobreak}
 \newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
 \newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
 \newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
 \newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\enspace\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
-\begin{document}
-\color{ink}\fontsize{13}{18}\selectfont
+
+\newcommand{\artfig}[4]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{8}{10}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{10}{12}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,#2);\clip (0,0) rectangle (8,#2);
+#3
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9}{11}\selectfont #4\par}
+\end{minipage}\par\medskip}
+\newcommand{\minor}[1]{{\sffamily\bfseries\color{teal}\fontsize{10}{12}\selectfont #1\par}}
+\newcommand{\metric}[2]{\par{\sffamily\bfseries\color{teal}\fontsize{21}{23}\selectfont #1\par}{\sffamily\small\color{ink}#2\par}}
+\newcommand{\eqpanel}[2]{\begin{note}{#1}\centering #2\end{note}}
+
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+
+
+\errorcontextlines=50\begin{document}
+\color{ink}\fontsize{11.5}{14.6}\selectfont
 \begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
-{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont FYZIKÁLNÍ LABORATOŘ / MAGAZÍN / 03\par}
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont Fyzikální laboratoř / Magazín / 03\par}
 \vspace{4mm}
 {\sffamily\bfseries\color{white}\fontsize{35}{38}\selectfont Šestatřicet metrů pravdy\par}
 \vspace{2mm}
@@ -70,8 +93,8 @@
 \foreach \x in {1.1,2.7}{\foreach \y in {2.38,3.35}{\fill[navy] (\x,\y) rectangle ++(.44,.17);}}
 \draw[white,thick,-{Latex}] (3.5,2.95)--(5.5,2.95);
 \draw[amber!50!white,thick,<->] (6,1.53)--(10.6,1.53);
-\node[font=\sffamily\bfseries\small,text=cyan] at (4.65,.95){REAKCE};
-\node[font=\sffamily\bfseries\small,text=amber!50!white] at (8.3,1.05){BRZDNÁ STOPA};
+\node[font=\sffamily\bfseries\small,text=cyan] at (4.65,.95){Reakce};
+\node[font=\sffamily\bfseries\small,text=amber!50!white] at (8.3,1.05){Brzdná stopa};
 \node[font=\sffamily\bfseries\large,text=amber!45!white] at (8.3,.14){36 m};
 \end{tikzpicture}
 \end{center}
@@ -81,321 +104,463 @@
 V kanceláři znalce ležel plánek přechodu. Inspektorka Klára přiložila pravítko k fotografii mokré silnice. Třicet šest metrů brzdné stopy; řidič tvrdil, že jel padesátkou. Číslo v protokolu vypadalo přesvědčivě, ale samo ještě nevyprávělo celý příběh. Chyběla mu informace o povrchu, o počátku brzdění i o tom, jak rychle se automobil na konci stopy pohyboval.
 
 Znalec vzal dvě barevné tužky. Modrou zakreslil cestu před brzděním, jantarovou úsek, na kterém automobil zpomaloval. Mezi oběma úseky se skrýval svět lidského vnímání, pryže, mikroskopických nerovností, elektroniky a energie. Právě do tohoto světa se vydáme.
+\sub{Co budeme objevovat}
+Čtení nás zavede od lidského oka k pneumatice, brzdovému kotouči a nárazové figuríně. Jedno číslo na tachometru se promění v mnoho různých otázek. Zkusíme se ptát jako fyzik, technik i obyčejný chodec: co se stane dřív, než člověk zareaguje, kam se při zastavení poděje energie a proč stejná stopa nemusí vyprávět jediný příběh. Skutečné dopravní události vyžadují odborné šetření; náš příběh je fiktivní.
 \begin{note}{V tomto čísle}
 Reakční doba • energie a rychlost • stopy a nejistota • pneumatiky • ABS • železniční brzdy • bezpečnostní pásy • crash testy • záznamy EDR • autonomní vozidla • film a futurismus • bezpečné ulice.
 \end{note}
+
+\begin{note}{Otázka na cestu}Co všechno musí nastat mezi okamžikem, kdy člověk uvidí nebezpečí, a chvílí, kdy vůz stojí? Při čtení sleduj nejen stroj, ale i člověka a prostředí.\end{note}
 \newpage
 \feature{01 / Fyzika a psychologie}{Vteřina má délku}{Hodiny ji změří vždy stejně. Pro řidiče však může stejná vteřina znamenat několik kroků, délku domu nebo celý kus ulice.}
-\begin{multicols}{2}
-Když člověk sedí u stolu, osm desetin sekundy sotva postřehne. V jedoucím automobilu se během téže doby mění poloha vozidla. Při padesátikilometrové rychlosti ujede automobil téměř čtrnáct metrů za sekundu. I kdyby měl dokonalé brzdy, začne-li řidič reagovat až po osmi desetinách sekundy, jedenáct metrů silnice již minul. Tyto metry nepřipadají na účet brzd, ale na účet času.
+{\fontsize{11.8}{14.6}\selectfont\renewcommand{\figscale}{1.0}\articlecols{1}{Na fotografii ulice se zastavil čas. V reálném světě se však silnice pod koly posouvá, i když řidič teprve rozeznává nebezpečí. Vteřina, kterou při čekání na výtah sotva zaznamenáme, může v automobilu znamenat délku několika zaparkovaných vozů.
+
+\artfig{Než se kola začnou zpomalovat}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[muted!35,rounded corners=2pt] (0.25,0.55) rectangle (7.75,3.25);\draw[white,dashed,thick] (0.500,1.900)--(7.500,1.900);\begin{scope}[shift={(1.5,1.15)},scale=0.9]\fill[navy,rounded corners=2pt] (-.9,0) rectangle (.9,.45);\fill[navy] (-.56,.45)--(-.26,.78)--(.45,.78)--(.72,.45)--cycle;\fill[cyan!45] (-.39,.47)--(-.18,.68)--(.35,.68)--(.50,.47)--cycle;\fill[muted] (-.54,-.04) circle(.19);\fill[muted] (.54,-.04) circle(.19);\end{scope}\draw[teal,thick,->] (2.450,1.500)--(4.050,1.500);\begin{scope}[shift={(6.8,2.35)},scale=1.0]\fill[navy] (0,.72) circle (.15);\draw[navy,line width=1.6pt] (0,.56)--(0,.15) (-.34,.35)--(0,.5)--(.32,.33) (-.25,-.2)--(0,.15)--(.25,-.2);\end{scope}\node[text=navy,font=\sffamily\small,align=center] at (4.000,3.750) {Vozidlo ještě jede};}{I před brzděním se vozidlo pohybuje.}
 
 Psychologické pokusy rozlišují jednoduchou reakci na očekávaný podnět a situaci, v níž je nutné podnět nejprve rozpoznat, posoudit a vybrat odpověď. V automobilu zdaleka nejde pouze o rychlost, s níž dokážeme přemístit chodidlo. Je třeba zjistit, zda se tmavý předmět u okraje vozovky pohybuje, zda vstoupí do jízdní dráhy a zda nehrozí další nebezpečí. Laboratorní měření stisknutí tlačítka tudíž nepopisuje celou řidičskou situaci.
+
 \sub{Člověk není časovač}
-Marc Green ve své přehledové práci o reakčních dobách řidičů z roku 2000 upozorňuje, že naměřený interval závisí mimo jiné na očekávání podnětu. Při známém signálu se výsledky pohybují kolem tří čtvrtin sekundy; složitější a překvapivé situace se od tohoto případu výrazně odlišují. Jedna konstanta vložená do simulace je proto pouze zvoleným předpokladem.\src{1}
+
+Marc Green ve své přehledové práci o reakčních dobách řidičů z roku 2000 upozorňuje, že naměřený interval závisí mimo jiné na očekávání podnětu. Při známém signálu se výsledky pohybují kolem tří čtvrtin sekundy; složitější a překvapivé situace se od tohoto případu výrazně odlišují. Jedna konstanta vložená do simulace je proto pouze zvoleným předpokladem.\src{1}}{\sub{Mezi okem a nohou}
+
+Představ si poštovní zásilku, která musí projít několika třídicími místy. Světelný podnět zachytí oko, mozek mu přiřadí význam a teprve potom přichází rozhodnutí a pohyb. Některé kroky se překrývají, nejde o přesný časový rozpis. Přesto nám představa pomáhá pochopit, proč se brzdění nespustí ve chvíli, kdy nebezpečí poprvé existuje. Překvapení, složitost situace a pozornost mění čas potřebný k reakci.
+
+\artfig{Od podnětu k odpovědi}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Zrak};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {rozpoznání};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {pohyb};}{Čas reakce není univerzální osobní konstanta.}
 
 Významný je i rozdíl mezi tím, kdy se nebezpečí objektivně objeví, a kdy je člověk skutečně schopen je rozpoznat. Chodec za dodávkou může být fyzicky přítomen na ulici, ale z pohledu přijíždějícího řidiče dosud zakrytý. Nelze začátek reakční doby libovolně posunout zpět do okamžiku, který řidič nemohl vnímat.
-\begin{warn}{Omyl / Reakční doba je osobní rekord}
+
+\sub{Omyl / Reakční doba je osobní rekord}
+
 Rychlá reakce v jednoduché počítačové hře nezaručuje stejný výsledek na nepřehledné ulici. Podstatné jsou podmínky, za nichž byl údaj získán, nikoli jen jeho velikost.
-\end{warn}
-\end{multicols}
-\begin{center}
-\begin{tikzpicture}[x=.4cm,y=.72cm,>=Latex]
-\foreach \v/\s/\y in {30/6.667/2,50/11.111/1,90/20/0}{
-\node[anchor=east,font=\sffamily\small] at (-1,\y){\v\ km/h};
-\fill[teal!85] (0,\y-.23) rectangle (\s,\y+.23);
-\node[anchor=west,font=\sffamily\small] at (\s+.6,\y){\pgfmathprintnumber[fixed,precision=1,use comma]{\s}\,m};}
-\draw[muted,-{Latex}] (0,-.55)--(25,-.55) node[right,font=\sffamily\scriptsize]{m};
-\foreach \x in {0,5,10,15,20}{\draw[muted] (\x,-.55)--(\x,-.7) node[below,font=\sffamily\scriptsize]{\x};}
-\end{tikzpicture}
-\end{center}
-\captiontext{Dráha ujetá za modelovou reakční dobu 0,8 s při nezměněné rychlosti.}
+
+\begin{note}{Zkus jinou otázku}
+V simulaci LAB 03 změň jen reakční dobu. Co se mění ještě před začátkem brzdění? Na skutečné silnici se pokusy s reakcemi neprovádějí.
+\end{note}}}
+
 \newpage
 \feature{02 / Fyzika rychlosti}{Padesát plus dvacet pět}{Rozdíl mezi dvěma čísly na tachometru nevypovídá přímo o rozdílu mezi jejich brzdnými drahami.}
-\begin{multicols}{2}
-Představme si dvě vozidla, která se pohybují po stejné rovné silnici. První jede padesátkou, druhé pětasedmdesátkou. Druhý automobil má rychlost o polovinu větší. Za stejný čas ujede o polovinu více metrů, nikoli však po stejnou vzdálenost při brzdění. Aby se zastavil, musí se zbavit více než dvojnásobku kinetické energie.
+{\fontsize{11.8}{14.6}\selectfont\renewcommand{\figscale}{1.0}\articlecols{2}{Na tachometru se objeví o polovinu větší číslo. Pro cestujícího se přitom nemusí změnit téměř nic: sedadlo zůstává stejné a motor zní podobně. Brzdy však mají před sebou mnohem větší úkol, než napovídá samotný rozdíl rychlostí.
+
+\artfig{Stejné brzdy, jiný úkol}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\begin{scope}[shift={(1.1,2.75)},scale=0.8]\fill[navy,rounded corners=2pt] (-.9,0) rectangle (.9,.45);\fill[navy] (-.56,.45)--(-.26,.78)--(.45,.78)--(.72,.45)--cycle;\fill[cyan!45] (-.39,.47)--(-.18,.68)--(.35,.68)--(.50,.47)--cycle;\fill[muted] (-.54,-.04) circle(.19);\fill[muted] (.54,-.04) circle(.19);\end{scope}\begin{scope}[shift={(1.1,1.1)},scale=0.8]\fill[teal,rounded corners=2pt] (-.9,0) rectangle (.9,.45);\fill[teal] (-.56,.45)--(-.26,.78)--(.45,.78)--(.72,.45)--cycle;\fill[cyan!45] (-.39,.47)--(-.18,.68)--(.35,.68)--(.50,.47)--cycle;\fill[muted] (-.54,-.04) circle(.19);\fill[muted] (.54,-.04) circle(.19);\end{scope}\draw[amber,line width=4pt] (2.000,2.750)--(4.100,2.750);\draw[amber,line width=4pt] (2.000,1.100)--(7.200,1.100);\node[text=navy,font=\sffamily\small,align=center] at (4.800,3.200) {pomalejší};\node[text=navy,font=\sffamily\small,align=center] at (5.200,0.650) {rychlejší};}{Modelová ilustrace, nikoli odhad skutečné brzdné dráhy.}
 
 Kinetická energie závisí na druhé mocnině rychlosti. Při dvojnásobné rychlosti se tedy nezvětší dvakrát, nýbrž čtyřikrát. To vysvětluje nezvyklý vztah mezi rychlostí a dráhou: pokud je brzdná síla přibližně stálá, její práce roste s délkou dráhy. Automobil proto potřebuje k odevzdání čtyřnásobné energie čtyřnásobnou dráhu. Feynmanův výklad zachování energie učí dívat se na pohyb právě tímto způsobem: energie nemizí, pouze se proměňuje.\src{2}
 
-V modelu LAB 03 odpovídá rychlosti 50 km/h necelých 22 metrů čisté brzdné dráhy. Při 75 km/h už je to přes 49 metrů. Přičteme-li čas, během kterého se ještě nebrzdilo, rozdíl je ještě názornější: asi 33 metrů proti 66 metrům.
-\begin{note}{Víte, že… / Zbytková rychlost}
-V modelu laboratoře první vůz zastaví před přechodem vzdáleným 50 m. Druhý ho dosáhne stále rychlostí přibližně 42,6 km/h. Toto není obecná předpověď reálné nehody, nýbrž důsledek konkrétních vstupních předpokladů.
-\end{note}
+V modelu LAB 03 se ukazuje, že vůz jedoucí o polovinu rychleji potřebuje více než dvojnásobnou čistou brzdnou dráhu. K ní ještě přibývá cesta ujetá před začátkem brzdění.
+
+\sub{Víte, že… / Zbytková rychlost}
+
+Na zvoleném modelovém přechodu pomalejší vůz zastaví před překážkou, zatímco rychlejší ještě jede.}{\sub{Energetický dluh}
+
+Pohybovou energii si představ jako dluh, který musí automobil při zastavení splatit. Stejně silné brzdy mohou za každý metr odvést přibližně stejné množství energie. Při dvojnásobné rychlosti je ale dluh čtyřnásobný. Nejde o přesný recept pro skutečnou silnici: účinek brzd i stav povrchu se mohou měnit. Analogii využij k pochopení, proč i zdánlivě malý nárůst rychlosti může mít nečekaně velké důsledky.
+
+\artfig{Dva úseky cesty}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Reakce};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {brzdění};}{Zastavovací dráha zahrnuje oba úseky.}
+
+Nejde o univerzální předpověď skutečné nehody, nýbrž o názorné porovnání dvou případů.
+
 Člověk má sklon chápat změny lineárně. Zde je však druhá mocnina základem vztahu mezi rychlostí, energií a mnoha důsledky srážky. Zvolit menší rychlost znamená nejen získat více času na pozorování situace, ale i menší množství energie, které musí soustava při zastavení přeměnit.
-\end{multicols}
-\begin{center}
-\begin{tikzpicture}[x=.17cm,y=.77cm]
-\foreach \v/\r/\b/\y in {50/11.111/21.849/1,75/16.667/49.159/0}{
-\node[anchor=east,font=\sffamily\small] at (-1,\y){\v\ km/h};
-\fill[teal] (0,\y-.26) rectangle (\r,\y+.26);
-\fill[amber] (\r,\y-.26) rectangle ({\r+\b},\y+.26);
-\node[anchor=west,font=\sffamily\scriptsize] at ({\r+\b+1},\y){\pgfmathparse{\r+\b}\pgfmathprintnumber[fixed,precision=1,use comma]{\pgfmathresult} m};}
-\draw[navy,dashed,thick] (50,-.45)--(50,1.55) node[above,font=\sffamily\scriptsize]{přechod};
-\fill[teal] (0,-.85) rectangle (3,-.56);\node[anchor=west,font=\sffamily\scriptsize] at (4,-.705){reakce};
-\fill[amber] (23,-.85) rectangle (26,-.56);\node[anchor=west,font=\sffamily\scriptsize] at (27,-.705){brzdění};
-\end{tikzpicture}
-\end{center}
-\captiontext{Model LAB 03: rovná silnice, efektivní součinitel 0,45 a reakční doba 0,8 s. Délka obou barevných úseků vyjadřuje vzdálenost.}
+
+\begin{note}{Dvě auta v laboratoři}
+Porovnej modelové dráhy dvou aut v LAB 03. Než spustíš animaci, zkus nakreslit, kde podle tebe obě zastaví. Jak se tvůj odhad liší od výsledku?
+\end{note}}}
+
 \newpage
 \feature{03 / Znalecká detektivka}{Stopa není podpis}{Rekonstrukce minulosti je zvláštní druh fyzikální práce: známe výsledek děje a zkoušíme zjistit jeho příčinu.}
-\begin{multicols}{2}
+{\fontsize{11.8}{14.6}\selectfont\renewcommand{\figscale}{1.0}\articlecols{3}{Detektiv na sněhu najde otisky bot. Pozná směr cesty, ale ze samotného otisku nezjistí, proč člověk šel právě tudy. Podobnou hádanku řeší fyzik při rekonstrukci nehody. Vidí následek, ale k jeho vysvětlení musí shromáždit další stopy.
+
+\artfig{Stopy a možné příčiny}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[muted!35,rounded corners=2pt] (0.3,0.65) rectangle (7.7,3.35);\draw[white,dashed,thick] (0.600,1.980)--(7.450,1.980);\draw[navy,line width=3pt] (1.200,1.250)--(6.800,1.250);\draw[navy,line width=3pt] (1.200,1.650)--(6.800,1.650);\node[text=navy,font=\sffamily\small,align=center] at (4.000,3.680) {Pozorovaný následek};\node[text=navy,font=\sffamily\small,align=center] at (4.000,0.280) {Příčina?};}{Jedna stopa sama neurčuje počáteční rychlost.}
+
 Při běžném pokusu známe počáteční rychlost tělesa a zkoumáme, kam se dostane. Inspektorka Klára zná až následek, totiž stopu. Fyzika takovému obrácenému zadání říká inverzní problém. Setkáváme se s ním nejen v dopravě, ale i při astronomických pozorováních, lékařském zobrazování nebo při hledání závady v počítačovém programu. Jeden výsledek nemusí jednoznačně určovat jedinou příčinu.
 
-Učební model LAB 03 předpokládá, že měřený úsek 36 metrů je úplná brzdná dráha až do zastavení. Je-li zpomalení stálé a odpovídá zadanému součiniteli 0,45, vychází odhad počáteční rychlosti 64,18 km/h. Číslo je v rozporu s tvrzením o padesátce, ale pouze za těchto předpokladů. Co kdyby byl povrch na místě podstatně kluzčí? Co kdyby automobil na konci stopy ještě jel?
+Učební model předpokládá, že změřená stopa patří celému brzdění až do zastavení. Je-li zpomalení stálé a odpovídá zvolenému povrchu, dostaneme určitý odhad původní rychlosti. Co kdyby byl povrch mnohem kluzčí? Co kdyby vůz na konci stopy ještě jel?
+
 \sub{Nejistota patří k výsledku}
-Znaménko odmocniny v modelovém vzorci říká, že při změně odhadu zpomalení se mění odhad rychlosti. Kdybychom stejnou stopu přiřadili součiniteli 0,35 místo 0,45, vyšel by jiný výsledek. A pokud by vozidlo na konci stopy stále mělo nenulovou rychlost, výpočet předpokládající zastavení by jeho počáteční rychlost podhodnotil. Důležité je znát nejen stopu, ale také podmínky jejího vzniku.
+
+Změna odhadu přilnavosti vede ke změně odhadu rychlosti. Jestliže vozidlo na konci stopy ještě jede, nelze s ním zacházet jako s vozem, který už zastavil. Znát stopu tedy nestačí; musíme znát podmínky jejího vzniku.}{\sub{Jedna stopa, několik příběhů}
+
+Podívej se na mokrou čáru na obrázku silnice. Mohl ji zanechat pomalejší automobil na kluzkém povrchu nebo rychlejší na povrchu s větší přilnavostí. K rozhodnutí nestačí délka samotná. Fyzika pomáhá porovnávat možné scénáře a vylučovat ty, které odporují důkazům. Její silou není schopnost okamžitě označit viníka, ale přesně vysvětlit, co z určitého pozorování smíme a nesmíme odvodit.
+
+\artfig{Jak se skládá obraz}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Stopa};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {podmínky};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {další\\důkazy};}{Rekonstrukce musí zohlednit více nezávislých informací.}
 
 Moderní pneumatiky navíc nemusejí při regulovaném brzdění zanechat souvislý a dobře viditelný otisk. Stopa může vznikat v zatáčce, při smyku nebo teprve poté, co brzdění nějakou dobu probíhalo. Znalec musí rozlišit stopy různých vozidel, posoudit jejich polohu a spojit je s dalšími důkazy. Přesná délka nesprávně určené stopy je pro výpočet horší než o něco méně přesná délka správné stopy.
-\begin{warn}{Omyl / Kalkulačka rozhodla o vině}
+
+\sub{Omyl / Kalkulačka rozhodla o vině}
+
 Fyzikální rozpor je důvodem k dalšímu šetření. Právní odpovědnost, možnosti rozpoznání nebezpečí ani věrohodnost člověka neurčuje samotný model.
-\end{warn}
-\end{multicols}
-\begin{center}
-\begin{tikzpicture}[x=.23cm,y=.95cm]
-\foreach \v/\y/\lab in {56.603/2/{0,35},64.181/1/{0,45},70.955/0/{0,55}}{
-\node[anchor=east,font=\sffamily\small] at (49,\y){$f=\lab$};
-\fill[teal!80] (50,\y-.21) rectangle (\v,\y+.21);
-\node[anchor=west,font=\sffamily\small] at (\v+.7,\y){\pgfmathprintnumber[fixed,precision=1,use comma]{\v} km/h};}
-\draw[muted] (50,-.4)--(75,-.4);\node[font=\sffamily\scriptsize,anchor=north] at (50,-.42){50};
-\end{tikzpicture}
-\end{center}
-\captiontext{Citlivost modelového odhadu při stejné stopě 36 m. Osa začíná na 50 km/h; součinitele jsou zvolené scénáře, nikoli interval skutečného měření.}
+
+\begin{note}{Hledej chybějící údaje}
+V LAB 03 zkus porovnat dva různé povrchy. Změní se odhad minulého děje, i když necháš délku stopy stejnou? Proč?
+\end{note}}}
+
 \newpage
 \feature{04 / Praktická fyzika}{Pneumatika má vlastní počasí}{Kontakt s vozovkou je malý, neustále se měnící prostor, v němž automobil získává schopnost zrychlovat, zatáčet i brzdit.}
-\begin{multicols}{2}
+{\fontsize{11.5}{14.2}\selectfont\renewcommand{\figscale}{1.0}\articlecols{4}{Když prší, na silnici se odehrává děj, který z kabiny téměř nevidíme. Pryž se deformuje, voda hledá cestu do stran a drobné nerovnosti asfaltu se na zlomek okamžiku dotýkají běhounu. Každé otočení kola vytváří nové kontaktní místo.
+
+\artfig{Co se děje pod kolem}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy] (3.100,2.100) circle (1.25);\fill[muted!55] (3.100,2.100) circle (0.8500000000000001);\fill[teal] (3.100,2.100) circle (0.25);\draw[white,thick] (3.388,2.100)--(3.888,2.100);\draw[white,thick] (3.244,2.349)--(3.494,2.782);\draw[white,thick] (2.956,2.349)--(2.706,2.782);\draw[white,thick] (2.812,2.100)--(2.312,2.100);\draw[white,thick] (2.956,1.851)--(2.706,1.418);\draw[white,thick] (3.244,1.851)--(3.494,1.418);\draw[navy,thick] (0.300,0.800)--(7.700,0.800);\fill[teal!45,rounded corners=2pt] (0.4,0.6) rectangle (7.6000000000000005,0.8);\draw[teal,thick,->] (4.300,0.870)--(5.200,1.150);\draw[teal,thick,->] (4.300,0.870)--(5.850,1.330);\draw[teal,thick,->] (4.300,0.870)--(6.500,1.510);\node[text=navy,font=\sffamily\small,align=center] at (6.000,2.800) {odvod vody};}{Drážky běhounu pomáhají odvádět vodu z kontaktu.}
+
 Při pohledu na stojící automobil vidíme čtyři mohutná kola. Jenže síly mezi automobilem a silnicí se přenášejí v poměrně malých kontaktních oblastech pod nimi. V každém z těchto míst se pryž deformuje. Záleží na zatížení kola, konstrukci a teplotě pneumatiky, nahuštění i na tom, co se právě nachází mezi pneumatikou a vozovkou.
 
 Pryž se při pohybu po nerovném povrchu přizpůsobuje jeho tvaru a při deformacích ztrácí část mechanické energie. Současně působí adhezní síly v mikroskopických kontaktech. Proto není součinitel přilnavosti jedinou pevnou vlastností gumy nebo asfaltu. Je výsledkem interakce dvou povrchů a jejich okamžitého stavu. Ve školním modelu je tento složitý soubor jevů nahrazen jedním číslem.
+
 \sub{Voda pod kolem}
-Mokrá silnice a silnice pokrytá vrstvou vody nejsou totéž. Pokud pneumatika nedokáže vodu dostatečně rychle odvádět, může se pod ní vytvořit hydrodynamický tlak a část kontaktu se ztratí. V krajním případě pneumatika po vodě výrazně klouže: nastává aquaplaning. Jev souvisí s rychlostí, množstvím vody, stavem běhounu, tlakem a zatížením. Již v roce 1963 publikovali pracovníci NASA Walter B. Horne a Robert C. Dreher přehled tohoto problému v souvislosti s pneumatikami a letectvím.\src{3}
+
+Mokrá silnice a silnice pokrytá vrstvou vody nejsou totéž. Pokud pneumatika nedokáže vodu dostatečně rychle odvádět, může se pod ní vytvořit hydrodynamický tlak a část kontaktu se ztratí. V krajním případě pneumatika po vodě výrazně klouže: nastává aquaplaning. Jev souvisí s rychlostí, množstvím vody, stavem běhounu, tlakem a zatížením.}{\sub{Malé rozhraní, velké důsledky}
+
+Představ si podrážku, která se na mokré dlažbě náhle začne smýkat. Nepotřebuješ znát chemické složení gumy, abys poznal rozdíl mezi pevným stykem a klouzáním po vodní vrstvě. U pneumatik je ovšem tento jev podstatně složitější. Dezén pomáhá odvádět vodu, pružnost pryže dovoluje přizpůsobit se povrchu. Ani nejlepší konstrukce však nezaručuje stejný kontakt za každého počasí.
+
+\artfig{Kontakt není stálý}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Materiál};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {voda};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {deformace};}{Přilnavost závisí na okamžitých podmínkách.}
+
+Již v roce 1963 publikovali pracovníci NASA Walter B. Horne a Robert C. Dreher přehled tohoto problému v souvislosti s pneumatikami a letectvím.\src{3}
 
 Z výzkumu nelze odvodit jediné bezpečné číslo platné pro každé vozidlo. I za stejné rychlosti může automobil na dvou částech vozovky brzdit různě. Změna nemusí být pouhým okem patrná. Lesklé místo může být louží, vodním filmem či náledím.
-\begin{note}{Praktický tip / Čtyři nenápadné součástky}
+
+\sub{Praktický tip / Čtyři nenápadné součástky}
+
 Kontroluj stav a opotřebení pneumatik, správný tlak podle údajů výrobce a přizpůsobuj jízdu podmínkám. Výstraha systému kontroly tlaku není náhradou pravidelné péče.\src{4}
-\end{note}
-\end{multicols}
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm]
-\foreach \x/\lab in {0/{Pevný kontakt},7/{Vrstva vody}}{
-\fill[muted!18] (\x,.15) rectangle ++(5.8,.4);
-\node[font=\sffamily\small] at (\x+2.9,-.15){\lab};}
-\fill[navy!85,rounded corners=5pt] (.9,.55) rectangle (4.9,1.75);
-\foreach \x in {1.2,2.2,3.2,4.2}{\draw[white!70!navy,line width=2pt] (\x,.55)--++(.25,.32);}
-\fill[teal!60] (7,.55) rectangle (12.8,.85);
-\fill[navy!85,rounded corners=5pt] (7.9,.85) rectangle (11.9,2.05);
-\foreach \x in {8.1,9.1,10.1,11.1}{\draw[white!70!navy,line width=2pt] (\x,.85)--++(.25,.32);}
-\draw[teal,thick,-{Latex}] (12.6,.72)--(11.9,.72);
-\end{tikzpicture}
-\end{center}
-\captiontext{Schematický kontrast kontaktu pneumatiky s povrchem a výrazného oddělení vodním filmem. Skutečné stykové podmínky se mění spojitě.}
+
+\begin{note}{Pozoruj materiál}
+Na zaparkovaném vozidle si prohlédni dezén. Všímej si, kudy by z kontaktní oblasti mohla odtékat voda. Přehled výzkumu najdeš v \src{3}.
+\end{note}}}
+
 \newpage
 \feature{05 / Řízení a zpětná vazba}{Brzda, která dovede povolit}{Systém ABS působí na první pohled paradoxně: při prudkém brzdění může na krátkou dobu omezit brzdnou sílu, aby bylo možné účinněji řídit.}
-\begin{multicols}{2}
+{\fontsize{11.1}{13.7}\selectfont\renewcommand{\figscale}{1.0}\articlecols{5}{Je podivné, že zařízení určené k zastavení automobilu může v určité chvíli brzdění mírně omezit. Představ si člověka, který se při běhu snaží zastavit na hladké podlaze. Pokud nohy úplně ztratí kontakt, nedokáže snadno ovlivnit směr svého pohybu.
+
+\artfig{Kolo pod kontrolou}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy] (3.100,2.100) circle (1.25);\fill[muted!55] (3.100,2.100) circle (0.8500000000000001);\fill[teal] (3.100,2.100) circle (0.25);\draw[white,thick] (3.388,2.100)--(3.888,2.100);\draw[white,thick] (3.244,2.349)--(3.494,2.782);\draw[white,thick] (2.956,2.349)--(2.706,2.782);\draw[white,thick] (2.812,2.100)--(2.312,2.100);\draw[white,thick] (2.956,1.851)--(2.706,1.418);\draw[white,thick] (3.244,1.851)--(3.494,1.418);\draw[navy,thick] (0.300,0.800)--(7.700,0.800);\fill[teal!75,rounded corners=2pt] (4.9,2.6) rectangle (7.2,3.4000000000000004);\node[text=white,font=\sffamily\small,align=center] at (6.050,3.000) {snímač};\draw[teal,thick,->] (4.250,2.500)--(4.900,2.950);\node[text=navy,font=\sffamily\small,align=center] at (5.750,1.550) {otáčení kola};}{Elektronika průběžně sleduje chování kola.}
+
 Kolo při běžné jízdě rotuje. Kdyby se při silném brzdění úplně zastavilo, zatímco se automobil stále pohybuje, pneumatika by klouzala po vozovce. V takovém stavu se mění schopnost přenášet síly v podélném i příčném směru. Zablokované přední kolo například nedokáže měnit směr automobilu stejně účinně jako kolo s řízeným skluzem.
 
 Protiblokovací systém ABS využívá měření otáček kol. Řídicí jednotka z jejich průběhu odhaduje, zda se některé kolo neblíží zablokování, a upravuje tlak v příslušném brzdovém okruhu. Brzdění už tedy není prostý vztah mezi silou chodidla a silou na brzdovém kotouči. Je řízeným dějem, v němž se měření, rozhodnutí a mechanická reakce opakují.
+
 \sub{Od fyziky k informatice}
-V programování nazýváme takové uspořádání zpětnou vazbou. Výstup soustavy znovu vstupuje do rozhodovacího procesu. Když se výsledek odchyluje od požadovaného stavu, regulátor upraví zásah. Stejnou logiku nacházíme v termostatu nebo automatickém řízení otáček motoru, ale zde musí fungovat rychle a i při rozdílných podmínkách pod jednotlivými koly.
+
+V programování nazýváme takové uspořádání zpětnou vazbou. Výstup soustavy znovu vstupuje do rozhodovacího procesu. Když se výsledek odchyluje od požadovaného stavu, regulátor upraví zásah. Stejnou logiku nacházíme v termostatu nebo automatickém řízení otáček motoru, ale zde musí fungovat rychle a i při rozdílných podmínkách pod jednotlivými koly.}{\sub{Řízení jako rozhovor}
+
+ABS sleduje chování kol a na základě měření upravuje brzdový tlak. Připomíná to termostat: zaznamená odchylku, zasáhne a znovu zkontroluje výsledek. Nejde o totéž zařízení, ale o stejnou myšlenku zpětné vazby. ABS pomáhá omezovat blokování kol a zachovat řiditelnost. Ani nejrychlejší elektronika však nevyrobí přilnavost, která na povrchu není.
+
+\artfig{Zpětná vazba}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Měření};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {úprava};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {kontrola};}{Nové měření ověřuje účinek předchozího zásahu.}
 
 ABS neporušuje zákon zachování energie ani nepřidává silnici přilnavost. Jeho výhodou je především lepší využití dostupných kontaktních sil a zachování řiditelnosti za určitých podmínek. Zkušební studie SAE z roku 1999 zjistila, že na sypkém štěrku se v daných testech brzdné dráhy s ABS naopak prodlužovaly.\src{5} To neznamená, že je vhodné systém vyřazovat; dokládá to, že jediný údaj o dráze nevystihuje všechny cíle bezpečnostní konstrukce.
-\begin{note}{Víte, že… / Dvě různé úlohy}
+
+\sub{Víte, že… / Dvě různé úlohy}
+
 ABS reguluje prokluz kol při brzdění. Automatické nouzové brzdění (AEB) se naproti tomu snaží rozpoznat hrozící kolizi a samo zahájit nebo zesílit brzdění. Obě technologie mohou spolupracovat, ale nejsou zaměnitelné.\src{6}
-\end{note}
-\end{multicols}
-\begin{center}
-\begin{tikzpicture}[node distance=8mm,>=Latex, every node/.style={font=\sffamily\small}]
-\node[draw=teal,fill=light,rounded corners,minimum width=3.35cm,minimum height=1.05cm,align=center] (sense){Snímače\\otáček};
-\node[right=of sense,draw=teal,fill=light,rounded corners,minimum width=3.35cm,minimum height=1.05cm,align=center] (ctrl){Řídicí\\jednotka};
-\node[right=of ctrl,draw=amber,fill=cream,rounded corners,minimum width=3.35cm,minimum height=1.05cm,align=center] (brake){Brzdy\\a kolo};
-\draw[teal,thick,-{Latex}] (sense)--(ctrl);\draw[teal,thick,-{Latex}] (ctrl)--(brake);
-\draw[amber,thick,-{Latex}] (brake.south)--++(0,-.65)-| (sense.south);
-\node[below=7mm of ctrl,font=\sffamily\scriptsize]{nové měření po zásahu};
-\end{tikzpicture}
-\end{center}
-\captiontext{Zjednodušená regulační smyčka ABS: měření, rozhodnutí, zásah, opakování.}
+
+\begin{note}{Objev zpětnou vazbu}
+Nakresli jednoduchou smyčku měření, rozhodnutí a zásahu. Kde se podobný princip objevuje doma? Sleduj veřejnou animaci principu ABS, nezkoušej jeho hranice v provozu.
+\end{note}}}
+
 \newpage
 \feature{06 / Dějiny techniky}{Vlak, který zabrzdil sám}{George Westinghouse změnil železnici v soustavu, jejíž bezpečnost mohla záviset na jediném spojitém vedení napříč celým vlakem.}
-\begin{multicols}{2}
+{\fontsize{10.1}{12.4}\selectfont\renewcommand{\figscale}{1.0}\articlecols{6}{Představ si dlouhou soupravu, v níž musí všechny vozy reagovat na požadavek zastavení. Dříve záviselo brzdění na lidské práci v mnoha částech vlaku. Rozšíření samočinné tlakové brzdy změnilo způsob, jak lze celý vlak ovládat jako jeden celek.
+
+\artfig{Spojená souprava}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\draw[navy,thick] (0.300,0.700)--(7.700,0.700);\fill[navy,rounded corners=2pt] (0.4,0.9) rectangle (2.5,2.55);\fill[cyan!40,rounded corners=2pt] (0.6,1.8) rectangle (2.3,2.3200000000000003);\fill[muted] (0.800,0.850) circle (0.23);\fill[muted] (2.100,0.850) circle (0.23);\fill[navy,rounded corners=2pt] (2.85,0.9) rectangle (4.95,2.55);\fill[cyan!40,rounded corners=2pt] (3.0500000000000003,1.8) rectangle (4.75,2.3200000000000003);\fill[muted] (3.250,0.850) circle (0.23);\fill[muted] (4.550,0.850) circle (0.23);\fill[navy,rounded corners=2pt] (5.300000000000001,0.9) rectangle (7.4,2.55);\fill[cyan!40,rounded corners=2pt] (5.5,1.8) rectangle (7.2,2.3200000000000003);\fill[muted] (5.700,0.850) circle (0.23);\fill[muted] (7.000,0.850) circle (0.23);\draw[amber,line width=2pt] (0.450,1.280)--(7.350,1.280);\node[text=navy,font=\sffamily\small,align=center] at (4.000,3.420) {společný tlakový signál};}{Tlakový signál propojuje brzdová zařízení vozů.}
+
 Na rané železnici nebyla souprava automaticky jedním brzdícím tělesem. Brzda působící jen na lokomotivu nemohla zaručit rychlé a rovnoměrné zpomalování dlouhého vlaku. Ručně ovládané brzdy na jednotlivých vozech vyžadovaly koordinaci lidí; každý vůz navíc začínal brzdit s určitým zpožděním. Síly v podélném směru mohly vést k prudkým rázům mezi spojenými vozidly.
 
 Americký vynálezce George Westinghouse patentoval roku 1869 první pneumatickou brzdu. Stlačený vzduch bylo možné vést podél soupravy a ovládat jím brzdové mechanismy. Při dalším vývoji vznikla v roce 1872 automatická varianta: pokles tlaku v průběžném vedení vyvolával brzdění. Zvlášť významná byla skutečnost, že se při přerušení vedení mohl systém sám uvést do brzdného stavu.\src{7}
+
 \sub{Když porucha spustí ochranu}
+
 Tento způsob uvažování dostal v technice označení \textit{fail-safe}: při předpokládaném druhu poruchy se zařízení má dostat do bezpečnějšího stavu. Nejde o záruku, že je zařízení bezpečné za všech okolností. Vyjadřuje konstrukční zásadu: výpadek určitého signálu nemá ponechat vlak bez účinné brzdy. Podobnou myšlenku najdeme u nouzového vypínání strojů nebo při zabezpečování průmyslových procesů.
 
-Z historické konstrukce také vyplývá rozdíl mezi přenosem povelu a přenosem energie. Signál změny tlaku informuje jednotlivé brzdy o požadovaném zásahu, zatímco energie potřebná k jejich činnosti je dostupná prostřednictvím místního pneumatického zařízení. Ve velmi dlouhém vlaku se povel neprojeví všude současně. Čas přenosu a odezvy jednotlivých mechanismů proto patří k důležitým vlastnostem celého systému.
+Z historické konstrukce také vyplývá rozdíl mezi přenosem povelu a přenosem energie. Signál změny tlaku informuje jednotlivé brzdy o požadovaném zásahu, zatímco energie potřebná k jejich činnosti je dostupná prostřednictvím místního pneumatického zařízení.}{\sub{Zpráva putující soupravou}
+
+Potrubí vede podél vozů a změna tlaku v něm funguje jako společný signál. Můžeš si jej představit jako komunikační kanál, ovšem nikoli digitální. Brzdové zařízení využívá tlakový vzduch uložený ve vozech. Výhodou samočinného principu je, že určitá ztráta tlaku v hlavním potrubí může brzdu vyvolat místo toho, aby ji vyřadila. Skutečné železniční brzdy jsou složité soustavy, které je nutné odborně udržovat a kontrolovat.
+
+\artfig{Bezpečnostní myšlenka}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Signál};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {reakce soustavy};}{Porucha nemá automaticky znamenat ztrátu ochrany.}
+
+Ve velmi dlouhém vlaku se povel neprojeví všude současně. Čas přenosu a odezvy jednotlivých mechanismů proto patří k důležitým vlastnostem celého systému.
+
 \sub{Proč vlak nezastaví jako osobní automobil}
+
 Rozdíl nespočívá jen v hmotnosti. Záleží na dostupné brzdné síle vztažené k hmotnosti, adhezi ocelového kola na kolejnici, rychlosti, sklonu trati i uspořádání brzd. Pokud by dvě soustavy měly shodné stálé zpomalení, zastavovaly by ze stejné rychlosti na stejné dráze, i kdyby se jejich hmotnosti výrazně lišily.
-\begin{warn}{Praktický tip / Přejezd}
+
+\sub{Praktický tip / Přejezd}
+
 Na železničním přejezdu se nikdy nespoléhej na to, že strojvedoucí stihne zastavit. Dodržuj výstrahu a nevstupuj na přejezd, pokud jej nemůžeš bezpečně opustit.
-\end{warn}
+
 Ve Westinghouseově příběhu není nejdůležitější samotný kompresor. Je jím změna otázky: místo vymýšlení výkonnější brzdy pro jednotlivý vůz se konstruktér zabýval chováním celého vlaku. Právě v tom lze rozpoznat počátky systémového inženýrství.
-\end{multicols}
+
+\begin{note}{Nahlédni do historie}
+Prozkoumej historické prameny u článku. Co se změnilo, když strojvedoucí získal možnost ovládat brzdy celé soupravy?
+\end{note}}}
+
 \newpage
 \feature{07 / Fyzika energie}{Kam zmizelo sto kilojoulů?}{Zastavený automobil vypadá, jako by se nic nestalo. Jeho pohybová energie však nezmizela; najdeme ji v teple, deformacích a někdy i v akumulátoru.}
-\begin{multicols}{2}
-Položme si vedle sebe automobilovou brzdu a domácí varnou konvici. Jsou to zcela odlišné přístroje, ale oba převádějí určitou energii převážně na vnitřní energii. U konvice je ohřívání vody cílem, u brzdy je zahřívání součástek vedlejším důsledkem toho, že automobil má zpomalit. Při zabrzdění běžného automobilu z vyšší rychlosti se může během několika sekund proměnit značné množství energie.
+{\fontsize{11.8}{14.6}\selectfont\renewcommand{\figscale}{1.0}\articlecols{7}{Rozjetý automobil zastaví a pod jeho kapotou jako by zavládl klid. Kdybychom se ale mohli podívat na brzdy termokamerou, spatřili bychom stopu zcela jiného druhu. Pohyb se proměnil v teplo, které se postupně předává okolí.
 
-Modelové vozidlo o hmotnosti 1 500 kg má při 50 km/h kinetickou energii zhruba 145 kJ. Při 100 km/h již 579 kJ. Pro představu: energie 579 kJ by v ideálním případě stačila k ohřátí přibližně 1,7 litru vody o 80 stupňů Celsia. U automobilu je ovšem rozdělena mezi brzdy, pneumatiky, okolní vzduch a další části soustavy, nikoli uložena do jediného kotouče.
+\artfig{Teplo místo pohybu}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[muted!60] (3.200,2.100) circle (1.42);\draw[navy,thick] (3.2,2.1) circle(1.04);\fill[navy] (3.200,2.100) circle (0.32);\fill[amber,rounded corners=2pt] (4.05,1.47) rectangle (5.05,2.75);\draw[navy,rounded corners=2pt] (4.05,1.47) rectangle (5.05,2.75);\draw[amber,thick,->] (5.200,1.700)--(6.850,1.450);\draw[amber,thick,->] (5.200,2.200)--(6.850,2.300);\draw[amber,thick,->] (5.200,2.700)--(6.850,3.150);\node[text=navy,font=\sffamily\small,align=center] at (5.980,3.700) {teplo do okolí};}{Tření zahřívá brzdu; teplo musí odejít do okolí.}
+
+Energii rozjetého automobilu si můžeme představit také prostřednictvím tepla. Energie, kterou brzdy a další části při zastavování velkého vozu odvedou, může být značná. Je rozdělena mezi brzdy, pneumatiky, okolní vzduch a další části soustavy.
+
 \sub{Brzdy, které se unaví}
+
 Při dlouhém klesání neproměňují brzdy jen původní kinetickou energii. Vozidlo také ztrácí gravitační potenciální energii. Pokud má rychlost zůstat stálá, je nutné uvolňovanou energii průběžně odvádět. Při nedostatečném chlazení může účinek brzd klesat. Příčiny zahrnují například změnu vlastností třecích materiálů při zahřátí. Proto nestačí zkoumat, jak brzdy fungují při jediném zastavení: důležitá je i schopnost odolávat opakovanému tepelnému namáhání.
 
-Elektromobily a některá kolejová vozidla část energie při zpomalování přeměňují na elektrickou. Motor přechází do generátorového režimu. Při tomto rekuperačním brzdění může být energie uložena nebo předána do elektrické sítě, dovolují-li to podmínky. Úplná přeměna bez ztrát není možná a schopnost rekuperace není stálá: závisí mimo jiné na možnostech přijímat elektrickou energii. Mechanické brzdy proto nadále plní důležitou úlohu.
-\begin{note}{Víte, že… / Výkon a energie}
+Elektromobily a některá kolejová vozidla část energie při zpomalování přeměňují na elektrickou. Motor přechází do generátorového režimu. Při tomto rekuperačním brzdění může být energie uložena nebo předána do elektrické sítě, dovolují-li to podmínky.}{\sub{Energie mění podobu}
+
+Představ si, že rychle promneš dlaně. Tření přemění část mechanické práce na teplo a ty je pocítíš. V automobilové brzdě se děje příbuzný proces v mnohem větším měřítku. Při opakovaném brzdění se součásti mohou zahřívat, pokud teplo nestačí odvádět. Důležitá je proto nejen schopnost zastavit jednou, ale i možnost opakovaně zvládnout náročný provoz. Elektromobil může část energie vrátit do akumulátoru, nikdy však nezíská vše bez ztrát.
+
+\artfig{Energetická cesta}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Pohyb};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {brzda};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {teplo};}{Energie se neztrácí, pouze mění podobu.}
+
+Úplná přeměna bez ztrát není možná a schopnost rekuperace není stálá: závisí mimo jiné na možnostech přijímat elektrickou energii. Mechanické brzdy proto nadále plní důležitou úlohu.
+
+\sub{Víte, že… / Výkon a energie}
+
 Stejných 145 kJ lze odvádět pomalu, nebo během krátkého intenzivního brzdění. Rozdíl je ve výkonu. O tepelném zatížení rozhoduje nejen množství energie, ale i rychlost jejího přenosu a chlazení.
-\end{note}
-\end{multicols}
-\begin{center}
-\begin{tikzpicture}[x=.021cm,y=.67cm]
-\foreach \v/\e/\y in {50/145/1,100/579/0}{\node[font=\sffamily\small,anchor=east] at (-12,\y){\v\ km/h};\fill[amber] (0,\y-.24) rectangle (\e,\y+.24);\node[font=\sffamily\small,anchor=west] at (\e+10,\y){\e\ kJ};}
-\end{tikzpicture}
-\end{center}
-\captiontext{Kinetická energie modelového automobilu o hmotnosti 1 500 kg, bez započtení rotační energie kol.}
+
+\begin{note}{Sleduj proměny energie}
+Vymysli tři příklady, kdy se v domácnosti pohyb mění v teplo. Co mají společného s brzdou? Nedotýkej se zahřátých brzd ani pohyblivých součástí.
+\end{note}}}
+
 \newpage
 \feature{08 / Objev a objevitel}{Pás, který prodloužil zastavení}{Nils Bohlin a Béla Barényi změnili způsob, jakým automobil chrání člověka. Předmětem jejich práce nebylo jen zabránit pohybu, ale především řídit jeho konec.}
-\begin{multicols}{2}
+{\fontsize{11.3}{14.0}\selectfont\renewcommand{\figscale}{1.0}\articlecols{8}{Křehký předmět pošleme poštou v měkké výplni, nikoli sevřený mezi tvrdými deskami. Pokud se balík otřese, výplň prodlouží a zmírní změnu pohybu předmětu. Ochrana člověka v automobilu pracuje s příbuznou myšlenkou, ovšem v podstatně složitější podobě.
+
+\artfig{Ochranný prostor}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[white,rounded corners=2pt] (0.5,0.55) rectangle (7.5,3.7);\draw[navy,rounded corners=2pt] (0.5,0.55) rectangle (7.5,3.7);\begin{scope}[shift={(3.2,1.55)},scale=2.35]\fill[navy] (0,.72) circle (.15);\draw[navy,line width=1.6pt] (0,.56)--(0,.15) (-.34,.35)--(0,.5)--(.32,.33) (-.25,-.2)--(0,.15)--(.25,-.2);\end{scope}\draw[muted,line width=4pt] (2.400,0.850)--(2.400,2.800);\draw[amber,line width=3pt] (2.500,3.300)--(3.800,1.150);\fill[cyan!65] (5.650,2.350) circle (0.67);\node[text=navy,font=\sffamily\small,align=center] at (6.200,3.350) {airbag};\node[text=navy,font=\sffamily\small,align=center] at (1.150,2.200) {pás};}{Ochrana spojuje více prvků s odlišnou úlohou.}
+
 Člověk uvnitř jedoucího automobilu má stejnou rychlost jako vozidlo. Když automobil náhle zastaví, tělo má díky setrvačnosti tendenci pokračovat vpřed. Představa, že je bezpečné opřít se při nárazu rukama, ignoruje velikost změny hybnosti v krátkém čase. Cílem zádržného systému je rozložit působení sil na vhodná místa těla a řídit, jak se jeho pohyb zastavuje.
 
 Švédský inženýr Nils Bohlin vyvinul tříbodový bezpečnostní pás, který kombinuje část vedenou přes pánev a šikmou část přes hrudník. Patentová přihláška pochází z roku 1958 a od roku 1959 jej Volvo zavedlo do sériových vozidel.\src{8} Nešlo o první bezpečnostní pás v historii, nýbrž o mimořádně důležité zdokonalení způsobu, jímž se člověk připoutá k vozidlu.
+
 \sub{Automobil, který se smí poškodit}
-Béla Barényi navrhl koncepci tuhého prostoru pro cestující mezi oblastmi karoserie, které se při nárazu řízeně deformují. Patent získal v roce 1952, sériové použití následovalo v roce 1959.\src{9} Tato konstrukce je v rozporu s představou, že nejbezpečnější automobil musí být za všech okolností co nejtužší. Zatímco prostor posádky má zachovat svůj tvar, přední a zadní části mají za určitých podmínek část energie pohltit deformací.
+
+Béla Barényi navrhl koncepci tuhého prostoru pro cestující mezi oblastmi karoserie, které se při nárazu řízeně deformují. Patent získal v roce 1952, sériové použití následovalo v roce 1959.\src{9} Tato konstrukce je v rozporu s představou, že nejbezpečnější automobil musí být za všech okolností co nejtužší.}{\sub{Zastavit člověka jinak než auto}
+
+Při srážce se karoserie a cestující nemusí zastavit stejně rychle. Pás pomáhá řídit pohyb těla, airbag rozkládá působení na větší plochu a deformační zóny umožňují pohlcovat energii postupně. Bezpečné vozidlo tedy nemusí zůstat při nárazu nepoškozené. Některé části se mají záměrně deformovat, zatímco prostor pro cestující se musí co nejlépe zachovat. Je to návrh celého ochranného systému, nikoli jediné kouzelné součástky.
+
+\artfig{Prodloužení změny pohybu}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Deformace};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {delší děj};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {menší\\špička};}{Řízené zastavení omezuje prudkost působení.}
+
+Zatímco prostor posádky má zachovat svůj tvar, přední a zadní části mají za určitých podmínek část energie pohltit deformací.
 
 Výměna energie a změna hybnosti jsou dvě stránky téže situace. Pro stejnou změnu rychlosti těla je průměrná síla menší, jestliže změna probíhá delší dobu. Deformační zóna, pás a airbag spolu vytvářejí časový průběh zpomalování těla, který je pro posádku příznivější než náraz na tvrdou překážku. Záleží však i na směru a rozložení sil, na maximálním zrychlení a zachovaném prostoru uvnitř vozidla.
-\begin{warn}{Omyl / Airbag nahradí bezpečnostní pás}
+
+\sub{Omyl / Airbag nahradí bezpečnostní pás}
+
 Airbag je doplňkový zádržný prostředek. Pás pomáhá udržet tělo ve vhodné poloze. Ochranné prvky mají fungovat společně, nikoli jako vzájemné náhrady.
-\end{warn}
-\end{multicols}
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
-\fill[amber!25] (0,.25) rectangle (3.25,1.55);\fill[teal!25] (3.25,.25) rectangle (9.75,1.55);\fill[amber!25] (9.75,.25) rectangle (13,1.55);
-\draw[navy,thick,rounded corners=4pt] (0,.25) rectangle (13,1.55);
-\foreach \x in {.45,1.15,1.85,10.15,10.85,11.55}{\draw[amber,thick] (\x,.36)--++(.55,1.08);}
-\node[font=\sffamily\small,align=center] at (1.6,.9){Deformace};\node[font=\sffamily\small,align=center] at (6.5,.9){Chráněný prostor posádky};\node[font=\sffamily\small] at (11.4,.9){Deformace};
-\end{tikzpicture}
-\end{center}
-\captiontext{Konstrukční princip pasivní bezpečnosti. Deformační zóny jsou zjednodušeně vyznačeny jantarovou barvou.}
+
+\begin{note}{Podívej se na zpomalený záběr}
+V materiálech Euro NCAP nebo IIHS sleduj chování pásu, airbagu a přední části automobilu. Co se zastavuje nejdřív a co až poté?
+\end{note}}}
+
 \newpage
 \feature{09 / Laboratoř bezpečnosti}{Figurína, která si nic nepamatuje}{Při nárazové zkoušce má člověka zastoupit přístroj, který nejen připomíná lidské tělo, ale umožňuje měřit jeho mechanické namáhání.}
-\begin{multicols}{2}
+{\fontsize{10.4}{12.8}\selectfont\renewcommand{\figscale}{1.0}\articlecols{9}{Nárazová zkouška vypadá ve zpomaleném filmu dramaticky. Z hlediska výzkumu je však důležitá především jako měření: figurína má na různých místech snímače, kamery sledují pohyb a technici přesně popisují podmínky pokusu.
+
+\artfig{Měření na různých místech}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[white,rounded corners=2pt] (0.5,0.55) rectangle (7.5,3.7);\draw[navy,rounded corners=2pt] (0.5,0.55) rectangle (7.5,3.7);\begin{scope}[shift={(3.2,1.55)},scale=2.35]\fill[navy] (0,.72) circle (.15);\draw[navy,line width=1.6pt] (0,.56)--(0,.15) (-.34,.35)--(0,.5)--(.32,.33) (-.25,-.2)--(0,.15)--(.25,-.2);\end{scope}\draw[muted,line width=4pt] (2.400,0.850)--(2.400,2.800);\fill[amber] (3.200,3.230) circle (0.14);\fill[amber] (3.200,2.450) circle (0.14);\fill[amber] (3.200,1.880) circle (0.14);\fill[amber] (2.640,1.080) circle (0.14);\fill[amber] (3.760,1.080) circle (0.14);\node[text=navy,font=\sffamily\small,align=center] at (5.800,3.100) {snímače};\draw[teal] (3.350,3.230)--(5.100,3.100);}{Figurína je měřicí model, ne kopie živého člověka.}
+
 Nárazová zkouška působí na diváka jako velmi drahá destrukce. Vědeckým výsledkem však není zničené vozidlo, nýbrž soubor naměřených dat. Před testem se stanoví rychlost a geometrie nárazu, umístí se měřicí figuríny a připraví se kamerový systém. Po zkoušce lze spojit deformace karoserie s průběhem zrychlení a zatížení jednotlivých částí figuríny.
 
 Zkušební figurína není zmenšený člověk ani obyčejná loutka. Její hmotnostní rozložení, klouby a některé mechanické vlastnosti jsou navrženy tak, aby určitým způsobem zastupovaly reakci těla na náraz. Různé figuríny zastupují různé skupiny cestujících a různé typy nárazu. Naměřená veličina není totéž co skutečné zranění; je to podklad pro biomechanické posouzení rizika za stanovených podmínek.
+
 \sub{Malá změna rychlosti, velká změna zkoušky}
-AAA Foundation, IIHS a společnost Humanetics porovnaly při sérii zkoušek v roce 2019 nárazy obdobných automobilů při rychlostech přibližně 64, 80 a 90 km/h. Výsledky zveřejněné roku 2021 ukázaly výrazné zhoršení ochrany při vyšších rychlostech.\src{10} Konstrukční schopnosti karoserie totiž nejsou neomezené. Nad rámec předpokládaného namáhání může růst deformace prostoru posádky, měnit se pohyb cestujícího a překračovat možnosti zádržných systémů.
+
+AAA Foundation, IIHS a společnost Humanetics porovnaly při sérii zkoušek v roce 2019 nárazy obdobných automobilů při rychlostech přibližně 64, 80 a 90 km/h. Výsledky zveřejněné roku 2021 ukázaly výrazné zhoršení ochrany při vyšších rychlostech.\src{10} Konstrukční schopnosti karoserie totiž nejsou neomezené. Nad rámec předpokládaného namáhání může růst deformace prostoru posádky, měnit se pohyb cestujícího a překračovat možnosti zádržných systémů.}{\sub{Tělo jako mapa údajů}
+
+Kdyby jediný snímač stačil k popisu celého člověka, byl by nárazový výzkum nesrovnatelně jednodušší. Jenže hlava, hrudník a končetiny reagují různě. Figurína je proto záměrně členitým modelem. Ani ona však není živý člověk a musí se používat pro otázky, k nimž byla navržena. Při porovnávání dvou zkoušek je navíc důležité zjistit, zda se skutečně odehrály za srovnatelných podmínek.
+
+\artfig{Od zkoušky k poznatku}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Snímače};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {video};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {analýza};}{Jedno působivé video nenahrazuje soubor měření.}
 
 Tyto testy nejsou důkazem, že při určité rychlosti nastane vždy stejný výsledek. Skutečné kolize se odlišují tvarem překážky, směrem nárazu, hmotností dalších těles i stavem vozidla. Právě jednotné zkušební podmínky však umožňují porovnávat konstrukce a sledovat, jak se mění výsledky při záměrné změně jediného důležitého parametru.
-\begin{note}{Kam se podívat / Zpomalený záběr}
+
+\sub{Kam se podívat / Zpomalený záběr}
+
 Při sledování záběrů crash testů si všímej rozdílu mezi okamžikem deformace karoserie a pohybem figuríny. Vysokorychlostní kamera slouží nejen k názornosti, ale také ke kontrole časové posloupnosti dějů.\src{11}
-\end{note}
+
 \sub{Stejné auto, jiná nehoda}
+
 Hodnocení bezpečnosti musí uvádět, za jakých podmínek bylo získáno. Výsledek jediného čelního nárazu například nevypovídá přímo o ochraně při bočním nárazu. Je to podobné jako u laboratorního grafu: bez názvu os, jednotek a popisu vstupních parametrů se z přesných čísel stávají zavádějící informace.
-\end{multicols}
+
+\begin{note}{Čti film jako výzkumník}
+Vyhledej oficiální video crash testu. Pozoruj barevné značky a kamery. Které části děje by pouhý lidský pohled nestačil zaznamenat?
+\end{note}}}
+
 \newpage
 \feature{10 / Katastrofa jako zdroj poznání}{Únava, kterou přístroj nezměřil}{Železniční nehoda v New Yorku v prosinci 2013 ukázala, jak nebezpečné je považovat bdělost člověka za neměnnou vlastnost systému.}
-\begin{multicols}{2}
+{\fontsize{10.7}{13.2}\selectfont\renewcommand{\figscale}{1.0}\articlecols{10}{Člověk unavený po dlouhém dni může mít pocit, že se stále soustředí. Právě zde je zrádný rozdíl mezi vlastním pocitem a schopností reagovat. Ani dokonalá mechanika vozidla nepomůže, pokud nebezpečí nikdo včas nerozpozná.
+
+\artfig{Podnět, který unikne}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[muted!35,rounded corners=2pt] (0.25,0.55) rectangle (7.75,3.25);\draw[white,dashed,thick] (0.500,1.900)--(7.500,1.900);\begin{scope}[shift={(1.5,1.15)},scale=0.9]\fill[navy,rounded corners=2pt] (-.9,0) rectangle (.9,.45);\fill[navy] (-.56,.45)--(-.26,.78)--(.45,.78)--(.72,.45)--cycle;\fill[cyan!45] (-.39,.47)--(-.18,.68)--(.35,.68)--(.50,.47)--cycle;\fill[muted] (-.54,-.04) circle(.19);\fill[muted] (.54,-.04) circle(.19);\end{scope}\draw[teal,thick,->] (2.450,1.500)--(4.050,1.500);\begin{scope}[shift={(6.8,2.35)},scale=1.0]\fill[navy] (0,.72) circle (.15);\draw[navy,line width=1.6pt] (0,.56)--(0,.15) (-.34,.35)--(0,.5)--(.32,.33) (-.25,-.2)--(0,.15)--(.25,-.2);\end{scope}\node[text=navy,font=\sffamily\small,align=center] at (5.000,3.700) {podnět nemusí být zachycen};}{Únava může měnit i samotnou schopnost rozpoznat situaci.}
+
 Dne 1. prosince 2013 vykolejil příměstský vlak Metro-North v newyorském Bronxu. Americký Národní úřad pro bezpečnost dopravy (NTSB) při vyšetřování zjistil, že strojvedoucí usnul v důsledku dosud nediagnostikované závažné obstrukční spánkové apnoe; přispěla k tomu také změna rytmu spánku související s pracovním rozvrhem.\src{12} Zpráva proto neřešila pouze jednání jednotlivce, ale i systém zdravotního dohledu a technické ochrany železnice.
 
-Ve školním modelu LAB 03 lze reakční dobu jednoduše prodloužit z 0,8 na 1,6 sekundy. Takové nastavení je názorné, skutečná únava je však složitější. Člověk nemusí jen odpovědět o něco pomaleji; může podnět zcela přehlédnout nebo na krátký čas usnout. V takové situaci přestává jednoduchý model reakční doby vystihovat podstatu problému. Nelze v něm dosadit jeden univerzální údaj za různé druhy lidského selhání.
+Ve školním modelu lze prodloužit reakční dobu, avšak skutečná únava je složitější. Člověk nemusí jen odpovědět pomaleji; může podnět zcela přehlédnout. Jedno číslo nemůže nahradit všechny podoby lidského selhání.
+
 \sub{Kde vzniká bezpečnost}
-Na vlak i automobil je užitečné pohlížet jako na systémy složené z člověka, stroje a prostředí. Jestliže úloha člověka předpokládá soustavnou pozornost, musí návrh počítat s tím, že pozornost není nevyčerpatelný zdroj. Samostatnou vrstvou ochrany mohou být automatické systémy, které kontrolují pohyb soupravy nebo omezení rychlosti. Ani jejich zavedením ale nezmizí potřeba údržby, výcviku a přiměřeného pracovního režimu.
-\begin{warn}{Praktický tip / Únava není výzva}
+
+Na vlak i automobil je užitečné pohlížet jako na systémy složené z člověka, stroje a prostředí. Jestliže úloha člověka předpokládá soustavnou pozornost, musí návrh počítat s tím, že pozornost není nevyčerpatelný zdroj. Samostatnou vrstvou ochrany mohou být automatické systémy, které kontrolují pohyb soupravy nebo omezení rychlosti. Ani jejich zavedením ale nezmizí potřeba údržby, výcviku a přiměřeného pracovního režimu.}{\sub{Pozornost nemá stálou hodnotu}
+
+Představ si rádio, které občas ztratí signál. Není pouze pomalejší, někdy zprávu nepřijme vůbec. Takové přirovnání ukazuje, proč nestačí únavu popsat jediným delším časem. Lidský organismus je složitý a bdělost kolísá. Vyšetřování dopravních událostí se proto zabývá také pracovními podmínkami, zdravotními faktory a organizací provozu. Ochrana musí počítat s tím, že člověk není bezchybný stroj.
+
+\artfig{Ochranné vrstvy}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Člověk};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {pravidla};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {technika};}{Bezpečnost nesmí záviset na jediném dokonalém článku.}
+
+\sub{Praktický tip / Únava není výzva}
+
 Pokud se při řízení projeví ospalost, bezpečně zastav a nepokračuj, dokud nejsi dostatečně odpočatý. Otevřené okno, hlasitá hudba ani pocit, že cesta už brzy skončí, nenahrazují spánek. Při opakované výrazné denní ospalosti má smysl vyhledat zdravotní posouzení.
-\end{warn}
+
 \sub{Dva nezávislé vlivy}
+
 V naší fiktivní znalecké situaci se při prodloužení reakce prodlužuje především první úsek dráhy. Při snížení přilnavosti se prodlužuje úsek druhý. Pokud se oba nepříznivé vlivy spojí, jejich důsledky v jednoduchém modelu sčítáme. Ve skutečné dopravě mohou navíc vzájemně ovlivňovat pravděpodobnost, že řidič včas odhalí riziko, správně vyhodnotí situaci a dokáže využít dostupné možnosti vozidla. Analýza nehody se proto neomezuje na jedinou položku označenou jako příčina.
-\end{multicols}
+
+\begin{note}{Hledej hranice modelu}
+V laboratorní simulaci lze nastavit delší reakční dobu. Jaký druh lidského selhání už taková změna neumí vystihnout? O skutečné únavě čti v pramenech, neověřuj ji riskantní jízdou.
+\end{note}}}
+
 \newpage
 \feature{11 / Fyzika a informatika}{Automobil jako svědek}{Elektronický záznam dokáže uchovat veličiny, které asfalt neprozradí. Neumí však sám o sobě říci, co se skutečně odehrálo.}
-\begin{multicols}{2}
+{\fontsize{11.1}{13.7}\selectfont\renewcommand{\figscale}{1.0}\articlecols{11}{Když se v počítači něco pokazí, může programátor otevřít protokol událostí. Moderní automobil může podobně zaznamenávat některé údaje související s pohybem a stavem svých systémů. Není to však kamera s úplným příběhem o všem, co se stalo.
+
+\artfig{Časová řada}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[white,rounded corners=2pt] (0.3,0.6) rectangle (7.7,3.5);\draw[muted,dashed] (1.000,2.900)--(2.200,2.800)--(3.400,2.400)--(4.600,1.800)--(5.800,1.300)--(7.000,0.850);\fill[teal] (1.000,2.900) circle (0.1);\fill[teal] (2.200,2.800) circle (0.1);\fill[teal] (3.400,2.400) circle (0.1);\fill[teal] (4.600,1.800) circle (0.1);\fill[teal] (5.800,1.300) circle (0.1);\fill[teal] (7.000,0.850) circle (0.1);\node[text=navy,font=\sffamily\small,align=center] at (4.000,0.280) {čas záznamu};\node[text=navy,font=\sffamily\small,align=center] at (3.500,3.800) {Modelové vzorky rychlosti};}{Mezi uloženými vzorky se mohou odehrát další změny.}
+
 V době mechanických tachometrů znalci většinou rekonstruovali průběh nehody z jejích viditelných následků. Moderní automobil může uchovávat i určité digitální informace související s jízdou a nárazem. EDR, tedy \textit{event data recorder}, je označení pro zařízení nebo funkci, která při definované události ukládá vybrané údaje. Podle konstrukce může záznam zahrnovat rychlost vozidla, stav brzdění, změnu rychlosti při srážce či aktivaci zádržných systémů.\src{13}
 
 Název někdy svádí k přirovnání k letecké černé skříňce. Nelze z něj však usuzovat, že je uložen úplný záznam veškerého provozu. EDR obvykle pracuje s omezeným souborem parametrů, časovým intervalem a podmínkami, za nichž se data uchovávají. Jednotlivé konstrukce a generace vozidel se liší. Absence zaznamenaného údaje proto nemusí znamenat, že odpovídající děj nenastal.
+
 \sub{Časová razítka a vzorkování}
-Představme si, že dvě kamery snímají tutéž silnici. Každá může mít vlastní čas, jiné zpoždění a různou snímkovou frekvenci. Chceme-li jejich záznamy spojit, musíme zjistit vzájemný posun hodin. Přidáme-li k nim EDR, může vzniknout množství dat, jejichž porovnání vyžaduje pečlivou časovou synchronizaci. V opačném případě se událost zachycená kamerou může zdánlivě objevit dříve nebo později, než odpovídá skutečnému ději.
+
+Představme si, že dvě kamery snímají tutéž silnici. Každá může mít vlastní čas, jiné zpoždění a různou snímkovou frekvenci. Chceme-li jejich záznamy spojit, musíme zjistit vzájemný posun hodin. Přidáme-li k nim EDR, může vzniknout množství dat, jejichž porovnání vyžaduje pečlivou časovou synchronizaci.}{\sub{Data nejsou vzpomínka}
+
+Představ si film, z něhož se zachovaly jen vybrané snímky. Můžeš je porovnávat a hledat změny, ale neznáš automaticky všechny události mezi nimi. Záznam EDR má podobná omezení daná tím, co a kdy zařízení ukládá. Údaj o rychlosti může být velmi užitečný, neříká však sám o sobě, co člověk viděl nebo jak situaci chápal. Je nutné rozlišovat zaznamenané veličiny a jejich interpretaci.
+
+\artfig{Důkazy mají kontext}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Data};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {čas};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {význam};}{Číselný údaj musí být správně přiřazen k události.}
+
+V opačném případě se událost zachycená kamerou může zdánlivě objevit dříve nebo později, než odpovídá skutečnému ději.
 
 Dalším problémem je vzorkování: digitální zařízení zaznamenává vybrané hodnoty v jednotlivých okamžicích. Křivka mezi dvěma vzorky je rekonstrukcí, nikoli přímým pozorováním. Také rychlost odhadnutá z otáčení kol nemusí přesně odpovídat rychlosti vůči zemi při výrazném skluzu. Důležité je rozlišovat fyzikální veličinu, způsob jejího měření a to, co bylo skutečně uloženo.
-\begin{note}{Víte, že… / Řetězec důkazů}
+
+\sub{Víte, že… / Řetězec důkazů}
+
 Zachování původního datového souboru, dokumentace převodů jednotek a popis nejistoty umožňují jinému odborníkovi postup zopakovat. Graf bez informace o původu dat není rovnocenný měření.
-\end{note}
-\end{multicols}
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=.68cm,>=Latex]
-\draw[muted,-{Latex}] (0,0)--(13,0) node[right,font=\sffamily\scriptsize]{čas};
-\draw[teal,thick] (0,1.8)--(3.2,1.8)--(11.5,.2);
-\foreach \x in {0,1.5,3,4.5,6,7.5,9,10.5}{\pgfmathsetmacro\yy{max(.2,1.8-max(0,\x-3.2)*1.6/8.3)}\fill[amber] (\x,\yy) circle(.075);\draw[muted!65,dashed] (\x,0)--(\x,\yy);}
-\node[font=\sffamily\scriptsize,anchor=west] at (5,2.05){modelový průběh a vzorky};
-\end{tikzpicture}
-\end{center}
-\captiontext{Schematický průběh rychlosti a diskrétní vzorky. Nejde o záznam konkrétního EDR.}
+
+\begin{note}{Staň se čtenářem dat}
+Zkus ze simulace opsat několik hodnot v různých okamžicích a popsat děj jen podle nich. Poté porovnej své vyprávění s animací.
+\end{note}}}
+
 \newpage
 \feature{12 / Katastrofa jako zdroj poznání}{Když stroj vidí, ale nerozumí}{Automatické brzdění nezačíná u brzdového pedálu. Začíná tím, že počítač musí z neúplných dat poznat situaci na silnici.}
-\begin{multicols}{2}
+{\fontsize{10.2}{12.6}\selectfont\renewcommand{\figscale}{1.0}\articlecols{12}{Na obrazovce je obdélník vyznačující objekt. Počítač jej označil, ale ještě není rozhodnuto, co objekt udělá. Systém automatického brzdění potřebuje odhadnout situaci v čase, nikoli jen vytvořit působivý obraz okolí.
+
+\artfig{Obraz není předpověď}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[muted!35,rounded corners=2pt] (0.25,0.55) rectangle (7.75,3.25);\draw[white,dashed,thick] (0.500,1.900)--(7.500,1.900);\begin{scope}[shift={(1.5,1.15)},scale=0.9]\fill[navy,rounded corners=2pt] (-.9,0) rectangle (.9,.45);\fill[navy] (-.56,.45)--(-.26,.78)--(.45,.78)--(.72,.45)--cycle;\fill[cyan!45] (-.39,.47)--(-.18,.68)--(.35,.68)--(.50,.47)--cycle;\fill[muted] (-.54,-.04) circle(.19);\fill[muted] (.54,-.04) circle(.19);\end{scope}\draw[teal,thick,->] (2.450,1.500)--(4.050,1.500);\begin{scope}[shift={(6.8,2.35)},scale=1.0]\fill[navy] (0,.72) circle (.15);\draw[navy,line width=1.6pt] (0,.56)--(0,.15) (-.34,.35)--(0,.5)--(.32,.33) (-.25,-.2)--(0,.15)--(.25,-.2);\end{scope}\fill[navy,rounded corners=2pt] (4.8,2.25) rectangle (6.15,3.05);\draw[amber,dashed] (2.300,1.550)--(6.800,2.720);\node[text=navy,font=\sffamily\small,align=center] at (5.250,3.620) {zakrytý výhled};}{Z pozorování musí vzniknout odhad dalšího děje.}
+
 V březnu 2018 došlo v arizonském Tempe k tragické srážce testovaného automatizovaného automobilu s chodkyní. Vyšetřování NTSB označilo za hlavní příčinu to, že bezpečnostní operátorka nesledovala dopravní situaci kvůli rozptýlení mobilním telefonem. Zpráva současně poukázala na nedostatečné posouzení rizik a další nedostatky v organizaci testování.\src{14} Případ ukazuje, že testování autonomních systémů není pouze úloha strojového učení.
 
 Představme si proces, v němž kamera či radar zaznamenají signál. Samotný signál ještě není informace o tom, zda je před automobilem člověk, předmět nebo pouze odraz. Software musí objekt detekovat, odhadnout jeho polohu a pohyb, předpovědět možný vývoj a zvolit reakci. Každý krok má nejistotu. I rychlá elektronika může pracovat s chybným předpokladem nebo nerozpoznat neobvyklou situaci. A mechanické brzdy na konci řetězce stále podléhají stejným fyzikálním zákonům.
+
 \sub{Rychlý procesor není krátká brzdná dráha}
-Přesnější senzor nebo rychlejší zpracování signálu může omezit některé druhy zpoždění. Nemůže však sám zvýšit přilnavost pneumatik ani odstranit kinetickou energii. Systémy automatického nouzového brzdění se pokoušejí včas rozpoznat hrozící kolizi a podle okolností zpomalit vozidlo.\src{6} Jejich dostupné funkce a podmínky použití závisí na konkrétní konstrukci. Asistenční systém proto nelze zaměňovat za plnou autonomii.
+
+Přesnější senzor nebo rychlejší zpracování signálu může omezit některé druhy zpoždění. Nemůže však sám zvýšit přilnavost pneumatik ani odstranit kinetickou energii. Systémy automatického nouzového brzdění se pokoušejí včas rozpoznat hrozící kolizi a podle okolností zpomalit vozidlo.\src{6} Jejich dostupné funkce a podmínky použití závisí na konkrétní konstrukci. Asistenční systém proto nelze zaměňovat za plnou autonomii.}{\sub{Mezi obrazem a rozhodnutím}
+
+Představ si, že na fotografii zahlédneš míč u kraje silnice. Může tam zůstat, nebo se za ním může objevit člověk. Z jediného obrazu nelze bezpečně vyčíst budoucnost. Strojové vnímání proto kombinuje různé signály, odhaduje pohyb a hodnotí nejistotu. Rozpoznání předmětu, posouzení rizika a vlastní brzdný účinek jsou odlišné úlohy. Zlepšení jedné z nich samo o sobě nezaručuje bezchybný výsledek celého systému.
+
+\artfig{Tři odlišné úlohy}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Vnímání};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {rozhodnutí};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {brzdění};}{Technologie nemůže obejít mechanické vlastnosti kontaktu.}
 
 Jedním z hlavních problémů automatizace je způsob předávání úlohy mezi strojem a člověkem. Jestliže systém většinou funguje spolehlivě, člověk může přirozeně začít věnovat jeho činnosti méně pozornosti. Má-li však náhle převzít řízení, potřebuje čas k pochopení situace. Vzniká tak odlišný problém než jednoduchá reakce na světelný signál.
-\begin{note}{Víte, že… / Tři úrovně problému}
+
+\sub{Víte, že… / Tři úrovně problému}
+
 Vnímání odpovídá na otázku, co je před vozidlem. Rozhodování řeší, jak reagovat. Řízení převádí záměr na fyzikální pohyb. Správná odpověď jedné vrstvy nezaručuje správnost ostatních.
-\end{note}
+
 V bezpečnostně kritickém softwaru jsou testování, dokumentování hranic systému a kontrola neobvyklých scénářů stejně podstatné jako přesnost algoritmu v běžných případech. To je důležité i pro školní programátorské projekty: model, který funguje v nejčastějším scénáři, ještě nemusí fungovat v mezním.
-\end{multicols}
+
+\begin{note}{Co by musel vědět stroj?}
+Prohlédni si obrázek běžné ulice. Vyjmenuj informace, které z jednoho snímku nelze spolehlivě zjistit: rychlost, zakryté objekty, úmysly lidí.
+\end{note}}}
+
 \newpage
 \feature{13 / Umění a literatura}{Fascinace rychlostí}{Automobil se ve dvacátém století stal předmětem obdivu, strachu i kritiky. Umění dokáže zachytit rozdíl mezi fyzikálním pohybem a lidským prožitkem rychlosti.}
-\begin{multicols}{2}
+{\fontsize{10.5}{12.9}\selectfont\renewcommand{\figscale}{1.0}\articlecols{13}{Automobil, vlak a filmová kamera daly dvacátému století nové způsoby vnímání pohybu. Obraz rychlosti se stal symbolem technického pokroku. Současně se ukázalo, že fascinace pohybem může zastínit jeho fyzikální následky.
+
+\artfig{Pohyb v obraze}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy,rounded corners=2pt] (0.3,0.45) rectangle (7.7,3.75);\fill[white,rounded corners=2pt] (0.5,0.95) rectangle (1.77,3.1500000000000004);\begin{scope}[shift={(1.13,1.4)},scale=0.49]\fill[teal,rounded corners=2pt] (-.9,0) rectangle (.9,.45);\fill[teal] (-.56,.45)--(-.26,.78)--(.45,.78)--(.72,.45)--cycle;\fill[cyan!45] (-.39,.47)--(-.18,.68)--(.35,.68)--(.50,.47)--cycle;\fill[muted] (-.54,-.04) circle(.19);\fill[muted] (.54,-.04) circle(.19);\end{scope}\node[text=white,font=\sffamily\small,align=center] at (1.130,0.700) {1};\fill[white,rounded corners=2pt] (1.95,0.95) rectangle (3.2199999999999998,3.1500000000000004);\begin{scope}[shift={(2.58,1.68)},scale=0.49]\fill[teal,rounded corners=2pt] (-.9,0) rectangle (.9,.45);\fill[teal] (-.56,.45)--(-.26,.78)--(.45,.78)--(.72,.45)--cycle;\fill[cyan!45] (-.39,.47)--(-.18,.68)--(.35,.68)--(.50,.47)--cycle;\fill[muted] (-.54,-.04) circle(.19);\fill[muted] (.54,-.04) circle(.19);\end{scope}\node[text=white,font=\sffamily\small,align=center] at (2.580,0.700) {2};\fill[white,rounded corners=2pt] (3.4,0.95) rectangle (4.67,3.1500000000000004);\begin{scope}[shift={(4.029999999999999,1.4)},scale=0.49]\fill[teal,rounded corners=2pt] (-.9,0) rectangle (.9,.45);\fill[teal] (-.56,.45)--(-.26,.78)--(.45,.78)--(.72,.45)--cycle;\fill[cyan!45] (-.39,.47)--(-.18,.68)--(.35,.68)--(.50,.47)--cycle;\fill[muted] (-.54,-.04) circle(.19);\fill[muted] (.54,-.04) circle(.19);\end{scope}\node[text=white,font=\sffamily\small,align=center] at (4.030,0.700) {3};\fill[white,rounded corners=2pt] (4.85,0.95) rectangle (6.119999999999999,3.1500000000000004);\begin{scope}[shift={(5.4799999999999995,1.68)},scale=0.49]\fill[teal,rounded corners=2pt] (-.9,0) rectangle (.9,.45);\fill[teal] (-.56,.45)--(-.26,.78)--(.45,.78)--(.72,.45)--cycle;\fill[cyan!45] (-.39,.47)--(-.18,.68)--(.35,.68)--(.50,.47)--cycle;\fill[muted] (-.54,-.04) circle(.19);\fill[muted] (.54,-.04) circle(.19);\end{scope}\node[text=white,font=\sffamily\small,align=center] at (5.480,0.700) {4};\fill[white,rounded corners=2pt] (6.3,0.95) rectangle (7.57,3.1500000000000004);\begin{scope}[shift={(6.93,1.4)},scale=0.49]\fill[teal,rounded corners=2pt] (-.9,0) rectangle (.9,.45);\fill[teal] (-.56,.45)--(-.26,.78)--(.45,.78)--(.72,.45)--cycle;\fill[cyan!45] (-.39,.47)--(-.18,.68)--(.35,.68)--(.50,.47)--cycle;\fill[muted] (-.54,-.04) circle(.19);\fill[muted] (.54,-.04) circle(.19);\end{scope}\node[text=white,font=\sffamily\small,align=center] at (6.930,0.700) {5};}{Vzhled pohybu závisí i na záznamu.}
+
 Italský futurista Giacomo Balla se pokoušel znázornit dynamiku strojů, aniž by musel zůstat věrný jejich vnějšímu tvaru. V díle \textit{Abstract Speed + Sound} z let 1913--1914 se automobil stává příčinou proměny celého viditelného prostoru: tvary a linie vyjadřují účinek pohybu spíše než karoserii samu.\src{15} Zatímco fyzik při popisu pohybu vybírá přesně definované veličiny, malíř může zkoumat smyslovou zkušenost, v níž se spojují zvuk, světlo a dojem dynamiky.
 
 V době, kdy futurismus vznikal, se rychlá mechanická doprava jevila jako symbol technologického pokroku. Její kulturní význam ovšem nelze oddělit od proměny prostředí. Rychlý automobil mění délku dosažitelných vzdáleností, uspořádání města a vztah chodce k ulici. V tomto smyslu je rychlost nejen fyzikální veličina, ale také parametr organizace společnosti.
+
 \sub{Pronásledování ve filmu}
-Ve Spielbergově filmu \textit{Duel} (1971), natočeném podle příběhu Richarda Mathesona, se obyčejná cesta obchodního cestujícího promění v setkání s hrozivým nákladním automobilem.\src{16} Režisér staví napětí na střídání pohledů, zvuku motoru a změn relativní vzdálenosti. Především ukazuje, že pro člověka v jedoucím vozidle není důležitá pouze jeho vlastní rychlost: rozhoduje i pohyb druhého vozidla a prostor, který zbývá.
+
+Ve Spielbergově filmu \textit{Duel} (1971), natočeném podle příběhu Richarda Mathesona, se obyčejná cesta obchodního cestujícího promění v setkání s hrozivým nákladním automobilem.\src{16} Režisér staví napětí na střídání pohledů, zvuku motoru a změn relativní vzdálenosti. Především ukazuje, že pro člověka v jedoucím vozidle není důležitá pouze jeho vlastní rychlost: rozhoduje i pohyb druhého vozidla a prostor, který zbývá.}{\sub{Rychlost jako pocit}
+
+Ve filmu může nízká poloha kamery a rychlý střih vyvolat dojem prudké jízdy, i když skutečná rychlost předmětů není mimořádná. V kabině naopak při rovnoměrném pohybu bez výrazných zrakových podnětů rychlost nemusíme silně vnímat. Pocit a měřená veličina tedy nejsou totéž. Umění tuto odlišnost využívá, technika s ní musí počítat. Při zpomaleném záběru nárazu se často projeví děje, jež běžné filmové tempo skrývá.
+
+\artfig{Dva pohledy}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Prožitek};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {měření};}{Fyzikální údaj není totéž co filmový dojem.}
 
 V literatuře lze podobný motiv hledat v románu J. G. Ballarda \textit{Crash} z roku 1973, který zkoumá znepokojivý vztah mezi technikou, automobilem a lidskou psychikou. Nejde o populárně-naučný výklad nehod ani o doporučení chování. Vztah k technice je zde předmětem kritického čtení, nikoli technickým návodem. Zatímco školní experiment se ptá, jak se mění rychlost vozidla, román upozorňuje, že člověk může technickému předmětu přisuzovat význam daleko přesahující jeho funkci.
-\begin{note}{Kam se podívat / Čas ve filmu}
+
+\sub{Kam se podívat / Čas ve filmu}
+
 Záběr jedoucího vozidla pořízený z druhého pohybujícího se vozidla může vytvářet odlišný dojem rychlosti než záběr z pevného stanoviště. Zkus při bezpečném sledování filmu rozlišit pohyb vůči kameře a pohyb vůči silnici.
-\end{note}
+
 Fyzikální graf v(t) dokáže přesně zobrazit idealizovaný průběh zpomalování. Obraz či film naopak ukazuje, jak je pohyb vnímán. Tyto způsoby poznání nejsou zaměnitelné, ale vedle sebe mohou odhalit, proč se subjektivní pocit rychlosti tak snadno rozchází s jejími objektivními důsledky.
-\end{multicols}
+
+\begin{note}{Pozoruj obraz}
+Porovnej filmovou scénu pohybu s pomalým záběrem testu. Které prostředky mění dojem rychlosti, aniž by měnily skutečný pohyb?
+\end{note}}}
+
 \newpage
 \feature{14 / Veřejný prostor}{Město, které počítá s chybou}{Bezpečnost ulice nevzniká jen správnou reakcí jednotlivého řidiče. Vzniká také rozhodnutím o tom, jaké situace ulice vůbec umožní.}
-\begin{multicols}{2}
+{\fontsize{10.3}{12.7}\selectfont\renewcommand{\figscale}{1.0}\articlecols{14}{Představ si ulici před školou. Její bezpečnost není ukryta jen v brzdách automobilů. Rozhodují i výhled, uspořádání prostoru a to, zda se jednotliví účastníci mohou včas navzájem spatřit.
+
+\artfig{Vidět a být viděn}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[muted!35,rounded corners=2pt] (0.25,0.55) rectangle (7.75,3.25);\draw[white,dashed,thick] (0.500,1.900)--(7.500,1.900);\begin{scope}[shift={(1.5,1.15)},scale=0.9]\fill[navy,rounded corners=2pt] (-.9,0) rectangle (.9,.45);\fill[navy] (-.56,.45)--(-.26,.78)--(.45,.78)--(.72,.45)--cycle;\fill[cyan!45] (-.39,.47)--(-.18,.68)--(.35,.68)--(.50,.47)--cycle;\fill[muted] (-.54,-.04) circle(.19);\fill[muted] (.54,-.04) circle(.19);\end{scope}\draw[teal,thick,->] (2.450,1.500)--(4.050,1.500);\begin{scope}[shift={(6.8,2.35)},scale=1.0]\fill[navy] (0,.72) circle (.15);\draw[navy,line width=1.6pt] (0,.56)--(0,.15) (-.34,.35)--(0,.5)--(.32,.33) (-.25,-.2)--(0,.15)--(.25,-.2);\end{scope}\fill[navy,rounded corners=2pt] (4.8,2.25) rectangle (6.15,3.05);\draw[amber,dashed] (2.300,1.550)--(6.800,2.720);\node[text=navy,font=\sffamily\small,align=center] at (5.250,3.620) {zakrytý výhled};}{Geometrie prostoru ovlivňuje čas na rozpoznání nebezpečí.}
+
 Pokud je ulice přehledná a široká, může v řidiči vzbuzovat dojem, že má dostatek prostoru. Pro člověka přecházejícího silnici může tatáž šířka znamenat delší dobu pobytu v prostoru, v němž se pohybují vozidla. Návrh dopravní infrastruktury proto nemá jediný cíl. Musí řešit přepravu lidí a zboží, dostupnost míst, bezpečnost a různá omezení prostředí.
 
 Přístup označovaný jako bezpečný systém, který používají i mezinárodní příručky WHO pro řízení rychlosti, vychází mimo jiné z poznání, že lidé dělají chyby a lidské tělo má omezenou odolnost vůči mechanickému namáhání.\src{17} Následky chyb lze ovlivňovat nejen výcvikem, ale i návrhem silnic, volbou rychlostí, přechodů, rozhledových podmínek a konstrukcí vozidel. Jednotlivé vrstvy ochrany mají spolupracovat.
+
 \sub{Pohled přes čelní sklo}
+
 Vztah mezi rychlostí a dráhou vysvětluje, proč má význam rozdíl mezi místy, v nichž se potkávají vozidla s chodci, a místy, kde jsou různé druhy dopravy oddělené. U překážky, kterou lze spatřit pozdě, je kritická reakční vzdálenost; při nízké přilnavosti je kritická schopnost zpomalení. Pokud fyzická podoba ulice vede k pomalejší jízdě, mění oba faktory současně: poskytne více času a sníží kinetickou energii vozidla.
 
-Nejde přitom o tvrzení, že při určité nízké rychlosti nehrozí žádné nebezpečí. Náraz může způsobit zranění i při nižší rychlosti. Smyslem řízení rizika je pravděpodobnost a závažnost následků snižovat, nikoli prohlásit některé číslo za hranici absolutního bezpečí.
-\begin{warn}{Praktický tip / Jednotky místo pocitu}
+Nejde přitom o tvrzení, že při určité nízké rychlosti nehrozí žádné nebezpečí. Náraz může způsobit zranění i při nižší rychlosti.}{\sub{Ulice jako rozhraní}
+
+Dobře navržené rozhraní aplikace nečeká, že každý člověk v každém okamžiku zvolí správné tlačítko. Podobně lze uvažovat o veřejném prostoru. Má-li chodec výhled, řidič dostatek času a provoz odpovídající rychlost, je více možností chybu napravit. Fyzika vysvětluje, proč několik metrů prostoru nebo několik okamžiků navíc může být důležitých. Neurčuje však sama všechna společenská rozhodnutí; ta musí zohlednit potřeby lidí, prostředí a odborné posouzení.
+
+\artfig{Bezpečnost prostoru}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Výhled};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {čas};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {ochrana};}{Dobrý návrh počítá i s lidskou chybou.}
+
+Smyslem řízení rizika je pravděpodobnost a závažnost následků snižovat, nikoli prohlásit některé číslo za hranici absolutního bezpečí.
+
+\sub{Praktický tip / Jednotky místo pocitu}
+
 Při řízení se nenech vést pouhým pocitem, že jedeš pomalu. Přizpůsob rychlost rozhledu, počasí a dopravní situaci, ponech dostatečný odstup a nevěnuj pozornost telefonu. Model z této publikace není kalkulačka bezpečného odstupu ani náhrada dopravních pravidel.
-\end{warn}
+
 \sub{Pět sekund}
+
 Americká NHTSA upozorňuje na délku cesty ujeté během několika sekund věnovaných telefonu.\src{18} Při 50 km/h odpovídá pět sekund téměř 70 metrům. To je pouhé převedení časového intervalu na vzdálenost; žádné brzdění ještě není započteno. Fyzika tak pomáhá vysvětlit, proč je i krátké rozptýlení významné. Čas, po který člověk nepozoruje situaci, se přímo promítá do prostoru, jímž se pohybuje.
-\end{multicols}
+
+\begin{note}{Čti svou ulici}
+Z bezpečného chodníku sleduj, kde se lidé mohou navzájem spatřit a kde jim výhled zakrývá překážka. Nevstupuj do vozovky kvůli měření.
+\end{note}}}
+
 \newpage
 \feature{15 / Epilog}{Co skutečně vypovídá šestatřicet metrů?}{Na konci případu se vracíme k otázce, která je důležitější než rychlý výsledek: z jakých předpokladů jsme vyšli?}
-\begin{multicols}{2}
-Klára položila vedle sebe původní protokol a vypočtený graf. V modelu laboratoře se řidičovo tvrzení o padesátce neshoduje se šestatřicetimetrovou brzdnou stopou, pokud je zadané zpomalení správné a stopa skutečně končí zastavením vozidla. To není bezvýznamný výsledek. Je to konkrétní, ověřitelné tvrzení, jehož předpoklady mohou být předmětem dalšího zkoumání.
+{\fontsize{11.8}{14.6}\selectfont\renewcommand{\figscale}{1.0}\articlecols{15}{Klára na konci případu nedostane kouzelné číslo, které by vysvětlilo celou minulost. Dostane několik způsobů, jak prověřit, zda jsou jednotlivé příběhy slučitelné s měřením. V tom je rozdíl mezi kalkulačkou a skutečnou detektivní prací.
 
-Další pokusy rozlišily dva různé časové úseky. Začátek brzdění se posune při změně reakční doby, průběh zpomalování při změně přilnavosti. V modelu s rychlostí 50 km/h, reakcí 0,8 s a součinitelem 0,45 vychází zastavení po 32,96 m. Změníme-li současně reakci na 1,6 s a součinitel na 0,15, dostaneme 87,77 m. Velký rozdíl vznikl, aniž by se změnila rychlost na začátku.
+\artfig{Šestatřicet metrů}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[muted!35,rounded corners=2pt] (0.3,0.65) rectangle (7.7,3.35);\draw[white,dashed,thick] (0.600,1.980)--(7.450,1.980);\draw[navy,line width=3pt] (1.200,1.250)--(6.800,1.250);\draw[navy,line width=3pt] (1.200,1.650)--(6.800,1.650);\node[text=navy,font=\sffamily\small,align=center] at (4.000,3.680) {Pozorovaný následek};\node[text=navy,font=\sffamily\small,align=center] at (4.000,0.280) {Příčina?};}{Délka stopy je důležitý údaj, nikoli celý příběh.}
+
+Další pokusy rozlišily dvě části zastavovací dráhy. Reakční doba mění místo, kde brzdění začne; přilnavost mění průběh vlastního zpomalování. I při stejné počáteční rychlosti tak může být výsledek velmi odlišný.
+
 \sub{Čtyři otázky pro každé měření}
+
 Co přesně jsme měřili? Jakým přístrojem? Za jakých podmínek? Co z výsledku opravdu plyne? Tyto otázky jsou důležité pro znalce dopravních nehod i pro člověka, který vytváří program na zpracování dat. Závisí na nich také význam čísel, jež simulace zobrazí na tři desetinná místa.
 
-Model použitý v experimentu je záměrně jednoduchý. Nepopisuje například změnu sklonu vozovky, náběh brzdného účinku, pohyb chodce, aerodynamický odpor ani dynamické změny zatížení jednotlivých kol. Některé z těchto vlivů jsou v běžné situaci malé, jiné mohou být zásadní. Správné použití modelu spočívá v poznání, kterou část reality nám pomáhá vysvětlit a kterou část prozatím neřeší.
-\begin{note}{Pět myšlenek, které stojí za zapamatování}
+Model použitý v experimentu je záměrně jednoduchý. Nepopisuje například změnu sklonu vozovky, náběh brzdného účinku, pohyb chodce, aerodynamický odpor ani dynamické změny zatížení jednotlivých kol.}{\sub{Z fyziky do běžného života}
+
+Při čtení zprávy o dopravní události se můžeme ptát, jak vznikl odhad rychlosti, jaké byly podmínky kontaktu a zda jsou známy další údaje. Stejnou opatrnost můžeme přenést do mnoha jiných situací: při čtení výsledků zdravotnického výzkumu, hodnocení technického výrobku nebo interpretaci počítačového grafu. Nejde o nedůvěru ke každému číslu. Jde o porozumění tomu, co přesně číslo vyjadřuje.
+
+\artfig{Od otázky k důkazu}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Pozorování};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {model};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {ověření};}{Závěr má odpovídat tomu, co skutečně víme.}
+
+Některé z těchto vlivů jsou v běžné situaci malé, jiné mohou být zásadní. Správné použití modelu spočívá v poznání, kterou část reality nám pomáhá vysvětlit a kterou část prozatím neřeší.
+
+\sub{Pět myšlenek, které stojí za zapamatování}
+
 Rychlost a kinetická energie nerostou stejným tempem. Reakční dráha není brzdná dráha. Přilnavost není univerzální číslo. Bezpečné zpomalování není okamžité. A přesnost výsledku nezaručuje správnost předpokladů.
-\end{note}
-\end{multicols}
-\begin{center}
-\begin{tikzpicture}[x=.13cm,y=.7cm]
-\foreach \r/\b/\y/\lab in {11.11/21.85/3/{0,8 s; 0,45},22.22/21.85/2/{1,6 s; 0,45},11.11/65.55/1/{0,8 s; 0,15},22.22/65.55/0/{1,6 s; 0,15}}{
-\node[anchor=east,font=\sffamily\scriptsize] at (-1,\y){\lab};\fill[teal] (0,\y-.24) rectangle (\r,\y+.24);\fill[amber] (\r,\y-.24) rectangle ({\r+\b},\y+.24);\node[anchor=west,font=\sffamily\scriptsize] at ({\r+\b+.8},\y){\pgfmathparse{\r+\b}\pgfmathprintnumber[fixed,precision=1,use comma]{\pgfmathresult} m};}
-\draw[navy,dashed,thick] (50,-.45)--(50,3.5) node[above,font=\sffamily\scriptsize]{přechod};
-\end{tikzpicture}
-\end{center}
-\captiontext{Čtyři scénáře LAB 03 při 50 km/h. Modrozeleně reakční dráha, jantarově brzdná dráha. Popisky: reakční doba a efektivní součinitel tření.}
+
+\begin{note}{Pokračuj za příběhem}
+Vyber jeden pramen a jednu simulaci. Zkus vysvětlit kamarádovi rozdíl mezi reakcí a brzděním bez jediného vzorce.
+\end{note}}}
+
 \newpage
-\feature{Prameny a další čtení}{Odkud víme, co víme}{Příběh Kláry a číselné příklady vycházejí ze dvou dodaných HTML souborů LAB 03. Historické, technické a kulturní souvislosti jsou samostatně rozvinuté a níže doložené.}
-\fontsize{10.5}{14}\selectfont
+
+\feature{Prameny a další čtení}{Odkud víme, co víme}{Původní číslo bylo výchozím materiálem tohoto rozšířeného vydání. Schémata jsou vlastní ilustrace, historické a technické příklady vycházejí z uvedených pramenů.}
+\fontsize{10}{12}\selectfont
 \begin{multicols}{2}
 \entry{1}{Marc Green: \textit{How Long Does It Take to Stop? Methodological Analysis of Driver Perception-Brake Times}. Transportation Human Factors 2, 2000.}{https://doi.org/10.1207/STHF0203_1}
 \entry{2}{Richard P. Feynman, R. B. Leighton, M. Sands: \textit{The Feynman Lectures on Physics}, I, kap. 4, Conservation of Energy.}{https://www.feynmanlectures.caltech.edu/I_04.html}
@@ -419,4 +584,19 @@ Rychlost a kinetická energie nerostou stejným tempem. Reakční dráha není b
 \begin{note}{Doporučená literatura}
 Richard P. Feynman a kol.: \textit{The Feynman Lectures on Physics}, I, kapitoly 4, 8, 9.\quad Donald A. Norman: \textit{The Design of Everyday Things} (lidské chyby a návrh systémů).\quad J. G. Ballard: \textit{Crash} (1973, kritická kulturní paralela, literatura pro dospělé).\par Vektorové ilustrace jsou původní schémata, nikoli fotografie. Příběh LAB 03 je fiktivní. Hodnoty z modelu neslouží jako dopravněprávní či znalecké posouzení skutečné nehody.
 \end{note}
+
+
+\begin{note}{Kam dál? / Brána pro zvědavého čtenáře}\href{https://www.euroncap.com/}{Euro NCAP: nárazové zkoušky} — Sleduj zpomalené záběry skutečných zkoušek.\end{note}
+\sub{Malý slovníček}{\fontsize{10.5}{13}\selectfont\begin{multicols}{2}\textbf{Reakce.} Děj od rozpoznání podnětu k odpovědi.
+
+\textbf{Brzdná dráha.} Vzdálenost během vlastního zpomalování.
+
+\textbf{Přilnavost.} Schopnost kontaktu pneumatiky s povrchem přenášet síly.
+
+\textbf{Kinetická energie.} Energie spojená s pohybem tělesa.
+\end{multicols}}
+\sub{Tudy vede cesta k dalšímu poznání}
+{\fontsize{10.5}{13}\selectfont \textbf{Nejprve se dívej.} Vyber záznam nárazové zkoušky Euro NCAP. Sleduj děj nejdříve běžnou rychlostí, potom zpomaleně. Zkus rozlišit pohyb karoserie a cestujícího.
+
+\textbf{Příběh jednoho čísla.} V laboratoři měň zvlášť rychlost, reakční dobu a přilnavost. Všímej si, který úsek dráhy se změní. Nehledej bezpečnou rychlost pro skutečnou silnici, ale vztah mezi jevy.}
 \end{document}

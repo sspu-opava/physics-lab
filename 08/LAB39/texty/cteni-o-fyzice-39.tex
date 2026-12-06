@@ -1,0 +1,468 @@
+% !TeX program = xelatex
+% Samostatný zdroj bez externích obrazových souborů.
+% Překlad: xelatex cteni-o-fyzice-39-popularne.tex (dvakrát)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{TeXGyrePagella}{\setmainfont{TeXGyrePagella}}{\IfFontExistsTF{TeX Gyre Pagella}{\setmainfont{TeX Gyre Pagella}}{\setmainfont{Latin Modern Roman}}}
+\IfFontExistsTF{Lato}{\setsansfont{Lato}}{\setsansfont{Latin Modern Sans}}
+\usepackage[czech]{babel}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{multicol}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathmorphing}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,lastpage}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{102B43}
+\definecolor{ink}{HTML}{243648}
+\definecolor{teal}{HTML}{007F91}
+\definecolor{cyan}{HTML}{84D4DC}
+\definecolor{amber}{HTML}{B66C09}
+\definecolor{light}{HTML}{EAF3F5}
+\definecolor{cream}{HTML}{FCF5E7}
+\definecolor{muted}{HTML}{596B7D}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Proč Slunce ještě svítí},pdfsubject={Čtení o fyzice – Vazebná energie jádra a fúze lehkých prvků},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / Čtení o fyzice}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 39 / Fyzika mikrosvěta}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} Proč Slunce ještě svítí}
+\fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\columnsep}{7mm}
+\setlength{\columnseprule}{0pt}
+\setlength{\multicolsep}{3pt}
+\raggedbottom
+\emergencystretch=1.5em
+\newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont#1}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{25}{28}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\vspace{1pt}}
+\newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm,before skip=4pt,after skip=4pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
+\newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm,before skip=4pt,after skip=4pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
+\newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
+\newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\par\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\typeout{ARTICLE #1 BUDGET: \the\dimexpr\pagegoal-\pagetotal-5pt\relax}\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+
+
+
+\newcommand{\smallfig}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{9.6}{11.4}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,3.10);\clip (0,0) rectangle (8,3.10);\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.10);
+#2
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9.2}{11}\selectfont #3\par}\end{minipage}\par\medskip}
+\newcommand{\concept}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}\sffamily
+{\bfseries\color{teal}\fontsize{9}{11}\selectfont Souvislosti v obraze\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+\path[use as bounding box] (0,0) rectangle (8,1.55);
+\foreach \x/\t in {0/1,2.83/2,5.66/3}{\fill[light,rounded corners=3pt] (\x,0.12) rectangle +(2.34,1.31);\node[text=teal,font=\sffamily\bfseries\scriptsize,anchor=north west] at (\x+.12,1.32){\t};}
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.8}\selectfont] at (1.17,.73){#1};
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.8}\selectfont] at (4,.73){#2};
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.8}\selectfont] at (6.83,.73){#3};
+\draw[teal,line width=.9pt] (2.43,.78)--(2.74,.78);\draw[teal,line width=.9pt] (5.26,.78)--(5.57,.78);
+\end{tikzpicture}}}\end{minipage}\par\medskip}
+\newcommand{\explore}[1]{\begin{note}{Na vlastní oči}#1\end{note}}
+
+
+\begin{document}\color{ink}\fontsize{11.5}{14.2}\selectfont
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont Fyzikální laboratoř / Magazín / 39\par}\vspace{4mm}
+{\sffamily\bfseries\color{white}\fontsize{36}{39}\selectfont Proč Slunce ještě svítí\par}\vspace{2mm}
+{\sffamily\color{cyan}\fontsize{16}{20}\selectfont Vazebná energie, hvězdné nitro a dlouhá cesta k pozemské fúzní energetice.\par}\vspace{5mm}
+\begin{center}\color{white}\begin{tikzpicture}[x=1.05cm,y=0.92cm,>=Latex,line cap=round,font=\sffamily\small]\fill[amber!22] (3.3,1.5) circle (1.4);\fill[amber!55] (3.3,1.5) circle (1.0);\fill[amber] (3.3,1.5) circle (.45);\draw[->,cyan,thick] (3.3,1.5)--(9.9,2.45) node[right,text=white,font=\sffamily\small]{neutrina};\draw[->,amber,thick] (4.65,1.1)--(9.9,.45) node[right,text=white,font=\sffamily\small]{záření};\node[below,text=white,font=\sffamily\small] at (3.3,0){Slunce};\end{tikzpicture}\end{center}\end{tcolorbox}
+\rubric{Úvodní reportáž / fiktivní příběh navazující na LAB 39}
+{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy} Váha, která nesouhlasí\par}
+Pavel s Leou sedí u obrazovky, na níž je zachycen sluneční disk. Jasné oblasti se proměňují a okraj hvězdy je místy lemován útvary plazmatu. Na vedlejším monitoru mají tabulku hmotností atomových jader. Lea zjistila, že součet klidových hmotností samostatných protonů a neutronů neodpovídá hmotnosti jádra, které z nich vzniklo. Pavel připomíná, že se při spojení částí změnila energie celé soustavy. Současně si všimnou, že jedna tabulka uvádí hmotnost neutrálního atomu, zatímco druhá se vztahuje k jádru. Rozdíl není jen záležitostí zaokrouhlení.
+
+Při studiu vazebné energie si zakreslí do grafu oblast lehkých, středně těžkých a těžkých jader. Graf ukazuje, proč je možné získat energii jak při slučování některých lehkých jader, tak při štěpení některých těžkých. Není však mapou jednoduchých cest k libovolné reakci: k energetické bilanci přistupují další fyzikální podmínky a pravděpodobnosti.
+
+Nakonec se vracejí ke Slunci. Pozorovaný povrch není místem, odkud pochází většina jeho energie. Světlo, které dopadá na Zemi, je výsledkem dlouhého procesu přenosu energie uvnitř hvězdy. Jeho původ zkoumáme nepřímo, mimo jiné díky neutrinům. Zároveň se lidé snaží pochopit fúzi v pozemských výzkumných zařízeních. Jejich úkol ale není zmenšit Slunce do jedné haly: hvězda a lidská technologie jsou zásadně odlišné soustavy.
+\begin{note}{Na následujících stranách}
+Vazebná energie • Stabilita jader • Hmotnostní měření • Slunce • Protonový řetězec • Tunelování • Neutrina • Život hvězd • Plazma • ITER • Energetická bilance • Kultura • Epilog
+\end{note}\vspace{3mm}\begin{tcolorbox}[colback=navy,colframe=navy,boxrule=0pt,arc=1mm,left=4mm,right=4mm,top=3mm,bottom=3mm]{\sffamily\bfseries\color{cyan} Tři otázky na cestu\par}\smallskip{\color{white}Proč Slunce svítí, ačkoli chemicky nehoří? Jak se pozná děj ukrytý hluboko uvnitř hvězdy? A proč výzkumný experiment ještě není elektrárna?}\end{tcolorbox}\newpage
+\feature{01 / Jaderná fyzika}{Vazba, která má energetickou cenu}{Vázaná soustava má jinou klidovou energii než její navzájem vzdálené části.}
+{\fontsize{12.07}{14.91}\selectfont\renewcommand{\figscale}{1}\articlecols{39-1}{Kulička na dně prohlubně potřebuje pomoc, má-li se dostat ven. Toto obyčejné pozorování nabízí analogii vazebné energie. Když se soustava dostane do stavu s nižší energií, může část energie předat okolí. Abychom ji vrátili do původního stavu, musíme energii opět dodat. U atomového jádra je toto měřítko mnohem výraznější než u běžných mechanických vazeb.
+
+\smallfig{Energetická prohlubeň}{\draw[muted,->] (.6,.55)--(.6,2.8);\draw[teal,very thick] plot[smooth] coordinates {(.8,2.4)(1.8,2.2)(2.8,1.25)(4,.8)(5.2,1.25)(6.2,2.2)(7.25,2.4)};\fill[amber] (4,1.05) circle (.19);\draw[amber,thick,->] (4.4,1.1)--(6.25,2.3);\node[above] at (4.95,2.55){Energie k uvolnění};\node[above right,font=\scriptsize] at (.6,2.8){energie};}{Mechanická analogie nižší energie vázaného stavu; nikoli jaderný potenciál.}
+
+Představ si dvě soustavy: v první máme oddělené části, ve druhé jsou tyto části vázány. Abychom vázanou soustavu rozložili zpět na volné části v přesně definovaných stavech, musíme jí dodat energii. Je-li při vzniku vazby energie předána okolí, má výsledná vázaná soustava menší klidovou energii než součet klidových energií oddělených složek. Podle Einsteinova vztahu mezi klidovou energií a hmotností tomu odpovídá také rozdíl klidových hmotností.
+
+V atomovém jádře působí mezi nukleony jaderné interakce, které se odlišují od elektromagnetických sil určujících běžné chemické vazby. Protony se elektricky odpuzují, ale v jádře se uplatňují také krátkodosahové jaderné interakce. Výsledná energie jádra není jednoduchým součtem vlastností izolovaných částic.
+\sub{Celková energie a energie na nukleon}
+Vazebnou energii jádra můžeme chápat jako energii potřebnou k jeho rozložení na oddělené nukleony.}{Větší jádra obsahují více částic, a proto samotné porovnání jejich celkové vazebné energie není příliš názorné. Často se používá průměrná vazebná energie na nukleon. Jde o podíl celkové vazebné energie a nukleonového čísla.
+
+Tento podíl je charakteristikou celého jádra. Neříká, že každý jednotlivý nukleon má přesně takovou energii vazby. Oddělení určitého nukleonu z jádra je jiná fyzikální otázka než rozložení celého jádra na volné složky. Pro důkladnější výklad jsou nezbytné další jaderné vlastnosti.
+
+\begin{note}{Pozor na znaménko}
+Vazebná energie jako energie potřebná k rozložení soustavy se obvykle udává kladně. Energie vázaného stavu je vůči odpovídajícím volným částem nižší.
+\end{note}
+
+\sub{Jiný pohled}
+
+Jádro se neskládá jako stavebnice, jejíž každý díl má stále stejnou samostatnou energetickou cenu. Celek je novou fyzikální soustavou. Právě vzájemné působení částic vysvětluje, proč hmotnost vázané soustavy není prostým součtem hmotností oddělených částí. Analogie s prohlubní pomáhá odlišit nižší energii vázaného stavu od kladné energie potřebné k jeho rozložení. Nepopisuje však skutečný tvar nebo konkrétní jaderné síly.
+
+\concept{Oddělené části}{Vázaný stav}{Energie vazby}
+
+\explore{Zkus nakreslit kuličku v prohlubni a vysvětli, co obrázek o vazebné energii ukazuje a v čem se od jádra liší.}}}
+\newpage
+\feature{02 / Grafy a modely}{Proč neexistuje jediné nejstabilnější jádro}{Křivka vazebné energie vysvětluje některé energetické souvislosti, nenahrazuje však úplný popis jaderné stability.}
+{\fontsize{11.53}{14.24}\selectfont\renewcommand{\figscale}{1}\articlecols{39-2}{Graf vazebné energie připomíná profil kopcovité krajiny. U některých oblastí se po cestě mění výška rychle, jinde pozvolna. Z takové mapy však nepoznáme, zda můžeme mezi dvěma místy opravdu projít: mohou mezi nimi být překážky. Podobně křivka vazebné energie ukazuje energetickou souvislost, nikoli návod k uskutečnění reakce.
+
+\smallfig{Čtení křivky}{\draw[muted,->] (.65,.55)--(7.6,.55) node[below left]{nukleonové číslo};\draw[muted,->] (.65,.55)--(.65,2.85);\draw[teal,very thick] plot[smooth] coordinates {(.8,.7)(1.25,1.65)(2.1,2.25)(3.2,2.55)(4,2.57)(5.2,2.4)(6.3,2.24)(7.3,2.05)};\fill[amber] (3.75,2.57) circle (.08);\node[below,align=center] at (3.75,2.4){Fe a Ni};\node[above right,font=\scriptsize] at (.65,2.8){Vazebná energie na nukleon};}{Schematický trend bez číselné stupnice. Není určen k výpočtům.}
+
+Pokud vyneseme průměrnou vazebnou energii na nukleon podle nukleonového čísla, zjistíme, že nejlehčí jádra mají často menší průměrnou vazebnou energii než jádra v oblasti železa a niklu. Pro velmi těžká jádra se křivka postupně snižuje. Tento průběh pomáhá vysvětlit, proč se při některých reakcích uvolní energie, ať už se z lehkých jader vytvářejí těžší, nebo se některá těžká jádra štěpí.
+
+V učebnicích se často jako vrchol křivky uvádí železo-56. Přesněji řečeno patří do oblasti vysokých vazebných energií na nukleon také nikl-62, který má tuto průměrnou veličinu o něco vyšší. Označení železa za absolutní maximum stability proto není dostatečně přesné. \src{1}
+\sub{Jakou stabilitu máme na mysli?}
+Stabilita nuklidu vůči konkrétní přeměně je samostatná otázka. Závisí na možných koncových stavech, energetických rozdílech a kvantových pravidlech. Jádro může mít vysokou průměrnou vazebnou energii na nukleon, ale přesto nelze bez dalšího říci, že je nejstabilnější ve všech fyzikálních významech slova. Také hojnost prvků ve hvězdách není prostým obrazem této křivky.}{Graf vazebné energie neobsahuje rychlost reakcí. Energeticky příznivý děj nemusí samovolně nastávat pozorovatelnou rychlostí. V běžném životě známe obdobný rozdíl z chemie: některé energeticky výhodné reakce jsou bez vhodných podmínek velmi pomalé. Jaderné děje mají vlastní fyzikální mechanismy, ale rozdíl mezi energetickou možností a pravděpodobností procesu zůstává důležitý.
+
+Při čtení grafu je nutné zkontrolovat, zda jeho body představují skutečně naměřená data, teoretické hodnoty nebo schematickou ilustraci. Každý typ grafu má jinou vypovídací schopnost. Schematická křivka je vynikající pro vysvětlení obecného trendu, ale není vhodná pro přesné numerické výpočty.
+
+\begin{note}{Důležitá hranice}
+Z rozdílu vazebných energií nelze samotného odvodit rychlost ani praktickou realizovatelnost konkrétní jaderné reakce.
+\end{note}
+
+\sub{Souvislosti}
+
+Výraz nejstabilnější jádro může mít různé významy. Jiné kritérium použijeme při otázce průměrné vazebné energie a jiné při zkoumání konkrétní přeměny. To připomíná srovnávání automobilů: jeden má nízkou spotřebu, jiný dlouhou životnost a třetí je nejbezpečnější při určité zkoušce. Jediné pořadí všech aut bez stanovení kritéria nedává smysl. Graf je cenný právě tehdy, když víme, co jeho svislá osa označuje a co už z ní vyčíst nemůžeme.
+
+\concept{Lehká jádra}{Oblast maxima}{Těžká jádra}
+
+\explore{Prohlédni si graf v LAB 39. Najdi oblast železa a niklu a slovně vysvětli, proč samotná křivka neurčuje průběh jaderných reakcí.}}}
+\newpage
+\feature{03 / Metrologie}{Když se hmotnost stává údajem o vazbě}{Přesné měření hmotností atomů poskytuje informace o kvantových soustavách i o jaderných vlastnostech.}
+{\fontsize{11.55}{14.26}\selectfont\renewcommand{\figscale}{1}\articlecols{39-3}{Dvě domácí váhy mohou ukázat stejnou hodnotu u téměř stejných předmětů. Když chceme zkoumat nepatrný rozdíl, potřebujeme citlivější měřidlo i jistotu, že porovnáváme totéž. Hmotnostní spektrometrie a přesné měření iontů umožňují vědcům odhalovat rozdíly, jež nesou informaci o vazbách uvnitř hmoty.
+
+\smallfig{Měření rozdílu}{\draw[navy,line width=1.5pt] (4,.5)--(4,2.45) (1.1,2.25)--(6.9,2.25);\draw[navy,thick] (1.25,2.25)--(.6,1.15)--(1.9,1.15)--cycle (6.75,2.25)--(6.1,1.15)--(7.4,1.15)--cycle;\fill[teal] (1.0,1.17) rectangle (1.55,1.6);\fill[amber] (6.45,1.17) rectangle (7.0,1.6);\node at (1.25,.62){Stav A};\node at (6.75,.62){Stav B};\node at (4,2.8){Porovnání stavů};}{Porovnání stavů vyžaduje shodně definovaný předmět měření.}
+
+Atomová hmotnostní jednotka je definována jako jedna dvanáctina klidové hmotnosti neutrálního atomu uhlíku-12 v základním stavu. Na atomové úrovni je mnohem praktičtější než kilogram. V tabulkách jaderných vlastností se často setkáme také s elektronvolty a jejich násobky. Ty vyjadřují energii, nikoli hmotnost. Při použití relativistického vztahu lze hmotnost vyjádřit pomocí odpovídající klidové energie, ale je nutné zachovat správnou interpretaci jednotek.
+
+Hmotnost neutrálního atomu zahrnuje jádro, elektrony a vliv jejich vazby. Hmotnost samotného jádra představuje jinou veličinu. Při porovnávání hodnot z různých tabulek je třeba dbát na to, aby byla bilance sestavena pro konzistentně definované soustavy. Záměna atomové a jaderné hmotnosti může způsobit systematickou chybu.
+\sub{Váhy bez klasických misek}
+Hmotnost jednotlivých iontů lze zkoumat pomocí jejich chování v elektromagnetických polích. V hmotnostní spektrometrii se často měří veličiny související s poměrem hmotnosti a náboje. Velmi přesná měření využívají také iontové pasti, které dovolují studovat pohyb zachycených iontů.}{Výsledek se porovnává s vhodnou referencí a koriguje podle známých fyzikálních vlivů.
+
+Naměřená hmotnost není pouhým údajem o tom, kolik nukleonů se v jádře nachází. Obsahuje také důsledek jejich vzájemných interakcí. Díky tomu mohou přesné hmotnostní údaje pomáhat testovat modely jaderné struktury. Ze zdánlivě jednoduché veličiny se stává prostředek výzkumu mikrosvěta.
+
+V laboratoři ani v počítačovém modelu není dobré předčasně zaokrouhlovat vstupní hodnoty. Pokud odčítáme dvě blízká čísla, může být výsledný rozdíl citlivý na malé chyby v každém z nich. To je obecný problém numerických výpočtů, který se objevuje v celé fyzice.
+
+\begin{note}{Datová zásada}
+U každého hmotnostního údaje musí být zřejmé, jaká soustava se měřila, v jaké jednotce a s jakou nejistotou.
+\end{note}
+
+\sub{Jiný pohled}
+
+Představ si vážení prázdného a naplněného kufru. Pokud jednou počítáš do hmotnosti i přidanou tašku a podruhé nikoli, získáš zavádějící rozdíl. Na atomové úrovni je podobně podstatné, zda údaj označuje celý neutrální atom, nebo samotné jádro. Práce s databází proto není pouhé opsání hodnoty. Potřebujeme její jednotku, význam, zdroj i nejistotu. Toto pravidlo dobře znají programátoři, kteří spojují tabulky z různých systémů.
+
+\concept{Definovaný objekt}{Přesný údaj}{Výklad vazby}
+
+\explore{V tabulce atomových údajů si prohlédni popis sloupce hmotnosti a jednotky. Rozliš údaj o neutrálním atomu od údaje o jádru.}}}
+\newpage
+\feature{04 / Astrofyzika}{Hvězda, která nehoří}{Slunce nezískává energii chemickým spalováním. Jeho dlouhodobý výkon souvisí s jadernými přeměnami v nitru.}
+{\fontsize{12.1}{14.94}\selectfont\renewcommand{\figscale}{1}\articlecols{39-4}{Když pozoruješ plamen svíčky, vidíš chemickou reakci probíhající za přítomnosti kyslíku. Slunce však není obrovská svíčka. Světelnou energii získává díky jaderným dějům ve svém nitru. Viditelný povrch hvězdy je místem, odkud k nám záření uniká, ne hlavním místem vzniku jeho energie.
+
+\smallfig{Slunce uvnitř}{\fill[amber!90] (3.2,1.55) circle (1.25);\fill[orange!80] (3.2,1.55) circle (.94);\fill[yellow!85!white] (3.2,1.55) circle (.42);\draw[amber!80!black,thick,->] (3.2,1.55)--(4.2,1.55)--(4.45,2.0)--(5.2,2.0);\node[right] at (5.2,2){Záření ven};\draw[navy,thick] (3.15,1.55)--(1.5,.65)--(.6,.65);\node[above] at (1.1,.66){Jádro};\node at (5.7,.65){Schéma vrstev};}{Vnitřní vrstvy a přenos energie jsou zjednodušené, nikoli v měřítku.}
+
+Před poznáním jaderné fyziky představovala délka života Slunce obtížnou vědeckou otázku. Chemické spalování nedokázalo vysvětlit, proč hvězda září tak dlouho, jak vyžadovaly geologické a biologické dějiny Země. Gravitační smršťování poskytovalo další možný zdroj energie, ale ani ono samo nepostačovalo k vysvětlení dlouhodobého současného záření Slunce.
+
+V průběhu dvacátého století umožnila jaderná fyzika pochopit, že ve hvězdném nitru probíhají jaderné reakce, při nichž se mění složení jader a uvolňuje energie. V současném Slunci vzniká většina energie při procesech, jejichž výsledkem je přeměna vodíku na helium. Teplota jádra je podle slunečních modelů přibližně 15 milionů kelvinů. \src{2}
+
+\begin{note}{Fyzikální rozlišení}
+Sluneční skvrny a erupce jsou projevy plazmatu a magnetických polí. Nejde o přímé zobrazení jednotlivých fúzních dějů v jádru.
+\end{note}}{\sub{Gravitace a tlak}
+Slunce udržuje vlastní hmota a její gravitační přitažlivost. V jeho nitru působí tlak látky a záření, které se podílejí na rovnováze proti gravitaci. Hvězda není pevný objekt a její stav se v čase vyvíjí. Rovnováha je výsledkem mnoha propojených dějů, které astronomové popisují pomocí fyzikálních modelů.
+
+Povrch Slunce, odkud k nám přichází většina viditelného záření, je podstatně chladnější než jeho nitro. Energie se z oblasti vzniku přenáší rozsáhlým objemem hvězdy. Důležité jsou procesy přenosu zářením i prouděním. Světlo zachycené dalekohledem proto není prostým okamžitým obrazem konkrétní jaderné reakce v centru hvězdy.
+
+\sub{Souvislosti}
+
+Při pohledu na hvězdu je lákavé představovat si ji jako jednolitou zářící kouli. Ve skutečnosti uvnitř panují různorodé podmínky a energie se na povrch dostává složitou cestou. Podobně v domě nevidíme kotel pokaždé, když se zahřeje radiátor. Ani tato analogie však nepopisuje skutečné děje ve hvězdě. Hvězda nemá potrubí; energie se v ní přenáší zářením i pohybem látky. Astronomie se snaží různé části tohoto příběhu poznávat nepřímo.
+
+\concept{Jaderné děje}{Přenos energie}{Zářící povrch}
+
+\explore{Na stránce NASA [2] si prohlédni strukturu Slunce. Vyhledej, kde vzniká energie a odkud vychází světlo viditelné ze Země.}}}
+\newpage
+\feature{05 / Hvězdné reakce}{Od vodíku k heliu}{Proton-protonový řetězec je posloupnost jaderných přeměn, která vysvětluje hlavní zdroj energie současného Slunce.}
+{\fontsize{11.57}{14.29}\selectfont\renewcommand{\figscale}{1}\articlecols{39-5}{V obyčejné kuchyni známe řadu dějů, které mění složení molekul. Hvězda dokáže něco jiného: při jaderných přeměnách se mění i samotná jádra. Ve Slunci je výsledkem řady takových dějů vznik helia z vodíku. Energie související s rozdílem mezi počátečním a konečným stavem je základním zdrojem sluneční záře.
+
+\smallfig{Proměna ve hvězdě}{\fill[navy] (0,0) rectangle (8,3.1);\foreach \x/\y in {.7/.65,1.5/2.4,2.8/1.2,4.9/2.8,6.9/.5,7.5/2.4}{\fill[white] (\x,\y) circle (.04);}\fill[amber] (4,1.55) circle (1.1);\fill[yellow!75!white] (4,1.55) circle (.5);\node[text=white] at (4,.25){Hvězda: jaderný zdroj energie};}{Hvězda získává energii jadernými ději, nikoli chemickým hořením.}
+
+Vodík je nejjednodušší chemický prvek. Jeho nejběžnější izotop má jádro tvořené jediným protonem. Sluneční nitro obsahuje velké množství ionizované látky. Jaderné procesy v tomto prostředí vedou v několika navazujících krocích ke vzniku helia. Nejde tedy o jedinou srážku čtyř částic v témže okamžiku, nýbrž o soubor souvisejících dějů.
+
+Při jaderných procesech se energie může rozdělit mezi různé produkty. Některé vzniklé částice interagují s okolní látkou a podílejí se na jejím zahřívání. Neutrina naproti tomu velmi slabě interagují s okolím a velká část jich opouští hvězdu. Tím vzniká možnost zkoumat děje v nitru Slunce jinak než prostřednictvím jeho světelného povrchu. \src{3}
+\sub{Proč Slunce vydrží miliardy let?}
+Dlouhá doba záření Slunce souvisí s jeho rozsáhlou zásobou hmoty, s jadernou energetickou bilancí a s pomalým průběhem některých základních procesů. Hvězda se během svého života postupně mění. Chemické složení jádra se vyvíjí a mění se i podmínky, které určují přenos energie a strukturu hvězdy.}{Pro jiné hvězdy nemusejí být relativní příspěvky jednotlivých jaderných procesů stejné. Hmotnější hvězdy mají jiné podmínky v nitru a mohou v nich převažovat odlišné reakční cykly. Jednoduchá poučka, že hvězdy pouze slučují vodík na helium, je proto dobrým výchozím bodem, nikoli úplným popisem hvězdného vývoje.
+
+Výzkum Slunce je užitečný, protože jde o hvězdu, kterou můžeme studovat s mimořádně velkým množstvím různých pozorování. Úspěšný model musí být současně v souladu se spektrem, vlastnostmi povrchu, měřenými oscilacemi i údaji o neutrinech. Nezávislé druhy dat umožňují kontrolovat, zda se správná předpověď jedné veličiny neukázala jen jako náhodná shoda.
+
+\begin{note}{Čtenářská otázka}
+Proč pozorování slunečních neutrin poskytuje jinou informaci než měření teploty slunečního povrchu?
+\end{note}
+
+\sub{Jiný pohled}
+
+Slunce přitom není zásobárnou energie, která by se celá uvolnila najednou. Jeho dlouhý život souvisí se zákonitostmi gravitace, tlaku, přenosu tepla i jaderné fyziky. Právě stabilní fungování po velmi dlouhou dobu je pro život na Zemi podstatné. Výzkum slunečních dějů nás učí nepřisuzovat vše jediné rovnici. Jednoduchá energetická bilance může říci, odkud se energie bere, nikoli sama popsat celý život hvězdy.
+
+\concept{Vodík}{Jaderné přeměny}{Helium a energie}
+
+\explore{Přečti si přehled zdroje sluneční energie [6]. Vysvětli rozdíl mezi hořením dřeva a jadernou fúzí bez použití vzorců.}}}
+\newpage
+\feature{06 / Kvantová fyzika}{Překážka, která není absolutní}{Kvantová mechanika umožňuje některé děje, které by byly v jednoduchém klasickém obrazu nepřístupné.}
+{\fontsize{11.6}{14.33}\selectfont\renewcommand{\figscale}{1}\articlecols{39-6}{Představ si klasickou kuličku, která nemá dost energie na přejetí kopce. Zůstane na jedné straně. Kvantová fyzika ale nepopisuje mikrosvět jen pomocí takových trajektorií. U kvantové částice může existovat nenulová pravděpodobnost nalezení za energetickou bariérou. Tento zvláštní jev se nazývá tunelování.
+
+\smallfig{Kvantová bariéra}{\draw[muted,->] (.5,.55)--(7.6,.55);\fill[navy!20] (3.2,.55) rectangle (4.8,2.65);\draw[navy,thick] (3.2,.55)--(3.2,2.65)--(4.8,2.65)--(4.8,.55);\draw[teal,thick] plot[domain=.7:3.2,samples=70] (\x,{1.45+.32*cos(360*(\x-3.2))});\draw[teal,thick] plot[domain=3.2:4.8,samples=40] (\x,{.55+1.22*exp(-1.6*(\x-3.2))});\draw[teal,thick] (4.8,{.55+1.22*exp(-1.6*1.6)})--(7.3,{.55+1.22*exp(-1.6*1.6)});\node at (4,2.87){Bariéra};\node at (2,.25){Před bariérou};\node at (6,.25){Za bariérou};}{Ilustrační hustota pravděpodobnosti v okolí bariéry; nikoli trajektorie částice nebo měřená data.}
+
+Dvě kladně nabitá jádra se navzájem elektricky odpuzují. V klasické mechanice částice potřebuje dostatek energie k překonání určité potenciálové bariéry. Kvantová mechanika však nepřisuzuje částici pouze jednu přesně určenou klasickou trajektorii. Její stav popisuje vlnová funkce, která může mít nenulovou amplitudu i v oblasti, do níž by klasický pohyb za daných podmínek nebyl možný.
+
+Tomuto jevu se říká kvantové tunelování. Neznamená porušení zákona zachování energie ani průchod částice nějakým mechanicky vyraženým otvorem. Jde o rozdíl mezi klasickým a kvantovým popisem pohybu. Tunelování se uplatňuje mimo jiné v jaderné fyzice a v některých elektronických součástkách.
+\sub{Mikrosvět v elektronice}
+Rastrovací tunelový mikroskop využívá citlivosti tunelového proudu na velmi malou vzdálenost mezi hrotem a vodivým povrchem.
+
+\begin{note}{Častý omyl}
+Tunelování není získávání energie z ničeho. Popisuje kvantové chování při existující potenciálové bariéře.
+\end{note}}{Díky tomu lze získávat informace o struktuře povrchů s mimořádně jemným rozlišením. Výsledný obraz opět není prostou optickou fotografií. Je vytvořen z měřeného elektrického signálu a jeho interpretace závisí na vlastnostech vzorku.
+
+V nitru hvězdy je kvantové tunelování jedním z mechanismů důležitých pro pochopení některých jaderných reakcí. Samotná existence tunelování ale neudává rychlost jaderného procesu. Ta závisí na celé fyzikální soustavě. Hvězdné modely proto kombinují kvantovou fyziku, termodynamiku, statistiku a pozorovací astronomii.
+
+Tento příklad ukazuje, proč nestačí přenášet intuici ze světa automobilů, kuliček nebo mechanických pružin na atomy. Klasické modely zůstávají výborné ve své oblasti použitelnosti. Tam, kde měření vyžaduje kvantový popis, musí se změnit nejen matematika, ale i představa toho, co vlastně měříme.
+
+\sub{Souvislosti}
+
+Neznamená to, že částice vytvořila tunel v materiálu nebo si tajně vypůjčila chybějící energii. Je to důsledek kvantového popisu. Přirovnání ke kopci proto pomáhá pouze vyjádřit rozdíl mezi klasickým očekáváním a možnostmi kvantové teorie. Podobný princip se objevuje i mimo astrofyziku, například při interpretaci některých jevů v elektronice. Vědecká intuice se musí učit z výsledků experimentu, nikoli jen z každodenního pohybu předmětů.
+
+\concept{Klasická překážka}{Kvantový popis}{Možný průchod}
+
+\explore{Vyhledej výukovou animaci kvantové bariéry. Rozliš obrázek pravděpodobnosti od skutečného pohybu malé kuličky.}}}
+\newpage
+\feature{07 / Astronomie}{Zpráva z hlubin Slunce}{Neutrina přinášejí nezávislé důkazy o procesech, které probíhají uvnitř hvězd.}
+{\fontsize{11.64}{14.38}\selectfont\renewcommand{\figscale}{1}\articlecols{39-7}{Světlo ze slunečního povrchu vypráví jen část příběhu o nitru hvězdy. Jeho energie prošla mnoha interakcemi, než se dostala ven. Neutrina jsou oproti tomu mimořádně slabě interagující částice. Některá vznikají při slunečních jaderných dějích a mohou nést informace o nitru, kam běžný dalekohled nevidí.
+
+\smallfig{Dvě cesty informace}{\fill[amber] (1.8,1.55) circle (1.08);\fill[yellow] (1.8,1.55) circle (.4);\draw[amber!85!black,thick,->] (1.8,1.55)--(2.25,2.02)--(1.98,2.25)--(2.7,2.2)--(3.3,2.5)--(7.2,2.5);\draw[teal,thick,dashed,->] (1.8,1.55)--(7.3,.9);\node at (5.9,2.83){Světlo};\node at (5.9,.5){Neutrino};}{Dva nositelé informací o Slunci, různé interakce s látkou.}
+
+Neutrina jsou elektricky neutrální částice, které velmi slabě interagují s běžnou látkou. Z tohoto důvodu mohou snadno procházet rozsáhlými oblastmi hmoty, ale stejná vlastnost ztěžuje jejich detekci. Přestože Zemi neustále zasahuje velké množství slunečních neutrin, jen nepatrná část z nich způsobí zaznamenatelnou událost v detektoru.
+
+Dlouhou dobu bylo množství elektronových neutrin zachycených v experimentech menší, než se očekávalo na základě slunečních modelů. Tento nesoulad byl důležitou vědeckou otázkou. Výsledky pozdějších experimentů ukázaly, že neutrina mohou během šíření měnit svůj typ, přesněji kvantový stav označovaný jako vůně. Objev neutrinových oscilací souvisí s tím, že neutrina mají nenulové rozdíly hmotností.
+\sub{Jak poznat velmi vzácnou událost}
+Detekce slabě interagujících částic vyžaduje mimořádnou pozornost k pozadí a statistice. Výzkumníci používají rozsáhlé detektory, které zaznamenávají měřitelné důsledky vzácných interakcí. Důležitou úlohu hraje odlišování skutečných událostí od procesů, které by je mohly napodobit. Jediný zajímavý signál bez dostatečného kontextu obvykle nestačí k přesvědčivému závěru.}{Neutrinová astronomie rozšiřuje soubor nástrojů, kterými zkoumáme vesmír. Optický dalekohled poskytuje informace prostřednictvím fotonů. Neutrinový detektor zachycuje jiný typ částic, a může tedy zkoumat jiné části astrofyzikálních procesů. Srovnání nezávislých pozorování je mnohem silnější než spoléhání na jediný druh signálu.
+
+Výsledky neutrinového výzkumu jsou také připomínkou významu nejistoty. Dobrý model má poskytovat předpověď, kterou lze porovnat s měřením. Pokud rozdíl přetrvává a známé systematické chyby jej nevysvětlují, může se otevřít cesta k novému poznání. \src{3}
+
+\begin{note}{Souvislost s LAB 37}
+Také u neutrin se uplatňuje statistické zpracování vzácných událostí. Malé množství signálů vyžaduje pečlivé rozlišení od pozadí.
+\end{note}
+
+\sub{Jiný pohled}
+
+Představ si zprávy ze vzdáleného města. Jedna cestuje přes mnoho zprostředkovatelů, druhá dorazí téměř přímo. Neutrina nejsou doslovné dopisy, ale analogie ukazuje význam různých nositelů informace. Jejich slabá interakce je pro astronomy výhodná i nevýhodná: částice snadno opustí hvězdu, zároveň je mimořádně obtížné je zachytit. Poznání Slunce proto spojuje pozorování světla, detekci částic a výpočty jeho vnitřních vlastností.
+
+\concept{Hvězdné nitro}{Světlo}{Neutrina}
+
+\explore{Vyhledej vzdělávací materiály o slunečních neutrinech. Vysvětli, proč je obtížné detekovat částici, která s látkou téměř nereaguje.}}}
+\newpage
+\feature{08 / Kosmologie a geologie}{Z čeho vznikly prvky kolem nás}{Jaderné procesy dávají chemickým prvkům jejich kosmickou historii.}
+{\fontsize{11.62}{14.35}\selectfont\renewcommand{\figscale}{1}\articlecols{39-8}{Kousek železa, voda v hrnku i uhlík v našem těle mají společnou historii, která přesahuje dobu existence Země. První lehké prvky vznikaly v raném vesmíru a další prvky souvisejí s vývojem hvězd a dalšími kosmickými událostmi. Hmota kolem nás je tedy pozoruhodným archivem kosmických dějin.
+
+\smallfig{Příběh prvků}{\fill[navy] (0,0) rectangle (8,3.1);\fill[white] (1.25,1.65) circle (.18);\fill[amber] (4,1.65) circle (.7);\fill[teal] (6.75,1.65) circle (.58);\fill[cyan!40] (6.6,1.8) ellipse (.32 and .15);\draw[cyan,thick,->] (1.8,1.65)--(3.1,1.65);\draw[cyan,thick,->] (4.85,1.65)--(6,1.65);\node[text=white,font=\scriptsize] at (1.25,.6){Raný vesmír};\node[text=white] at (4,.6){Hvězdy};\node[text=white] at (6.75,.6){Planety};}{Příběh prvků zahrnuje více etap a různých kosmických dějů.}
+
+Vodík a značná část helia vznikly v raném vesmíru. Těžší prvky se vytvářely později v různých astrofyzikálních procesech. Hvězdy mohou během svého vývoje měnit jaderné složení. V jejich nitru vznikají například uhlík a kyslík, které mají zásadní význam pro chemii života. Různé typy hvězd mají odlišné možnosti tvorby prvků.
+
+V pozdních vývojových fázích některých hmotných hvězd vznikají podmínky pro další jaderné procesy. Tvorba velmi těžkých prvků však není prostým pokračováním získávání energie slučováním stále těžších jader. Přispívají k ní i procesy záchytu neutronů a další astrofyzikální děje. Některé mimořádné události, například splynutí neutronových hvězd, mohou být významným zdrojem části velmi těžkých prvků.
+\sub{Chemie jako dějiny vesmíru}
+Když vezmeme do ruky kus uhlíku nebo kovu, držíme materiál, jehož atomová jádra mají dlouhou historii.
+
+\begin{note}{K zamyšlení}
+Chemický prvek je určen počtem protonů. Jeho izotopy však mohou uchovávat různé informace o minulosti materiálu.
+\end{note}}{Jádra obsažená v zemských horninách vznikala v různých dobách a různých prostředích. Mezihvězdná látka se opakovaně podílela na vzniku nových hvězd a planet. Chemické složení sluneční soustavy proto obsahuje stopy minulých astrofyzikálních událostí.
+
+Zjišťování této historie využívá více metod. Spektroskopie umožňuje sledovat prvky a ionty ve vesmíru. Analýza izotopového složení meteoritů či dalších vzorků poskytuje informace o procesech, které nastaly před vznikem Země nebo během jejího vývoje. Modely vzniku prvků se porovnávají s pozorovanými zastoupeními jednotlivých nuklidů.
+
+Často citované tvrzení, že jsme složeni z hvězdného prachu, je působivou zkratkou. Přesnější pohled odlišuje prvotní nukleosyntézu, vývoj hvězd a další procesy. Rozmanitost atomových jader je výsledkem dlouhého vývoje vesmíru, nikoli jediné události.
+
+\sub{Souvislosti}
+
+Oblíbené tvrzení, že jsme hvězdný prach, je poetické zjednodušení. Ne všechny prvky mají stejný původ a ne všechny vznikly jedním typem hvězdného děje. Vodík v našem těle má jiný kosmický příběh než velká část uhlíku nebo kyslíku. Výzkum původu prvků kombinuje jadernou fyziku, pozorování hvězd, studium meteoritů i modely vesmíru. Periodická tabulka pak není pouze pomůckou pro hodiny chemie, ale také mapou mnoha dlouhých příběhů.
+
+\concept{Raný vesmír}{Vývoj hvězd}{Hmota planet}
+
+\explore{Vyber tři prvky běžného předmětu. V astronomickém vzdělávacím zdroji vyhledej, s jakými kosmickými procesy souvisí jejich původ.}}}
+\newpage
+\feature{09 / Fyzika plazmatu}{Plyn, který poslouchá magnetické pole}{Plazma je stav látky, v němž nabité částice a elektromagnetická pole společně určují její chování.}
+{\fontsize{11.72}{14.47}\selectfont\renewcommand{\figscale}{1}\articlecols{39-9}{Neonová reklamní trubice ani sluneční protuberance nevypadají jako obyčejný plyn v uzavřené lahvi. V ionizovaném plynu se část elektronů a iontů může pohybovat samostatně. Proto takové prostředí reaguje na elektromagnetické pole jinak než neutrální plyn. Mluvíme o plazmatu.
+
+\smallfig{Stav látky}{\foreach \x/\y in {.85/1.4,1.8/2.2,2.8/1.7,1.7/.8}{\fill[teal!40] (\x,\y) circle (.27);\fill[navy] (\x,\y) circle (.08);}\draw[muted,dashed] (4,.35)--(4,2.8);\foreach \x/\y in {4.8/1.4,5.8/2.15,6.9/1.7,5.7/.85}{\fill[amber] (\x,\y) circle (.22);\node[text=white] at (\x,\y){+};}\foreach \x/\y in {5.15/2.65,7.45/2.5,6.65/.8,4.55/.75}{\fill[navy] (\x,\y) circle (.1);}\node at (2,.3){Neutrální plyn};\node at (6,.3){Plazma};}{Ilustrační částice neutrálního plynu a ionizovaného prostředí.}
+
+Při studiu skupenství se často setkáváme s pevnou látkou, kapalinou a plynem. Pokud se v plynu nachází dostatečné množství volných elektronů a iontů a jejich kolektivní chování je významné, mluvíme o plazmatu. V plazmatu nemusí být všechny částice ionizované. Jeho vlastnosti se liší od neutrálního plynu mimo jiné tím, že elektrická a magnetická pole ovlivňují pohyb jeho nabitých složek.
+
+Plazma se vyskytuje ve hvězdách, v některých výbojích i v technických zařízeních. Sluneční plazma vytváří rozmanité struktury, které souvisejí s magnetickými poli. Pozorování sluneční aktivity je důležité i pro studium vlivu kosmického počasí na družicové systémy a další technickou infrastrukturu.
+\sub{Více než jednotlivé částice}
+Chování plazmatu se nedá obecně odvodit jen sledováním jediné nabité částice.
+
+\begin{note}{Souvislost}
+Magnetické pole působí na nabité částice. Neznamená to, že stejně ovládá všechny druhy částic či veškeré záření vznikající v jaderných dějích.
+\end{note}}{Částice se navzájem ovlivňují a podílejí se na vzniku polí, která působí zpět na jejich pohyb. Mohou vznikat vlny, proudění a nestability. Z tohoto důvodu je fyzika plazmatu samostatným a matematicky velmi náročným oborem.
+
+Počítačové simulace plazmatu mohou používat různé typy modelů. Některé pracují s kolektivními veličinami podobně jako mechanika tekutin, jiné se podrobněji věnují pohybu a rozdělení částic. Volba modelu závisí na otázce a na charakteristických prostorových a časových měřítkách. Výsledky je nutné porovnávat s měřením.
+
+Náročnost pozemského fúzního výzkumu spočívá mimo jiné právě v tom, že plazma představuje složitou dynamickou soustavu. Základní poznatky o jaderných reakcích jsou důležité, ale samy o sobě nestačí k vytvoření spolehlivého energetického zařízení.
+
+\sub{Jiný pohled}
+
+Představ si skupinu lidí, kteří reagují na společný signál a přitom se navzájem ovlivňují. Plazma má také kolektivní vlastnosti; jeho chování nelze vždy odvodit prostým sledováním jediné částice. Viditelná záře navíc není univerzální definicí plazmatu. Závisí na konkrétních procesech a podmínkách. V astrofyzice se s plazmatem setkáváme mimořádně často, zatímco v technice se jeho vlastnosti využívají například při zpracování materiálů. Důležité je rozlišit stav látky od barvy, kterou při určitém ději pozorujeme.
+
+\concept{Neutrální plyn}{Ionizované částice}{Kolektivní chování}
+
+\explore{Prohlédni si bezpečně záznam polární záře či plazmového výboje. Všímej si, že barevné světlo je projev interakce, nikoli úplný popis plazmatu.}}}
+\newpage
+\feature{10 / Výzkum energetiky}{Prstenec pro plazma}{Tokamak je jedním z typů experimentálních zařízení pro studium magneticky udržovaného plazmatu.}
+{\fontsize{10.92}{13.49}\selectfont\renewcommand{\figscale}{1}\articlecols{39-10}{Když se lidé snaží porozumět fúzi na Zemi, nemohou jednoduše postavit menší kopii Slunce. Hvězda využívá vlastní gravitaci a má zcela jiné rozměry. Výzkumné zařízení proto představuje odlišný technický i vědecký problém. Projekt ITER je příkladem rozsáhlé mezinárodní spolupráce zaměřené na výzkum této oblasti.
+
+\smallfig{Od výzkumu k technologii}{\draw[navy,thick] (.7,.65) rectangle (2.65,2.6);\draw[teal,thick] (1,.95)--(2.35,.95) (1,1.35)--(2.35,1.35) (1,1.75)--(2.35,1.75);\node at (1.7,2.22){Otázka};\draw[amber,thick,->] (2.85,1.6)--(3.7,1.6);\draw[navy,thick] (4,1.6) circle (.16);\draw[amber,thick,->] (4.3,1.6)--(5.15,1.6);\draw[teal,thick] (5.4,.65) rectangle (7.5,2.6);\draw[teal,very thick] (5.75,1.5)--(6.25,1.0)--(7.2,2.2);\node at (6.45,.35){Ověření};}{Výzkumná otázka a její ověření nejsou totéž jako hotový výrobek.}
+
+V pozemských výzkumných zařízeních nelze využít gravitační podmínky hvězdného nitra. Vědci proto zkoumají různé koncepce, jak studovat fúzní plazma a jeho chování. Jednou z nich je tokamak, jehož charakteristickým znakem je prstencový prostor pro plazma a využití magnetických polí. Základním cílem výzkumu je ověřit fyzikální principy a technologické možnosti, nikoli vytvořit doslovnou kopii Slunce.
+
+V některých směrech pozemského fúzního výzkumu se studují reakce izotopů vodíku, deuteria a tritia. Jejich jaderné vlastnosti se liší od nejběžnějšího izotopu vodíku. Deuterium má v jádře jeden neutron, tritium dva a je radioaktivní. Tato skutečnost je jedním z důvodů, proč pozemská fúze není prostým zmenšením slunečního děje.
+
+Mezinárodní projekt ITER ve Francii je významným příkladem rozsáhlé spolupráce ve fúzním výzkumu. Jde o experimentální zařízení, které má ověřovat fyzikální a inženýrské předpoklady budoucí fúzní energetiky. Není koncipováno jako běžná komerční elektrárna dodávající elektřinu do sítě. \src{4}
+\sub{Vědecká otázka a technický úkol}
+Ověřit určitý fyzikální jev je jiné než vybudovat zařízení schopné pracovat dlouhodobě, bezpečně a ekonomicky. Vedle fyziky plazmatu je třeba řešit chování materiálů, dálkovou diagnostiku, přenos tepla a spolehlivost mnoha součástí.}{Pozemská fúze proto patří mezi mezioborové výzkumné programy, které propojují řadu vědeckých a inženýrských disciplín. \src{5}
+
+Při hodnocení výsledků velkých experimentů je třeba přesně číst jejich cíle. Experiment může prokázat důležitý dílčí efekt, a přesto nemusí vyřešit všechny otázky spojené s energetickou výrobou. Jeho úspěch se má hodnotit podle toho, jakou vědeckou hypotézu nebo technologickou možnost ověřoval.
+
+Školní ilustrace často znázorňuje plazma jako jasný prstenec. Barva a tvar jsou však pomůcky pro orientaci. Obrázek neposkytuje popis přesné struktury elektromagnetických polí ani skutečného provozu zařízení. Pro populárně-naučné porozumění je důležitější rozlišit funkci výzkumného zařízení a úkol, který má řešit.
+
+\begin{note}{Co sledovat v médiích}
+Je oznámený výsledek měřením konkrétního fyzikálního děje, výsledkem výzkumného programu, nebo dokladem dlouhodobé výroby užitečné elektřiny?
+\end{note}
+
+\sub{Souvislosti}
+
+Pohled do velké výzkumné haly může vzbudit dojem, že hotová elektrárna už musí být na dosah. Samotná velikost zařízení však není důkazem energetického úspěchu. Vědecký experiment má ověřovat fyzikální poznatky, zatímco komerční elektrárna musí navíc dlouhodobě dodávat využitelnou energii, splňovat bezpečnostní požadavky a hospodařit s materiály. Tyto odlišné cíle je třeba zachovat i při čtení tiskových zpráv. Zajímavé je sledovat cestu od vědecké otázky k průmyslovému využití, nikoli zaměňovat obě etapy.
+
+\concept{Fyzikální otázka}{Ověření pokusem}{Budoucí využití}
+
+\explore{Na oficiální stránce ITER [4] si přečti, co má experiment zkoumat. Odliš výzkumný cíl od dodávání elektřiny do sítě.}}}
+\newpage
+\feature{11 / Energetická bilance}{Slunce a zásuvka nejsou totéž}{Uvolnění energie v jaderných reakcích je pouze jednou částí cesty k využitelné elektřině.}
+{\fontsize{11.68}{14.42}\selectfont\renewcommand{\figscale}{1}\articlecols{39-11}{V předchozích číslech jsme poznali, že výkon označuje rychlost přenosu energie, zatímco energie vyjadřuje celkový účet za určité období. Při zprávách o fúzi se přidává další otázka: kde začíná a kde končí hodnocený systém? Stejné slovo zisk může označovat zcela odlišné bilance.
+
+\smallfig{Hranice bilance}{\draw[teal,thick,dashed,rounded corners] (2.2,.35) rectangle (5.8,2.8);\fill[navy!75] (3.15,1.02) rectangle (4.85,2.1);\draw[amber,thick,->] (.3,1.55)--(3,1.55);\draw[amber,thick,->] (5,1.55)--(7.7,1.55);\draw[amber,thick,->] (4,1.02)--(4,.15);\node[text=white] at (4,1.56){Děj};\node at (1.1,1.95){Vstup};\node at (6.9,1.95){Výstup};\node at (4,2.5){Hranice bilance};}{Obecný obraz energetické bilance s vyznačenou hranicí soustavy.}
+
+Při studiu nové energetické technologie může být lákavé soustředit se na jedno působivé číslo. Význam takového údaje však závisí na hranicích zvolené bilance. Je-li sledována pouze energie určitého mikroskopického děje, dostaneme jinou informaci než při hodnocení celého experimentálního zařízení. Při hodnocení elektrárny by nás navíc zajímala užitečná energie dodaná mimo zařízení.
+
+Ve fyzice není energie a výkon totéž. Zařízení může během velmi krátkého děje dosáhnout významného výkonu, a přesto nemusí poskytovat velké množství energie v delším časovém období. Podobně jednorázová úspěšná demonstrace procesu neprokazuje schopnost udržovat spolehlivý provoz během let. Výzkum se snaží řešit postupně právě tyto rozdílné úkoly.
+\sub{Hranice energetického účtu}
+Koncepce fúzní elektrárny musí počítat s tím, jak využít energii vznikající při jaderných dějích, jak ji předat dalším částem zařízení a jak zajistit všechny pomocné funkce. Při přeměně tepla na elektřinu se znovu uplatňují termodynamické zákony. Ani jaderný původ energie neumožňuje obejít obecná fyzikální omezení tepelných strojů.}{Vedle energetické bilance mají význam dlouhodobé vlastnosti materiálů, spolehlivost, dostupnost, ekonomika a bezpečnostní požadavky. Budoucí technologie se proto neposuzuje podle jediného výsledku, ale podle souboru vědeckých a inženýrských údajů. Mnohé z těchto otázek jsou stále předmětem výzkumu. \src{5}
+
+Příslib budoucího zdroje energie je odlišný od prokázané současné schopnosti vyrábět energii v požadovaném množství. Je správné oceňovat význam dílčích objevů, ale zároveň je třeba respektovat rozdíl mezi fyzikálním experimentem, technologickým prototypem a komerčním zařízením. Tato zásada platí pro mnoho oblastí moderní techniky.
+
+\begin{note}{Pozor na srovnání}
+Vždy zjisti, co bylo započítáno na vstupu a výstupu, zda jde o tepelnou či elektrickou energii a za jak dlouhé období byla hodnota měřena.
+\end{note}
+
+\sub{Jiný pohled}
+
+Představ si restauraci, která počítá pouze energii dodanou jedním sporákem, ale nezahrne osvětlení, chlazení a ostatní provoz. Výsledek nemusí být chybný, pokud jasně vymezuje svou otázku. Nebude však představovat hospodaření celé restaurace. Podobně je potřeba u fúzního výzkumu číst definici každého zveřejněného energetického ukazatele. Pro porozumění je důležitější správná hranice bilance než působivé číslo bez kontextu.
+
+\concept{Energie vstupující}{Sledovaný děj}{Využitelný výstup}
+
+\explore{Při četbě materiálů [4–5] vyhledej, jak je definován uváděný výsledek. Zkus popsat, které části systému zahrnuje.}}}
+\newpage
+\feature{12 / Kultura a myšlení}{Druhé Slunce v představách lidí}{Hvězdy se staly nejen předmětem astrofyziky, ale také obrazem lidských technologických ambicí.}
+{\fontsize{11.54}{14.25}\selectfont\renewcommand{\figscale}{1}\articlecols{39-12}{Ve vědecké fantastice se umělé hvězdy objevují jako symbol mimořádných schopností člověka. Působivost takové představy vychází také z toho, že Slunce dodává energii po dobu přesahující celou lidskou historii. Literatura může zkoumat, co by technické možnosti znamenaly pro společnost, a nemusí přitom poskytovat konstrukční popis zařízení.
+
+\smallfig{Věda a představivost}{\draw[navy,thick] (.5,.7) rectangle (2.3,2.55);\foreach \y in {1.1,1.4,1.7,2,2.3}{\draw[teal,line width=1.5pt] (.8,\y)--(1.95,\y);}\draw[amber,very thick,->] (2.5,1.6)--(3.2,1.6);\draw[navy,thick] (4,1.8) circle (.6);\draw[navy,line width=4pt] (4.43,1.37)--(5,.8);\draw[amber,very thick,->] (5.2,1.6)--(5.9,1.6);\draw[teal,thick] (6.2,.9) rectangle (7.55,2.35);\draw[teal,very thick] (6.45,1.62)--(6.75,1.3)--(7.25,2.0);\node at (1.4,.3){Stopy};\node at (4,.3){Výklad};\node at (6.85,.3){Kontrola};}{Pozorovaná stopa musí být spojena s vysvětlením a jeho nezávislou kontrolou.}
+
+Ve vědeckofantastické literatuře představuje získávání energie z hvězd často symbol civilizace, která překonala své dosavadní technické možnosti. Olaf Stapledon ve svém románu Starmaker zkoumá nesmírná kosmická měřítka a vývoj inteligence. Takové příběhy mají vlastní literární logiku. Nelze je hodnotit jako technologické plány, ale mohou vyvolat otázky o zdrojích energie, časových měřítkách a hranicích lidského poznání.
+
+Když se v médiích objeví označení umělé Slunce, jde zpravidla o metaforu pro některý typ fúzního výzkumu. Má upozornit na společný jaderný princip, současně může vyvolat zavádějící představu. Slunce je obrovská gravitačně vázaná hvězda; pozemské zařízení používá jiné mechanismy a má odlišné rozměry, cíle i provozní podmínky.
+\sub{Obraz a vědecká skutečnost}
+Vizuálně působivé fotografie plazmatu či slunečního povrchu přinášejí estetickou zkušenost. Vědecký význam fotografie však závisí na tom, co přístroj skutečně měřil. Snímek Slunce v různých spektrálních oblastech může zobrazovat velmi rozdílné struktury.}{Barvy v publikovaných snímcích mohou být účelově přiřazené tak, aby zvýraznily konkrétní údaje.
+
+Popularizace vědy potřebuje dobré analogie. Pokud je však metafora příliš silná, může nahradit skutečný výklad. Když řekneme, že laboratoř vytváří hvězdu, měli bychom vysvětlit, které vlastnosti jsou skutečně společné a které nikoli. Čtenář pak získá nejen působivou představu, ale i správný fyzikální kontext.
+
+Rozvoj nové energetiky je tématem společenské diskuse, v níž se setkávají naděje, investice, politické cíle a vědecké otázky. Úkolem fyzikální gramotnosti není zbavit se představivosti. Je jím schopnost rozlišovat představitelný scénář od výsledku, který byl prokázán měřením.
+
+\begin{note}{Tip ke čtení}
+Olaf Stapledon: Starmaker (1937). Literární kosmologie jako podnět k přemýšlení o rozdílu mezi fyzikálně doloženou možností a imaginací.
+\end{note}
+
+\sub{Souvislosti}
+
+Olaf Stapledon ve svém díle Starmaker rozvíjí pohled na vesmír z neobvykle velkého měřítka. Při četbě se můžeme ptát, jak se mění naše představy o civilizaci, když uvažujeme v dlouhých kosmických obdobích. Fyzika a fantastika zde plní odlišné úlohy. První vychází z měření a ověřitelných modelů, druhá může otevřít otázky, které skutečná věda zatím nedokáže zodpovědět. Čtenář by měl umět obě roviny rozlišit.
+
+\concept{Pozorování}{Fyzikální model}{Literární možnost}
+
+\explore{Při četbě science fiction si zaznamenej jeden fyzikální princip a jeden smyšlený technický prvek. Vysvětli rozdíl mezi nimi.}}}
+\newpage
+\feature{13 / Epilog}{Hvězda jako fyzikální laboratoř}{Vazebná energie spojuje strukturu jader, hvězdnou evoluci a výzkum nových zdrojů energie.}
+{\fontsize{11.75}{14.51}\selectfont\renewcommand{\figscale}{1}\articlecols{39-13}{Pavel a Lea už vědí, že údaje z tabulky hmotností mohou nést zprávu o vazebných energiích. Když se vrátí ke slunečnímu snímku, vidí v něm nový příběh: zdánlivě vzdálená hvězda a nepatrné atomové jádro jsou součástí jednoho fyzikálního světa.
+
+\smallfig{Jedna fyzika}{\fill[amber!90] (3.2,1.55) circle (1.25);\fill[orange!80] (3.2,1.55) circle (.94);\fill[yellow!85!white] (3.2,1.55) circle (.42);\draw[amber!80!black,thick,->] (3.2,1.55)--(4.2,1.55)--(4.45,2.0)--(5.2,2.0);\node[right] at (5.2,2){Záření ven};\draw[navy,thick] (3.15,1.55)--(1.5,.65)--(.6,.65);\node[above] at (1.1,.66){Jádro};\node at (5.7,.65){Schéma vrstev};}{Vnitřní vrstvy a přenos energie jsou zjednodušené, nikoli v měřítku.}
+
+Pavel s Leou se vracejí ke dvěma hmotnostním údajům. Už rozlišují hmotnost atomu, hmotnost jádra a energetické důsledky vazby. Chápou, proč průměrná vazebná energie na nukleon není univerzálním měřítkem všech vlastností jádra. Její křivka jim pomáhá orientovat se v rozdílu mezi některými fúzními a štěpnými ději, ale neříká, jak tyto děje prakticky uskutečňovat.
+
+Při pohledu na Slunce si uvědomují, že světlo vznikající na jeho povrchu nese energii pocházející z dějů hluboko uvnitř. Astronomové ověřují modely hvězd pomocí různých druhů pozorování, nejen měřením viditelného záření. Spektra, oscilace a neutrina poskytují nezávislé části fyzikálního obrazu.
+\sub{Od zdroje k účinku}
+V poslední lekci se budeme věnovat tomu, co se stane, když ionizující záření předává energii látce. Jaderný proces může být zdrojem záření, ale záření vzniká také jinými mechanismy.
+
+\begin{note}{Závěrečná otázka}
+Jak se liší energie potřebná k rozložení jádra, energie uvolněná při konkrétní reakci a energie dodaná spotřebiteli?
+\end{note}}{Jeho účinek na materiál nebo biologickou tkáň nelze odvodit jen z názvu zdroje. Důležité jsou vlastnosti záření, způsob interakce i měřicí podmínky.
+
+V celé sérii se opakuje několik základních fyzikálních myšlenek. Energie se zachovává, avšak může měnit formu. Měření poskytuje informaci o určité veličině s omezenou přesností. Model umožňuje předvídat děje za daných předpokladů, nikdy však automaticky neobsahuje všechny vlastnosti skutečné soustavy. Tyto zásady spojují školní oscilátor, astronomické spektrum a model hvězdy.
+
+Největší přínos základní fyziky není v zapamatování jediného čísla o teplotě Slunce nebo hmotnosti jádra. Je ve schopnosti vysvětlit, proč se určité veličiny mění, co měřené hodnoty znamenají a jak lze jejich interpretaci ověřovat dalšími údaji.
+
+\sub{Jiný pohled}
+
+Věda dokáže spojovat různé velikostní a časové škály. Měření částic v pozemské laboratoři pomáhá vysvětlovat zdroj sluneční záře, pozorování hvězd zase prověřuje platnost našich představ. Žádné jednotlivé pozorování samo neříká všechno. Právě propojení nezávislých důkazů přináší přesvědčivý výklad. Takové poznání není ukončeným seznamem odpovědí. Neustále vznikají nové otázky o vývoji hvězd, původu prvků i možnostech budoucí energetiky.
+
+\concept{Atomová jádra}{Život hvězdy}{Energie pro Zemi}
+
+\explore{Nakresli mapu pojmů, která propojí vazebnou energii, Slunce, neutrina a energii dopadající na Zemi.}}}
+\newpage
+\feature{Prameny a další čtení}{Odkud víme, co víme}{Úvodní reportáž je fiktivní. Odborné prameny doplňují laboratorní modely. Odkazy jsou převzaty z původního vydání; k dalšímu poznávání přidáváme čtenářský rozcestník.}
+{\fontsize{10.5}{13}\selectfont\begin{multicols}{2}\rubric{Fyzika, historie a technika}
+\entry{1}{West Texas A\&M University. What is the most stable nucleus? Rozlišení vazebné energie na nukleon a dalších významů stability; zdroj z podkladů LAB 39.}{https://www.wtamu.edu/~cbaird/sq/2024/07/23/what-is-the-most-stable-nucleus/}
+\entry{2}{NASA Science. Sun: Facts. Stavba a fyzikální vlastnosti Slunce.}{https://science.nasa.gov/sun/facts/}
+\entry{3}{U.S. Department of Energy. Novel Theory-Based Evaluation Gives a Clearer Picture of Fusion in the Sun.}{https://www.energy.gov/science/henp/articles/novel-theory-based-evaluation-gives-clearer-picture-fusion-sun}
+\entry{4}{ITER. International Thermonuclear Experimental Reactor: obecné cíle experimentu.}{https://www.iter.org/few-lines}
+\entry{5}{U.S. Department of Energy. Fusion Energy Sciences.}{https://www.energy.gov/science/fes/fusion-energy-sciences}
+\entry{6}{NASA Science. Chapter 1: The Solar System. Sluneční soustava a zdroj energie Slunce.}{https://science.nasa.gov/learn/basics-of-space-flight/chapter1-1/}
+\rubric{Literatura}
+Olaf Stapledon: Starmaker. Vědeckofantastická literatura, nikoli popis skutečného výzkumného zařízení.
+\rubric{Poznámka}
+Výklad se soustředí na obecné fyzikální principy a astronomické či energetické souvislosti. Schémata nezobrazují konkrétní technické uspořádání fúzního zařízení.
+\rubric{Východisko laboratorního příběhu}\textbf{LAB 39 – Vazebná energie jádra a fúze lehkých prvků.} Dodaná výuková stránka a interaktivní simulace. Rozšiřující články jsou samostatným populárně-naučným výkladem.
+\rubric{Jak číst prameny}
+Nejprve si prohlédni přehled Slunce [2, 6]. Potom si přečti výklad jaderné stability [1] a sluneční fúze [3]. Oficiální materiály ITER a DOE [4–5] čti jako informace o vědeckém výzkumu; rozliš cíle experimentu a výsledky elektrárny.
+\rubric{Malý slovníček}
+\textbf{Nukleon}. Proton nebo neutron.
+
+\textbf{Vazebná energie}. Energie potřebná k rozložení vázané soustavy na oddělené části.
+
+\textbf{Fúze}. Slučování atomových jader.
+
+\textbf{Plazma}. Ionizované prostředí s kolektivním chováním.
+
+\textbf{Tunelování}. Kvantová možnost průchodu energetickou bariérou.
+
+\textbf{Neutrino}. Velmi slabě interagující elementární částice.
+
+\textbf{Nukleosyntéza}. Vznik jader chemických prvků.
+
+\textbf{Bilance}. Porovnání vstupů a výstupů v definované soustavě.
+\end{multicols}}\begin{note}{Zkus pokračovat v objevování} Vyber jednu otázku z titulní strany. Otevři příslušný odborný pramen, prohlédni si obrázky nebo grafy a zkus otázku zodpovědět vlastními slovy. Vysvětli, co je pozorovaný údaj a co jeho interpretace.\end{note}\vspace{3mm}\rubric{Ještě tři zastavení}Začni u Slunce, ovšem výhradně bezpečně prostřednictvím veřejných snímků a animací. Na mapě jeho vnitřních vrstev najdi místa vzniku a přenosu energie. Pokračuj příběhem slunečních neutrin: proč mohou poskytnout jinou informaci než světlo? Nakonec si prohlédni oficiální přehled cílů fúzního výzkumu a rozlišuj experimentální poznatek od příslibu budoucí technologie. Při čtení o energetickém zisku vždy hledej popis hranic posuzované soustavy.\par\vfill\captiontext{ITWORKSHOP – Čtení o fyzice. Původní vektorové ilustrace. Doplňkové čtení, nikoli laboratorní protokol, provozní nebo léčebný návod.}\end{document}

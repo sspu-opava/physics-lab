@@ -22,7 +22,7 @@ def section_bounds(source: str, section_id: str) -> tuple[int, int, int]:
     raise ValueError(f"Chybí konec sekce #{section_id}.")
 
 
-def instrument_section(lesson: Lesson, alternative: str) -> str:
+def instrument_section(lesson: Lesson, alternative: str, section_id: str) -> str:
     instrument = escape(lesson.instrument)
     tasks = []
     for task in lesson.experiments:
@@ -39,7 +39,7 @@ def instrument_section(lesson: Lesson, alternative: str) -> str:
             'Otevřít alternativní aplikaci ↗</a>'
         )
     return f"""
-    <section class="block gemini-workspace" id="aplikace">
+    <section class="block gemini-workspace" id="{section_id}">
       <h2>{instrument}</h2>
       <p>Vložený přístroj je původní aplikace Gemini. Úlohy níže vycházejí z jejích ovládacích prvků.</p>
       <div class="gemini-actions">
@@ -59,8 +59,19 @@ def render_revision(lesson: Lesson, revision: Path, materials: str) -> str:
     folder = quote(revision.parent.name, safe="")
     alternative = f"{folder}/aplikace.html" if revision.with_name("aplikace.html").is_file() else ""
 
-    start, _, end = section_bounds(source, "aplikace")
-    source = source[:start] + instrument_section(lesson, alternative).strip() + source[end:]
+    if re.search(r'<header\b[^>]*\bid="orloj"', source):
+        boundaries = re.search(
+            r'<div class="lesson-appbar">.*?<main class="orloj-main">.*?</main>',
+            source, re.S,
+        )
+        if not boundaries:
+            raise ValueError("Chybí pracovní plocha orloje.")
+        start, end = boundaries.span()
+        workspace = '<div class="lesson-wrap">' + instrument_section(lesson, alternative, "orloj") + "</div>"
+    else:
+        start, _, end = section_bounds(source, "aplikace")
+        workspace = instrument_section(lesson, alternative, "aplikace").strip()
+    source = source[:start] + workspace + source[end:]
 
     _, content_start, end = section_bounds(source, "scenare")
     scenarios = re.sub(
@@ -84,7 +95,11 @@ def render_revision(lesson: Lesson, revision: Path, materials: str) -> str:
 
     # The revision templates were designed for the lesson directory. Their
     # project links already resolve here; only the stylesheet lives one level deeper.
-    source = re.sub(r'(<link\b[^>]*\bhref=["\'])style\.css(["\'])', rf"\g<1>{folder}/style.css\2", source, flags=re.I)
+    source = re.sub(
+        r'(<link\b[^>]*\bhref=["\'])([^/:"\']+\.css)(["\'])',
+        lambda match: f"{match[1]}{folder}/{match[2]}{match[3]}",
+        source, flags=re.I,
+    )
     source = re.sub(r"<script\b[^>]*>.*?</script>\s*", "", source, flags=re.I | re.S)
     assets = (
         '  <link rel="stylesheet" href="../../assets/assistant.css">\n'

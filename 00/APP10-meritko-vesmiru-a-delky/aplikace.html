@@ -4,384 +4,934 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Měřítko vesmíru &amp; Univerzální komparátor délek</title>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-        },
-      },
-    };
-  </script>
-
   <style>
+    :root {
+      --bg-void: #020409;
+      --bg-base: #050811;
+      --bg-panel: #0b1324;
+      --bg-card: #0f172a;
+      --bg-input: #060b16;
+      --border-dim: rgba(148, 163, 184, 0.18);
+      --border-sky: rgba(56, 189, 248, 0.42);
+      --border-amber: rgba(251, 191, 36, 0.42);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-sky: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-purple: #c084fc;
+      --accent-rose: #fb7185;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      background: radial-gradient(circle at 20% 10%, #0d172a 0%, #050811 58%, #020409 100%);
-      color: #f1f5f9;
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 20% 10%, #0d172a 0%, var(--bg-base) 58%, var(--bg-void) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
       font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* HORNÍ OBSERVATORNÍ HLAVIČKA */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 13, 27, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 0.72rem 1.25rem;
+    }
+
+    .header-inner {
+      max-width: 1580px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(167, 139, 250, 0.15), rgba(251, 191, 36, 0.15));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+      flex-shrink: 0;
+    }
+
+    .badge-top {
+      display: inline-block;
+      padding: 0.14rem 0.55rem;
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+    }
+
+    .range-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-left: 0.45rem;
+    }
+
+    h1 {
+      font-size: clamp(1.04rem, 1.9vw, 1.32rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-top: 0.12rem;
+    }
+
+    h1 span {
+      color: var(--accent-sky);
+    }
+
+    .telemetry-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.48rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+    }
+
+    .pill {
+      padding: 0.34rem 0.75rem;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      color: #cbd5e1;
+    }
+
+    /* HLAVNÍ PRACOVNÍ PLOCHA */
+    main {
+      flex: 1;
+      max-width: 1580px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.1rem 1.25rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1180px) {
+      .top-grid {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1040px) {
+      .bottom-grid {
+        grid-template-columns: 6fr 6fr;
+      }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(15, 25, 46, 0.94) 0%, rgba(11, 19, 36, 0.98) 100%);
+      border: 1px solid var(--border-dim);
+      border-radius: 22px;
+      padding: 1.1rem 1.2rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      padding-bottom: 0.7rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .card-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    /* HORNÍ LIŠTA PORTÁLU */
+    .portal-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.74rem;
+    }
+
+    .hint-badge {
+      padding: 0.28rem 0.65rem;
+      border-radius: 9px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      color: #bae6fd;
+      font-weight: 700;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+    }
+
+    .ctrl-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 0.34rem 0.62rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--accent-sky);
+      color: #ffffff;
+    }
+
+    .ctrl-btn.purple-btn {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(168, 85, 247, 0.45);
+      color: #e9d5ff;
+    }
+
+    .ctrl-btn.amber-btn {
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .ctrl-btn.sky-btn {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    /* ZOOMOVACÍ PLÁTNO */
+    .portal-wrap {
+      position: relative;
+      width: 100%;
+      height: 445px;
+      border-radius: 18px;
+      background: #04070f;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #scalePortalCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: ns-resize;
+    }
+
+    .hud-top-left {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(4, 7, 15, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 0.5rem 0.78rem;
+      pointer-events: none;
+    }
+
+    .hud-bottom-right {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(4, 7, 15, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-amber);
+      border-radius: 12px;
+      padding: 0.5rem 0.78rem;
+      pointer-events: none;
+      text-align: right;
+      max-width: 295px;
+    }
+
+    /* LOGARITMICKÉ PRAVÍTKO */
+    .ruler-box {
+      margin-top: 0.85rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 16px;
+      padding: 0.78rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
     }
 
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
+      width: 100%;
       background: transparent;
       cursor: pointer;
     }
 
     input[type="range"]::-webkit-slider-runnable-track {
-      height: 8px;
-      border-radius: 9999px;
+      height: 7px;
+      border-radius: 999px;
       background: linear-gradient(90deg, #a855f7 0%, #38bdf8 28%, #10b981 55%, #f59e0b 78%, #f43f5e 100%);
     }
 
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      background: #091122;
+      background: #070d1b;
       border: 3px solid #38bdf8;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
-      margin-top: -7px;
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      margin-top: -6.5px;
     }
 
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.14);
-      border-color: #fde047;
+    .jump-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.32rem;
     }
 
-    .portal-wrap {
-      touch-action: none;
-      user-select: none;
+    @media (min-width: 640px) {
+      .jump-grid {
+        grid-template-columns: repeat(8, 1fr);
+      }
     }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .jump-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 0.34rem 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.13s ease;
     }
 
-    ::-webkit-scrollbar-track {
-      background: #080d1a;
+    .jump-btn:hover {
+      border-color: var(--accent-sky);
+      transform: translateY(-1px);
     }
 
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 3px;
+    .jump-btn span {
+      display: block;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* PRAVÝ KONTEXTOVÝ ATLAS */
+    .context-main-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 14px;
+      padding: 0.8rem 0.92rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .props-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
+    }
+
+    @media (min-width: 560px) {
+      .props-grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .prop-tile {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 0.6rem 0.75rem;
+    }
+
+    .prop-lbl {
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .nearby-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.38rem;
+      margin-top: 0.45rem;
+    }
+
+    @media (min-width: 560px) {
+      .nearby-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .nearby-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 0.4rem 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: 0.73rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.13s ease;
+    }
+
+    .nearby-btn:hover {
+      border-color: #64748b;
+      color: #ffffff;
+    }
+
+    .nearby-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-sky);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* KOMPARÁTOR DVOU DÉLEK (X vs. Y) */
+    .comp-selects-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+    }
+
+    @media (min-width: 600px) {
+      .comp-selects-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .comp-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 13px;
+      padding: 0.68rem 0.8rem;
+    }
+
+    .comp-box.amber {
+      border-color: var(--border-amber);
+    }
+
+    .comp-box.sky {
+      border-color: var(--border-sky);
+    }
+
+    .sel-dark, .inp-dark {
+      width: 100%;
+      min-width: 0;
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 8px;
+      padding: 0.42rem 0.55rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .inp-dark {
+      font-family: var(--font-mono);
+    }
+
+    .inp-dark:focus, .sel-dark:focus {
+      border-color: var(--accent-sky);
+    }
+
+    .inp-dark.invalid {
+      border-color: var(--accent-rose);
+      background: rgba(251, 113, 133, 0.14);
+    }
+
+    .validation-msg {
+      display: none;
+      margin-top: 0.45rem;
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      border-radius: 9px;
+      padding: 0.42rem 0.68rem;
+      font-size: 0.72rem;
+      color: #fecdd3;
+      font-weight: 600;
+    }
+
+    .validation-msg.visible {
+      display: block;
+    }
+
+    .comp-result-card {
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.1), rgba(6, 11, 22, 0.96), rgba(56, 189, 248, 0.1));
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 16px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .times-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem;
+    }
+
+    @media (min-width: 600px) {
+      .times-grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .time-tile {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 11px;
+      padding: 0.48rem 0.52rem;
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+
+    /* PŘEVODNÍK JEDNOTEK DÉLKY */
+    .units-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+      font-family: var(--font-mono);
+    }
+
+    @media (min-width: 580px) {
+      .units-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .unit-tile {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 0.45rem 0.58rem;
+    }
+
+    .unit-tile.active-unit {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-sky);
+    }
+
+    /* PŘEHLED VŠECH 25 PŘEDPON SI */
+    .prefixes-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-top: 0.5rem;
+    }
+
+    .pref-tag {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 7px;
+      padding: 0.22rem 0.48rem;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .pref-tag:hover {
+      border-color: var(--accent-amber);
+      color: #ffffff;
+    }
+
+    .pref-tag.highlight {
+      border-color: var(--accent-sky);
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      font-weight: 800;
+    }
+
+    /* VÝKLADOVÁ SEKCE A DEMONSTRAČNÍ SCÉNÁŘE */
+    .scenarios-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+    }
+
+    @media (min-width: 900px) {
+      .scenarios-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .sc-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 15px;
+      padding: 0.85rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .sc-card.active-sc {
+      border-color: var(--accent-amber);
+      background: rgba(251, 191, 36, 0.06);
+    }
+
+    .sc-btn {
+      width: 100%;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 9px;
+      padding: 0.42rem 0.62rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #7dd3fc;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .sc-btn:hover {
+      background: rgba(56, 189, 248, 0.26);
+      color: #ffffff;
+    }
+
+    footer {
+      text-align: center;
+      padding: 0.85rem 1rem;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-dim);
+      background: var(--bg-base);
+      margin-top: auto;
     }
   </style>
-<link rel="stylesheet" href="../../assets/lab-navigation.css"></head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200"><nav class="global-lab-nav global-app-nav" aria-label="Navigace projektu"><a class="global-lab-home" href="../../index.html" target="_top"><span class="global-lab-mark" aria-hidden="true">φ</span><span>Virtuální fyzikální laboratoř</span></a><div class="global-app-links"><a class="global-lab-chapter" href="index.html" target="_top"><span aria-hidden="true">←</span> Zpět k lekci</a><a class="global-lab-chapter" href="../index.html" target="_top">Svět kolem nás</a></div></nav>
+</head>
+<body>
 
   <!-- HORNÍ OBSERVATORNÍ HLAVIČKA -->
-  <header class="sticky top-0 z-30 bg-[#070d1b]/90 backdrop-blur-md border-b border-slate-800/90 px-4 sm:px-6 py-3">
-    <div class="max-w-[1540px] mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-2xl border border-sky-400/50 bg-gradient-to-br from-sky-500/20 via-indigo-500/15 to-amber-500/15 flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.2)] shrink-0">
-          <svg class="w-6 h-6 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8">
             <circle cx="12" cy="12" r="9.5" stroke-dasharray="3 2" />
-            <circle cx="12" cy="12" r="5" class="text-amber-300" stroke="currentColor" />
-            <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+            <circle cx="12" cy="12" r="5" stroke="#fbbf24" />
+            <circle cx="12" cy="12" r="1.5" fill="#38bdf8" />
             <path d="M12 2v2M12 20v2M2 12h2M20 12h2" stroke-linecap="round" />
           </svg>
         </div>
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
-              Kvantově-kosmologický atlas • 62 řádů velikosti
-            </span>
-            <span class="text-xs text-slate-400 font-mono">10⁻³⁵ m (Planck) → 10²⁷ m (Pozorovatelný vesmír)</span>
+          <div>
+            <span class="badge-top">Kvantově-kosmologický atlas • 62 řádů délky</span>
+            <span class="range-sub">l_P = √(ℏG/c³) ≈ 1,616·10⁻³⁵ m → 8,8·10²⁶ m (Pozorovatelný vesmír)</span>
           </div>
-          <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white mt-0.5">
-            Měřítko vesmíru &amp; <span class="text-sky-300">Univerzální komparátor délek</span>
-          </h1>
+          <h1>Měřítko vesmíru &amp; <span>Univerzální komparátor délek</span></h1>
         </div>
       </div>
 
-      <!-- Rychlá telemetrie aktuálního měřítka -->
-      <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
-        <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700/80 text-slate-300">
-          Měřítko záběru: <strong id="hdrScaleMeters" class="text-sky-300">1,00 m</strong>
-        </div>
-        <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-amber-400/35 text-slate-300">
-          Čas světla (d / c): <strong id="hdrLightTime" class="text-amber-300">3,34 ns</strong>
-        </div>
-        <div class="px-3 py-1.5 rounded-full bg-slate-900 border border-purple-400/35 text-slate-300 hidden md:block">
-          Dominantní síla: <strong id="hdrDominantForce" class="text-purple-300">Elektromagnetická</strong>
-        </div>
+      <div class="telemetry-pills">
+        <div class="pill">Měřítko záběru: <strong id="hdrScaleMeters" style="color:#38bdf8;">1,75 m</strong></div>
+        <div class="pill">Doba letu světla (d / c): <strong id="hdrLightTime" style="color:#fbbf24;">5,84 ns</strong></div>
+        <div class="pill">Kontext objektu: <strong id="hdrContextTag" style="color:#c084fc;">Lidské měřítko</strong></div>
       </div>
     </div>
   </header>
 
   <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
-  <main class="flex-1 max-w-[1540px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+  <main>
 
-    <!-- HORNÍ SEKCE: LEVÝ PRŮZOR DO VESMÍRU (7 sloupců) + PRAVÝ KONTEXTOVÝ ATLAS ŘÁDU (5 sloupců) -->
-    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+    <!-- HORNÍ SEKCE: LEVÝ PRŮZOR DO VESMÍRU (7 sl.) + PRAVÝ KONTEXTOVÝ ATLAS (5 sl.) -->
+    <div class="top-grid">
 
-      <!-- LEVÝ SLOUPEC (7 sloupců): NEKONEČNÝ ZOOMOVACÍ PRŮZOR & LOGARITMICKÉ PRAVÍTKO -->
-      <section class="xl:col-span-7 bg-[#0b1324] border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-200 font-bold">
-            🔭 Kolečkem myši, posuvníkem nebo tažením cestujte napříč měřítky
-          </span>
-          <div class="flex items-center gap-1.5 font-mono">
-            <button id="btnAutoMicro" type="button"
-              class="px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 font-bold transition-all">
-              ⏪ Do mikrosvěta
-            </button>
-            <button id="btnAutoStop" type="button"
-              class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold transition-all">
-              ⏸ Stop
-            </button>
-            <button id="btnAutoMacro" type="button"
-              class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-bold transition-all">
-              Do makrosvěta ⏩
-            </button>
+      <!-- LEVÝ SLOUPEC: ZOOMOVACÍ PRŮZOR & LOGARITMICKÉ PRAVÍTKO -->
+      <section class="card">
+        <div class="portal-topbar">
+          <span class="hint-badge">🔭 Kolečkem myši, posuvníkem nebo tažením cestujte napříč měřítky</span>
+          <div class="btn-group">
+            <button id="btnAutoMicro" type="button" class="ctrl-btn purple-btn">⏪ Do mikrosvěta</button>
+            <button id="btnAutoStop" type="button" class="ctrl-btn">⏸ Stop</button>
+            <button id="btnAutoMacro" type="button" class="ctrl-btn amber-btn">Do makrosvěta ⏩</button>
           </div>
         </div>
 
-        <!-- HTML5 Canvas: Centrální plynulý zoomovací průzor -->
-        <div id="portalWrap" class="portal-wrap relative w-full h-[420px] sm:h-[470px] rounded-2xl bg-[#04070f] border border-slate-800 overflow-hidden">
-          <canvas id="scalePortalCanvas" class="w-full h-full block cursor-ns-resize"></canvas>
+        <div id="portalWrap" class="portal-wrap">
+          <canvas id="scalePortalCanvas"></canvas>
 
-          <!-- Levý horní štítek aktuálního exponentu a předpony SI -->
-          <div class="absolute top-3 left-3 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl px-3.5 py-2 pointer-events-none space-y-0.5">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold" id="portalDomainTag">Lidské a makroskopické měřítko</div>
-            <div class="font-mono text-lg sm:text-xl font-extrabold text-white" id="portalExpReadout">10⁰·⁰⁰ m = 1,00 m</div>
-            <div class="font-mono text-xs text-sky-300" id="portalSiPrefixReadout">Základní jednotka SI: metr (m)</div>
+          <div class="hud-top-left">
+            <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:0.05em; color:#94a3b8; font-weight:700;" id="portalDomainTag">Lidské měřítko</div>
+            <div style="font-family:var(--font-mono); font-size:1.15rem; font-weight:800; color:#ffffff; margin-top:2px;" id="portalExpReadout">10⁰·²⁴ m = 1,75 m</div>
+            <div style="font-family:var(--font-mono); font-size:0.71rem; color:#38bdf8; margin-top:2px;" id="portalSiPrefixReadout">Nejbližší předpona SI: metr (m, 10⁰)</div>
           </div>
 
-          <!-- Pravý dolní štítek aktivního dominantního objektu v záběru -->
-          <div class="absolute bottom-3 right-3 bg-slate-950/85 backdrop-blur-md border border-amber-400/40 rounded-xl px-3.5 py-2 pointer-events-none text-right max-w-[270px]">
-            <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Dominantní objekt v záběru</div>
-            <div class="text-sm font-extrabold text-white" id="portalFocusObjName">Člověk (dospělý)</div>
-            <div class="font-mono text-xs text-slate-300" id="portalFocusObjSize">1,75 m (10⁰·²⁴ m)</div>
+          <div class="hud-bottom-right">
+            <div style="font-size:0.62rem; text-transform:uppercase; letter-spacing:0.05em; color:#fbbf24; font-weight:800;">Referenční objekt v záběru</div>
+            <div style="font-size:0.88rem; font-weight:800; color:#ffffff; margin-top:2px;" id="portalFocusObjName">Člověk (dospělý)</div>
+            <div style="font-family:var(--font-mono); font-size:0.71rem; color:#cbd5e1; margin-top:2px;" id="portalFocusObjSize">1,75 m (10⁰·²⁴ m)</div>
           </div>
         </div>
 
-        <!-- Interaktivní logaritmické pravítko (Scale Ruler) -->
-        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-200">Logaritmické pravítko řádů (exponent n v 10ⁿ m)</span>
-            <span id="rulerSiBadge" class="font-mono text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">
-              Předpona: — (10⁰)
+        <!-- Logaritmické pravítko -->
+        <div class="ruler-box">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.4rem; font-size:0.75rem;">
+            <span style="font-weight:700; color:#e2e8f0;">Logaritmické pravítko řádů (exponent n v 10ⁿ m)</span>
+            <span id="rulerSiBadge" class="pill" style="padding:0.18rem 0.6rem; font-size:0.69rem; color:#7dd3fc;">
+              Předpona: metr (m)
             </span>
           </div>
 
-          <input id="logExpSlider" type="range" min="-35" max="27" step="0.02" value="0.24" class="w-full" />
+          <input id="logExpSlider" type="range" min="-35" max="27" step="0.02" value="0.243" />
 
-          <!-- Klikací skoky na klíčové fyzikální hranice -->
-          <div class="grid grid-cols-4 sm:grid-cols-8 gap-1 pt-1 font-mono text-[10px]">
-            <button type="button" data-jump="-34.8" class="jump-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-purple-300 font-bold text-center">
-              10⁻³⁵ m<br/><span class="font-sans font-normal text-slate-400">Planck</span>
-            </button>
-            <button type="button" data-jump="-15.0" class="jump-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 font-bold text-center">
-              10⁻¹⁵ m<br/><span class="font-sans font-normal text-slate-400">Proton</span>
-            </button>
-            <button type="button" data-jump="-10.0" class="jump-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-bold text-center">
-              10⁻¹⁰ m<br/><span class="font-sans font-normal text-slate-400">Atom H</span>
-            </button>
-            <button type="button" data-jump="-5.0" class="jump-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 font-bold text-center">
-              10⁻⁵ m<br/><span class="font-sans font-normal text-slate-400">Buňka</span>
-            </button>
-            <button type="button" data-jump="0.24" class="jump-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 font-bold text-center">
-              10⁰ m<br/><span class="font-sans font-normal text-slate-400">Člověk</span>
-            </button>
-            <button type="button" data-jump="7.1" class="jump-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-orange-300 font-bold text-center">
-              10⁷ m<br/><span class="font-sans font-normal text-slate-400">Země</span>
-            </button>
-            <button type="button" data-jump="11.2" class="jump-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-yellow-300 font-bold text-center">
-              10¹¹ m<br/><span class="font-sans font-normal text-slate-400">1 AU</span>
-            </button>
-            <button type="button" data-jump="21.0" class="jump-btn py-1.5 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-rose-300 font-bold text-center">
-              10²¹ m<br/><span class="font-sans font-normal text-slate-400">Galaxie</span>
-            </button>
+          <div class="jump-grid">
+            <button type="button" data-jump="-34.79" class="jump-btn" style="color:#d8b4fe;">10⁻³⁵ m<span>Planck l_P</span></button>
+            <button type="button" data-jump="-14.77" class="jump-btn" style="color:#7dd3fc;">10⁻¹⁵ m<span>Proton</span></button>
+            <button type="button" data-jump="-9.97" class="jump-btn" style="color:#67e8f9;">10⁻¹⁰ m<span>Atom H</span></button>
+            <button type="button" data-jump="-5.70" class="jump-btn" style="color:#6ee7b7;">10⁻⁶ m<span>E. coli</span></button>
+            <button type="button" data-jump="0.243" class="jump-btn" style="color:#fde68a;">10⁰ m<span>Člověk</span></button>
+            <button type="button" data-jump="7.105" class="jump-btn" style="color:#fdba74;">10⁷ m<span>Země</span></button>
+            <button type="button" data-jump="12.95" class="jump-btn" style="color:#fef08a;">10¹³ m<span>Dráha Neptunu</span></button>
+            <button type="button" data-jump="26.94" class="jump-btn" style="color:#fda4af;">10²⁷ m<span>Vesmír</span></button>
           </div>
         </div>
       </section>
 
-      <!-- PRAVÝ SLOUPEC (5 sloupců): CO SE DĚJE V TOMTO MĚŘÍTKU & FYZIKÁLNÍ SOUVISLOSTI -->
-      <aside class="xl:col-span-5 space-y-4">
+      <!-- PRAVÝ SLOUPEC: FYZIKÁLNÍ KONTEXT KONKRÉTNÍHO JEVU A OBJEKTU -->
+      <aside class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="dot" style="background:#fbbf24;"></span>
+            <span>Fyzikální kontext objektu a měřítka</span>
+          </h2>
+          <span id="contextRegimeBadge" class="pill" style="padding:0.18rem 0.6rem; font-size:0.69rem; color:#fde68a;">
+            Klasická mechanika
+          </span>
+        </div>
 
-        <!-- Karta 1: Fyzikální kontext aktuálního měřítka -->
-        <section class="bg-[#0b1324] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3.5">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-            <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-              <span>Co se děje v tomto měřítku</span>
-            </h2>
-            <span id="contextRegimeBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
-              Klasická mechanika
-            </span>
+        <div class="context-main-box">
+          <div style="font-size:0.98rem; font-weight:800; color:#38bdf8;" id="ctxObjTitle">Člověk (dospělý)</div>
+          <p style="font-size:0.78rem; color:#cbd5e1; line-height:1.5; margin-top:0.35rem;" id="ctxObjDescription"></p>
+        </div>
+
+        <div class="props-grid-2">
+          <div class="prop-tile">
+            <div class="prop-lbl" style="color:#c084fc;">Fyzikální interakce v tomto jevu</div>
+            <div style="font-size:0.78rem; font-weight:700; color:#ffffff;" id="ctxForceName"></div>
+            <div style="font-size:0.69rem; color:#94a3b8; margin-top:2px;" id="ctxForceNote"></div>
           </div>
 
-          <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 space-y-2">
-            <div class="text-base font-extrabold text-sky-300" id="ctxObjTitle">Člověk (dospělý)</div>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" id="ctxObjDescription">
-              Výška dospělého člověka (~1,75 m) definuje přirozenou referenční škálu našich smyslů. Na této úrovni dominuje elektromagnetická interakce držící pohromadě pevné látky a gravitace Země.
-            </p>
+          <div class="prop-tile">
+            <div class="prop-lbl" style="color:#38bdf8;">Foton s vlnovou délkou λ ≈ d</div>
+            <div style="font-size:0.78rem; font-weight:700; color:#ffffff;" id="ctxEmWaveName"></div>
+            <div style="font-family:var(--font-mono); font-size:0.68rem; color:#94a3b8; margin-top:2px;" id="ctxEmFreqNote"></div>
           </div>
 
-          <!-- Mřížka fyzikálních vlastností daného měřítka -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1">
-              <div class="text-[10px] uppercase tracking-wider text-purple-300 font-bold">Dominantní interakce</div>
-              <div class="font-bold text-white" id="ctxForceName">Elektromagnetická &amp; Gravitace</div>
-              <div class="text-[11px] text-slate-400" id="ctxForceNote">Chemické vazby, pevnost materiálů a tíha těles.</div>
-            </div>
-
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1">
-              <div class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Odpovídající EM záření (λ)</div>
-              <div class="font-bold text-white" id="ctxEmWaveName">Rádiové vlny (UKV / FM)</div>
-              <div class="text-[11px] font-mono text-slate-400" id="ctxEmFreqNote">f ≈ 171 MHz • E_fotonu ≈ 7,1·10⁻⁷ eV</div>
-            </div>
-
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1">
-              <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Čas průletu světla (d / c)</div>
-              <div class="font-mono font-bold text-white" id="ctxLightTimeVal">5,84 ns</div>
-              <div class="text-[11px] text-slate-400" id="ctxSoundTimeVal">Zvuk ve vzduchu (343 m/s): 5,10 ms</div>
-            </div>
-
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1">
-              <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Pozorovací přístroj</div>
-              <div class="font-bold text-white" id="ctxInstrumentName">Lidské oko (rozlišení ~0,1 mm)</div>
-              <div class="text-[11px] text-slate-400" id="ctxInstrumentNote">Přímé pozorování bez zvětšovací optiky.</div>
-            </div>
+          <div class="prop-tile">
+            <div class="prop-lbl" style="color:#34d399;">Doba letu světla (d / c)</div>
+            <div style="font-family:var(--font-mono); font-size:0.82rem; font-weight:800; color:#ffffff;" id="ctxLightTimeVal"></div>
+            <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;" id="ctxLightTimeNote"></div>
           </div>
 
-          <!-- Přehled okolních objektů v blízkých řádech (klikací seznam) -->
-          <div class="space-y-1.5">
-            <div class="text-xs font-bold text-slate-300">Objekty v nejbližších řádech (kliknutím přiblížíte):</div>
-            <div id="nearbyObjectsList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+          <div class="prop-tile">
+            <div class="prop-lbl" style="color:#fbbf24;">Pozorovací / měřicí metoda</div>
+            <div style="font-size:0.78rem; font-weight:700; color:#ffffff;" id="ctxInstrumentName"></div>
+            <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;" id="ctxInstrumentNote"></div>
           </div>
-        </section>
-      </div>
+        </div>
+
+        <div>
+          <div style="font-size:0.75rem; font-weight:700; color:#cbd5e1;">Referenční objekty v okolních řádech (kliknutím přiblížíte):</div>
+          <div id="nearbyObjectsList" class="nearby-grid"></div>
+        </div>
+      </aside>
     </div>
 
-    <!-- SPODNÍ SEKCE: UNIVERZÁLNÍ KOMPARÁTOR DVOU OBJEKTŮ (6 sloupců) + INTELIGENTNÍ PŘEVODNÍK JEDNOTEK DÉLKY (6 sloupců) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- SPODNÍ SEKCE: 1. KOMPARÁTOR DÉLEK (X vs. Y) + 2. PŘEVODNÍK JEDNOTEK A VŠECH 25 PŘEDPON SI -->
+    <div class="bottom-grid">
 
-      <!-- 1. UNIVERZÁLNÍ KOMPARÁTOR DVOU OBJEKTŮ ("KOLIKRÁT VĚTŠÍ JE X NEŽ Y") -->
-      <section class="lg:col-span-6 bg-[#0b1324] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      <!-- 1. UNIVERZÁLNÍ KOMPARÁTOR DÉLEK (X vs. Y) -->
+      <section class="card">
+        <div class="card-header">
           <div>
-            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <h2 class="card-title">
+              <span class="dot" style="background:#fbbf24;"></span>
               <span>Univerzální komparátor délek (X vs. Y)</span>
             </h2>
-            <p class="text-xs text-slate-400">Porovnání libovolných dvou objektů napříč vesmírem včetně názorné analogie</p>
+            <p class="card-sub">Porovnání dvou libovolných objektů napříč vesmírem s explicitními fyzikálními podmínkami</p>
           </div>
-          <button id="btnSwapObjects" type="button"
-            class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-sky-300 transition-all">
-            ⇄ Prohodit X a Y
-          </button>
+          <button id="btnSwapObjects" type="button" class="ctrl-btn sky-btn">⇄ Prohodit X a Y</button>
         </div>
 
-        <!-- Výběr objektu X a objektu Y -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-slate-900/90 border border-amber-400/30 rounded-xl p-3 space-y-1.5">
-            <label for="selectObjX" class="block text-xs font-bold text-amber-300">Objekt X (větší / srovnávaný)</label>
-            <select id="selectObjX" class="w-full px-2.5 py-2 text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-white"></select>
-            <div class="flex items-center gap-1.5 pt-1">
-              <span class="text-[11px] text-slate-400">Vlastní [m]:</span>
-              <input id="customValX" type="text" value="1.2742e7"
-                class="flex-1 px-2 py-1 font-mono text-xs font-bold bg-slate-950 border border-slate-700 rounded text-amber-200" />
+        <div class="comp-selects-grid">
+          <div class="comp-box amber">
+            <label for="selectObjX" style="display:block; font-size:0.73rem; font-weight:800; color:#fbbf24; margin-bottom:5px;">Objekt X (srovnávaný)</label>
+            <select id="selectObjX" class="sel-dark"></select>
+            <div style="display:flex; align-items:center; gap:0.4rem; margin-top:6px;">
+              <span style="font-size:0.69rem; color:#94a3b8; white-space:nowrap;">Vlastní [m]:</span>
+              <input id="customValX" type="text" value="1.2742e7" class="inp-dark" style="color:#fde68a;" />
             </div>
           </div>
 
-          <div class="bg-slate-900/90 border border-sky-400/30 rounded-xl p-3 space-y-1.5">
-            <label for="selectObjY" class="block text-xs font-bold text-sky-300">Objekt Y (menší / referenční)</label>
-            <select id="selectObjY" class="w-full px-2.5 py-2 text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-white"></select>
-            <div class="flex items-center gap-1.5 pt-1">
-              <span class="text-[11px] text-slate-400">Vlastní [m]:</span>
-              <input id="customValY" type="text" value="1.06e-10"
-                class="flex-1 px-2 py-1 font-mono text-xs font-bold bg-slate-950 border border-slate-700 rounded text-sky-200" />
+          <div class="comp-box sky">
+            <label for="selectObjY" style="display:block; font-size:0.73rem; font-weight:800; color:#38bdf8; margin-bottom:5px;">Objekt Y (referenční)</label>
+            <select id="selectObjY" class="sel-dark"></select>
+            <div style="display:flex; align-items:center; gap:0.4rem; margin-top:6px;">
+              <span style="font-size:0.69rem; color:#94a3b8; white-space:nowrap;">Vlastní [m]:</span>
+              <input id="customValY" type="text" value="1.058e-10" class="inp-dark" style="color:#bae6fd;" />
             </div>
           </div>
         </div>
 
-        <!-- Výsledek porovnání: přesný poměr, rozdíl řádů a lidská analogie -->
-        <div class="bg-gradient-to-r from-amber-500/10 via-slate-950 to-sky-500/10 border border-slate-700 rounded-2xl p-4 space-y-2.5">
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <span class="text-xs font-semibold text-slate-300">Poměr velikostí (X / Y):</span>
-            <span id="compRatioMain" class="font-mono text-lg sm:text-xl font-extrabold text-amber-300">1,20 × 10¹⁷ × větší</span>
+        <div id="compValidationMsg" class="validation-msg" role="alert"></div>
+
+        <div class="comp-result-card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0.4rem;">
+            <span style="font-size:0.76rem; font-weight:700; color:#cbd5e1;">Poměr délek (X / Y):</span>
+            <span id="compRatioMain" style="font-family:var(--font-mono); font-size:1.15rem; font-weight:800; color:#fbbf24;">1,20 × 10¹⁷ × větší</span>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400 border-b border-slate-800 pb-2">
-            <span>Rozdíl řádů: <strong id="compOrderDiff" class="text-white">+17,08 řádu</strong></span>
-            <span>Poměr ploch (X/Y)²: <strong id="compAreaRatio" class="text-sky-300">1,44 × 10³⁴</strong></span>
+          <div style="margin-top:0.45rem; padding-top:0.45rem; border-top:1px solid rgba(148,163,184,0.18); font-size:0.72rem; color:#cbd5e1; display:flex; flex-direction:column; gap:3px;">
+            <div>Rozdíl řádů: <strong id="compOrderDiff" style="font-family:var(--font-mono); color:#ffffff;">+17,08 řádu</strong></div>
+            <div>
+              Poměr ploch <strong style="font-family:var(--font-mono); color:#7dd3fc;">(X/Y)² = <span id="compAreaRatio">1,45 × 10³⁴</span></strong>
+              <span style="color:#94a3b8;"> — platí pouze pro geometricky podobné objekty</span>
+            </div>
           </div>
 
-          <!-- Lidská analogie -->
-          <div class="space-y-1">
-            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">💡 Srozumitelná lidská analogie</div>
-            <p id="compAnalogyText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-              Kdyby byl <strong>Atom vodíku</strong> velký jako <strong>zrnko písku (1 mm)</strong>, pak by <strong>Planeta Země</strong> měla průměr přibližně <strong>1,20 × 10¹¹ km (asi 800 AU — téměř 20× průměr dráhy Pluta)</strong>!
-            </p>
+          <div style="margin-top:0.6rem; padding-top:0.55rem; border-top:1px solid rgba(148,163,184,0.18);">
+            <div style="font-size:0.66rem; text-transform:uppercase; letter-spacing:0.05em; color:#34d399; font-weight:800;">💡 Měřítková analogie</div>
+            <p id="compAnalogyText" style="font-size:0.76rem; color:#e2e8f0; line-height:1.48; margin-top:3px;"></p>
           </div>
         </div>
 
-        <!-- Cestovní časy přes rozměr objektu X -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center font-mono text-xs">
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-2">
-            <div class="text-[10px] font-sans text-slate-400">Světlo (c)</div>
-            <div id="compTimeLight" class="font-bold text-amber-300 mt-0.5">42,5 ms</div>
+        <!-- Fyzikální čas světla vs. čistě matematické extrapolace -->
+        <div style="font-size:0.68rem; color:#94a3b8; margin-bottom:0.35rem;">
+          Časy překonání délky objektu X (zvuk, letadlo a chůze jsou <strong>čistě matematické extrapolace</strong> bez ohledu na vakuum či hranice vesmíru):
+        </div>
+        <div class="times-grid-4">
+          <div class="time-tile" style="border-color:rgba(251,191,36,0.35);">
+            <div style="font-size:0.62rem; font-family:var(--font-sans); color:#fbbf24; font-weight:700;">Světlo d / c (fyzik.)</div>
+            <div id="compTimeLight" style="font-size:0.78rem; font-weight:800; color:#fde68a; margin-top:2px;">42,5 ms</div>
           </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-2">
-            <div class="text-[10px] font-sans text-slate-400">Zvuk (343 m/s)</div>
-            <div id="compTimeSound" class="font-bold text-sky-300 mt-0.5">10,3 h</div>
+          <div class="time-tile">
+            <div style="font-size:0.62rem; font-family:var(--font-sans); color:#94a3b8;">Zvuk 343 m/s (extrap.)</div>
+            <div id="compTimeSound" style="font-size:0.78rem; font-weight:800; color:#38bdf8; margin-top:2px;">10,3 h</div>
           </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-2">
-            <div class="text-[10px] font-sans text-slate-400">Letadlo (900 km/h)</div>
-            <div id="compTimePlane" class="font-bold text-indigo-300 mt-0.5">14,2 h</div>
+          <div class="time-tile">
+            <div style="font-size:0.62rem; font-family:var(--font-sans); color:#94a3b8;">Letadlo 900 km/h (extrap.)</div>
+            <div id="compTimePlane" style="font-size:0.78rem; font-weight:800; color:#c084fc; margin-top:2px;">14,2 h</div>
           </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-2">
-            <div class="text-[10px] font-sans text-slate-400">Chůze (5 km/h)</div>
-            <div id="compTimeWalk" class="font-bold text-emerald-300 mt-0.5">106 dní</div>
+          <div class="time-tile">
+            <div style="font-size:0.62rem; font-family:var(--font-sans); color:#94a3b8;">Chůze 5 km/h (extrap.)</div>
+            <div id="compTimeWalk" style="font-size:0.78rem; font-weight:800; color:#34d399; margin-top:2px;">106 dní</div>
           </div>
         </div>
       </section>
 
-      <!-- 2. RYCHLÝ INTELIGENTNÍ PŘEVODNÍK JEDNOTEK DÉLKY -->
-      <section class="lg:col-span-6 bg-[#0b1324] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      <!-- 2. UNIVERZÁLNÍ PŘEVODNÍK JEDNOTEK DÉLKY (S PŘÍSNOU VALIDACÍ) A VŠECH 25 PŘEDPON SI -->
+      <section class="card">
+        <div class="card-header">
           <div>
-            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-              <span>Univerzální převodník jednotek délky</span>
+            <h2 class="card-title">
+              <span class="dot" style="background:#38bdf8;"></span>
+              <span>Univerzální převodník jednotek &amp; Všech 25 předpon SI</span>
             </h2>
-            <p class="text-xs text-slate-400">Okamžitý přepočet mezi kvantovými, laboratorními a astronomickými jednotkami</p>
+            <p class="card-sub">Přísná validace vstupů (bez tichého přepisování na 0) • Včetně předpon CGPM 2022 (R, Q, r, q)</p>
           </div>
-          <button id="btnSyncConverterWithPortal" type="button"
-            class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-bold text-sky-200 transition-all">
-            ↓ Načíst z průzoru
-          </button>
+          <button id="btnSyncConverterWithPortal" type="button" class="ctrl-btn sky-btn">↓ Načíst z průzoru</button>
         </div>
 
-        <!-- Vstupní hodnota a jednotka -->
-        <div class="grid grid-cols-12 gap-2.5 bg-slate-900/90 p-3 rounded-xl border border-slate-800">
-          <div class="col-span-7">
-            <label for="convInputVal" class="block text-[11px] font-semibold text-slate-400 mb-1">Zadejte délku (podporuje i 1.5e-9)</label>
-            <input id="convInputVal" type="text" value="1"
-              class="w-full px-3 py-2 font-mono text-sm font-extrabold bg-slate-950 border border-slate-700 rounded-lg text-white focus:border-sky-400 focus:outline-none" />
+        <div style="display:grid; grid-template-columns: 7fr 5fr; gap:0.55rem; background:var(--bg-input); padding:0.72rem; border-radius:13px; border:1px solid var(--border-dim);">
+          <div>
+            <label for="convInputVal" style="display:block; font-size:0.68rem; color:#94a3b8; font-weight:700; margin-bottom:4px;">Zadejte kladnou délku (např. 1.5e-9 nebo 0,841)</label>
+            <input id="convInputVal" type="text" value="1" class="inp-dark" />
           </div>
-          <div class="col-span-5">
-            <label for="convInputUnit" class="block text-[11px] font-semibold text-slate-400 mb-1">Výchozí jednotka</label>
-            <select id="convInputUnit" class="w-full px-2.5 py-2 font-mono text-xs sm:text-sm font-bold bg-slate-950 border border-slate-700 rounded-lg text-sky-300">
+          <div>
+            <label for="convInputUnit" style="display:block; font-size:0.68rem; color:#94a3b8; font-weight:700; margin-bottom:4px;">Výchozí jednotka</label>
+            <select id="convInputUnit" class="sel-dark" style="font-family:var(--font-mono); color:#7dd3fc;">
               <option value="lp">l_P (Planckova délka)</option>
               <option value="fm">fm (femtometr)</option>
               <option value="pm">pm (pikometr)</option>
@@ -396,78 +946,101 @@
               <option value="ly">ly (světelný rok)</option>
               <option value="pc">pc (parsek)</option>
               <option value="mpc">Mpc (megaparsek)</option>
+              <option value="gpc">Gpc (gigaparsek)</option>
             </select>
           </div>
         </div>
 
-        <!-- Tabulka přepočtených hodnot do všech 14 jednotek -->
-        <div id="unitConversionsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-xs"></div>
+        <div id="convValidationMsg" class="validation-msg" role="alert"></div>
+
+        <div id="unitConversionsGrid" class="units-grid"></div>
+
+        <!-- Kompletní přehled všech 25 oficiálních předpon SI (10^-30 quekto až 10^30 quetta) -->
+        <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid var(--border-dim);">
+          <div style="font-size:0.72rem; font-weight:800; color:#e2e8f0;">
+            Všech 25 oficiálních předpon soustavy SI (kliknutím přesunete průzor na daný řád):
+          </div>
+          <div id="allSiPrefixesStrip" class="prefixes-strip"></div>
+        </div>
       </section>
 
     </div>
+
+    <!-- VÝKLADOVÝ PRŮVODCE A VOLITELNÉ DEMONSTRAČNÍ SCÉNÁŘE -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">
+            <span class="dot" style="background:#c084fc;"></span>
+            <span>Výkladový průvodce &amp; Fyzikální demonstrace</span>
+          </h2>
+          <p class="card-sub">Klíčové fyzikální pojmy napříč měřítky a interaktivní ukázky</p>
+        </div>
+      </div>
+
+      <div id="scenariosGrid" class="scenarios-grid"></div>
+    </section>
+
   </main>
 
-  <!-- PATIČKA -->
-  <footer class="bg-[#070d1b] border-t border-slate-800/80 py-3 px-4 text-center text-xs text-slate-400 mt-auto">
-    Měřítko vesmíru &amp; Univerzální komparátor délek • Interaktivní fyzikální atlas od 10⁻³⁵ m po 10²⁷ m
+  <footer>
+    Měřítko vesmíru &amp; Univerzální komparátor délek • Kvantově-kosmologický atlas (CODATA 2022 &amp; Soustava SI)
   </footer>
 
-  <!-- JAVASCRIPT ENGINE (DATABÁZE OBJEKTŮ, 60FPS ZOOMOVACÍ PORTÁL, KOMPARÁTOR ANALOGIÍ A PŘEVODNÍK JEDNOTEK) -->
   <script>
     (function () {
       "use strict";
 
-      const C_LIGHT = 299792458;         // Rychlost světla [m/s]
-      const PLANCK_LEN = 1.616255e-35;   // Planckova délka [m]
-      const AU_M = 1.495978707e11;       // Astronomická jednotka [m]
-      const LY_M = 9.46073047258e15;     // Světelný rok [m]
-      const PC_M = 3.08567758149e16;     // Parsek [m]
+      // Fyzikální konstanty (SI, CODATA 2022)
+      const C_LIGHT = 299792458;           // Rychlost světla ve vakuu [m/s]
+      const H_PLANCK = 6.62607015e-34;     // Planckova konstanta [J·s]
+      const E_CHARGE = 1.602176634e-19;    // Elementární náboj [C]
+      const PLANCK_LEN = 1.616255e-35;     // Planckova délka l_P = sqrt(hbar * G / c^3) [m]
+      const AU_M = 1.495978707e11;         // Astronomická jednotka [m]
+      const LY_M = 9.46073047258e15;       // Světelný rok [m]
+      const PC_M = 3.08567758149e16;       // Parsek [m]
 
-      // Bohatá databáze 28 fyzikálních, biologických a astronomických objektů napříč všemi řády
+      // Databáze fyzikálních, biologických a astronomických objektů s přesnými rozměry v metrech
+      // (Účinný průřez neutrina [m^2] je záměrně vyřazen z délkových objektů a vysvětlen v poznámce u subatomární škály)
       const SCALE_OBJECTS = [
         {
           id: "planck",
           name: "Planckova délka (l_P)",
-          sizeM: 1.616e-35,
-          category: "Kvantová gravitace",
+          sizeM: 1.616255e-35,
+          category: "Teoretická škála kvantové gravitace",
           drawType: "planck",
           color: "#c084fc",
-          desc: "Teoreticky nejmenší smysluplná délka ve vesmíru, na které se prostoročas rozpadá v tzv. kvantovou pěnu.",
-          force: "Kvantová gravitace (sjednocení OTR a kvantové mechaniky)",
-          instrument: "Teoretická fyzika (mimo dosah současných urychlovačů)"
-        },
-        {
-          id: "neutrino",
-          name: "Účinný průřez neutrina",
-          sizeM: 1e-24,
-          category: "Subatomární částice",
-          drawType: "wave",
-          color: "#a855f7",
-          desc: "Neutrina interagují pouze slabou jadernou silou a biliony jich každou sekundu bez povšimnutí proletí celou Zemí.",
-          force: "Slabá jaderná interakce",
-          instrument: "Podzemní Čerenkovovy detektory (Super-Kamiokande)"
+          desc: "Přirozená délková škála sestavená z konstant ℏ, G a c: l_P = √(ℏG / c³) ≈ 1,616 × 10⁻³⁵ m. Na této škále kvantové efekty gravitace znemožňují popis prostoru jako hladkého kontinua — nejde však o experimentálně prokázaný „pixel“ prostoru.",
+          force: "Kvantová gravitace (teoretická hranice)",
+          forceNote: "Spojení obecné relativity a kvantové teorie pole.",
+          instrument: "Teoretická fyzika (mimo dosah urychlovačů)",
+          instrumentNote: "Energie odpovídající l_P je o ~15 řádů nad dosahem LHC."
         },
         {
           id: "quark",
-          name: "Horní hranice rozměru kvarku",
+          name: "Horní hranice rozměru kvarku / elektronu",
           sizeM: 1e-18,
-          category: "Elementární částice",
+          category: "Elementární částice (Standardní model)",
           drawType: "quark",
           color: "#818cf8",
-          desc: "Kvarky a elektrony jsou podle Standardního modelu bodové částice bez vnitřní struktury menší než 1 attometr.",
-          force: "Silná a elektroslabá interakce",
-          instrument: "Velký hadronový urychlovač (LHC v CERN)"
+          desc: "Elementární fermiony (kvarky a leptony jako elektron) jsou ve Standardním modelu bodové částice bez vnitřní podstruktury; experimentální rozptylové testy kladou horní mez jejich poloměru pod 10⁻¹⁸ m (1 am). Neutrina mají tak malý účinný průřez (jednotka plochy m²!), že biliony z nich bez interakce proletí celou Zemí.",
+          force: "Elektroslabá a silná interakce (kvantová pole)",
+          forceNote: "Bodové excitace fundamentálních kvantových polí.",
+          instrument: "Velký hadronový urychlovač (LHC v CERN)",
+          instrumentNote: "Hluboce nepružný rozptyl při energiích řádu TeV."
         },
         {
           id: "proton",
-          name: "Proton / Neutron",
-          sizeM: 1.68e-15,
-          category: "Atomové jádro",
+          name: "Proton (efektivní nábojový průměr)",
+          sizeM: 1.682e-15,
+          category: "Složené hadrony (3 kvarky + gluony)",
           drawType: "proton",
           color: "#f43f5e",
-          desc: "Základní stavební kámen atomových jader tvořený třemi kvarky vázanými gluony silnou jadernou interakcí.",
-          force: "Silná jaderná interakce (barevná síla)",
-          instrument: "Rozptyl vysokoenergetických elektronů"
+          desc: "Na rozdíl od elementárního kvarku je proton složená částice tvořená třemi valenčními kvarky (uud) a mořem virtuálních gluonů a kvark-antikvarkových párů. Podle CODATA 2022 činí jeho rms nábojový poloměr r_p ≈ 0,841 fm (efektivní průměr 2·r_p ≈ 1,682 fm).",
+          force: "Silná jaderná interakce (kvantová chromodynamika)",
+          forceNote: "Vazba kvarků prostřednictvím gluonového pole.",
+          instrument: "Mionová spektroskopie vodíku & rozptyl elektronů",
+          instrumentNote: "Přesné určení nábojového poloměru r_p = 0,84075 fm."
         },
         {
           id: "uranium_nuc",
@@ -476,119 +1049,141 @@
           category: "Atomové jádro",
           drawType: "nucleus",
           color: "#fb7185",
-          desc: "Těžké atomové jádro obsahující 92 protonů a 146 neutronů, v němž soupeří přitažlivá silná síla s odpudivou Coulombovou silou.",
-          force: "Silná jaderná vs. elektromagnetická interakce",
-          instrument: "Jaderná spektroskopie"
+          desc: "Těžké atomové jádro obsahující 92 protonů a 146 neutronů (průměr ~15 fm). V jádře soupeří krátkodosahová přitažlivá jaderná síla s dlouhodosahovým elektrostatickým odpuzováním protonů.",
+          force: "Zbytková silná jaderná síla vs. Coulombovo odpuzování",
+          forceNote: "Slabá interakce způsobuje beta rozpad nestabilních jader.",
+          instrument: "Jaderná spektroskopie a rozptylové experimenty",
+          instrumentNote: "Jaderná hustota činí přibližně 2,3 × 10¹⁷ kg/m³."
         },
         {
           id: "hydrogen",
-          name: "Atom vodíku (Bohrův průměr)",
-          sizeM: 1.06e-10,
-          category: "Atomy a molekuly",
+          name: "Atom vodíku (Bohrův průměr 2a₀)",
+          sizeM: 1.058e-10,
+          category: "Atomy (kvantové orbitaly)",
           drawType: "atom",
           color: "#38bdf8",
-          desc: "Nejjednodušší a nejhojnější atom ve vesmíru. Téměř celý jeho objem tvoří prázdný prostor s elektronovým oblakem kolem jádra.",
-          force: "Elektromagnetická interakce (kvantová mechanika)",
-          instrument: "Rastrovací tunelový mikroskop (STM)"
+          desc: "Nejjednodušší atom (1 proton + 1 elektron). Elektron neobíhá po klasické kruhové dráze jako planeta, ale tvoří sféricky symetrický kvantový oblak hustoty pravděpodobnosti (orbital 1s) s nejpravděpodobnější vzdáleností a₀ ≈ 52,9 pm (průměr 2a₀ ≈ 105,8 pm = 1,06 Å).",
+          force: "Elektromagnetická interakce + kvantový princip neurčitosti",
+          forceNote: "Kvantování energie brání pádu elektronu do jádra.",
+          instrument: "Rastrovací tunelový mikroskop (STM) & spektroskopie",
+          instrumentNote: "Zobrazení elektronové hustoty na povrchu látek."
         },
         {
           id: "dna",
           name: "Průměr dvoušroubovice DNA",
           sizeM: 2.0e-9,
-          category: "Molekuly života",
+          category: "Makromolekuly života",
           drawType: "dna",
           color: "#22d3ee",
-          desc: "Molekula nesoucí genetickou informaci všech živých organismů; jeden závit šroubovice měří 3,4 nanometru.",
-          force: "Elektromagnetická interakce (vodíkové můstky)",
-          instrument: "Kryo-elektronová mikroskopie a rentgenová krystalografie"
+          desc: "Makromolekula nesoucí genetickou informaci; průměr dvoušroubovice činí 2,0 nm a jeden celý závit měří 3,4 nm (10 párů bází).",
+          force: "Elektromagnetická interakce (kovalentní a vodíkové vazby)",
+          forceNote: "Kovalentní páteř + vodíkové můstky mezi bázemi.",
+          instrument: "Rentgenová krystalografie a kryo-EM",
+          instrumentNote: "Rozlišení na úrovni jednotlivých atomů v řetězci."
         },
         {
           id: "virus",
-          name: "Koronavirus / Bakteriofág",
+          name: "Virová částice (virion ~120 nm)",
           sizeM: 1.2e-7,
           category: "Nanobiologie",
           drawType: "virus",
           color: "#2dd4bf",
-          desc: "Viry jsou menší než vlnová délka viditelného světla (400–700 nm), proto je nelze spatřit běžným optickým mikroskopem.",
-          force: "Elektromagnetická interakce (mezimolekulární síly)",
-          instrument: "Transmisní elektronový mikroskop (TEM)"
+          desc: "Rozměr typického obaleného viru (~120 nm) je menší než difrakční mez klasického světelného mikroskopu (~200 nm pro viditelné světlo podle Abbeho limitu d ≈ λ / (2 NA)), proto k jeho přímému zobrazení potřebujeme elektronový mikroskop.",
+          force: "Elektromagnetická interakce (van der Waalsovy a iontové síly)",
+          forceNote: "Samoskládání bílkovinné kapsidy.",
+          instrument: "Transmisní elektronový mikroskop (TEM)",
+          instrumentNote: "De Broglieho vlnová délka elektronů je v řádu pikometrů."
         },
         {
           id: "bacterium",
-          name: "Bakterie Escherichia coli",
+          name: "Bakterie Escherichia coli (délka 2 µm)",
           sizeM: 2.0e-6,
           category: "Mikroorganismy",
           drawType: "bacterium",
           color: "#10b981",
-          desc: "Jednobuněčný prokaryotický organismus o délce 2 mikrometry — přibližně na hranici rozlišovací schopnosti optického mikroskopu.",
-          force: "Elektromagnetická interakce (biochemie)",
-          instrument: "Optický fázový mikroskop"
+          desc: "Tyčinkovitá bakterie dlouhá přibližně 2,0 µm (šířka ~0,8 µm). Je tedy asi 10× větší než difrakční rozlišovací limit klasického světelného mikroskopu (~0,2 µm = 200 nm) a lze ji v něm dobře pozorovat.",
+          force: "Elektromagnetická interakce (biochemické reakce)",
+          forceNote: "Enzymatická katalýza a membránový transport.",
+          instrument: "Optický mikroskop (limit rozlišení ~0,2 µm)",
+          instrumentNote: "Rozlišení přístroje (~200 nm) je 10× jemnější než velikost bakterie."
         },
         {
           id: "red_blood",
-          name: "Lidská červená krvinka",
+          name: "Lidská červená krvinka (erytrocyt)",
           sizeM: 7.5e-6,
-          category: "Buňky",
+          category: "Eukaryotické buňky",
           drawType: "cell",
           color: "#ef4444",
-          desc: "Bezijaderná buňka přenášející kyslík pomocí hemoglobinu; každou sekundu jich v lidském těle vzniknou asi 2 miliony.",
-          force: "Elektromagnetická interakce",
-          instrument: "Světelný mikroskop (zvětšení 400×)"
+          desc: "Bikonkávní bezjaderná buňka o průměru ~7,5 µm specializovaná na přenos kyslíku pomocí hemoglobinu.",
+          force: "Elektromagnetická interakce (vazba O₂ na železo v hemu)",
+          forceNote: "Pružnost buněčné membrány při průchodu kapilárami.",
+          instrument: "Světelný mikroskop (zvětšení 400×)",
+          instrumentNote: "Snadno pozorovatelná v běžném laboratorním mikroskopu."
         },
         {
           id: "hair",
-          name: "Tloušťka lidského vlasu",
+          name: "Průměr lidského vlasu (~80 µm)",
           sizeM: 8.0e-5,
-          category: "Hranice lidského oka",
+          category: "Hranice rozlišení lidského oka",
           drawType: "hair",
           color: "#eab308",
-          desc: "Přibližně 80 mikrometrů — právě zde leží přirozená hranice rozlišovací schopnosti neozbrojeného lidského oka.",
-          force: "Elektromagnetická interakce",
-          instrument: "Lidské oko / Lupa"
+          desc: "Průměr lidského vlasu (50–100 µm) leží těsně u přirozené rozlišovací schopnosti neozbrojeného lidského oka ze konvenční zrakové vzdálenosti 25 cm (~70–100 µm).",
+          force: "Elektromagnetická interakce (disulfidové můstky keratinu)",
+          forceNote: "Pevnost proteinových vláken v tahu.",
+          instrument: "Lidské oko / Lupa",
+          instrumentNote: "Úhlové rozlišení oka je přibližně 1 úhlová minuta (1')."
         },
         {
           id: "ant",
-          name: "Mravenec lesní",
+          name: "Mravenec lesní (~6 mm)",
           sizeM: 6.0e-3,
           category: "Makrosvět hmyzu",
           drawType: "ant",
           color: "#f59e0b",
-          desc: "V měřítku milimetrů hraje velkou roli povrchové napětí kapalin a poměr pevnosti chitinu k malé hmotnosti těla.",
-          force: "Elektromagnetická interakce & Gravitace",
-          instrument: "Lidské oko"
+          desc: "V milimetrovém měřítku hrají významnou roli povrchové napětí kapalin a adhezní síly ve srovnání s malou tíhou těla.",
+          force: "Elektromagnetická (adheze, povrchové napětí) & Gravitace",
+          forceNote: "Poměr povrchu k objemu roste se zmenšováním těla.",
+          instrument: "Lidské oko / Stereolupa",
+          instrumentNote: "Přímé pozorování bez optické pomůcky."
         },
         {
           id: "football",
-          name: "Fotbalový míč",
+          name: "Fotbalový míč (22 cm)",
           sizeM: 0.22,
           category: "Každodenní předměty",
           drawType: "ball",
           color: "#f8fafc",
-          desc: "Standardní obvod 68–70 cm odpovídá průměru 22 cm. Ideální lidské měřítko pro intuitivní analogie.",
-          force: "Elektromagnetická (pružnost) & Gravitace",
-          instrument: "Lidské oko a svinovací metr"
+          desc: "Průměr 22 cm (obvod 68–70 cm). Pružnost míče je dána tlakem uzavřeného plynu a napětím polymerního obalu.",
+          force: "Elektromagnetická (tlak plynu, pružnost) & Gravitace",
+          forceNote: "Makroskopická mechanika kontinua.",
+          instrument: "Lidské oko a délková měřidla",
+          instrumentNote: "Přímé měření v základní soustavě SI."
         },
         {
           id: "human",
-          name: "Člověk (dospělý)",
+          name: "Člověk (dospělý ~1,75 m)",
           sizeM: 1.75,
           category: "Lidské měřítko",
           drawType: "human",
           color: "#38bdf8",
-          desc: "Referenční měřítko lidské civilizace (~1,75 m). Jsme přibližně uprostřed logaritmické škály mezi Planckovou délkou a okrajem vesmíru.",
-          force: "Elektromagnetická & Gravitace",
-          instrument: "Lidské smysly"
+          desc: "Přirozená referenční škála člověka (~1,75 m). Na logaritmické ose leží přibližně uprostřed mezi Planckovou délkou (10⁻³⁵ m) a pozorovatelným vesmírem (10²⁷ m).",
+          force: "Elektromagnetická (pevná látka) & Gravitace Země",
+          forceNote: "Pevnost kostí a svalů v tíhovém poli Země.",
+          instrument: "Lidské smysly",
+          instrumentNote: "Výchozí antropocentrický vztažný rámec."
         },
         {
           id: "eiffel",
-          name: "Eiffelova věž v Paříži",
+          name: "Eiffelova věž v Paříži (330 m)",
           sizeM: 330,
           category: "Stavby lidstva",
           drawType: "tower",
           color: "#fbbf24",
-          desc: "Ocelová konstrukce vysoká 330 m, jejíž výška se v létě vlivem teplotní roztažnosti železa zvětší až o 15 cm.",
-          force: "Gravitace vs. pružnost ocelové mřížky",
-          instrument: "Geodetický teodolit / Laserový dálkoměr"
+          desc: "Ocelová příhradová konstrukce vysoká 330 m; v létě se vlivem teplotní roztažnosti oceli prodlouží až o ~15 cm.",
+          force: "Gravitace vs. pružnost kovové krystalové mřížky",
+          forceNote: "Statická rovnováha tlakových a tahových sil.",
+          instrument: "Geodetický teodolit / Laserový dálkoměr",
+          instrumentNote: "Přesné geodetické zaměření výšky."
         },
         {
           id: "everest",
@@ -597,135 +1192,159 @@
           category: "Zemský reliéf",
           drawType: "mountain",
           color: "#94a3b8",
-          desc: "Nejvyšší hora nad hladinou moře; blízko hranice, kde pevnost hornin omezuje výšku pohoří v zemské gravitaci.",
-          force: "Gravitace vs. pevnost krystalické mřížky hornin",
-          instrument: "Satelitní výškoměr / GPS"
+          desc: "Nejvyšší hora nad hladinou moře (8 849 m). V zemské gravitaci nemohou hory růst libovolně vysoko, protože vlastní tíha hornin by roztavila a vytlačila jejich podloží.",
+          force: "Gravitace Země vs. pevnost chemických vazeb v horninách",
+          forceNote: "Izostatická rovnováha zemské kůry.",
+          instrument: "Satelitní výškoměr / GNSS (GPS)",
+          instrumentNote: "Družicová geodézie."
         },
         {
           id: "earth",
-          name: "Planeta Země (průměr)",
+          name: "Planeta Země (střední průměr)",
           sizeM: 1.2742e7,
           category: "Planety",
           drawType: "earth",
           color: "#38bdf8",
-          desc: "Průměr Země vypočtený ze středního poloměru je přibližně 12 742 km. Gravitace formuje Zemi do téměř kulového tvaru.",
-          force: "Gravitace (hydrostatická rovnováha)",
-          instrument: "Družice na oběžné dráze"
+          desc: "Střední průměr Země činí 12 742 km (rovníkový 12 756 km, polární 12 714 km). Vlastní gravitace formuje tělesa nad ~600 km do stavu hydrostatické rovnováhy.",
+          force: "Gravitace (hydrostatická rovnováha planety)",
+          forceNote: "Odstředivá síla rotace způsobuje mírné zploštění.",
+          instrument: "Družice na oběžné dráze",
+          instrumentNote: "Globální dálkový průzkum Země."
         },
         {
           id: "earth_moon",
-          name: "Vzdálenost Země – Měsíc",
+          name: "Střední vzdálenost středů Země – Měsíc",
           sizeM: 3.844e8,
-          category: "Planetární soustava",
+          category: "Soustava Země–Měsíc",
           drawType: "orbit_moon",
           color: "#cbd5e1",
-          desc: "Průměrná vzdálenost 384 400 km — světlo ji překoná za 1,28 sekundy. Mezi Zemi a Měsíc by se vešly všechny ostatní planety Sluneční soustavy.",
-          force: "Gravitace (vázaná rotace a slapové jevy)",
-          instrument: "Laserový koutový odražeč (Apollo)"
+          desc: "Střední vzdálenost středů Země a Měsíce je 384 400 km (volný prostor mezi jejich povrchy činí ~376 300 km). Součet středních průměrů zbývajících 7 planet Sluneční soustavy (~380 000 km) se vejde do vzdálenosti středů (u rovníkových průměrů plynných obrů činí součet ~387 900 km, tedy jen těsně nad vzdáleností středů).",
+          force: "Gravitace (vázaná rotace a slapové působení)",
+          forceNote: "Slapové tření vzdaluje Měsíc o ~3,8 cm/rok.",
+          instrument: "Laserový koutový odražeč (mise Apollo)",
+          instrumentNote: "Měření doby letu laserového pulzu s přesností na mm."
         },
         {
           id: "sun",
-          name: "Slunce (průměr)",
+          name: "Slunce (průměr fotosféry)",
           sizeM: 1.3927e9,
-          category: "Hvězdy",
+          category: "Hvězdy hlavní posloupnosti",
           drawType: "sun",
           color: "#fbbf24",
-          desc: "Průměr 1,39 milionu km (109× větší než Země). Obsahuje 99,86 % veškeré hmoty Sluneční soustavy.",
-          force: "Gravitace vs. tlak termojaderného záření",
-          instrument: "Sluneční teleskopy (SDO, SOHO)"
+          desc: "Průměr Slunce je 1,3927 milionu km (109× větší než průměr Země). Hvězda je v hydrostatické rovnováze mezi vlastní gravitací a tlakem horkého plazmatu a záření.",
+          force: "Gravitace vs. tlak termojaderného plazmatu a záření",
+          forceNote: "Termojaderná fúze vodíku na helium v jádře.",
+          instrument: "Sluneční observatoře (SDO, SOHO)",
+          instrumentNote: "Pozorování s ochrannými filtry v celém EM spektru."
         },
         {
           id: "au",
           name: "1 Astronomická jednotka (1 AU)",
-          sizeM: 1.496e11,
-          category: "Oběžné dráhy",
+          sizeM: 1.495978707e11,
+          category: "Oběžné dráhy planet",
           drawType: "orbit_sun",
           color: "#60a5fa",
-          desc: "Střední vzdálenost Země od Slunce (149,6 mil. km). Slunečnímu světlu trvá cesta na Zemi 8 minut a 19 sekund.",
-          force: "Gravitace (Keplerovy zákony)",
-          instrument: "Radarová astronomie a kosmické sondy"
+          desc: "Přesně definovaná základní délková jednotka v astronomii: 1 AU = 149 597 870 700 m (odpovídá střední vzdálenosti Země od Slunce). Světlo ji urazí za 499,0 s (8 min 19 s).",
+          force: "Gravitace Slunce (Keplerovy zákony)",
+          forceNote: "Dominuje hmotnost Slunce (99,86 % soustavy).",
+          instrument: "Radarová astronomie a telemetrie sond",
+          instrumentNote: "Definována jako přesná konstanta IAU 2012."
         },
         {
           id: "solar_system",
-          name: "Sluneční soustava (po dráhu Neptunu)",
+          name: "Průměr oběžné dráhy Neptunu (60 AU)",
           sizeM: 9.0e12,
-          category: "Planetární soustavy",
+          category: "Planetární oblast Sluneční soustavy",
           drawType: "solar_sys",
           color: "#818cf8",
-          desc: "Průměr oběžné dráhy Neptunu (60 AU ≈ 9 miliard km). Světlo přejde z jednoho okraje na druhý za 8,3 hodiny.",
+          desc: "Průměr dráhy nejvzdálenější planety Neptunu činí ~60 AU (9,0 × 10¹² m; poloměr dráhy ~30,1 AU). Nejde o celkovou hranici Sluneční soustavy — heliopauza leží kolem ~120 AU a gravitačně vázaný Oortův oblak sahá až do ~100 000 AU.",
           force: "Gravitace Slunce",
-          instrument: "Sondy Voyager 1 a 2"
+          forceNote: "Oběžná doba Neptunu činí 164,8 pozemského roku.",
+          instrument: "Sonda Voyager 2 & pozemní teleskopy",
+          instrumentNote: "Světlo přeletí průměr dráhy Neptunu za 8,3 hodiny."
         },
         {
           id: "oort",
-          name: "Oortův oblak komet",
+          name: "Oortův oblak komet (vnější poloměr ~10⁵ AU)",
           sizeM: 1.5e16,
-          category: "Mezihvězdný okraj",
+          category: "Gravitační hranice Sluneční soustavy",
           drawType: "nebula",
           color: "#a78bfa",
-          desc: "Sférický zásobník dlouhoperiodických komet sahající až do vzdálenosti ~1,5 světelného roku od Slunce.",
-          force: "Slabá gravitace Slunce a slapové síly Galaxie",
-          instrument: "Výpočty drah dlouhoperiodických komet"
+          desc: "Sférická obálka ledových planetesimál obklopující Slunce až do vzdálenosti ~1,5–2 světelných let (~100 000 AU), kde se gravitační vliv Slunce vyrovnává se slapovými silami Galaxie.",
+          force: "Slabá gravitace Slunce vs. slapové pole Galaxie",
+          forceNote: "Gravitační poruchy vysílají dlouhoperiodické komety ke Slunci.",
+          instrument: "Dynamika drah dlouhoperiodických komet",
+          instrumentNote: "Nepřímý důkaz z pozorování kometárních elementů."
         },
         {
           id: "orion_nebula",
-          name: "Mlhovina v Orionu (M42)",
+          name: "Mlhovina v Orionu (M42 ~24 ly)",
           sizeM: 2.3e17,
-          category: "Hvězdné porodnice",
+          category: "Mezihvězdné mračno",
           drawType: "nebula",
           color: "#f472b6",
-          desc: "Obří mračno ionizovaného vodíku a prachu o průměru ~24 světelných let, kde se právě rodí tisíce nových hvězd.",
-          force: "Gravitace, magnetická pole a tlak záření",
-          instrument: "Vesmírný dalekohled Jamese Webba (JWST)"
+          desc: "Hvězdná porodnice o průměru ~24 světelných let (2,3 × 10¹⁷ m) ve vzdálenosti 1 344 ly od Země, v níž probíhá gravitační kolaps prachoplynných mračen.",
+          force: "Gravitace (Jeansova nestabilita) & tlak záření mladých hvězd",
+          forceNote: "Magnetohydrodynamika ionizovaného plynu.",
+          instrument: "Vesmírný dalekohled Jamese Webba (JWST) & Hubble",
+          instrumentNote: "Infračervené pozorování proniká prachovými obálkami."
         },
         {
           id: "milky_way",
-          name: "Galaxie Mléčná dráha",
+          name: "Galaxie Mléčná dráha (~100 000 ly)",
           sizeM: 9.5e20,
-          category: "Galaxie",
+          category: "Spirální galaxie",
           drawType: "galaxy",
           color: "#38bdf8",
-          desc: "Spirální galaxie s příčkou o průměru ~100 000 světelných let obsahující 200 až 400 miliard hvězd a obří halo temné hmoty.",
-          force: "Gravitace & Temná hmota",
-          instrument: "Astrometrická družice Gaia & radioteleskopy"
+          desc: "Hvězdný disk naší Galaxie má průměr přibližně 100 000 světelných let (9,5 × 10²⁰ m) a obsahuje stovky miliard hvězd obklopených rozsáhlým halem temné hmoty.",
+          force: "Gravitace hvězdné složky a hala temné hmoty",
+          forceNote: "Ploché rotační křivky galaxií.",
+          instrument: "Astrometrická družice Gaia & radioteleskopy",
+          instrumentNote: "Mapování poloh a rychlostí téměř 2 miliard hvězd."
         },
         {
           id: "virgo_cluster",
-          name: "Kupa galaxií v Panně",
+          name: "Kupa galaxií v Panně (~15 mil. ly)",
           sizeM: 1.4e23,
           category: "Kupy galaxií",
           drawType: "cluster",
           color: "#c084fc",
-          desc: "Gravitačně vázaná soustava více než 1 300 galaxií o průměru ~15 milionů světelných let v centru Místní nadkupy.",
+          desc: "Gravitačně vázaná soustava více než 1 300 galaxií o průměru ~15 milionů světelných let, vyplněná horkým rentgenovým mezigalaktickým plynem.",
           force: "Gravitace (dominuje temná hmota)",
-          instrument: "Rentgenové a optické přehlídky oblohy"
+          forceNote: "Gravitační čočkování vzdálenějších objektů.",
+          instrument: "Rentgenové observatoře (Chandra, XMM-Newton)",
+          instrumentNote: "Měření brzdného záření horkého plazmatu kupy."
         },
         {
           id: "cosmic_web",
           name: "Kosmická pavučina a nadkupa Laniakea",
           sizeM: 5.0e24,
-          category: "Velkorozměrová struktura",
+          category: "Velkorozměrová struktura vesmíru",
           drawType: "web",
           color: "#fb7185",
-          desc: "Vlákna galaxií o délce přes 500 milionů světelných let obklopující obrovské kosmické prázdnoty.",
-          force: "Gravitace vs. kosmologická expanze",
-          instrument: "Digitální přehlídka oblohy Sloan (SDSS)"
+          desc: "Vlákna a stěny galaxií o délce stovek milionů světelných let obklopující obrovské kosmické prázdnoty. Na těchto škálách se projevuje přechod ke kosmologické expanzi.",
+          force: "Gravitace vs. kosmologická expanze prostoru",
+          forceNote: "Tvorba velkorozměrové struktury z primordiálních fluktuací.",
+          instrument: "Spektroskopické přehlídky oblohy (SDSS, DESI)",
+          instrumentNote: "3D mapování rudého posuvu milionů galaxií."
         },
         {
           id: "observable_universe",
-          name: "Pozorovatelný vesmír",
+          name: "Pozorovatelný vesmír (současný průměr ~93 mld. ly)",
           sizeM: 8.8e26,
-          category: "Kosmologický horizont",
+          category: "Částicový horizont vesmíru",
           drawType: "universe",
           color: "#fde047",
-          desc: "Průměr ~93 miliard světelných let (8,8 × 10²⁶ m). Vzdálenost, ze které k nám od Velkého třesku stihlo dorazit světlo.",
-          force: "Temná energie (zrychlené rozpínání) & Obecná relativita",
-          instrument: "Družice Planck (reliktní záření CMB) a JWST"
+          desc: "Současný spolupohybující se průměr pozorovatelného vesmíru je přibližně 93 miliard světelných let (poloměr ~46,5 mld. ly ≈ 4,4 × 10²⁶ m), ačkoli stáří vesmíru je 13,8 miliardy let. Příčinou je metrické rozpínání prostoru: oblasti, odkud k nám před 13,8 mld. let vyletělo světlo (reliktní záření CMB), se mezitím vlivem expanze vzdálily na 46,5 mld. ly.",
+          force: "Kosmologická expanze (temná energie Λ) & Obecná relativita",
+          forceNote: "Model ΛCDM — zrychlené rozpínání metrického prostoru.",
+          instrument: "Družice Planck (reliktní záření CMB) & JWST",
+          instrumentNote: "Stáří vesmíru (13,8 mld. let) ≠ poloměr horizontu (46,5 mld. ly)."
         }
       ];
 
-      // Předpony soustavy SI od 10^-24 do 10^24
-      const SI_PREFIXES = [
+      // Všech 25 oficiálních předpon soustavy SI (CGPM 2022: od 10^-30 quekto až po 10^30 quetta)
+      const ALL_SI_PREFIXES = [
         { exp: -30, name: "quekto", sym: "q" },
         { exp: -27, name: "ronto", sym: "r" },
         { exp: -24, name: "yokto", sym: "y" },
@@ -737,7 +1356,10 @@
         { exp: -6, name: "mikro", sym: "µ" },
         { exp: -3, name: "mili", sym: "m" },
         { exp: -2, name: "centi", sym: "c" },
+        { exp: -1, name: "deci", sym: "d" },
         { exp: 0, name: "základní (metr)", sym: "m" },
+        { exp: 1, name: "deka", sym: "da" },
+        { exp: 2, name: "hekto", sym: "h" },
         { exp: 3, name: "kilo", sym: "k" },
         { exp: 6, name: "mega", sym: "M" },
         { exp: 9, name: "giga", sym: "G" },
@@ -746,10 +1368,10 @@
         { exp: 18, name: "exa", sym: "E" },
         { exp: 21, name: "zetta", sym: "Z" },
         { exp: 24, name: "yotta", sym: "Y" },
-        { exp: 27, name: "ronna", sym: "R" }
+        { exp: 27, name: "ronna", sym: "R" },
+        { exp: 30, name: "quetta", sym: "Q" }
       ];
 
-      // Jednotky pro univerzální převodník délek (kolik metrů je 1 jednotka)
       const LENGTH_UNITS = [
         { id: "lp", label: "Planckova délka (l_P)", factorM: PLANCK_LEN },
         { id: "fm", label: "Femtometr (fm)", factorM: 1e-15 },
@@ -764,21 +1386,91 @@
         { id: "au", label: "Astronomická j. (AU)", factorM: AU_M },
         { id: "ly", label: "Světelný rok (ly)", factorM: LY_M },
         { id: "pc", label: "Parsek (pc)", factorM: PC_M },
-        { id: "mpc", label: "Megaparsek (Mpc)", factorM: PC_M * 1e6 }
+        { id: "mpc", label: "Megaparsek (Mpc)", factorM: PC_M * 1e6 },
+        { id: "gpc", label: "Gigaparsek (Gpc)", factorM: PC_M * 1e9 }
       ];
 
-      // Stav aplikace
+      // Volitelné demonstrační scénáře (bez formulářů a pracovních listů)
+      const DEMO_SCENARIOS = [
+        {
+          id: "planck_scale",
+          tag: "1. Kvantová gravitace",
+          title: "Planckova délka l_P ≈ 1,616 × 10⁻³⁵ m",
+          desc: "Přirozená škála sestavená z ℏ, G a c, kde selhává klasický popis hladkého prostoročasu. Nejde o experimentálně prokázanou diskrétní velikost buněk prostoru.",
+          btn: "Přiblížit na Planckovu délku",
+          run: () => {
+            jumpToExp(-34.79);
+          }
+        },
+        {
+          id: "proton_vs_atom",
+          tag: "2. Stavba hmoty",
+          title: "Proton (1,68 fm) vs. elektronový oblak vodíku (106 pm)",
+          desc: "Proton tvořený třemi kvarky a gluony je přibližně 63 000× menší než kvantový elektronový oblak 1s atomu vodíku. Téměř celý objem atomu je prázdný prostor.",
+          btn: "Porovnat atom vodíku a proton",
+          run: () => {
+            jumpToExp(-9.97);
+            setComparatorPair("hydrogen", "proton");
+          }
+        },
+        {
+          id: "microscope_limit",
+          tag: "3. Optika a biologie",
+          title: "Bakterie E. coli (2 µm) vs. difrakční limit mikroskopu (0,2 µm)",
+          desc: "Bakterie E. coli (2 µm) je zhruba 10× větší než rozlišovací schopnost světelného mikroskopu (~200 nm), takže je v něm dobře viditelná — na rozdíl od virů (~100 nm).",
+          btn: "Zobrazit měřítko bakterie E. coli",
+          run: () => {
+            jumpToExp(-5.70);
+            setComparatorPair("bacterium", "virus");
+          }
+        },
+        {
+          id: "earth_moon_planets",
+          tag: "4. Sluneční soustava",
+          title: "Vzdálenost středů Země–Měsíc (384 400 km)",
+          desc: "Rozlišujeme vzdálenost středů (384 400 km) a volný prostor mezi povrchy (~376 300 km). Součet středních průměrů zbývajících 7 planet (~380 000 km) odpovídá přibližně této vzdálenosti.",
+          btn: "Přejít ke soustavě Země–Měsíc",
+          run: () => {
+            jumpToExp(8.58);
+            setComparatorPair("earth_moon", "earth");
+          }
+        },
+        {
+          id: "neptune_vs_oort",
+          tag: "5. Planetární soustava",
+          title: "Dráha Neptunu (60 AU) vs. Oortův oblak (10⁵ AU)",
+          desc: "Průměr oběžné dráhy Neptunu (~9,0 × 10¹² m) vymezuje oblast velkých planet, zatímco gravitační sféra Slunce sahá přes heliopauzu až k Oortovu oblaku komet.",
+          btn: "Zobrazit průměr dráhy Neptunu",
+          run: () => {
+            jumpToExp(12.95);
+            setComparatorPair("oort", "solar_system");
+          }
+        },
+        {
+          id: "universe_expansion",
+          tag: "6. Kosmologie",
+          title: "Pozorovatelný vesmír (průměr ~93 mld. ly) vs. stáří 13,8 mld. let",
+          desc: "Stáří vesmíru není jeho poloměr ve světelných letech. Vlivem rozpínání prostoru během šíření světla má dnes pozorovatelný vesmír průměr ~93 miliard světelných let.",
+          btn: "Přejít na měřítko pozorovatelného vesmíru",
+          run: () => {
+            jumpToExp(26.94);
+            setComparatorPair("observable_universe", "milky_way");
+          }
+        }
+      ];
+
+      // Centrální stav aplikace
       const state = {
-        currentExp: 0.24,      // log10(měřítko v metrech) od -35 do +27
-        autoTravelDir: 0,      // -1 = do mikrosvěta, 0 = stojí, +1 = do makrosvěta
+        currentExp: 0.243,
+        autoTravelDir: 0,
         pulsePhase: 0,
         objXId: "earth",
         objYId: "hydrogen",
         valXM: 1.2742e7,
-        valYM: 1.06e-10
+        valYM: 1.058e-10,
+        activeScenarioId: null
       };
 
-      // Pomocné formátovací funkce
       function formatSci(val, digits = 2) {
         if (!isFinite(val) || val === 0) return "0";
         const absV = Math.abs(val);
@@ -791,6 +1483,7 @@
       }
 
       function formatHumanLength(meters) {
+        if (meters >= LY_M * 1e9) return `${(meters / (LY_M * 1e9)).toFixed(1).replace(".", ",")} mld. ly`;
         if (meters >= LY_M * 1e6) return `${(meters / (LY_M * 1e6)).toFixed(2).replace(".", ",")} mil. ly`;
         if (meters >= LY_M) return `${(meters / LY_M).toFixed(2).replace(".", ",")} ly`;
         if (meters >= AU_M * 0.5) return `${(meters / AU_M).toFixed(2).replace(".", ",")} AU`;
@@ -801,7 +1494,7 @@
         if (meters >= 1e-6) return `${(meters * 1e6).toFixed(2).replace(".", ",")} µm`;
         if (meters >= 1e-9) return `${(meters * 1e9).toFixed(2).replace(".", ",")} nm`;
         if (meters >= 1e-12) return `${(meters * 1e12).toFixed(2).replace(".", ",")} pm`;
-        if (meters >= 1e-15) return `${(meters * 1e15).toFixed(2).replace(".", ",")} fm`;
+        if (meters >= 1e-15) return `${(meters * 1e15).toFixed(3).replace(".", ",")} fm`;
         return `${formatSci(meters, 2)} m`;
       }
 
@@ -824,9 +1517,16 @@
         return `${(years / 1e9).toFixed(2).replace(".", ",")} mld. let`;
       }
 
+      function parseStrictPositive(raw) {
+        const clean = String(raw).trim().replace(",", ".");
+        if (!clean || !/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(clean)) return NaN;
+        const n = Number(clean);
+        return isFinite(n) && n > 0 ? n : NaN;
+      }
+
       function getElectromagneticBandInfo(lambdaM) {
         const freqHz = C_LIGHT / lambdaM;
-        const energyEv = (6.62607e-34 * freqHz) / 1.60218e-19;
+        const energyEv = (H_PLANCK * freqHz) / E_CHARGE;
         let band = "Extrémně dlouhé rádiové vlny";
         if (lambdaM < 1e-11) band = "Záření gama (γ)";
         else if (lambdaM < 1e-8) band = "Rentgenové záření (RTG)";
@@ -860,7 +1560,6 @@
       window.addEventListener("resize", resizePortalCanvas);
       resizePortalCanvas();
 
-      // Procedurální vektorová kresba jednotlivých objektů v průzoru
       function drawObjectGraphic(ctx, obj, cx, cy, rPx, alpha) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
@@ -869,7 +1568,6 @@
         const col = obj.color || "#38bdf8";
 
         if (obj.drawType === "planck") {
-          // Kvantová pěna: pulzující mřížka a energetické uzly
           ctx.strokeStyle = col;
           ctx.lineWidth = 1.6;
           for (let i = -2; i <= 2; i++) {
@@ -883,9 +1581,32 @@
           ctx.beginPath();
           ctx.arc(0, 0, Math.max(3, rPx * 0.14), 0, Math.PI * 2);
           ctx.fill();
-        } else if (obj.drawType === "proton" || obj.drawType === "quark") {
-          // 3 kvarky spojené gluonovými pružinami
-          ctx.strokeStyle = "rgba(244, 63, 94, 0.45)";
+        } else if (obj.drawType === "quark") {
+          // Elementární bodová částice (horní mez rozměru < 1 am) — bez trojice vázaných kvarků!
+          const qGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, rPx);
+          qGrad.addColorStop(0, "rgba(129, 140, 248, 0.85)");
+          qGrad.addColorStop(0.35, "rgba(129, 140, 248, 0.25)");
+          qGrad.addColorStop(1, "rgba(129, 140, 248, 0)");
+          ctx.fillStyle = qGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, rPx, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(165, 180, 252, 0.65)";
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, rPx * 0.85, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(3, rPx * 0.08), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (obj.drawType === "proton") {
+          // Složený proton: 3 valenční kvarky (u, u, d) vázané gluonovým polem
+          ctx.strokeStyle = "rgba(244, 63, 94, 0.5)";
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.arc(0, 0, rPx, 0, Math.PI * 2);
@@ -913,7 +1634,6 @@
             ctx.fill();
           });
         } else if (obj.drawType === "nucleus") {
-          // Shluk protonů a neutronů
           for (let i = 0; i < 18; i++) {
             const ang = i * 2.39996;
             const rr = Math.sqrt(i / 18) * rPx * 0.82;
@@ -923,36 +1643,33 @@
             ctx.fill();
           }
         } else if (obj.drawType === "atom") {
-          // Elektronový oblak a oběžná dráha
-          const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, rPx);
-          grad.addColorStop(0, "rgba(56, 189, 248, 0.45)");
-          grad.addColorStop(0.7, "rgba(56, 189, 248, 0.12)");
+          // Schematický kvantový elektronový oblak hustoty pravděpodobnosti (1s orbital) bez klasické kruhové dráhy
+          const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, rPx * 1.15);
+          grad.addColorStop(0, "rgba(125, 211, 252, 0.55)");
+          grad.addColorStop(0.45, "rgba(56, 189, 248, 0.28)");
+          grad.addColorStop(0.8, "rgba(56, 189, 248, 0.09)");
           grad.addColorStop(1, "rgba(56, 189, 248, 0)");
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(0, 0, rPx, 0, Math.PI * 2);
+          ctx.arc(0, 0, rPx * 1.15, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.strokeStyle = "rgba(125, 211, 252, 0.65)";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.arc(0, 0, rPx * 0.85, 0, Math.PI * 2);
-          ctx.stroke();
+          // Tečkované vzorky hustoty pravděpodobnosti |ψ_1s(r)|²
+          ctx.fillStyle = "rgba(186, 230, 253, 0.65)";
+          for (let i = 1; i <= 42; i++) {
+            const ang = i * 2.39996 + state.pulsePhase * 0.12;
+            const radFrac = Math.min(1.05, -0.42 * Math.log(((i * 37) % 97 + 1) / 99));
+            ctx.beginPath();
+            ctx.arc(Math.cos(ang) * rPx * radFrac, Math.sin(ang) * rPx * radFrac, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
 
-          // Jádro uprostřed
+          // Jádro (proton) uprostřed
           ctx.fillStyle = "#f43f5e";
           ctx.beginPath();
-          ctx.arc(0, 0, Math.max(2.5, rPx * 0.06), 0, Math.PI * 2);
-          ctx.fill();
-
-          // Obíhající elektron
-          const ea = state.pulsePhase * 1.6;
-          ctx.fillStyle = "#fef08a";
-          ctx.beginPath();
-          ctx.arc(Math.cos(ea) * rPx * 0.85, Math.sin(ea) * rPx * 0.85, Math.max(3, rPx * 0.07), 0, Math.PI * 2);
+          ctx.arc(0, 0, Math.max(2.5, rPx * 0.055), 0, Math.PI * 2);
           ctx.fill();
         } else if (obj.drawType === "dna") {
-          // Dvoušroubovice DNA
           const h = rPx * 1.4;
           const w = rPx * 0.65;
           for (let y = -h; y <= h; y += Math.max(4, h / 10)) {
@@ -977,7 +1694,6 @@
             ctx.fill();
           }
         } else if (obj.drawType === "virus") {
-          // Kapsida viru s povrchovými výběžky (spike proteiny)
           ctx.fillStyle = "rgba(45, 212, 191, 0.25)";
           ctx.strokeStyle = "#2dd4bf";
           ctx.lineWidth = 2;
@@ -1010,7 +1726,6 @@
           ctx.fill();
           ctx.stroke();
         } else if (obj.drawType === "human") {
-          // Stylizovaná silueta člověka v kruhovém měřítku
           ctx.strokeStyle = "#38bdf8";
           ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
           ctx.lineWidth = 2;
@@ -1041,7 +1756,6 @@
           ctx.fill();
           ctx.stroke();
         } else if (obj.drawType === "earth") {
-          // Planeta Země s atmosférou a kontinenty
           const eGrad = ctx.createRadialGradient(-rPx * 0.3, -rPx * 0.3, rPx * 0.1, 0, 0, rPx);
           eGrad.addColorStop(0, "#38bdf8");
           eGrad.addColorStop(0.65, "#1d4ed8");
@@ -1099,7 +1813,6 @@
           ctx.arc(Math.cos(oa) * rPx, Math.sin(oa) * rPx, Math.max(3, rPx * 0.05), 0, Math.PI * 2);
           ctx.fill();
         } else if (obj.drawType === "galaxy") {
-          // Spirální ramena galaxie Mléčná dráha
           ctx.fillStyle = "#fef08a";
           ctx.beginPath();
           ctx.arc(0, 0, Math.max(4, rPx * 0.14), 0, Math.PI * 2);
@@ -1120,7 +1833,6 @@
             ctx.stroke();
           }
         } else {
-          // Mlhovina, kupa galaxií, kosmická pavučina a pozorovatelný vesmír
           const uGrad = ctx.createRadialGradient(0, 0, rPx * 0.05, 0, 0, rPx);
           uGrad.addColorStop(0, "rgba(253, 224, 71, 0.35)");
           uGrad.addColorStop(0.55, "rgba(192, 132, 252, 0.22)");
@@ -1139,15 +1851,14 @@
           ctx.setLineDash([]);
         }
 
-        // Popisek objektu pod jeho obrazcem
         if (rPx > 24 && rPx < 230) {
           ctx.fillStyle = "#ffffff";
-          ctx.font = "700 11px Inter, sans-serif";
+          ctx.font = "700 11px system-ui, sans-serif";
           ctx.textAlign = "center";
           ctx.fillText(obj.name, 0, rPx + 16);
 
           ctx.fillStyle = "#94a3b8";
-          ctx.font = "500 10px JetBrains Mono, monospace";
+          ctx.font = "500 10px monospace";
           ctx.fillText(formatHumanLength(obj.sizeM), 0, rPx + 30);
         }
 
@@ -1158,13 +1869,14 @@
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = portalCanvas.width / dpr;
         const h = portalCanvas.height / dpr;
+        if (w <= 0 || h <= 0) return;
+
         const cx = w / 2;
         const cy = h / 2;
-        const baseRefPx = Math.min(w, h) * 0.28; // poloměr odpovídající 10^(currentExp) m
+        const baseRefPx = Math.min(w, h) * 0.28;
 
         pctx.clearRect(0, 0, w, h);
 
-        // Hvězdné pozadí
         pctx.fillStyle = "rgba(248, 250, 252, 0.45)";
         for (let i = 0; i < 45; i++) {
           const sx = ((i * 193 + 37) % 997) / 997 * w;
@@ -1172,7 +1884,6 @@
           pctx.fillRect(sx, sy, (i % 3 === 0 ? 1.8 : 1.1), (i % 3 === 0 ? 1.8 : 1.1));
         }
 
-        // Logaritmické soustředné kružnice řádů (10^(exp-1), 10^(exp), 10^(exp+1))
         const frac = ((state.currentExp % 1) + 1) % 1;
         for (let k = -2; k <= 2; k++) {
           const ringScale = Math.pow(10, k - frac);
@@ -1189,12 +1900,11 @@
 
           const orderLabel = Math.floor(state.currentExp) + k;
           pctx.fillStyle = "rgba(148, 163, 184, 0.65)";
-          pctx.font = "600 9.5px JetBrains Mono, monospace";
+          pctx.font = "600 9.5px monospace";
           pctx.textAlign = "left";
           pctx.fillText(`10^${orderLabel} m`, cx + 5, cy - rr + 11);
         }
 
-        // Vykreslení všech objektů, jejichž logaritmická vzdálenost od currentExp je v intervalu [-1.7, +1.7]
         const currentViewMeters = Math.pow(10, state.currentExp);
         SCALE_OBJECTS.forEach((obj) => {
           const objExp = Math.log10(obj.sizeM);
@@ -1202,7 +1912,6 @@
           if (diffExp < -1.65 || diffExp > 1.55) return;
 
           const rPx = baseRefPx * (obj.sizeM / currentViewMeters);
-          // Plynulé vynořování a mizení na okrajích zorného pole
           let alpha = 1.0;
           if (diffExp < -0.9) alpha = (diffExp + 1.65) / 0.75;
           if (diffExp > 0.7) alpha = (1.55 - diffExp) / 0.85;
@@ -1210,7 +1919,6 @@
           drawObjectGraphic(pctx, obj, cx, cy, rPx, alpha);
         });
 
-        // Zaměřovací kříž interferometru v rohu průzoru
         pctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
         pctx.lineWidth = 1;
         pctx.beginPath();
@@ -1238,9 +1946,9 @@
       }
 
       function getSiPrefixForExp(expVal) {
-        let best = SI_PREFIXES[0];
+        let best = ALL_SI_PREFIXES[0];
         let minD = Infinity;
-        for (const p of SI_PREFIXES) {
+        for (const p of ALL_SI_PREFIXES) {
           const d = Math.abs(p.exp - expVal);
           if (d < minD) {
             minD = d;
@@ -1248,6 +1956,20 @@
           }
         }
         return best;
+      }
+
+      function renderAllSiPrefixesStrip(activeExp) {
+        const strip = document.getElementById("allSiPrefixesStrip");
+        strip.innerHTML = ALL_SI_PREFIXES.map((p) => {
+          const isHl = activeExp === p.exp;
+          return `<button type="button" class="pref-tag ${isHl ? "highlight" : ""}" data-pref-exp="${p.exp}" title="${p.name} (10^${p.exp} m)">${p.sym} (10^${p.exp})</button>`;
+        }).join("");
+
+        strip.querySelectorAll("[data-pref-exp]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            jumpToExp(parseFloat(btn.dataset.prefExp));
+          });
+        });
       }
 
       function updateScaleAtlasUI() {
@@ -1262,14 +1984,8 @@
 
         document.getElementById("hdrScaleMeters").textContent = formatHumanLength(meters);
         document.getElementById("hdrLightTime").textContent = formatDuration(lightTimeSec);
+        document.getElementById("hdrContextTag").textContent = focusObj.category;
 
-        let domForceShort = "Elektromagnetická";
-        if (exp < -13) domForceShort = "Jaderná / Kvantová";
-        else if (exp > 6.5 && exp < 24.5) domForceShort = "Gravitace";
-        else if (exp >= 24.5) domForceShort = "Temná energie & OTR";
-        document.getElementById("hdrDominantForce").textContent = domForceShort;
-
-        // Štítky v průzoru
         const expSign = exp >= 0 ? "" : "−";
         document.getElementById("portalExpReadout").textContent =
           `10^${expSign}${Math.abs(exp).toFixed(2).replace(".", ",")} m = ${formatHumanLength(meters)}`;
@@ -1283,7 +1999,6 @@
         document.getElementById("portalFocusObjSize").textContent =
           `${formatHumanLength(focusObj.sizeM)} (10^${Math.log10(focusObj.sizeM).toFixed(2).replace(".", ",")} m)`;
 
-        // Pravý panel souvislostí
         let regime = "Klasická mechanika";
         if (exp < -9) regime = "Kvantová fyzika";
         else if (exp > 10) regime = "Astrofyzika a OTR";
@@ -1292,14 +2007,19 @@
         document.getElementById("ctxObjTitle").textContent = focusObj.name;
         document.getElementById("ctxObjDescription").textContent = focusObj.desc;
         document.getElementById("ctxForceName").textContent = focusObj.force;
+        document.getElementById("ctxForceNote").textContent = focusObj.forceNote;
         document.getElementById("ctxEmWaveName").textContent = emInfo.band;
         document.getElementById("ctxEmFreqNote").textContent = emInfo.detail;
         document.getElementById("ctxLightTimeVal").textContent = formatDuration(lightTimeSec);
-        document.getElementById("ctxSoundTimeVal").textContent =
-          meters <= 1e7 ? `Zvuk ve vzduchu (343 m/s): ${formatDuration(soundTimeSec)}` : "Vakuum vesmíru (zvuk se nešíří)";
+        document.getElementById("ctxLightTimeNote").textContent =
+          meters > 1e24
+            ? "Na kosmologických škálách prodlužuje dobu letu fotonů expanze prostoru."
+            : meters <= 1e7
+            ? `Extrapolace zvuku (343 m/s): ${formatDuration(soundTimeSec)}`
+            : "V kosmickém vakuu se zvuk nešíří.";
         document.getElementById("ctxInstrumentName").textContent = focusObj.instrument;
+        document.getElementById("ctxInstrumentNote").textContent = focusObj.instrumentNote;
 
-        // Seznam okolních objektů v nejbližších řádech
         const sortedNearby = [...SCALE_OBJECTS]
           .sort((a, b) => Math.abs(Math.log10(a.sizeM) - exp) - Math.abs(Math.log10(b.sizeM) - exp))
           .slice(0, 6)
@@ -1309,14 +2029,9 @@
         listEl.innerHTML = sortedNearby.map((item) => {
           const isCur = item.id === focusObj.id;
           return `
-            <button type="button" data-focus-id="${item.id}"
-              class="text-left px-2.5 py-1.5 rounded-lg border text-xs flex items-center justify-between gap-2 transition-all ${
-                isCur
-                  ? "bg-sky-500/20 border-sky-400 text-white font-bold"
-                  : "bg-slate-900/80 border-slate-800 hover:border-slate-600 text-slate-300"
-              }">
-              <span class="truncate">${item.name}</span>
-              <span class="font-mono text-[10px] text-amber-300 shrink-0">${formatHumanLength(item.sizeM)}</span>
+            <button type="button" data-focus-id="${item.id}" class="nearby-btn ${isCur ? "active" : ""}">
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.name}</span>
+              <span style="font-family:var(--font-mono); font-size:0.65rem; color:#fbbf24; flex-shrink:0;">${formatHumanLength(item.sizeM)}</span>
             </button>
           `;
         }).join("");
@@ -1324,18 +2039,15 @@
         listEl.querySelectorAll("[data-focus-id]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const found = SCALE_OBJECTS.find((x) => x.id === btn.dataset.focusId);
-            if (found) {
-              state.autoTravelDir = 0;
-              state.currentExp = Math.log10(found.sizeM);
-              document.getElementById("logExpSlider").value = state.currentExp;
-              updateScaleAtlasUI();
-            }
+            if (found) jumpToExp(Math.log10(found.sizeM));
           });
         });
+
+        renderAllSiPrefixesStrip(siPref.exp);
       }
 
       /* =======================================================================
-         3. UNIVERZÁLNÍ KOMPARÁTOR DVOU OBJEKTŮ ("KOLIKRÁT VĚTŠÍ JE X NEŽ Y")
+         3. UNIVERZÁLNÍ KOMPARÁTOR DVOU OBJEKTŮ (S PODMÍNĚNÝM POMĚREM PLOCH)
          ======================================================================= */
       function populateComparatorSelects() {
         const selX = document.getElementById("selectObjX");
@@ -1351,9 +2063,27 @@
         selY.value = state.objYId;
       }
 
+      function setComparatorPair(idX, idY) {
+        const ox = SCALE_OBJECTS.find((o) => o.id === idX);
+        const oy = SCALE_OBJECTS.find((o) => o.id === idY);
+        if (!ox || !oy) return;
+        state.objXId = idX;
+        state.objYId = idY;
+        state.valXM = ox.sizeM;
+        state.valYM = oy.sizeM;
+        document.getElementById("selectObjX").value = idX;
+        document.getElementById("selectObjY").value = idY;
+        document.getElementById("customValX").value = ox.sizeM.toExponential(3);
+        document.getElementById("customValY").value = oy.sizeM.toExponential(3);
+        document.getElementById("customValX").classList.remove("invalid");
+        document.getElementById("customValY").classList.remove("invalid");
+        document.getElementById("compValidationMsg").classList.remove("visible");
+        updateComparatorUI();
+      }
+
       function updateComparatorUI() {
-        const xM = Math.max(1e-45, state.valXM);
-        const yM = Math.max(1e-45, state.valYM);
+        const xM = state.valXM;
+        const yM = state.valYM;
         const ratio = xM / yM;
         const orderDiff = Math.log10(ratio);
 
@@ -1372,7 +2102,6 @@
         document.getElementById("compOrderDiff").textContent = `${signOrd}${orderDiff.toFixed(2).replace(".", ",")} řádu`;
         document.getElementById("compAreaRatio").textContent = formatSci(ratio * ratio, 2);
 
-        // Srozumitelná lidská analogie: zmenšení/zvětšení Y na zrnko písku (1 mm) nebo fotbalový míč (22 cm)
         let refUnitName = "zrnko písku (1 mm)";
         let refUnitM = 0.001;
         if (ratio < 5000 && ratio >= 0.001) {
@@ -1381,7 +2110,6 @@
         }
         const scaledXM = refUnitM * ratio;
 
-        // Najdeme nejbližší známý objekt k výslednému analogickému rozměru scaledXM
         let nearestAnalog = SCALE_OBJECTS[0];
         let minAnalogD = Infinity;
         for (const o of SCALE_OBJECTS) {
@@ -1393,9 +2121,8 @@
         }
 
         document.getElementById("compAnalogyText").innerHTML =
-          `Kdyby byl <strong>${nameY}</strong> velký jako <strong>${refUnitName}</strong>, pak by <strong>${nameX}</strong> měl rozměr přibližně <strong>${formatHumanLength(scaledXM)}</strong> (zhruba jako <em>${nearestAnalog.name}</em>)!`;
+          `Kdyby byl objekt <strong>${nameY}</strong> zmenšen/zvětšen na <strong>${refUnitName}</strong>, pak by <strong>${nameX}</strong> měl rozměr přibližně <strong>${formatHumanLength(scaledXM)}</strong> (zhruba srovnatelný s objektem <em>${nearestAnalog.name}</em>).`;
 
-        // Cestovní časy přes rozměr objektu X
         document.getElementById("compTimeLight").textContent = formatDuration(xM / C_LIGHT);
         document.getElementById("compTimeSound").textContent = formatDuration(xM / 343);
         document.getElementById("compTimePlane").textContent = formatDuration(xM / 250);
@@ -1403,26 +2130,40 @@
       }
 
       /* =======================================================================
-         4. RYCHLÝ INTELIGENTNÍ PŘEVODNÍK JEDNOTEK DÉLKY
+         4. UNIVERZÁLNÍ PŘEVODNÍK JEDNOTEK DÉLKY (PŘÍSNÁ VALIDACE BEZ TICHÉ NULY)
          ======================================================================= */
       function updateUnitConverter() {
-        const rawStr = document.getElementById("convInputVal").value.trim().replace(",", ".");
-        const numVal = parseFloat(rawStr);
+        const inpEl = document.getElementById("convInputVal");
+        const msgEl = document.getElementById("convValidationMsg");
+        const grid = document.getElementById("unitConversionsGrid");
         const unitId = document.getElementById("convInputUnit").value;
         const unitObj = LENGTH_UNITS.find((u) => u.id === unitId) || LENGTH_UNITS[8];
 
-        const meters = isFinite(numVal) && numVal >= 0 ? numVal * unitObj.factorM : 0;
-        const grid = document.getElementById("unitConversionsGrid");
+        const numVal = parseStrictPositive(inpEl.value);
+        if (!isFinite(numVal)) {
+          inpEl.classList.add("invalid");
+          msgEl.textContent = "⚠️ Zadejte platnou kladnou délku větší než nula (> 0; podporován je i vědecký zápis např. 1.5e-9).";
+          msgEl.classList.add("visible");
+          grid.innerHTML = LENGTH_UNITS.map((u) => `
+            <div class="unit-tile">
+              <div style="font-size:0.63rem; font-family:var(--font-sans); color:#94a3b8;">${u.label}</div>
+              <div style="font-size:0.78rem; font-weight:800; color:#64748b; margin-top:2px;">—</div>
+            </div>
+          `).join("");
+          return;
+        }
 
+        inpEl.classList.remove("invalid");
+        msgEl.classList.remove("visible");
+
+        const meters = numVal * unitObj.factorM;
         grid.innerHTML = LENGTH_UNITS.map((u) => {
           const converted = meters / u.factorM;
           const isSrc = u.id === unitId;
           return `
-            <div class="p-2 rounded-xl border ${
-              isSrc ? "bg-sky-500/15 border-sky-400" : "bg-slate-900/80 border-slate-800"
-            }">
-              <div class="text-[10px] font-sans text-slate-400 truncate">${u.label}</div>
-              <div class="text-xs font-extrabold ${isSrc ? "text-sky-200" : "text-white"} mt-0.5 truncate" title="${converted}">
+            <div class="unit-tile ${isSrc ? "active-unit" : ""}">
+              <div style="font-size:0.63rem; font-family:var(--font-sans); color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.label}</div>
+              <div style="font-size:0.78rem; font-weight:800; color:${isSrc ? "#bae6fd" : "#ffffff"}; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${converted}">
                 ${formatSci(converted, 3)}
               </div>
             </div>
@@ -1431,8 +2172,41 @@
       }
 
       /* =======================================================================
-         5. PROPOJENÍ VŠECH OVLÁDACÍCH PRVKŮ A ANIMAČNÍ SMYČKA
+         5. DEMONSTRAČNÍ SCÉNÁŘE A PROPOJENÍ VŠECH OVLÁDACÍCH PRVKŮ
          ======================================================================= */
+      function buildDemoScenarios() {
+        const grid = document.getElementById("scenariosGrid");
+        grid.innerHTML = DEMO_SCENARIOS.map(
+          (sc) => `
+          <article class="sc-card ${state.activeScenarioId === sc.id ? "active-sc" : ""}">
+            <div>
+              <div style="font-family:var(--font-mono); font-size:0.64rem; font-weight:800; color:#c084fc; text-transform:uppercase;">${sc.tag}</div>
+              <h3 style="font-size:0.86rem; font-weight:800; color:#ffffff; margin-top:3px;">${sc.title}</h3>
+              <p style="font-size:0.74rem; color:#cbd5e1; line-height:1.48; margin-top:4px;">${sc.desc}</p>
+            </div>
+            <button type="button" class="sc-btn" data-sc-id="${sc.id}">▶ ${sc.btn}</button>
+          </article>
+        `
+        ).join("");
+
+        grid.querySelectorAll("[data-sc-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const sc = DEMO_SCENARIOS.find((x) => x.id === btn.dataset.scId);
+            if (!sc) return;
+            state.activeScenarioId = sc.id;
+            sc.run();
+            buildDemoScenarios();
+          });
+        });
+      }
+
+      function jumpToExp(targetExp) {
+        state.autoTravelDir = 0;
+        state.currentExp = Math.max(-35, Math.min(27, targetExp));
+        document.getElementById("logExpSlider").value = state.currentExp;
+        updateScaleAtlasUI();
+      }
+
       const slider = document.getElementById("logExpSlider");
       slider.addEventListener("input", () => {
         state.autoTravelDir = 0;
@@ -1440,17 +2214,13 @@
         updateScaleAtlasUI();
       });
 
-      // Kolečko myši přímo nad průzorem
       portalCanvas.addEventListener("wheel", (e) => {
         e.preventDefault();
         state.autoTravelDir = 0;
         const delta = e.deltaY > 0 ? 0.55 : -0.55;
-        state.currentExp = Math.max(-35, Math.min(27, state.currentExp + delta));
-        slider.value = state.currentExp;
-        updateScaleAtlasUI();
+        jumpToExp(state.currentExp + delta);
       }, { passive: false });
 
-      // Dotykové tažení (svislý posun prstu zoomuje)
       let touchLastY = null;
       portalCanvas.addEventListener("touchstart", (e) => {
         if (e.touches.length === 1) {
@@ -1463,32 +2233,19 @@
         if (e.touches.length === 1 && touchLastY !== null) {
           const dy = e.touches[0].clientY - touchLastY;
           touchLastY = e.touches[0].clientY;
-          state.currentExp = Math.max(-35, Math.min(27, state.currentExp + dy * 0.045));
-          slider.value = state.currentExp;
-          updateScaleAtlasUI();
+          jumpToExp(state.currentExp + dy * 0.045);
         }
       }, { passive: true });
 
       document.querySelectorAll(".jump-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.autoTravelDir = 0;
-          state.currentExp = parseFloat(btn.dataset.jump);
-          slider.value = state.currentExp;
-          updateScaleAtlasUI();
-        });
+        btn.addEventListener("click", () => jumpToExp(parseFloat(btn.dataset.jump)));
       });
 
-      document.getElementById("btnAutoMicro").addEventListener("click", () => {
-        state.autoTravelDir = -1;
-      });
-      document.getElementById("btnAutoStop").addEventListener("click", () => {
-        state.autoTravelDir = 0;
-      });
-      document.getElementById("btnAutoMacro").addEventListener("click", () => {
-        state.autoTravelDir = 1;
-      });
+      document.getElementById("btnAutoMicro").addEventListener("click", () => { state.autoTravelDir = -1; });
+      document.getElementById("btnAutoStop").addEventListener("click", () => { state.autoTravelDir = 0; });
+      document.getElementById("btnAutoMacro").addEventListener("click", () => { state.autoTravelDir = 1; });
 
-      // Komparátor X a Y
+      // Komparátor X a Y s validací vlastního vstupu
       populateComparatorSelects();
       document.getElementById("selectObjX").addEventListener("change", (e) => {
         state.objXId = e.target.value;
@@ -1496,6 +2253,8 @@
         if (found) {
           state.valXM = found.sizeM;
           document.getElementById("customValX").value = found.sizeM.toExponential(3);
+          document.getElementById("customValX").classList.remove("invalid");
+          document.getElementById("compValidationMsg").classList.remove("visible");
           updateComparatorUI();
         }
       });
@@ -1506,27 +2265,36 @@
         if (found) {
           state.valYM = found.sizeM;
           document.getElementById("customValY").value = found.sizeM.toExponential(3);
+          document.getElementById("customValY").classList.remove("invalid");
+          document.getElementById("compValidationMsg").classList.remove("visible");
           updateComparatorUI();
         }
       });
 
-      document.getElementById("customValX").addEventListener("input", (e) => {
-        const v = parseFloat(e.target.value.replace(",", "."));
-        if (isFinite(v) && v > 0) {
+      const handleCompCustomInput = (axis) => {
+        const inp = document.getElementById(`customVal${axis}`);
+        const msg = document.getElementById("compValidationMsg");
+        const v = parseStrictPositive(inp.value);
+        if (!isFinite(v)) {
+          inp.classList.add("invalid");
+          msg.textContent = `⚠️ Vlastní délka objektu ${axis} musí být kladné číslo větší než nula (> 0 m).`;
+          msg.classList.add("visible");
+          return;
+        }
+        inp.classList.remove("invalid");
+        msg.classList.remove("visible");
+        if (axis === "X") {
           state.valXM = v;
           state.objXId = "custom";
-          updateComparatorUI();
-        }
-      });
-
-      document.getElementById("customValY").addEventListener("input", (e) => {
-        const v = parseFloat(e.target.value.replace(",", "."));
-        if (isFinite(v) && v > 0) {
+        } else {
           state.valYM = v;
           state.objYId = "custom";
-          updateComparatorUI();
         }
-      });
+        updateComparatorUI();
+      };
+
+      document.getElementById("customValX").addEventListener("input", () => handleCompCustomInput("X"));
+      document.getElementById("customValY").addEventListener("input", () => handleCompCustomInput("Y"));
 
       document.getElementById("btnSwapObjects").addEventListener("click", () => {
         [state.objXId, state.objYId] = [state.objYId, state.objXId];
@@ -1573,6 +2341,7 @@
 
       window.onload = function () {
         resizePortalCanvas();
+        buildDemoScenarios();
         updateScaleAtlasUI();
         updateComparatorUI();
         updateUnitConverter();

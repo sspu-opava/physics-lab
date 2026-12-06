@@ -1,0 +1,602 @@
+% !TeX program = xelatex
+% Samostatný zdroj bez externích obrazových souborů.
+% Překlad: xelatex cteni-o-fyzice-02-popularne.tex (dvakrát)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{TeXGyrePagella}{\setmainfont{TeXGyrePagella}}{\IfFontExistsTF{TeX Gyre Pagella}{\setmainfont{TeX Gyre Pagella}}{\setmainfont{Latin Modern Roman}}}
+\IfFontExistsTF{Lato}{\setsansfont{Lato}}{\setsansfont{Latin Modern Sans}}
+\usepackage[czech]{babel}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{multicol,graphicx,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,babel}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,lastpage}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{102B43}
+\definecolor{ink}{HTML}{243648}
+\definecolor{teal}{HTML}{007F91}
+\definecolor{cyan}{HTML}{84D4DC}
+\definecolor{amber}{HTML}{B66C09}
+\definecolor{light}{HTML}{EAF3F5}
+\definecolor{cream}{HTML}{FCF5E7}
+\definecolor{muted}{HTML}{596B7D}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Bedna, která se neměla pohnout},pdfsubject={Čtení o fyzice – Nakloněná rovina a tření},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / Čtení o fyzice}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 02 / Mechanika}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} Bedna, která se neměla pohnout}
+\fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.0pt}
+\setlength{\columnsep}{7mm}
+\setlength{\columnseprule}{0pt}
+\setlength{\multicolsep}{3pt}
+\raggedbottom
+\emergencystretch=1.5em
+\newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont#1}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{24}{27}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\nobreak\vspace{1pt}\nobreak}
+\newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
+\newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
+\newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
+\newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\enspace\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
+
+\newcommand{\artfig}[4]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{8}{10}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{10}{12}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,#2);\clip (0,0) rectangle (8,#2);
+#3
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9}{11}\selectfont #4\par}
+\end{minipage}\par\medskip}
+\newcommand{\minor}[1]{{\sffamily\bfseries\color{teal}\fontsize{10}{12}\selectfont #1\par}}
+\newcommand{\metric}[2]{\par{\sffamily\bfseries\color{teal}\fontsize{21}{23}\selectfont #1\par}{\sffamily\small\color{ink}#2\par}}
+\newcommand{\eqpanel}[2]{\begin{note}{#1}\centering #2\end{note}}
+
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+
+
+\errorcontextlines=50\begin{document}
+\color{ink}\fontsize{11.5}{14.6}\selectfont
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont Fyzikální laboratoř / Magazín / 02\par}
+\vspace{4mm}
+{\sffamily\bfseries\color{white}\fontsize{35}{38}\selectfont Bedna, která se\newline neměla pohnout\par}
+\vspace{2mm}
+{\sffamily\color{cyan}\fontsize{16}{20}\selectfont O neviditelné síle, která nás drží na nohou, o zrádném ledu a o ceně každého pohybu.\par}
+\vspace{3mm}\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round]
+\fill[cyan!12!navy,rounded corners=3pt] (0,0) rectangle (13,3.8);
+\fill[cyan!30!navy] (.5,.4)--(12.5,.4)--(.5,3.1)--cycle;
+\draw[cyan,thick] (.5,3.1)--(12.5,.4);
+\begin{scope}[shift={(4.2,2.27)},rotate=347.32]\fill[amber!60!white,draw=white,rounded corners=2pt] (-.95,0) rectangle (.95,1.05);\draw[navy,thick] (0,0)--(0,1.05);\end{scope}
+\draw[white,very thick,->] (5.4,2.05)--(8.7,1.31) node[above,sloped,midway,font=\sffamily\small]{POHYB PO SVAHU};
+\draw[amber!55!white,very thick,->] (3.4,2.9)--(1.3,3.37) node[above,midway,font=\sffamily\small]{TŘENÍ};
+\node[text=cyan,font=\sffamily\scriptsize] at (9.5,.15){Sklon / Povrch / Hmotnost};
+\end{tikzpicture}\end{center}\end{tcolorbox}
+\rubric{Úvodní reportáž / fiktivní příběh podle LAB 02}
+{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy} Případ poškozené zásilky\par}
+Na rampě skladu ležel roztržený karton. Roman ukazoval Kláře prasklé sklo měřicího přístroje. Přísahal, že bednu nechal na stejném místě jako včera. Rampa však přes noc namrzla. Kdyby se změnila gravitace, zjistili by to všichni obyvatelé města; změnu tření zaregistroval pouze skladník a jeho zásilka.
+
+Klára v laboratorním modelu porovnala dvě bedny, dva sklony a dva povrchy. Zjistila, že větší hmotnost nemusí znamenat rychlejší sjezd a že zelená kontrolka ještě nedokazuje správný návrh rampy. Z malé poruchy vyrostla otázka: kde potřebujeme pohybu bránit a kde mu pomoci?
+
+\sub{Svět, který se dotýká}
+Tření není jen síla, kterou musíme překonat. Bez něj bychom se neodrazili od země, nepřidrželi hrnek ani bezpečně zastavili jízdní kolo. Podíváme se do Leonardovy dílny, na led, k železnici, do lidského kolene i na povrch Marsu. Čísla ustoupí příběhům a otázkám. Skutečnou rampu musí posoudit odpovědný odborník; naše laboratoř pomáhá porozumět principům.
+\begin{note}{V tomto čísle}
+Leonardovy zápisníky • síly v klidu • mikrosvět kontaktu • led • chůze a sport • železnice • letectví • ložiska a mazání • kolenní klouby • Mars • sesuvy • umění • chyby simulací.
+\end{note}
+
+\begin{note}{Otázka na cestu}Který povrch tě při chůzi podrží a který tě zradí? Zkus si při čtení všímat, kdy tření pomáhá, kdy škodí a proč se obě role mohou střídat na jediném místě.\end{note}
+\newpage
+\feature{01 / Objev a objevitel}{Leonardo a neposlušný špalík}{Než bylo tření školním vzorcem, stalo se předmětem tichých a systematických pokusů renesančního umělce.}
+{\fontsize{10.7}{13.2}\selectfont\renewcommand{\figscale}{1.0}\articlecols{1}{Představ si dílnu, ve které na stole vedle skic lidské ruky leží pár dřevěných hranolků. Co všechno může člověk objevit, když je začne posouvat? Leonardo se nespokojil s tím, že stroje drhnou. Zkoušel z nepříjemné vlastnosti udělat něco, co lze porovnávat. Stejná zvědavost stojí za dnešním testováním nových materiálů.
+
+\artfig{Zatížení a pohyb}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\draw[navy,thick] (0.300,0.600)--(7.700,0.600);\fill[amber!70,rounded corners=2pt] (0.8,0.62) rectangle (2.8,1.7200000000000002);\draw[navy,rounded corners=2pt] (0.8,0.62) rectangle (2.8,1.7200000000000002);\draw[navy!50] (1.800,0.620)--(1.800,1.720);\fill[amber!70,rounded corners=2pt] (5.2,0.62) rectangle (7.2,1.7200000000000002);\draw[navy,rounded corners=2pt] (5.2,0.62) rectangle (7.2,1.7200000000000002);\draw[navy!50] (6.200,0.620)--(6.200,1.720);\fill[teal!55,rounded corners=2pt] (5.6,1.72) rectangle (6.8,2.37);\draw[navy,rounded corners=2pt] (5.6,1.72) rectangle (6.8,2.37);\draw[navy!50] (6.200,1.720)--(6.200,2.370);\draw[teal,thick,->] (2.800,1.150)--(3.800,1.150);\draw[teal,thick,->] (7.200,1.150)--(7.800,1.150);\node[text=navy,font=\sffamily\small,align=center] at (1.800,3.550) {bez zátěže};\node[text=navy,font=\sffamily\small,align=center] at (6.200,3.550) {větší přítlak};\draw[amber,thick,->] (6.200,3.100)--(6.200,2.500);}{Přítlak může změnit odpor proti posunutí.}
+
+Leonardo da Vinci nepotřeboval rozlišovat mezi uměním a technikou tak ostře jako my. Ruka, která kreslila lidské svaly, zkoumala také ozubená kola, kladky a čepy. Jestliže stroj pohyboval těžkým břemenem, část jeho schopností se ztrácela v místech, kde se jeho součásti dotýkaly. To, co bylo pro řemeslníka nepříjemnou zkušeností, se Leonardovi stalo námětem k měření.
+
+Britský historik techniky a tribolog Ian Hutchings podrobně studoval jeho zápisníky. V článku z roku 2016 ukázal, že Leonardo formuloval základní empirická pravidla smykového tření dávno před jejich pozdějším zveřejněním. Zajímal se například o vztah mezi zatížením a třecí silou a o to, zda záleží na velikosti strany, na níž špalík spočívá. Jeho poznámky ovšem tehdy nepůsobily na vývoj tohoto oboru: nebyly běžně dostupnou publikací.\src{1}
+
+\sub{Dějiny nemají jediného hrdinu}
+
+Guillaume Amontons publikoval své zákonitosti tření roku 1699. Charles-Augustin de Coulomb v osmnáctém století dále zkoumal účinky povrchů, zatížení a podmínek pohybu. Teprve dlouhá série měření vedla k praktickému modelu, v němž se síla tření vztahuje k přitlačení těles k sobě.}{\sub{Z dílny do kapsy}
+
+Když se ti zasekává zásuvka, může být příčinou špatný tvar vedení, nečistota i deformace. Dobrý pozorovatel nejprve zkusí rozlišit možné příčiny. Leonardův špalík není zajímavý tím, že by byl složitý. Zajímavá je otázka, kterou umožnil položit. Vynalézavost někdy spočívá právě v tom, že z velkého stroje vybereme jediný malý problém.
+
+\artfig{Dílna výzkumníka}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Pozorování};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {pokus};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {pravidlo};}{Od nepříjemného drhnutí k ověřitelnému poznatku.}
+
+Model je užitečný právě proto, že odhlíží od většiny komplikací. Z jednoduchého pokusu získáme parametr, s nímž můžeme počítat, nikoli definitivní popis materiálu.
+
+Později, ve dvacátém století, Frank Philip Bowden a David Tabor přenesli pozornost k mikroskopickým stykovým plochám. Tím se otevřel úplně jiný pohled: mezi dvěma zdánlivě hladkými tělesy se odehrává množství lokálních deformací, spojování a porušování kontaktů.\src{2}
+
+\sub{Víte, že… / Tribologie}
+
+Název oboru vychází z řeckého slovesa označujícího tření. Tribologie se zabývá třením, opotřebením a mazáním. Patří do ní jak automobilové převodovky, tak implantáty, pevné disky či povrch lyží.
+
+Leonardův příběh zároveň připomíná, že objev a jeho společenské využití jsou dvě různé události. Myšlenka uložená v nečteném rukopisu nemůže sama proměnit dílny jiných lidí. Věda potřebuje vedle pozorování i srozumitelné předávání výsledků, opakování pokusů a možnost kritiky.
+
+\begin{note}{Vydej se do Leonardovy dílny}
+Prohlédni si studie v odkazu \src{1}. Který detail bys dnes nahradil jednoduchým pokusem s lehkým špalíkem a dvěma povrchy?
+\end{note}}}
+
+\newpage
+\feature{02 / Fyzika nehybnosti}{Síla, kterou není vidět}{Bedna stojí. Tíhová síla však nepřestala působit. Klid je výsledkem rovnováhy, nikoli nepřítomnosti sil.}
+{\fontsize{11.8}{14.6}\selectfont\renewcommand{\figscale}{1.0}\articlecols{2}{Kniha na stole se tváří, jako by se jí fyzika netýkala. Přesto ji Země přitahuje a stůl ji nenechá propadnout. Podobně vypadá klid na svahu: není to prázdné místo mezi dvěma ději, ale tiché vyjednávání několika sil. Jakmile se jedna z podmínek změní, rovnováha může zmizet.
+
+\artfig{Tři síly v klidu}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[teal!25] (.5,.5)--(7.5,.5)--(7.5,2.75)--cycle;\draw[navy,thick] (.5,.5)--(7.5,2.75);\begin{scope}[shift={(4.0,1.63)},rotate=17.82]\fill[amber!75,draw=navy] (-.8,0) rectangle (.8,.8);\end{scope}\draw[amber,thick,->] (3.900,2.050)--(3.900,0.650);\draw[teal,thick,->] (3.900,2.050)--(3.420,3.530);\draw[navy,thick,->] (3.900,2.050)--(5.050,2.420);\node[text=navy,font=\sffamily\small,align=center] at (3.150,3.800) {reakce};\node[text=navy,font=\sffamily\small,align=center] at (5.900,2.700) {tření};\node[text=navy,font=\sffamily\small,align=center] at (3.300,0.750) {tíha};}{Bedna stojí, protože se účinky sil vyrovnávají.}
+
+Když Roman postavil bednu na rampu, Země ji přitahovala svisle dolů. Rampu si můžeme představit jako omezení možných pohybů: bedna nemůže projít její pevnou plochou, může však po ní klouzat. Je proto výhodné popisovat tíhovou sílu vzhledem ke směru rampy, nikoli vzhledem k okraji stránky. Její jedna složka směřuje do podložky, druhá po svahu dolů.
+
+Rampa odpovídá normálovou reakcí kolmou k povrchu. Další síla, klidové tření, působí podél plochy proti tendenci ke skluzu. Je pozoruhodné, že nemá stále stejnou hodnotu. Pokud je k udržení bedny potřeba jen malá síla, postačuje právě tato malá hodnota. Až po dosažení mezní velikosti už statický kontakt nemůže vyhovět požadavku rovnováhy.\src{3}}{\sub{Neviditelný pomocník}
+
+Zkus si představit, že bednu po rampě drží drobná ruka, která se sama přizpůsobuje potřebnému úsilí. Tak se v rámci modelu chová klidové tření. Přirovnání má ovšem hranici: žádná ruka uvnitř povrchu není, odpor vzniká při kontaktu materiálů. Je-li potřebná síla větší, než kontakt dokáže poskytnout, začne pohyb. To je důvod, proč nepatrná změna sklonu někdy vyvolá zřetelnou změnu chování.
+
+\artfig{Přechod od klidu k pohybu}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Klid};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {mez tření};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {skluz};}{Tření se přizpůsobuje až do hranice, kterou kontakt dovolí.}
+
+\sub{Tři síly, nikoli pět}
+
+V nákresu rozkladu se často objeví několik barevných šipek. Je důležité nezapočítat tíhovou sílu ještě jednou spolu s oběma jejími složkami. Složky jsou dvě čísla vyjadřující jednu sílu v souřadnicové soustavě. Skutečné vnější síly v jednoduchém modelu jsou tíha, normálová reakce a tření. Při klidu dávají dohromady nulovou výslednici.
+
+\sub{Omyl / Tření musí být maximální}
+
+Na vodorovném stole bez vodorovného působení na knihu je klidové tření nulové. Teprve pokus o posunutí knihy vytváří potřebu třecí síly. Maximální dostupná hodnota není totéž co skutečná hodnota.
+
+\begin{note}{Pozoruj okamžik změny}
+V simulaci pomalu měň sklon rampy. Zkus předem říci, co se stane, když se povrch stane kluzčím. Potom sleduj počátek pohybu, nikoli jen čísla.
+\end{note}}}
+
+\newpage
+\feature{03 / Pod mikroskopem}{Hladkost je optický klam}{Dvě desky se na první pohled dotýkají celými plochami. Na úrovni jejich nerovností však vypadá situace úplně jinak.}
+{\fontsize{11.5}{14.2}\selectfont\renewcommand{\figscale}{1.0}\articlecols{3}{Kovové zrcadlo, skleněná tabule a list papíru vypadají na dotek velmi odlišně. Kdybychom se zmenšili na velikost zrnka prachu, ocitli bychom se na krajině plné hřbetů, prohlubní a výčnělků. Z hladkého povrchu by se stal terén, v němž rozhodují maličkosti.
+
+\artfig{Krajina pod povrchem}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[teal!25] (0.3,1.56)--(0.6699999999999999,1.5901367684644732)--(1.04,1.4409585653050299)--(1.41,1.1391111489625818)--(1.78,1.5430888504796165)--(2.15,1.7309160777648631)--(2.5199999999999996,1.1194566637267178)--(2.8899999999999997,1.3867562443152857)--(3.26,1.550383977420983)--(3.63,1.6285579109579569)--(4.0,1.122830657138325)--(4.37,1.3694795075210007)--(4.739999999999999,1.7819145533994516)--(5.109999999999999,1.2882457792656843)--(5.4799999999999995,1.2872353988558458)--(5.85,1.4080088052895923)--(6.22,1.768404953541548)--(6.59,1.2218228131569313)--(6.96,1.213768172722792)--(7.33,1.7129541027069097)--(7.7,1.4703328738413972)--(7.7,.35)--(0.3,.35)--cycle;\fill[navy!25] (0.3,2.37)--(0.6699999999999999,2.369613175849101)--(1.04,2.4813752016341653)--(1.41,1.1391111489625818)--(1.78,2.4017345500545413)--(2.15,2.2230385356138416)--(2.5199999999999996,2.7895470956454758)--(2.8899999999999997,2.524699642317603)--(3.26,2.405390877024712)--(3.63,1.6285579109579569)--(4.0,2.778327418105288)--(4.37,2.5560505217045733)--(4.739999999999999,2.1780792336048282)--(5.109999999999999,2.6384951228715936)--(5.4799999999999995,2.6136106477718384)--(5.85,2.5327629453310725)--(6.22,1.768404953541548)--(6.59,2.6906080666438394)--(6.96,2.69438100424226)--(7.33,2.240245733980077)--(7.7,2.4755396067422035)--(7.7,3.7)--(0.3,3.7)--cycle;\draw[teal,very thick] (0.300,1.560)--(0.670,1.590)--(1.040,1.441)--(1.410,1.139)--(1.780,1.543)--(2.150,1.731)--(2.520,1.119)--(2.890,1.387)--(3.260,1.550)--(3.630,1.629)--(4.000,1.123)--(4.370,1.369)--(4.740,1.782)--(5.110,1.288)--(5.480,1.287)--(5.850,1.408)--(6.220,1.768)--(6.590,1.222)--(6.960,1.214)--(7.330,1.713)--(7.700,1.470);\draw[navy,very thick] (0.300,2.370)--(0.670,2.370)--(1.040,2.481)--(1.410,1.139)--(1.780,2.402)--(2.150,2.223)--(2.520,2.790)--(2.890,2.525)--(3.260,2.405)--(3.630,1.629)--(4.000,2.778)--(4.370,2.556)--(4.740,2.178)--(5.110,2.638)--(5.480,2.614)--(5.850,2.533)--(6.220,1.768)--(6.590,2.691)--(6.960,2.694)--(7.330,2.240)--(7.700,2.476);\fill[amber] (1.410,1.139) circle (0.12);\fill[amber] (3.630,1.629) circle (0.12);\fill[amber] (6.220,1.768) circle (0.12);}{Oranžová místa označují dotyky v modelovém řezu.}
+
+Položíme-li dřevěný špalík na kovovou desku, geometrická plocha styku může mít několik čtverečních centimetrů. Ve skutečnosti jsou povrchy členité: první kontakt vzniká na vyvýšených místech. Část nerovností se pod zatížením deformuje. Při zvýšení normálové síly se mohou rozšířit existující styky nebo vzniknout nové. Skutečná plocha kontaktu tedy nemusí odpovídat obrysu špalíku.
+
+Bowden a Tabor zkoumali tření jako důsledek místních spojů a jejich porušování. U některých materiálů pomáhá tento pohled vysvětlit, proč se tření přibližně zvyšuje přímo úměrně zatížení. Pokud se větší zatížení promítne do větší skutečné plochy dotyku a místní odpor vůči smyku zůstane podobný, dostaneme jednoduchý makroskopický zákon. Vedle adheze se mohou uplatňovat i deformace, brázdění a další mechanismy.\src{2}
+
+\sub{Proč otočení špalíku není zázrak}
+
+V běžném školním experimentu se dvěma stranami tuhého špalíku může tření vyjít podobně, přestože zdánlivá styčná plocha je jiná. Nejde ale o univerzální zákon.}{\sub{Město na několika vrcholcích}
+
+Představ si, že dvě kopcovité krajiny přiblížíme k sobě. Nejprve se setká jen několik nejvyšších vrcholů. Větší přitlačení přivede do kontaktu další místa. Skutečné povrchy nejsou zmenšenými horskými masivy, ale tato představa pomáhá pochopit, proč se zdánlivá a skutečná plocha dotyku mohou lišit. Na materiálu, který je měkký a lepivý, se kontakty mění jinak než na tvrdém kovu. Proto jediná poučka nemůže popsat všechny kombinace materiálů.
+
+\artfig{Co se mění při přitlačení}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Menší zátěž};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {více kontaktů};}{Zvětšení skutečného styku je jedním z mechanismů tření.}
+
+Měkká guma, textilie nebo lepivé povrchy se chovají složitěji; záleží na deformaci, rychlosti, teplotě a historii kontaktu.
+
+\sub{Víte, že… / Mikroskop, který se dotýká}
+
+Gerd Binnig, Calvin Quate a Christoph Gerber roku 1986 publikovali princip mikroskopu atomárních sil (AFM). Velmi jemný hrot na pružném nosníku reaguje na interakce se zkoumaným povrchem. Odchylky nosníku umožňují mapovat mimořádně malé struktury.\src{4}
+
+Také zdánlivě neviditelná změna povrchu má důsledky. Vrstva prachu nebo mastnoty může být pro kontakt významnější než materiál pod ní. Proto údaj o tření náleží dvojici povrchů za daných podmínek, ne jedné látce navždy.
+
+\begin{note}{Objevuj mikrosvět}
+Otevři záznam o mikroskopu atomárních sil \src{4}. Představ si, že výšku povrchu zjišťuješ po malých krocích, jako slepec čtoucí reliéf.
+\end{note}}}
+
+\newpage
+\feature{04 / Záhada ledu}{Proč led klouže?}{Odpověď, že brusle tlakem rozpouštějí led, je jen částí mnohem složitějšího příběhu.}
+{\fontsize{11.3}{14.0}\selectfont\renewcommand{\figscale}{1.0}\articlecols{4}{Zimní chodník může být nebezpečně kluzký, i když ještě nevidíme louži. Led na kluzišti zase není vždy stejně příjemný k bruslení. Zdánlivě jednoduchá otázka má překvapivě mnoho odpovědí. Pod povrchem je pevná krystalická látka, ale několik nejvrchnějších vrstev se nemusí chovat stejně jako zbytek.
+
+\artfig{Skryté rozhraní}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[cyan!55,rounded corners=2pt] (0.35,0.5) rectangle (7.6499999999999995,2.2);\fill[teal!65,rounded corners=2pt] (0.35,2.2) rectangle (7.6499999999999995,2.5500000000000003);\fill[white] (0.600,0.750) circle (0.075);\fill[white] (0.600,1.140) circle (0.075);\fill[white] (0.600,1.530) circle (0.075);\fill[white] (0.600,1.920) circle (0.075);\fill[white] (1.060,0.750) circle (0.075);\fill[white] (1.060,1.140) circle (0.075);\fill[white] (1.060,1.530) circle (0.075);\fill[white] (1.060,1.920) circle (0.075);\fill[white] (1.520,0.750) circle (0.075);\fill[white] (1.520,1.140) circle (0.075);\fill[white] (1.520,1.530) circle (0.075);\fill[white] (1.520,1.920) circle (0.075);\fill[white] (1.980,0.750) circle (0.075);\fill[white] (1.980,1.140) circle (0.075);\fill[white] (1.980,1.530) circle (0.075);\fill[white] (1.980,1.920) circle (0.075);\fill[white] (2.440,0.750) circle (0.075);\fill[white] (2.440,1.140) circle (0.075);\fill[white] (2.440,1.530) circle (0.075);\fill[white] (2.440,1.920) circle (0.075);\fill[white] (2.900,0.750) circle (0.075);\fill[white] (2.900,1.140) circle (0.075);\fill[white] (2.900,1.530) circle (0.075);\fill[white] (2.900,1.920) circle (0.075);\fill[white] (3.360,0.750) circle (0.075);\fill[white] (3.360,1.140) circle (0.075);\fill[white] (3.360,1.530) circle (0.075);\fill[white] (3.360,1.920) circle (0.075);\fill[white] (3.820,0.750) circle (0.075);\fill[white] (3.820,1.140) circle (0.075);\fill[white] (3.820,1.530) circle (0.075);\fill[white] (3.820,1.920) circle (0.075);\fill[white] (4.280,0.750) circle (0.075);\fill[white] (4.280,1.140) circle (0.075);\fill[white] (4.280,1.530) circle (0.075);\fill[white] (4.280,1.920) circle (0.075);\fill[white] (4.740,0.750) circle (0.075);\fill[white] (4.740,1.140) circle (0.075);\fill[white] (4.740,1.530) circle (0.075);\fill[white] (4.740,1.920) circle (0.075);\fill[white] (5.200,0.750) circle (0.075);\fill[white] (5.200,1.140) circle (0.075);\fill[white] (5.200,1.530) circle (0.075);\fill[white] (5.200,1.920) circle (0.075);\fill[white] (5.660,0.750) circle (0.075);\fill[white] (5.660,1.140) circle (0.075);\fill[white] (5.660,1.530) circle (0.075);\fill[white] (5.660,1.920) circle (0.075);\fill[white] (6.120,0.750) circle (0.075);\fill[white] (6.120,1.140) circle (0.075);\fill[white] (6.120,1.530) circle (0.075);\fill[white] (6.120,1.920) circle (0.075);\fill[white] (6.580,0.750) circle (0.075);\fill[white] (6.580,1.140) circle (0.075);\fill[white] (6.580,1.530) circle (0.075);\fill[white] (6.580,1.920) circle (0.075);\fill[white] (7.040,0.750) circle (0.075);\fill[white] (7.040,1.140) circle (0.075);\fill[white] (7.040,1.530) circle (0.075);\fill[white] (7.040,1.920) circle (0.075);\fill[white] (7.500,0.750) circle (0.075);\fill[white] (7.500,1.140) circle (0.075);\fill[white] (7.500,1.530) circle (0.075);\fill[white] (7.500,1.920) circle (0.075);\fill[navy,rounded corners=2pt] (2.5,2.55) rectangle (5.5,2.9899999999999998);\draw[amber,thick,->] (4.000,3.800)--(4.000,3.120);\node[text=navy,font=\sffamily\small,align=center] at (6.600,3.350) {povrchová vrstva};\draw[navy] (6.450,3.100)--(6.100,2.400);\node[text=navy,font=\sffamily\small,align=center] at (4.000,0.250) {pevný led};}{Vlastnosti několika povrchových vrstev mohou být jiné než uvnitř krystalu.}
+
+Voda na povrchu ledu hrála v dějinách vysvětlování kluzkosti velkou roli. Známá hypotéza zdůrazňovala pokles teploty tání při zvýšení tlaku. Ten skutečně existuje v běžném rozsahu tlaků, ale sám o sobě nedokáže vysvětlit všechny podmínky, za nichž lze po ledě snadno klouzat. Další důležitou okolností je zahřívání při tření. Část mechanické energie přechází do vnitřní energie materiálu, a tím se mění podmínky styku.
+
+\sub{Povrch se liší od nitra}
+
+Výzkum ukazuje, že na povrchu ledu může existovat neuspořádaná, kapalné fázi podobná vrstva i pod teplotou tání. Její vlastnosti závisejí na teplotě a prostředí. Tření navíc ovlivňuje rychlost, tlak, tvrdost ledu a to, zda se do něj protilehlý předmět zařezává. Studie publikovaná roku 2021 v Physical Review X dokumentuje vzájemnou závislost těchto faktorů. Blízko bodu tání může za určitých podmínek tření dokonce vzrůst, protože měkčí povrch podléhá silnější deformaci.\src{5}\src{6}}{\sub{Tři různé příběhy vody}
+
+Když se dotýkáme ledu, může se uplatnit už jeho zvláštní povrchová vrstva, zahřívání při pohybu i změna teploty tání vlivem tlaku. Každý mechanismus má své podmínky. Brusle proto není pouhé zařízení, které taví led tlakem. Představ si spíše nepatrné rozhraní, jehož vlastnosti se během pohybu mění. Výzkumník musí sledovat teplotu, materiál i rychlost. Přitažlivá jednoduchá odpověď se tak mění v příběh o spolupráci několika jevů.
+
+\artfig{Proč nestačí jediné vysvětlení}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Povrch};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {teplota};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {pohyb};}{Kluzkost je výsledkem souhry podmínek.}
+
+\sub{Omyl / Čím je led teplejší, tím lépe klouže}
+
+Takové pravidlo neplatí bez výhrad. Výsledek závisí na způsobu kontaktu, teplotě, zatížení a rychlosti. Nelze převzít číslo z laboratorního měření brusle a použít ho pro mokrou rampu nebo pneumatiku.
+
+\sub{Námraza, která vypadá jako asfalt}
+
+Pro lidské oko nemusí být průhledný led na tmavém povrchu nápadný. Změnu vlastností přitom můžeme pocítit teprve při pokusu o odraz nohy nebo při brzdění. Dobrý technický systém nespoléhá na to, že každou nebezpečnou změnu obsluha včas zahlédne. Používá odpovídající povrchy, kontrolu podmínek a nezávislé zabezpečení.
+
+\begin{note}{Malá detektivka}
+V odborném článku \src{5} se podívej na grafy a zkus zjistit, jaké okolnosti autoři měnili. Není nutné umět jejich rovnice; všimni si, že kluzkost není jediná konstanta.
+\end{note}}}
+
+\newpage
+\feature{05 / Tření, které potřebujeme}{Kdyby zmizelo tření}{První obětí ideálně kluzkého světa by nebyl automobil. Byl by jí obyčejný krok člověka.}
+{\fontsize{11.1}{13.7}\selectfont\renewcommand{\figscale}{1.0}\articlecols{5}{Zkus si v duchu vypnout tření stejně snadno, jako se v počítačové hře vypíná gravitace. Nejdřív se možná potěšíš: zásuvky se budou otevírat samy od sebe a nic se nebude odírat. Pak přijde první překvapení. Bez kontaktu, který noze umožní odraz, se bude velmi obtížně chodit. Ani předmět sevřený mezi prsty by nebylo snadné udržet.
+
+\artfig{Krok vpřed}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\draw[navy,thick] (0.300,0.600)--(7.700,0.600);\begin{scope}[shift={(3.25,1.04)},scale=2.2]\fill[navy] (0,.72) circle (.15);\draw[navy,line width=1.6pt] (0,.56)--(0,.15) (-.34,.35)--(0,.5)--(.32,.33) (-.25,-.2)--(0,.15)--(.25,-.2);\end{scope}\draw[amber,thick,->] (2.550,0.650)--(1.200,0.650);\draw[teal,thick,->] (3.700,1.080)--(5.450,1.080);\node[text=amber,font=\sffamily\small,align=center] at (1.700,1.350) {tlak vzad};\node[text=teal,font=\sffamily\small,align=center] at (6.150,1.520) {tření vpřed};\node[text=navy,font=\sffamily\small,align=center] at (4.000,3.750) {Krok při pevném kontaktu};}{Pevný kontakt dovolí přenést vodorovnou sílu.}
+
+Podobný mechanismus umožňuje rozjezd automobilu. Motor vytváří moment působící na hnací kolo, pneumatika se v místě kontaktu snaží posunout podložku dozadu a podložka působí na kolo dopředu. V ideálním valení bez prokluzu je okamžitá rychlost bodu kola ve styku se zemí nulová. Kolo se přesto pohybuje. Je to rozdíl mezi pohybem středu tělesa a pohybem jeho styčného bodu.\src{7}
+
+\sub{Dvě protichůdná přání sportovce}
+
+Běžec chce pevný kontakt při odrazu, ale jeho klouby by se měly pohybovat s nízkým odporem. Lyžař potřebuje omezit odpor ve směru jízdy, zatímco hrany lyží mají umožnit řízení směru. Bruslař využívá rozdíl mezi podélným klouzáním a působením hrany do strany. Sportovní vybavení je tedy konstruováno nejen pro určitou velikost tření, ale i pro jeho směrové vlastnosti a deformace materiálu.
+
+Na cyklistickém kole se tentýž rozpor opakuje v jednom stroji. V ložisku náboje chceme malé ztráty, na styku pláště s vozovkou dostatečnou adhezi a v brzdě řízenou přeměnu mechanické energie.}{\sub{Brzda i pomocník}
+
+Tření není nepřítel pohybu za všech okolností. Při chůzi je spíše partnerem. Na běžecké dráze umožňuje zrychlit, na ložisku bicyklu je naopak zdrojem ztrát. Konstruktér tedy nemusí všude hledat co nejhladší povrch. Jeho práce připomíná dirigování orchestru: každý nástroj má zahrát svou roli ve správnou chvíli. Tam, kde chceme přenos síly, potřebujeme přilnavost; tam, kde chceme volný pohyb, hledáme malé ztráty.
+
+\artfig{Tření ve stroji}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Pneumatika};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {ložisko};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {brzda};}{Na různých místech téhož stroje potřebujeme různé vlastnosti.}
+
+Pokud bychom bez rozlišení namazali všechny pohyblivé části, mohli bychom zlepšit chod jednoho mechanismu a zásadně poškodit funkci jiného.
+
+\sub{Omyl / Tření vždy brzdí}
+
+Pás dopravníku může zrychlit bednu ve směru svého pohybu, stejně jako vozovka působí dopředu na poháněné kolo. Tření omezuje relativní klouzání povrchů, nikoli nutně pohyb těžiště sledovaného tělesa.
+
+\sub{Otisk v písku}
+
+Také terén mění podmínky. Na sypkém písku se bota boří, zrna se přesouvají a energie se spotřebovává na deformaci podkladu. Nestačí popsat jen smyk dvou tuhých ploch. Proto nelze obtížnost chůze po pláži vyjádřit jediným součinitelem tření.
+
+\begin{note}{Prozkoumej svůj bicykl}
+Na stojícím kole pozoruj běhoun, brzdové plochy a náboj. Které části mají klouzat co nejméně a které se mají snadno otáčet?
+\end{note}}}
+
+\newpage
+\feature{06 / Geometrie a technika}{Dlouhá cesta na stejnou výšku}{Nakloněná rovina je jednoduchý stroj: menší sílu získáváme výměnou za delší dráhu. Energie se tím nerozmnoží.}
+{\fontsize{11.8}{14.6}\selectfont\renewcommand{\figscale}{1.0}\articlecols{6}{Staré město postavené na kopci nabízí dvě cesty: schodiště přímo vzhůru a ulici, která se vine v zatáčkách. Obě mohou skončit u stejné brány. Jedna žádá velké úsilí na krátkém úseku, druhá dovolí stoupat pozvolna. Právě tato výměna síly za dráhu je podstatou nakloněné roviny.
+
+\artfig{Dvě cesty vzhůru}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\draw[teal,very thick] (0.500,0.600)--(6.800,3.300)--(7.500,3.300);\draw[amber,very thick] (4.700,0.600)--(6.800,3.300);\draw[navy,dashed] (6.800,0.600)--(6.800,3.300);\draw[navy] (0.500,0.600)--(7.500,0.600);\fill[amber!70,rounded corners=2pt] (6.55,3.3) rectangle (7.1,3.75);\draw[navy,rounded corners=2pt] (6.55,3.3) rectangle (7.1,3.75);\draw[navy!50] (6.825,3.300)--(6.825,3.750);\node[text=navy,font=\sffamily\small,align=center] at (3.100,2.450) {pozvolná};\node[text=amber,font=\sffamily\small,align=center] at (5.350,1.300) {strmá};\node[text=navy,font=\sffamily\small,align=center] at (7.250,2.050) {výška};}{Výškový rozdíl je shodný, délka cesty nikoli.}
+
+V letech industrializace museli stavitelé dopravních cest řešit právě kompromis mezi stoupáním, vzdáleností, výkonem a krajinou. Americká Allegheny Portage Railroad, dokončená roku 1834, překonávala horský terén Pensylvánie soustavou deseti nakloněných úseků, na nichž vozidla přemísťovala stacionární parní zařízení. Roviny mezi nimi dovolovaly jiný způsob pohybu. Infrastruktura nespoléhala na to, že jediný dopravní prostředek zvládne každý sklon stejně dobře.\src{8}
+
+\sub{Procenta nejsou stupně}
+
+Na dopravní značce bývá stoupání označeno procenty, zatímco v geometrii úhlem ve stupních. Procenta porovnávají výškový rozdíl s vodorovnou vzdáleností. Oba údaje vyjadřují sklon, ale různým způsobem.}{\sub{Energie jako účet}
+
+Představ si, že si potřebné úsilí rozložíš do splátek. Pozvolná cesta umožní působit menší silou déle, ale výškový rozdíl zůstává stejný. Na skutečné cestě navíc část energie pohltí tření, takže delší trasa nemusí být energeticky výhodnější. Rampa je přesto nesmírně užitečná, protože omezuje sílu, již musí člověk nebo stroj vyvinout v daném okamžiku. Podobnou myšlenku potkáš u šroubu, jehož závit lze chápat jako nakloněnou rovinu ovinutou kolem válce.
+
+\artfig{Jednoduchý stroj}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Menší síla};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {delší cesta};}{Nakloněná rovina nemění potřebný přírůstek gravitační energie.}
+
+\sub{Víte, že… / Šikmá rovina v kapse}
+
+Závit šroubu lze geometricky chápat jako šroubovitě vinutou nakloněnou rovinu. Malý posun při jedné otáčce umožňuje velkou osovou sílu. Tření závitu a jeho geometrie zároveň rozhodují o tom, zda se spoj snadno samovolně uvolní.
+
+Pro návrh skutečné nakládací rampy ovšem nestačí ani tato jednoduchá geometrie. Důležité jsou také nosnost, způsob zajištění, stabilita břemene a požadavky provozu. Výpočty ze školy pomáhají rozpoznat, které veličiny spolu souvisejí; samy o sobě nejsou schválením technického zařízení.
+
+\begin{note}{Pátrej v okolí}
+Najdi na mapě nebo při bezpečné procházce dvě cesty na stejné místo. Jakou roli hraje sklon pro chodce, cyklistu nebo člověka na vozíku?
+\end{note}}}
+
+\newpage
+\feature{07 / Doprava}{List, který zastavil vlak}{Ocelové kolo na ocelové kolejnici je mimořádně hospodárné spojení. Jeho přednost se ovšem může stát slabinou.}
+{\fontsize{11.1}{13.7}\selectfont\renewcommand{\figscale}{1.0}\articlecols{7}{Jediný podzimní list unese snadno vítr. Když se však mnoho listů dostane mezi ocelové kolo a kolejnici, může se z nich stát podivný materiál: rozmělněná vrstva, která výrazně mění přilnavost. Těžký vlak je pak závislý na něčem, co cestující na nástupišti téměř nevidí.
+
+\artfig{Malé místo velkého účinku}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy] (3.100,2.100) circle (1.25);\fill[muted!55] (3.100,2.100) circle (0.8500000000000001);\fill[teal] (3.100,2.100) circle (0.25);\draw[white,thick] (3.388,2.100)--(3.888,2.100);\draw[white,thick] (3.244,2.349)--(3.494,2.782);\draw[white,thick] (2.956,2.349)--(2.706,2.782);\draw[white,thick] (2.812,2.100)--(2.312,2.100);\draw[white,thick] (2.956,1.851)--(2.706,1.418);\draw[white,thick] (3.244,1.851)--(3.494,1.418);\draw[navy,thick] (0.300,0.800)--(7.700,0.800);\fill[muted,rounded corners=2pt] (0.6,0.5) rectangle (7.3999999999999995,0.8);\fill[amber!75,rounded corners=2pt] (1.7,0.8) rectangle (5.7,0.92);\node[text=navy,font=\sffamily\small,align=center] at (5.800,2.700) {ocelové kolo};\node[text=navy,font=\sffamily\small,align=center] at (6.100,1.250) {vrstva listí};}{Tenká vrstva mění kontakt mezi ocelovými plochami.}
+
+Vlak dokáže přepravit značnou hmotnost po dlouhé trase s poměrně malým valivým odporem. Tuhé ocelové kolo a kolejnice se ve srovnání s měkkou pneumatikou deformují málo. K přenosu tažné síly i brzdění ale musí mezi kolem a kolejnicí existovat dostatečná adheze. Valivý odpor a dostupná adhezní síla jsou různé veličiny: nízké energetické ztráty při valení ještě neznamenají, že hnací kolo nemůže zabrat.
+
+Na podzim vzniká nenápadný problém. Listí, které dopadne na koleje, projíždějící vozidla stlačují a vytvářejí vrstvu schopnou výrazně snížit adhezi. Britský správce železnic Network Rail popisuje tento jev jako železniční obdobu náledí. Provozovatelé se mu věnují čištěním kolejnic, prostředky ke zlepšení adheze a úpravami provozu.\src{9} Část potíží je skrytá právě v tom, že kolejnice není za všech okolností týmž povrchem.
+
+\sub{Kolo a snímač}
+
+Pokud je poháněné kolo na kluzké kolejnici příliš zatíženo točivým momentem, může se začít protáčet. Při brzdění může naopak přejít do smyku. Moderní řízení trakce a ochrana proti smyku pracují se snímači a regulací.}{\sub{Stejná kolej, jiný povrch}
+
+Představ si kontaktní místo jako malou poštovní známku, přes niž musí projít účinek celé soupravy. Ocelová kola mají nízký valivý odpor, což je výhodné při dlouhé cestě. Při rozjezdu a brzdění je ovšem potřebná také přilnavost. Nejde o rozpor: jsou to dvě různé vlastnosti kontaktu. Vlhká vrstva rozdrceného listí může zmenšit sílu, kterou je možné přenášet mezi kolem a kolejnicí. Proto údržba dopravní infrastruktury zahrnuje i péči o zdánlivě obyčejný povrch oceli.
+
+\artfig{Dva požadavky železnice}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Malý odpor};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {dostatečná\\adheze};}{Úsporná jízda a spolehlivé brzdění nejsou totéž.}
+
+Řídicí jednotka musí rozpoznat, že růst otáček kola neodpovídá očekávanému pohybu vozidla. Z fyzikální otázky se tak stává úloha zpracování signálu.
+
+Ani kolej, ani řídicí program nedokážou zrušit zákonitosti kontaktu. Software umí dostupnou adhezi lépe využít, ale nezaručí libovolně krátké zastavení. V běžném provozu proto mají význam i předvídání podmínek a časové rezervy. Podobně v Klářině skladu není ideálním řešením stále silnější motor vozíku, nýbrž soustava, v níž se dá spolehlivě ovládat přenos sil.
+
+\sub{Víte, že… / Prokluz}
+
+Hodnoty otáček hnaných kol mohou při špatné adhezi přestat být dobrým měřítkem rychlosti vozidla. K určení pohybu je proto užitečné kombinovat různé nezávislé zdroje údajů. Tento princip se využívá také v robotice a autonomní navigaci.
+
+\begin{note}{Nahlédni za jízdní řád}
+Network Rail \src{9} vysvětluje, proč listí na kolejích ovlivňuje provoz. Zkus popsat, proč není výraz „listí na trati“ jen výmluvou za zpoždění.
+\end{note}}}
+
+\newpage
+\feature{08 / Katastrofa jako zdroj poznání}{Když dráha nestačila}{Zimní podmínky a rozhodování posádky sehrály důležitou roli při nehodě na letišti Chicago Midway.}
+{\fontsize{10.8}{13.3}\selectfont\renewcommand{\figscale}{1.0}\articlecols{8}{Na letišti vypadá dlouhá asfaltová plocha ze sedadla cestujícího nekonečná. Z pilotní kabiny je to naopak přesně vymezený prostor, který musí postačit k přistání a zastavení. Jeho skutečné vlastnosti se přitom mohou měnit s počasím. Na mokré nebo zasněžené dráze nemusí stačit zkušenost ze slunného dne.
+
+\artfig{Dráha není jen délka}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\begin{scope}[shift={(4,2.1)},scale=0.95]\fill[navy] (-1.6,-.13)--(1.0,-.13).. controls (1.45,-.08) and (1.75,.13)..(1.4,.22)--(-.9,.22)--(-1.5,.65)--(-1.72,.65)--(-1.57,.14)--cycle;\fill[navy!75] (-.15,.18)--(-.55,-.84)--(.12,-.84)--(.95,.18)--cycle;\fill[navy!75] (-.15,.18)--(-.42,.84)--(.02,.84)--(.7,.18)--cycle;\end{scope}\fill[muted,rounded corners=2pt] (0.3,0.55) rectangle (7.7,1.15);\draw[white,dashed,thick] (0.500,0.850)--(7.500,0.850);\draw[teal,thick,->] (5.800,2.050)--(7.300,2.050);\node[text=navy,font=\sffamily\small,align=center] at (4.000,0.280) {podmínky dráhy};}{Zbývající prostor a podmínky dráhy je nutné posuzovat společně.}
+
+Dne 8. prosince 2005 vyjel Boeing 737 společnosti Southwest Airlines, let 1248, při přistání na letišti Chicago Midway za konec dráhy. Pronikl mimo letištní prostor a střetl se s automobilem. Zahynulo dítě v automobilu. Případ není pouhou ukázkou toho, že sníh klouže: americký Národní úřad pro bezpečnost dopravy (NTSB) zkoumal celý řetězec okolností, včetně rozhodování o přistání, dostupných údajů o brzdění a práce s prostředky zpomalování letadla.\src{10}
+
+Vyšetřovatelé za hlavní příčinu označili opožděné využití dostupného reverzního tahu, který mohl letadlo pomoci zpomalit. Mezi přispívající okolnosti patřilo i rozhodnutí pokračovat v přistání navzdory nepříznivým hlášením o brzdění a zadnímu větru. Nejde tedy o případ, v němž bychom mohli označit tření za jediného viníka. Závažný výsledek vznikl souběhem několika faktorů.
+
+\sub{Kde končí školní vzorec}
+
+Při jednoduchém modelu smykového brzdění je zpomalení spojeno s třením. Skutečné letadlo však zpomaluje díky souhře brzd kol, aerodynamických prostředků a motorů. Záleží na zatížení kol, stavu dráhy, rychlosti, větru a časovém průběhu jednotlivých procesů. Sníh nebo voda navíc nemusí pokrývat celý povrch stejně.}{\sub{Předpověď není záruka}
+
+Letištní provoz se podobá situaci, kdy plánuješ cestu podle mapy, ale musíš zohlednit i podmínky na místě. Inženýrský model shrnuje okolnosti do několika údajů. Jestliže jsou zastaralé nebo příliš optimistické, sebehezčí výsledek neodstraní fyzické omezení. Smyslem vyšetřování nehody není najít jedinou špatnou hodnotu a skončit. Hledá se řetězec okolností, které se sešly a které by v budoucnu mohlo přerušit lepší rozhodování, měření a organizace práce.
+
+\artfig{Jak se rodí důkaz}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Pozorování};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {záznamy};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {závěr};}{Vyšetřování spojuje nezávislé zdroje, nikoli jediný odhad.}
+
+Větší rychlost znamená větší pohybovou energii. Je-li rychlost dvojnásobná, pohybová energie je čtyřnásobná. Když má být těleso zastaveno na stejné vzdálenosti, musí se tato energie odvést za jiných podmínek. Závislost je jedním z důvodů, proč malá změna rychlosti nemusí mít malý vliv na výsledek. Samotné energetické srovnání ovšem nestačí k určení bezpečné délky skutečné přistávací dráhy.
+
+\sub{Poučení / Jediná hodnota nestačí}
+
+Vyšetřování nehody ukazuje, že údaj z tabulky, odhad nebo výpočet musí být posuzován společně s provozními podmínkami. Hodnota dostupné adheze není příslib, že všechny ostatní předpoklady budou splněny.
+
+\begin{note}{Čti vyšetřovací zprávu}
+V odkazu \src{10} hledej, jak vyšetřovatelé odlišují povětrnostní podmínky, předpoklady a další zjištění. Na ranveji neexperimentuj; pozorování zde patří odborníkům.
+\end{note}}}
+
+\newpage
+\feature{09 / Energie a materiály}{Těžší bedna není rychlejší}{Když změníme hmotnost, nemusíme změnit pohyb. Změníme však důsledky jeho zastavení.}
+{\fontsize{11.8}{14.6}\selectfont\renewcommand{\figscale}{1.0}\articlecols{9}{Dvě dětské skluzavky vypadají stejně. Na jedné je lehká figurka, na druhé těžší, ale jinak podobná. Člověk by čekal, že těžší vyhraje. V jednoduchém modelu svahu se však zvětšuje nejen síla, která ji táhne dolů, nýbrž i odpor kontaktu a množství hmoty, které musíme urychlit.
+
+\artfig{Dva předměty na svahu}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[teal!20] (0.3,.55)--(3.8,.55)--(0.3,2.75)--cycle;\draw[navy,thick] (0.3,2.75)--(3.8,.55);\begin{scope}[shift={(1.5,2.0)},rotate=328]\fill[amber!65,draw=navy] (-.5,0) rectangle (0.75,.55);\end{scope}\draw[teal,thick,->] (1.800,2.300)--(3.000,1.540);\fill[teal!20] (4.1,.55)--(7.6,.55)--(4.1,2.75)--cycle;\draw[navy,thick] (4.1,2.75)--(7.6,.55);\begin{scope}[shift={(5.3,2.0)},rotate=328]\fill[amber!65,draw=navy] (-.5,0) rectangle (1.2,.55);\end{scope}\draw[teal,thick,->] (5.600,2.300)--(6.800,1.540);\node[text=navy,font=\sffamily\small,align=center] at (2.000,3.600) {lehká};\node[text=navy,font=\sffamily\small,align=center] at (6.000,3.600) {těžší};}{Stejné podmínky mohou vést ke stejnému zrychlení.}
+
+V ideálním modelu se s rostoucí hmotností současně zvětšuje tíha, tření i setrvačnost. Při jinak stejných podmínkách mohou bedny získat stejnou konečnou rychlost. Těžší z nich ovšem nese více pohybové energie, a proto může mít její zastavení jiné následky.
+
+\sub{Náraz není jedna veličina}
+
+Při zastavení se energie přerozděluje do deformací, vibrací, zvuku, vnitřní energie a případně do pohybu dalších těles. Tvar obalu a způsob, jakým se zatížení rozloží, ovlivňují poškození obsahu. Křehký výrobek může utrpět poruchu i bez nápadného vnějšího poškození zásilky.
+
+Původní simulace hodnotí dojezd podle rychlosti. Je to užitečná pomůcka k porovnávání pohybů, ale ne úplný model poškození výrobku. U stejné rychlosti a různých hmotností musí konstruktér počítat také s energií, impulzem a vlastnostmi obalu. V reálném kontaktu se může měnit i tření se zatížením.}{\sub{Když se síly mění společně}
+
+Je to podobné jako autobus, do něhož přistoupí více cestujících a zároveň se přiměřeně zvětší hnací účinek. Samotné zvýšení hmotnosti nám ještě neřekne, jak se změní rozjezd. Na rampě se některé účinky při stejných podmínkách zvětší stejným poměrem. Proto může lehký a těžký předmět zrychlovat shodně. Při dopadu ale těžší bedna nese více energie. Stejný průběh pohybu tedy nemusí znamenat stejně závažné následky. Vzduch a skutečné deformace mohou navíc jednoduchou podobnost narušit.
+
+\artfig{Pohyb a důsledky}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Stejné\\zrychlení};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {různá energie};}{Hmotnost může rozhodovat při zastavení, i když se nemění dráha.}
+
+\sub{Víte, že… / Dvojí účet}
+
+Těžší bedna při stejné rychlosti má větší hybnost i kinetickou energii. Zatímco hybnost roste přímo úměrně rychlosti, energie roste s její druhou mocninou. Dvě zdánlivě podobná čísla tedy vypovídají o různých stránkách pohybu.
+
+\begin{note}{Dva světy v simulaci}
+Změň jen hmotnost, ostatní parametry ponech stejné. Sleduj polohu a rychlost. Poté změň povrch a porovnej, který zásah ovlivnil model více.
+\end{note}}}
+
+\newpage
+\feature{10 / Energetická reportáž}{Účet za dotyk}{Ložisko je malá součástka, ale obrovské množství takových součástek rozhoduje o spotřebě energie celé civilizace.}
+{\fontsize{10.4}{12.8}\selectfont\renewcommand{\figscale}{1.0}\articlecols{10}{Když roztočíš kolečko dobře udržovaného kancelářského křesla, pokračuje ještě chvíli samo. U zatuhlého kolečka jako by se pohyb ztratil okamžitě. Ve skutečnosti energie nezmizela. Přenesla se na mikroskopické deformace, vibrace a nakonec především na teplo. Tisíce takových kontaktů dohromady rozhodují o účinnosti strojů.
+
+\artfig{Od smyku k valení}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\draw[navy,line width=2pt] (4,2.1) circle(1.55);\draw[navy,line width=2pt] (4,2.1) circle(0.75);\shade[ball color=amber] (5.15,2.1) circle (0.26);\shade[ball color=amber] (4.93036954353119,2.7759530401363444) circle (0.26);\shade[ball color=amber] (4.355369543531189,3.1937149937394267) circle (0.26);\shade[ball color=amber] (3.6446304564688106,3.1937149937394267) circle (0.26);\shade[ball color=amber] (3.0696304564688104,2.7759530401363444) circle (0.26);\shade[ball color=amber] (2.85,2.1) circle (0.26);\shade[ball color=amber] (3.0696304564688104,1.4240469598636563) circle (0.26);\shade[ball color=amber] (3.6446304564688106,1.0062850062605737) circle (0.26);\shade[ball color=amber] (4.355369543531189,1.0062850062605735) circle (0.26);\shade[ball color=amber] (4.93036954353119,1.4240469598636558) circle (0.26);\node[text=navy,font=\sffamily\small,align=center] at (6.350,3.650) {valivé prvky};\node[text=navy,font=\sffamily\small,align=center] at (1.100,1.550) {hřídel};\draw[muted] (1.600,1.800)--(3.250,2.100);}{Ložisko omezuje některé zdroje třecích ztrát.}
+
+Tření lze pozorovat na zahřátém povrchu, ale jeho největší důsledky nemusí být na první pohled vidět. V továrně pracují stovky hřídelí, čerpadel, převodů a dopravníků. Kdyby každý stroj ztrácel nepatrnou část energie navíc, výsledný účet se nasčítá. Část elektřiny a paliv se v průmyslu spotřebovává nikoli na vytvoření výrobku, ale na překonávání odporů při jeho výrobě.
+
+Kenneth Holmberg a Ali Erdemir v práci z roku 2017 zkoumali celosvětové dopady tření a opotřebení na spotřebu energie, ekonomické náklady a emise. Takové odhady kombinují údaje z různých hospodářských odvětví; jsou to výsledky modelování, nikoli odečet z jediného elektroměru. Ukazují, proč i drobné změny povrchů a mazání mohou mít ve velkém měřítku význam.\src{11}
+
+\sub{Když kov neklouže po kovu}
+
+Valivé ložisko nahrazuje velkou část smykového pohybu valením. Ani valení však není bez ztrát, neboť se deformují materiály a působí například odpor maziva. V kluzných ložiscích lze za vhodných podmínek oddělit povrchy vrstvou tekutiny. V hydrodynamickém režimu vzniká tlak uvnitř mazacího filmu pohybem a geometrií kontaktu. Povrchy se pak nemusí přímo dotýkat.}{\sub{Ložisko jako překladatel pohybu}
+
+Při posouvání po stole musí být neustále překonáván odpor mezi plochami. V ložisku převezmou část kontaktu valivé prvky. Neodstraňují všechny ztráty, ale výrazně mění způsob, jímž se součásti pohybují. Mazivo může vytvořit oddělující film a snížit opotřebení. V běžném světě tento princip funguje v kolech, ventilátorech a mnoha strojích, které denně používáme, aniž bychom si ložiska všímali.
+
+\artfig{Kam míří energie}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Pohyb};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {deformace};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {teplo};}{Třecí ztráty nejsou zánik energie.}
+
+Rozběh, zastavení a vysoké zatížení mohou podmínky mazání zásadně změnit. Příliš řídké mazivo nemusí vytvořit potřebný film; příliš viskózní kapalina může sama vyvolávat velké ztráty. Životnost zařízení nezávisí jen na co nejmenším tření při jednom laboratorním měření, ale na chování v celém provozním rozsahu.
+
+\sub{Praktický tip / Každá součástka má svůj účel}
+
+Hlučnost nebo zvýšená teplota stroje mohou upozornit na změnu mechanických poměrů, ale samy neurčují její příčinu. Při údržbě se řiď dokumentací výrobce; mazivo určené pro ložisko nemusí být vhodné pro jiný kontakt. Brzdné a trakční plochy mají odlišnou funkci.
+
+\sub{Opotřebení není totéž co tření}
+
+Povrch může klást značný odpor a přitom se opotřebovávat málo, nebo mít poměrně nízký odpor a ztrácet materiál. K posouzení životnosti proto měříme také změnu tvaru, úbytek materiálu a vznik trhlin. Tribologie spojuje fyziku s chemií a materiálovým inženýrstvím.
+
+\begin{note}{Všímej si tepla}
+Přečti si přehled \src{11} o vlivu tření na spotřebu energie. Která drobná zlepšení se mohou stát významnými, pokud se opakují v milionech zařízení?
+\end{note}}}
+
+\newpage
+\feature{11 / Biomechanika}{Ložisko, které roste s námi}{Naše klouby řeší problém, jejž konstruktéři strojů dobře znají: musí přenášet síly, a přitom umožnit hladký opakovaný pohyb.}
+{\fontsize{11.1}{13.7}\selectfont\renewcommand{\figscale}{1.0}\articlecols{11}{Vstát ze židle, ujít několik kroků a znovu si sednout je tak běžná činnost, že ji nepovažujeme za technický zázrak. Koleno při ní přenáší zatížení a zároveň dovoluje změnit polohu nohy. Živý kloub se však od kovového ložiska liší: jeho povrchy jsou živé, pružné a jejich mazání je součástí biologického prostředí.
+
+\artfig{Živý kontakt}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[cream,rounded corners=2pt] (2.8,2.35) rectangle (5.199999999999999,3.85);\draw[navy,rounded corners=2pt] (2.8,2.35) rectangle (5.199999999999999,3.85);\fill[cream,rounded corners=2pt] (2.8,0.4) rectangle (5.199999999999999,1.9);\draw[navy,rounded corners=2pt] (2.8,0.4) rectangle (5.199999999999999,1.9);\fill[teal,rounded corners=2pt] (2.8,2.2) rectangle (5.199999999999999,2.4200000000000004);\fill[teal,rounded corners=2pt] (2.8,1.9) rectangle (5.199999999999999,2.12);\node[text=navy,font=\sffamily\small,align=center] at (6.300,2.100) {chrupavka};\draw[muted] (5.200,2.200)--(5.700,2.200);\node[text=navy,font=\sffamily\small,align=center] at (4.000,3.550) {kost};\node[text=navy,font=\sffamily\small,align=center] at (4.000,0.700) {kost};\draw[amber,thick,->] (1.600,3.500)--(1.600,2.650);\draw[amber,thick,->] (1.600,0.600)--(1.600,1.450);}{Pružná a mazaná rozhraní pomáhají přenášet zátěž.}
+
+Při každém kroku se mění vzájemná poloha kostí v kolenním kloubu. Kosti však za normálních okolností nekloužou přímo po sobě jako dva nechráněné kusy kamene. Jejich kloubní povrchy pokrývá chrupavka, jejíž struktura obsahuje vodu a síť biologických makromolekul. Významnou roli má i synoviální tekutina v kloubní dutině. Kloub není prostým kovovým ložiskem naplněným olejem; je to živý, deformovatelný systém.
+
+Voda uvnitř chrupavky může při zatížení přebírat značnou část tlaku. Tím se omezí zatížení pevných složek v kontaktu. Další mechanismy mazání souvisejí s molekulami na povrchu chrupavky a v synoviální tekutině. Přehledy biomechaniky kloubního mazání popisují kombinaci mazání kapalným filmem, mezního mazání i tlakových poměrů uvnitř tkáně.\src{12}\src{13}
+
+\sub{Výroba a biologie}
+
+Inženýři kloubních náhrad musí uvažovat nejen okamžité tření, ale také opotřebení a vlastnosti vznikajících částic. Umělý kloub se pohybuje v prostředí živého organismu.}{\sub{Povrch, který není jen obalem}
+
+Chrupavku lze přirovnat k velmi jemnému vodou prostoupenému polštáři. Přenáší zatížení a pomáhá rozkládat tlak. Tato analogie neznamená, že je kloub obyčejná houba. Jeho struktura je složitá a vlastnosti závisejí na směru, čase i stavu tkáně. Právě spojení mechaniky, chemie a biologie pomáhá výzkumníkům pochopit, proč se živé povrchy za normálních okolností pohybují s velmi malým třením. Technici se od přírody mohou učit, ale nemohou ji jednoduše okopírovat.
+
+\artfig{Podobnost není totožnost}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Ložisko};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {živý kloub};}{Obě soustavy usnadňují pohyb, jejich materiály a údržba jsou jiné.}
+
+Materiál, který výborně funguje v průmyslovém převodu, proto nemusí splnit stejné požadavky v těle člověka. Do návrhu vstupují mechanické vlastnosti, biologická snášenlivost a dlouhodobá životnost.
+
+Příroda přitom neřeší všechny kontakty stejně. Podrážka boty má člověka udržet na podlaze; dlaň potřebuje umět uchopit předmět; kloub má při značném zatížení dovolit plynulý pohyb. Z hlediska fyziky nejsou tyto požadavky v rozporu. Každý styk je specializován na jinou funkci.
+
+\sub{Víte, že… / Inspirace přírodou}
+
+Měkké materiály mění při stlačení tvar a velikost styčné plochy. Právě v biomechanice je proto zvlášť důležité nepřenášet bez kontroly zákony získané z tuhých školních špalíků. Při vývoji biomateriálů se zkoumá i časová závislost deformací.
+
+\begin{note}{Nahlédni do biomedicíny}
+Z přehledu \src{12} vyber jeden obrázek popisující chrupavku nebo mazání kloubu. Zkus vysvětlit, v čem se liší od běžného ložiska stroje.
+\end{note}}}
+
+\newpage
+\feature{12 / Kosmonautika}{Kola na cizí planetě}{Mars nabízí laboratoř tření a opotřebení, v níž není možné odvézt porouchané vozidlo do nejbližšího servisu.}
+{\fontsize{10.9}{13.4}\selectfont\renewcommand{\figscale}{1.0}\articlecols{12}{Na Zemi by poškozené kolo čekala návštěva servisu. Na Marsu musí technik pracovat s fotografiemi a údaji z dalekého stroje. Vozítko Curiosity se pohybuje po terénu, jehož každý kámen může být novou zkouškou materiálu. Fotografování vlastních kol se proto stalo součástí vědecké práce.
+
+\artfig{Kontakt s Marsem}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy] (3.100,2.100) circle (1.25);\fill[muted!55] (3.100,2.100) circle (0.8500000000000001);\fill[teal] (3.100,2.100) circle (0.25);\draw[white,thick] (3.388,2.100)--(3.888,2.100);\draw[white,thick] (3.244,2.349)--(3.494,2.782);\draw[white,thick] (2.956,2.349)--(2.706,2.782);\draw[white,thick] (2.812,2.100)--(2.312,2.100);\draw[white,thick] (2.956,1.851)--(2.706,1.418);\draw[white,thick] (3.244,1.851)--(3.494,1.418);\draw[navy,thick] (0.300,0.800)--(7.700,0.800);\fill[amber!35] (.3,.8)--(2.0,.8)--(3.2,.56)--(4.0,.9)--(5.1,.8)--(6.2,1.27)--(7.7,.8)--(7.7,.25)--(.3,.25)--cycle;\node[text=navy,font=\sffamily\small,align=center] at (5.800,3.200) {nerovný terén};\fill[muted] (6.200,1.120) circle (0.28);}{Lokální překážky mění způsob přenosu sil.}
+
+Vozítko Curiosity se od roku 2012 pohybuje po povrchu Marsu. Jeho kola nejsou běžnými pneumatikami naplněnými vzduchem. Jsou konstruována pro kamenitý terén, v němž musí přenášet síly, stoupat po nerovnostech a zachovat přijatelnou hmotnost celého vozidla. Důležité je, jak se lokální zatížení rozloží mezi kola a jaké síly vznikají při překonávání kamenů.
+
+Snímky publikované NASA v roce 2013 ukázaly prohlubně a otvory v jednom z kol. Pozdější inspekce sledují vývoj poškození a pomáhají posoudit, jak se mění vlastnosti vozidla. Zkoumání povrchu kola není pouhou dokumentací: je součástí rozhodování, jak využít zbývající životnost pohyblivého stroje.\src{14}
+
+\sub{Software jako mechanická součást}
+
+V roce 2017 NASA představila testování algoritmu řízení trakce určeného k omezení opotřebení kol Curiosity. Úpravou způsobu, jímž se jednotlivá kola pohánějí při překonávání nerovností, lze měnit jejich vzájemné působení a zatížení.\src{15} Mechanika tedy není jen záležitostí materiálu, který byl vyroben na Zemi. Chování skutečného stroje ovlivňuje i software, který lze po startu měnit.}{\sub{Mars jako zkušebna}
+
+Při jízdě v sypkém podkladu nestačí, aby se pneumatika nebo kovové kolo jen odvalovalo po ideální rovině. Část povrchu se může propadat, zrna se přesouvají a výstupky kola se opírají o kameny. Nižší gravitace přitom není jednoznačnou výhodou: stroj méně zatěžuje podklad, ale má i menší přítlak pro přenos síly. Konstruktér musí pracovat s oběma účinky. Počítačové řízení může pomoci vyrovnávat pohyby jednotlivých kol, a tím omezit některé škodlivé síly.
+
+\artfig{Vzdálený servis}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Fotografie};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {vyhodnocení};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {řízení};}{Data pomáhají změnit způsob práce stroje na dálku.}
+
+Podmínky na Marsu se od pozemské rampy liší. Tíhové zrychlení je menší, což při stejné hmotnosti snižuje tíhu. Současně však mohou být rozhodující vlastnosti sypkého podkladu, lokální deformace, geometrie překážky a rozdělení zatížení. Nelze říci, že vozidlo s menší tíhou bude za všech okolností snáze projíždět terénem. V jednoduchém třecím modelu se s menší tíhou snižuje také dostupná třecí síla.
+
+\sub{Kam se podívat / Skutečné stopy}
+
+V obrazovém archivu NASA lze otevřít detailní snímky opotřebených kol.\src{14} Při prohlížení porovnej stopy deformace, průrazy a pravidelný dezén. Fotografie přináší jiný typ informace než graf rychlosti: zaznamenává skutečnou změnu materiálu.
+
+\begin{note}{Staň se pozorovatelem NASA}
+Otevři skutečné snímky kol Curiosity \src{14}. Najdi rozdíl mezi pravidelnou strukturou běhounu a nepravidelným poškozením. Co je z fotografie patrné a co z ní nezjistíš?
+\end{note}}}
+
+\newpage
+\feature{13 / Krajina jako laboratoř}{Hora, která se dala do pohybu}{Stabilita svahu nezávisí jen na jeho úhlu. Voda dokáže změnit vnitřní poměry, aniž se změní tvar krajiny.}
+{\fontsize{11.6}{14.3}\selectfont\renewcommand{\figscale}{1.0}\articlecols{13}{Krajina na fotografii může vypadat po desetiletí stejně. Pod povrchem se však průběžně mění množství vody, vlastnosti zrn a napětí v horninách. Sesuv je připomínkou, že klid svahu závisí na podmínkách, které nemusí být z dálky viditelné.
+
+\artfig{Co se děje pod zemí}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[amber!30] (.35,.4)--(7.65,.4)--(7.65,1.2)--(.35,3.3)--cycle;\draw[navy,thick] (.35,3.3)--(7.65,1.2);\fill[muted!70] (0.700,0.630) circle (0.105);\fill[muted!70] (0.700,0.980) circle (0.105);\fill[muted!70] (0.700,1.330) circle (0.105);\fill[muted!70] (0.700,1.680) circle (0.105);\fill[muted!70] (0.700,2.030) circle (0.105);\fill[muted!70] (0.700,2.380) circle (0.105);\fill[muted!70] (0.700,2.730) circle (0.105);\fill[muted!70] (1.120,0.630) circle (0.105);\fill[muted!70] (1.120,0.980) circle (0.105);\fill[muted!70] (1.120,1.330) circle (0.105);\fill[muted!70] (1.120,1.680) circle (0.105);\fill[muted!70] (1.120,2.030) circle (0.105);\fill[muted!70] (1.120,2.380) circle (0.105);\fill[muted!70] (1.120,2.730) circle (0.105);\fill[muted!70] (1.540,0.630) circle (0.105);\fill[muted!70] (1.540,0.980) circle (0.105);\fill[muted!70] (1.540,1.330) circle (0.105);\fill[muted!70] (1.540,1.680) circle (0.105);\fill[muted!70] (1.540,2.030) circle (0.105);\fill[muted!70] (1.540,2.380) circle (0.105);\fill[muted!70] (1.540,2.730) circle (0.105);\fill[muted!70] (1.960,0.630) circle (0.105);\fill[muted!70] (1.960,0.980) circle (0.105);\fill[muted!70] (1.960,1.330) circle (0.105);\fill[muted!70] (1.960,1.680) circle (0.105);\fill[muted!70] (1.960,2.030) circle (0.105);\fill[muted!70] (1.960,2.380) circle (0.105);\fill[muted!70] (2.380,0.630) circle (0.105);\fill[muted!70] (2.380,0.980) circle (0.105);\fill[muted!70] (2.380,1.330) circle (0.105);\fill[muted!70] (2.380,1.680) circle (0.105);\fill[muted!70] (2.380,2.030) circle (0.105);\fill[muted!70] (2.380,2.380) circle (0.105);\fill[muted!70] (2.800,0.630) circle (0.105);\fill[muted!70] (2.800,0.980) circle (0.105);\fill[muted!70] (2.800,1.330) circle (0.105);\fill[muted!70] (2.800,1.680) circle (0.105);\fill[muted!70] (2.800,2.030) circle (0.105);\fill[muted!70] (2.800,2.380) circle (0.105);\fill[muted!70] (3.220,0.630) circle (0.105);\fill[muted!70] (3.220,0.980) circle (0.105);\fill[muted!70] (3.220,1.330) circle (0.105);\fill[muted!70] (3.220,1.680) circle (0.105);\fill[muted!70] (3.220,2.030) circle (0.105);\fill[muted!70] (3.640,0.630) circle (0.105);\fill[muted!70] (3.640,0.980) circle (0.105);\fill[muted!70] (3.640,1.330) circle (0.105);\fill[muted!70] (3.640,1.680) circle (0.105);\fill[muted!70] (3.640,2.030) circle (0.105);\fill[muted!70] (4.060,0.630) circle (0.105);\fill[muted!70] (4.060,0.980) circle (0.105);\fill[muted!70] (4.060,1.330) circle (0.105);\fill[muted!70] (4.060,1.680) circle (0.105);\fill[muted!70] (4.060,2.030) circle (0.105);\fill[muted!70] (4.480,0.630) circle (0.105);\fill[muted!70] (4.480,0.980) circle (0.105);\fill[muted!70] (4.480,1.330) circle (0.105);\fill[muted!70] (4.480,1.680) circle (0.105);\fill[muted!70] (4.900,0.630) circle (0.105);\fill[muted!70] (4.900,0.980) circle (0.105);\fill[muted!70] (4.900,1.330) circle (0.105);\fill[muted!70] (4.900,1.680) circle (0.105);\fill[muted!70] (5.320,0.630) circle (0.105);\fill[muted!70] (5.320,0.980) circle (0.105);\fill[muted!70] (5.320,1.330) circle (0.105);\fill[muted!70] (5.320,1.680) circle (0.105);\fill[muted!70] (5.740,0.630) circle (0.105);\fill[muted!70] (5.740,0.980) circle (0.105);\fill[muted!70] (5.740,1.330) circle (0.105);\fill[muted!70] (6.160,0.630) circle (0.105);\fill[muted!70] (6.160,0.980) circle (0.105);\fill[muted!70] (6.160,1.330) circle (0.105);\fill[muted!70] (6.580,0.630) circle (0.105);\fill[muted!70] (6.580,0.980) circle (0.105);\fill[muted!70] (6.580,1.330) circle (0.105);\fill[muted!70] (7.000,0.630) circle (0.105);\fill[muted!70] (7.000,0.980) circle (0.105);\draw[teal,thick,->] (1.200,3.800)--(1.200,2.955);\draw[teal,thick,->] (2.500,3.800)--(2.500,2.582);\draw[teal,thick,->] (3.800,3.800)--(3.800,2.208);\draw[teal,thick,->] (5.100,3.800)--(5.100,1.834);\draw[teal,thick,->] (6.400,3.800)--(6.400,1.460);\node[text=navy,font=\sffamily\small,align=center] at (5.750,3.600) {déšť};}{Voda mezi zrny mění podmínky jejich vzájemného kontaktu.}
+
+Dlouhotrvající déšť může zvyšovat tlak vody v pórech půdy. Tím se za určitých podmínek snižuje účinné přitlačení zrn a jejich schopnost přenášet smykové zatížení. Voda může navíc přidat hmotnost, vyvolat erozi nebo měnit soudržnost. Americká geologická služba USGS uvádí vedle srážek a tání sněhu i otřesy, erozi a lidské zásahy mezi možnými spouštěči sesuvů.\src{16}\src{17}
+
+\sub{Sypký materiál není špalík}
+
+Při přesypávání suchého písku vzniká hromada s určitým sklonem povrchu. Její sypný úhel závisí na tvaru a velikosti zrn, vzájemném tření, způsobu sypání a případné soudržnosti. Trochu vody může v některých jemnozrnných materiálech vytvořit kapilární můstky a zvýšit soudržnost; při jiném množství vody a jiné struktuře se stabilita může zhoršit. Zvlhnutí tedy nevede vždy ke stejnému výsledku.
+
+\sub{Víte, že… / Změna uvnitř}
+
+Geologové používají přístroje pro sledování srážek, vlhkosti a tlaku vody v půdě.}{\sub{Písek není jedna bedna}
+
+Na pláži se suchý písek mezi prsty sype, mírně vlhký dovoluje stavět hrady. Přidáme-li další vodu, může se výsledek znovu změnit. Zrnka netvoří jednolitý blok; mezi nimi existují drobné kontakty a mezery, v nichž se pohybuje voda. V horském svahu je situace ještě složitější. Voda může změnit síly v těchto kontaktech i bez nápadné změny povrchového sklonu. Geologové proto sledují vývoj podmínek uvnitř krajiny, nikoli jen fotografii jejího tvaru.
+
+\artfig{Neviditelné změny}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Déšť};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {půdní voda};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {stabilita};}{Sklon je jen jedna z vlastností skutečného svahu.}
+
+V některých případech lze monitorovat i drobné deformace svahu. Tyto údaje rozšiřují informace, které bychom získali pouhým pohledem na sklon terénu.\src{16}
+
+\sub{Model a bezpečnost}
+
+Úhel rampy vypočítaný ze součinitele tření není metodou pro hodnocení skutečného horského svahu. K tomu jsou nutné geologické a geotechnické podklady, znalost podmínek i odborné posouzení. Školní model nám ale ukazuje užitečnou myšlenku: stabilita je stav soustavy, nikoli trvalá vlastnost jediného předmětu.
+
+\begin{note}{Domácí krajina v misce}
+Přesyp trochu suchého písku do nízké nádoby a porovnej jeho tvar s malým množstvím navlhčeného písku. Není to metoda posuzování skutečných svahů. Více o monitorování najdeš v \src{16}.
+\end{note}}}
+
+\newpage
+\feature{14 / Umění a literatura}{Zimní krajina, továrna a Sisyfos}{Pohyb po svahu je nejen fyzikální děj, ale také motiv, jehož význam se mění podle toho, kdo jej zobrazuje.}
+{\fontsize{11.7}{14.4}\selectfont\renewcommand{\figscale}{1.0}\articlecols{14}{Obraz člověka na svahu nemusí být lekcí fyziky. Může vyprávět o zimě, práci nebo o marnosti. Přesto na něm často poznáme, jak si malíř všiml vztahu těla a krajiny. Tření se z obyčejné síly proměňuje v součást lidské zkušenosti: umožňuje nám stát, ale může nám bránit v cestě.
+
+\artfig{Pohyb v zimní krajině}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[cyan!25] (.2,.25)--(7.8,.25)--(7.8,1.4)--(.2,3.7)--cycle;\draw[teal,thick] (.2,3.7)--(7.8,1.4);\begin{scope}[shift={(2.1,3.1)},scale=0.85]\fill[navy] (0,.72) circle (.15);\draw[navy,line width=1.6pt] (0,.56)--(0,.15) (-.34,.35)--(0,.5)--(.32,.33) (-.25,-.2)--(0,.15)--(.25,-.2);\end{scope}\begin{scope}[shift={(3.6,2.66)},scale=0.8]\fill[navy] (0,.72) circle (.15);\draw[navy,line width=1.6pt] (0,.56)--(0,.15) (-.34,.35)--(0,.5)--(.32,.33) (-.25,-.2)--(0,.15)--(.25,-.2);\end{scope}\begin{scope}[shift={(6.1,0.88)},scale=0.9]\fill[navy] (0,.72) circle (.15);\draw[navy,line width=1.6pt] (0,.56)--(0,.15) (-.34,.35)--(0,.5)--(.32,.33) (-.25,-.2)--(0,.15)--(.25,-.2);\end{scope}\draw[teal,very thick] (5.400,0.500)--(6.900,0.500);}{Autorská evokace, nikoli reprodukce obrazu.}
+
+Na obraze Lovci ve sněhu z roku 1565 zachytil Pieter Bruegel starší skupinu mužů sestupujících do údolí. Dole na zamrzlých plochách se pohybují drobné postavy. Obraz, který je dnes ve vídeňském Kunsthistorisches Museum, náleží k cyklu ročních období.\src{18} Při pohledu fyzika se v něm objevuje zvláštní rozdělení krajiny: na sněhu je namáhavé chodit, zatímco led dovoluje klouzání. Tentýž zimní stav vytváří překážku i příležitost.
+
+Malíř nepřipojil k obrazu žádné údaje o součiniteli tření. Pozoroval však něco, co dokáže školní vzorec snadno zastínit: způsob pohybu člověka nelze oddělit od jeho prostředí. Postavení nohou, oblečení, nástroje a povrch, po němž kráčí, společně tvoří obraz určitého způsobu života.
+
+\sub{Pohyb na povel}
+
+Ve filmu Moderní doba (1936) Charlie Chaplin proměnil práci u montážního pásu v komický a zároveň kritický pohled na průmyslovou výrobu.\src{19}}{\sub{Tři různá měřítka}
+
+Bruegelova zimní krajina nabízí pohled na celou obec. Chaplinův montážní pás uzavírá člověka do pravidelného rytmu stroje. Sisyfos má před sebou jediný kopec, který se pro něj stává celým světem. V každém případě se opakuje pohyb vůči podložce. Fyzika dokáže vysvětlit část jeho mechaniky, ale nevyčerpá význam uměleckého díla. Můžeme si proto dovolit dvojí pohled: jako čtenáři příběhu a jako zvědaví pozorovatelé přírodních dějů.
+
+\artfig{Tři způsoby vyprávění}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Krajina};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {stroj};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {mýtus};}{Fyzikální a kulturní pohled odpovídají na různé otázky.}
+
+Dopravník je sám o sobě zajímavý fyzikální předmět: využívá tření, aby nesený výrobek urychlil a udržel ve společném pohybu s pásem. Pro filmového člověka se však pravidelný pohyb stroje stává vnějším rytmem, jemuž se musí přizpůsobit. Jde o uměleckou interpretaci, ne dokument o konstrukci dopravníku.
+
+Albert Camus v eseji Mýtus o Sisyfovi (1942) pracuje s antickou postavou odsouzenou tlačit kámen na vrchol, odkud se pokaždé zřítí. Fyzika dokáže popsat změnu energie během takové cesty; filozofický význam spočívá v opakování a lidském postoji k úkolu. Tyto dva popisy si nekonkurují. Odpovídají na rozdílné otázky.
+
+\begin{note}{Prohlédni si obraz}
+Ve vídeňské sbírce \src{18} si přibliž zamrzlé plochy a cestu lovců. Jak malíř odlišil pohyb po sněhu a po ledě? Poté zkus srovnání s Chaplinovým filmem \src{19}.
+\end{note}}}
+
+\newpage
+\feature{15 / Fyzika a informatika}{Zelená kontrolka se mýlí}{Program může vykonat výpočet správně, a přesto poskytnout zavádějící odpověď na původní otázku.}
+{\fontsize{11.7}{14.4}\selectfont\renewcommand{\figscale}{1.0}\articlecols{15}{Navigace nám může oznámit, že jsme dorazili do cíle, i když mezi námi a vchodem stojí plot. Program odpověděl na otázku, kde je naše poloha, ale ne na otázku, zda se skutečně dostaneme dovnitř. Podobný problém se objevil i u virtuální rampy Romana a Kláry.
+
+\artfig{Jedna kontrolka, dva úkoly}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[white,rounded corners=2pt] (0.45,0.6) rectangle (3.85,3.5);\draw[teal,rounded corners=2pt] (0.45,0.6) rectangle (3.85,3.5);\fill[white,rounded corners=2pt] (4.15,0.6) rectangle (7.550000000000001,3.5);\draw[amber,rounded corners=2pt] (4.15,0.6) rectangle (7.550000000000001,3.5);\fill[teal] (2.150,2.650) circle (0.5);\fill[amber] (5.850,2.650) circle (0.5);\node[text=white,font=\sffamily\small,align=center] at (2.150,2.650) {Ok};\node[text=white,font=\sffamily\small,align=center] at (5.850,2.650) {?};\node[text=navy,font=\sffamily\small,align=center] at (2.150,1.700) {bedna stojí};\node[text=navy,font=\sffamily\small,align=center] at (5.850,1.700) {dosáhne výšky?};}{Úspěch jediného testu není potvrzením celého návrhu.}
+
+Klára v příběhu hledá rampu, která by byla dostatečně dlouhá, dosáhla ke korbě a na zvoleném modelovém povrchu udržela bednu v klidu. Ukáže se, že v dostupném prostoru nelze všechny tyto podmínky současně splnit.
+
+Při přenosu výsledku do simulace se délka omezí a sklon zaokrouhlí. Bedna pak skutečně stojí, ale rampa končí pod potřebnou výškou. Zelená kontrolka je v rámci testu klidu správná, přesto původní úkol nebyl splněn.
+
+\sub{Když se mění doména vstupů}
+
+Tento příklad je typický i pro programování. Pokud funkce nahradí hodnotu, která leží mimo dovolený interval, nejbližší dovolenou hodnotou, říkáme tomu omezení (clamping). Taková operace může chránit rozhraní před nepřípustnými údaji, ale může současně změnit význam výsledku. Jestliže na sobě dvě veličiny závisejí, jejich nezávislé zaokrouhlení nebo omezení může porušit původní podmínku.
+
+Stejně zajímavý je předpoklad jednoho součinitele pro klidové i smykové tření. V jednoduché simulaci je dobře srozumitelný.}{\sub{Správně, ale jen částečně}
+
+V modelu se zelená kontrolka vztahuje k jediné podmínce: bedna se nerozjede. Po omezení délky a zaokrouhlení nastavení však rampa nemusí dosáhnout potřebné výšky. Kdybychom sledovali pouze barvu, přehlédli bychom původní úkol. Podobně může aplikace vypočítat cenu nákupu správně, ale nezahrnout dopravu. Výpočet není sám o sobě špatný; jeho odpověď je neúplná. Dobrý model musí umožnit znovu ověřit všechny požadavky, které původně dostal.
+
+\artfig{Předpoklady jsou součástí modelu}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Zadání};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {výsledek};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {kontrola};}{Po změně parametrů znovu ověřujeme původní otázku.}
+
+Při skutečném kontaktu může být síla potřebná k zahájení pohybu větší než síla potřebná k udržení klouzání. Model by k popisu tohoto rozdílu potřeboval nejméně dva parametry.\src{3}
+
+\sub{Omyl / Více desetinných míst znamená větší jistotu}
+
+Hodnota mezního úhlu vypočtená na mnoho desetinných míst nemá větší vypovídací schopnost než nejisté vstupy. Zobrazená přesnost není totéž co fyzikální spolehlivost. Návrh přesně na teoretické mezi navíc nemá rezervu.
+
+\begin{note}{Zkoušej jako programátor}
+V LAB 02 změň jeden parametr a potom ověř i výšku a délku rampy. Napiš vlastními slovy, kterou otázku zelená kontrolka zodpovídá a kterou ne.
+\end{note}}}
+
+\newpage
+\feature{16 / Epilog}{Umění zvolit správné tření}{Nejde o to odstranit tření ze světa. Jde o to pochopit, v kterém místě ho potřebujeme, a jaké následky má jeho změna.}
+{\fontsize{11.5}{14.2}\selectfont\renewcommand{\figscale}{1.0}\articlecols{16}{Na cestu z domu si obouváme boty. Při otevření dveří spoléháme na dobré klouby pantů a při jízdě autobusem na přilnavost pneumatik. Dříve než si ráno přečteme jedinou zprávu, využili jsme tření mnohokrát. Jenže pokaždé jsme od něj očekávali něco trochu jiného.
+
+\artfig{Fyzika pod nohama}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\draw[navy,thick] (0.300,0.600)--(7.700,0.600);\begin{scope}[shift={(3.25,1.04)},scale=2.2]\fill[navy] (0,.72) circle (.15);\draw[navy,line width=1.6pt] (0,.56)--(0,.15) (-.34,.35)--(0,.5)--(.32,.33) (-.25,-.2)--(0,.15)--(.25,-.2);\end{scope}\draw[amber,thick,->] (2.550,0.650)--(1.200,0.650);\draw[teal,thick,->] (3.700,1.080)--(5.450,1.080);\node[text=amber,font=\sffamily\small,align=center] at (1.700,1.350) {tlak vzad};\node[text=teal,font=\sffamily\small,align=center] at (6.150,1.520) {tření vpřed};\node[text=navy,font=\sffamily\small,align=center] at (4.000,3.750) {Krok při pevném kontaktu};}{Přilnavost umožňuje běžný krok a úchop.}
+
+Na jiných místech by však snížení tření bylo vítaným výsledkem. U ložiska šetří energii, u kloubu pomáhá pohybu, u lyže usnadňuje skluz. Při brzdění, chůzi nebo uchopení předmětu naopak potřebujeme dostatečný odpor proti relativnímu pohybu. Nelze proto vybrat nejlepší povrch bez znalosti jeho funkce.
+
+\sub{Tři otázky pro každodenní život}
+
+Před rozhodnutím o vlastnostech nějakého kontaktu se ptejme, které dvě plochy se stýkají, jak jsou zatížené a zda se mají vůči sobě pohybovat. Při porovnávání výsledků se zajímejme, zda jsou podmínky skutečně stejné: vlhkost, rychlost, teplota a stav materiálu mohou změnit výsledek. A když výpočet vypadá velmi přesně, ptejme se také, jak byla změřena vstupní čísla.
+
+\sub{Praktický tip / Malá domácí laboratoř}
+
+Na malé desce položené na stole lze s lehkou gumou nebo kostkou sledovat okamžik počátku skluzu. Zkoumej po malých krocích, bez těžkých břemen a mimo hrany stolu; pohybující se předmět zachyť měkkou podložkou.}{\sub{Fyzika jako umění rozlišovat}
+
+Nejdůležitějším výsledkem Klářiny detektivky není číslo, kterému říkáme součinitel tření. Je to vědomí, že kontakt mezi povrchy může rozhodovat o chování celého zařízení. Když se naučíš rozlišit klid od skluzu, přítlak od hmotnosti a zjednodušený model od skutečného povrchu, dokážeš klást lepší otázky. Najednou tě mohou zajímat podrážky bot, vrzání nábytku nebo stav kol na Marsu. Není nutné znát všechny odpovědi. Užitečné je poznat, která pozorování by nám je mohla přiblížit.
+
+\artfig{Zvědavost jako metoda}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Otázka};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {pozorování};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {vysvětlení};}{Nejdříve porozumění, teprve poté matematický popis.}
+
+Porovnej různé dvojice čistých suchých povrchů. Opakování ukáže, zda je pozorovaný úhel rozjezdu stabilní, nebo kolísá.
+
+V duchu Feynmanova důrazu na fyzikální porozumění je důležitější pochopit rozdíl mezi výslednicí a jednotlivou silou než znát dlouhou tabulku součinitelů. Hutchingsův pohled nás vede k povrchům, Bowdenův a Taborův k mikroskopickým stykům a Holmbergův s Erdemirovým k důsledkům ve velkém měřítku. Čapkovský zájem o obyčejné věci by pak mohl začít otázkou, proč si ráno obouváme právě takové boty. A skončit u konstrukce stroje na Marsu.
+
+\begin{note}{Pokračuj v objevování}
+Vyber z pramenů jednu oblast, která tě překvapila. Prozkoumej ji a popiš jedinou vlastnost kontaktu, kterou bys v jednoduchém experimentu změnil.
+\end{note}}}
+
+\newpage
+\feature{Prameny a další čtení}{Odkud víme, co víme}{Původní číslo 02 bylo výchozím materiálem. Text je autorsky rozšířen; schémata jsou ilustrativní, nikoli fotografie.}
+{\fontsize{10}{12}\selectfont\begin{multicols}{2}
+\entry{1}{Ian M. Hutchings: Leonardo da Vinci’s studies of friction. Wear 360–361, 2016, s. 51–66.}{https://www.repository.cam.ac.uk/items/1c033ad0-dd15-4f57-8405-2b35f8afc847}
+\entry{2}{F. P. Bowden a D. Tabor: The Friction and Lubrication of Solids. Oxford University Press. K modernímu kontextu viz Ian Hutchings, Cambridge, přehled výzkumu tribologie.}{https://www.ifm.eng.cam.ac.uk/insights/advanced-manufacturing/ian-hutchings-discusses-his-discovery-of-leonardo-da-vincis-friction-studies/}
+\entry{3}{OpenStax: University Physics, sv. 1, 6.2 Friction. Klidové a smykové tření a nakloněná rovina.}{https://openstax.org/books/university-physics-volume-1/pages/6-2-friction}
+\entry{4}{G. Binnig, C. F. Quate a Ch. Gerber: Atomic Force Microscope, 1986. IBM Research, bibliografický záznam.}{https://research.ibm.com/publications/atomic-force-microscope}
+\entry{5}{Friction on Ice: How Temperature, Pressure, and Speed Control the Slipperiness of Ice. Physical Review X 11, 011025 (2021).}{https://journals.aps.org/prx/abstract/10.1103/PhysRevX.11.011025}
+\entry{6}{Surface premelting of water ice. Nature Reviews Chemistry (2019). Přehled povrchových vlastností ledu.}{https://www.nature.com/articles/s41570-019-0080-8}
+\entry{7}{OpenStax: University Physics, sv. 1, 11.1 Rolling Motion.}{https://openstax.org/books/university-physics-volume-1/pages/11-1-rolling-motion}
+\entry{8}{National Park Service: Engine Houses on the Portage. Allegheny Portage Railroad National Historic Site.}{https://www.nps.gov/alpo/learn/historyculture/stationary-engine-house.htm}
+\entry{9}{Network Rail: Leaves on the line. Vliv listí na adhezi kolejnic.}{https://www.networkrail.co.uk/rail-travel/delays-explained/leaves/}
+\entry{10}{NTSB: Runway Overrun and Collision, Southwest Airlines Flight 1248, 8. 12. 2005. Vyšetřování DCA06MA009.}{https://www.ntsb.gov/investigations/Pages/DCA06MA009.aspx}
+\entry{11}{K. Holmberg a A. Erdemir: Influence of tribology on global energy consumption, costs and emissions. Friction 5, 263–284 (2017).}{https://doi.org/10.1007/s40544-017-0183-5}
+\entry{12}{Lubrication of Articular Cartilage. Annual Review of Biomedical Engineering (2016).}{https://pubmed.ncbi.nlm.nih.gov/27420572/}
+\entry{13}{The tribology of cartilage: mechanisms, experimental techniques, and relevance to translational tissue engineering.}{https://pmc.ncbi.nlm.nih.gov/articles/PMC7176516/}
+\entry{14}{NASA: Left-Front Wheel of Curiosity Rover, Approaching Three Miles, 2013.}{https://science.nasa.gov/resource/left-front-wheel-of-curiosity-rover-approaching-three-miles/}
+\entry{15}{NASA: Traction control testing, 2017.}{https://science.nasa.gov/resource/traction-control-testing/}
+\entry{16}{USGS: Real-Time Monitoring for Potential Landslides.}{https://www.usgs.gov/programs/landslide-hazards/science/real-time-monitoring-potential-landslides}
+\entry{17}{USGS: The Landslide Handbook, Circular 1325, 2008.}{https://pubs.usgs.gov/circ/1325/}
+\entry{18}{Kunsthistorisches Museum Wien: The seasons à la Bruegel. Obraz Lovci ve sněhu (1565).}{https://zeitendernatur.khm.at/en/chapter-ii-the-seasons-a-la-bruegel/}
+\entry{19}{The Criterion Collection: Modern Times (1936).}{https://www.criterion.com/films/27526-modern-times}\end{multicols}}
+\sub{Doporučená literatura}Richard P. Feynman, Robert B. Leighton, Matthew Sands: The Feynman Lectures on Physics, sv. I. Ian Hutchings a Philip Shipway: Tribology: Friction and Wear of Engineering Materials. Albert Camus: Mýtus o Sisyfovi.
+\begin{note}{Kam dál? / Brána pro zvědavého čtenáře}\href{https://phet.colorado.edu/cs/simulations/forces-and-motion-basics}{PhET: Síly a pohyb} — Zkus změnit tření a sleduj pohyb bez výpočtu.\end{note}
+\sub{Malý slovníček}{\fontsize{10.5}{13}\selectfont\begin{multicols}{2}\textbf{Kontakt.} Místo, kde se dvě tělesa dotýkají.
+
+\textbf{Klidové tření.} Odpor proti počátku vzájemného skluzu.
+
+\textbf{Adheze.} Přilnutí styčných povrchů; jeden z mechanismů tření.
+
+\textbf{Tribologie.} Nauka o tření, opotřebení a mazání.
+\end{multicols}}
+\sub{Tudy vede cesta k dalšímu poznání}
+{\fontsize{10.5}{13}\selectfont \textbf{Začínáme u obyčejného povrchu.} Podívej se na pramen \src{3} a do interaktivní simulace. Změň jen povrch. Je rozdíl mezi uvedením tělesa do pohybu a jeho udržováním v pohybu?
+
+\textbf{Od dílny k Marsu.} Porovnej Leonardovy zápisníky \src{1} s fotografiemi kol vozítka Curiosity \src{14}. Co dokáže vypovědět samotná stopa opotřebení?}
+\end{document}

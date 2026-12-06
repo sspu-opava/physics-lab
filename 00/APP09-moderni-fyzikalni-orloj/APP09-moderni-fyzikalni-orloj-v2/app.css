@@ -1,0 +1,608 @@
+
+    :root {
+      --bg-void: #03060d;
+      --bg-base: #070d1b;
+      --bg-panel: #0b1324;
+      --bg-card: #0f192e;
+      --bg-input: #060b16;
+      --border-dim: rgba(148, 163, 184, 0.18);
+      --border-amber: rgba(251, 191, 36, 0.42);
+      --border-sky: rgba(56, 189, 248, 0.42);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-amber: #fbbf24;
+      --accent-sky: #38bdf8;
+      --accent-emerald: #34d399;
+      --accent-purple: #c084fc;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 18% 10%, #101e3b 0%, var(--bg-base) 56%, var(--bg-void) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* HORNÍ OBSERVATORNÍ LIŠTA */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 13, 27, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 0.72rem 1.25rem;
+    }
+
+    .header-inner {
+      max-width: 1580px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(251, 191, 36, 0.7);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(56, 189, 248, 0.12));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.22);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.05rem, 1.9vw, 1.32rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    h1 span {
+      color: var(--accent-amber);
+    }
+
+    .subtitle {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .telemetry-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .pill {
+      padding: 0.34rem 0.75rem;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: #cbd5e1;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    .live-dot.paused {
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px var(--accent-amber);
+    }
+
+    /* HLAVNÍ PRACOVNÍ PLOCHA */
+    main {
+      flex: 1;
+      max-width: 1580px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.1rem 1.25rem 1.8rem;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1180px) {
+      .layout-grid {
+        grid-template-columns: 6fr 6fr;
+      }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(15, 25, 46, 0.94) 0%, rgba(11, 19, 36, 0.98) 100%);
+      border: 1px solid var(--border-dim);
+      border-radius: 22px;
+      padding: 1.1rem 1.2rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .card.horologium-card {
+      border-color: var(--border-amber);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      padding-bottom: 0.7rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* HORNÍ LIŠTA NAD PLÁTNEM ORLOJE */
+    .stage-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.74rem;
+    }
+
+    .hint-badge {
+      padding: 0.28rem 0.65rem;
+      border-radius: 9px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      color: #cbd5e1;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-label input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent-amber);
+      cursor: pointer;
+    }
+
+    /* PLÁTNO ORLOJE A 3D GLÓBU */
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 590px;
+      margin: 0 auto;
+      border-radius: 18px;
+      background: #04070f;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #orlojCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #orlojCanvas:active {
+      cursor: grabbing;
+    }
+
+    .globe-hud-box {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(4, 7, 15, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 0.45rem 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      pointer-events: none;
+      line-height: 1.4;
+    }
+
+    .tilt-presets-hud {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      display: flex;
+      gap: 0.28rem;
+      background: rgba(4, 7, 15, 0.82);
+      backdrop-filter: blur(6px);
+      padding: 0.25rem;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .tilt-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 0.2rem 0.45rem;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #94a3b8;
+      cursor: pointer;
+    }
+
+    .tilt-btn:hover {
+      color: #ffffff;
+    }
+
+    .tilt-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .orloj-tooltip {
+      position: absolute;
+      z-index: 20;
+      max-width: 245px;
+      background: rgba(4, 7, 15, 0.95);
+      border: 1px solid rgba(251, 191, 36, 0.7);
+      border-radius: 12px;
+      padding: 0.48rem 0.68rem;
+      font-size: 0.72rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    .orloj-tooltip.visible {
+      opacity: 1;
+    }
+
+    /* OVLÁDACÍ PANEL ČASU A CESTOVÁNÍ V KALENDÁŘI */
+    .controls-box {
+      margin-top: 0.85rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 16px;
+      padding: 0.78rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.32rem;
+    }
+
+    .ctrl-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 0.34rem 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--accent-sky);
+      color: #ffffff;
+    }
+
+    .ctrl-btn.active {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--accent-amber);
+      color: #fde68a;
+    }
+
+    .ctrl-btn.sky-btn {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .divider-top {
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border-dim);
+    }
+
+    .date-jump-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .num-inp, .sel-inp {
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 8px;
+      padding: 0.3rem 0.48rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .num-inp:focus, .sel-inp:focus {
+      border-color: var(--accent-amber);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #818cf8 35%, #34d399 68%, #fbbf24 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #070d1b;
+      border: 2.5px solid #fbbf24;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.8);
+      margin-top: -6px;
+    }
+
+    .era-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1rem;
+      margin-top: 0.65rem;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding: 0 0.2rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* PRAVÝ SLOUPEC: DATUM A KALENDÁŘE */
+    .civil-date-banner {
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.14) 0%, rgba(15, 25, 46, 0.9) 55%, rgba(56, 189, 248, 0.12) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      border-radius: 14px;
+      padding: 0.8rem 0.95rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .cal-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .cal-tab {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 0.34rem 0.62rem;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .cal-tab:hover {
+      border-color: var(--accent-amber);
+      color: #ffffff;
+    }
+
+    .cal-tab.active {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--accent-amber);
+      color: #fde68a;
+    }
+
+    .cal-detail-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 13px;
+      padding: 0.72rem 0.88rem;
+    }
+
+    /* SVĚTOVÁ MĚSTA */
+    .cities-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+    }
+
+    @media (min-width: 580px) {
+      .cities-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .city-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 0.52rem 0.72rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      color: #e2e8f0;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .city-btn:hover {
+      border-color: var(--accent-sky);
+      background: #0d1629;
+    }
+
+    .city-btn.selected {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: var(--accent-amber);
+      color: #ffffff;
+    }
+
+    /* MĚSÍC A ROČNÍ OBDOBÍ */
+    .astro-duo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+
+    @media (min-width: 640px) {
+      .astro-duo-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .mini-flex {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .scale-summary-box {
+      margin-top: 0.65rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 13px;
+      padding: 0.7rem 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .scale-side-metrics {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 0.45rem 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+  
+:root{color-scheme:dark;--bg-base:#081321;--bg-card:#13283f;--bg-input:#091827}body{display:block}header{position:static}main.orloj-main{max-width:1440px}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #ffcf80;outline-offset:3px}.card{min-width:0}.app-context{border:1px solid #29465e;border-radius:14px;padding:1rem;margin-bottom:1rem;background:#102238;overflow-wrap:anywhere}.app-eyebrow{color:#76e3ed;font-size:.7rem;letter-spacing:.13em;font-weight:800}.app-context strong{font:700 clamp(1rem,2.1vw,1.5rem) ui-monospace,monospace;display:block;margin:.4rem 0}.app-context #timeMode{color:#ffcf80;font-weight:700}.app-note{font-size:.83rem;color:#a9bfd2;line-height:1.55;margin:.4rem 0}.app-warning{color:#ffaaa5;font-size:.8rem}.extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}.extra-figure svg{width:100%;height:auto;max-height:270px;display:block}.extra-scale{margin-top:1rem}.canvas-stage{max-width:590px;max-height:none}.globe-hud-box{max-width:92%;font-size:.62rem}.city-btn>div{min-width:0;overflow-wrap:anywhere}.city-btn{min-width:0}.era-ticks{gap:.3rem;flex-wrap:wrap}.date-jump-inputs{min-width:0}.cal-detail-box{overflow-wrap:anywhere}.mini-flex{flex-wrap:wrap}.layout-grid,.right-stack,.astro-duo-grid{min-width:0}.tilt-presets-hud{bottom:4px;right:4px}.num-inp,.sel-inp{max-width:100%}#orloj{scroll-margin-top:12px}.scale-summary-box>div{min-width:0!important}.extra-grid h2,.extra-scale h2{font-size:1.1rem}@media(max-width:700px){.extra-grid{grid-template-columns:1fr}main.orloj-main{padding:.75rem}.card{padding:.8rem}.globe-hud-box{position:static;border:0;border-radius:0;background:#091827;max-width:none}.canvas-stage{aspect-ratio:auto;overflow:visible;display:flex;flex-direction:column}#orlojCanvas{aspect-ratio:1/1;height:auto}.tilt-presets-hud{position:static;align-self:center}.orloj-tooltip{display:none}.stage-topbar{font-size:.7rem}.hint-badge{max-width:100%}.telemetry-bar{font-size:.67rem}.era-ticks{font-size:.58rem}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(max-width:700px){#orlojCanvas{width:100%;height:auto;aspect-ratio:1/1;flex:none}.astro-duo-grid{grid-template-columns:1fr}.stage-topbar{align-items:flex-start}}
+
+.log-ticks{position:relative;height:1.55rem;font: .65rem ui-monospace,monospace;color:#a9bfd2;margin-top:.25rem}.log-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}.log-ticks span:first-child{transform:none}.log-ticks span:last-child{transform:translateX(-100%)}@media(max-width:420px){.log-ticks{font-size:.58rem}}

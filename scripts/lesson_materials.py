@@ -4,6 +4,8 @@ import html
 from pathlib import Path
 from urllib.parse import quote
 
+from lesson_media import intro_media
+
 
 FORMATS = {
     "texty": {".pdf": "", ".txt": "", ".md": "", ".docx": "", ".odt": ""},
@@ -56,15 +58,18 @@ def resource_card(folder: str, resource: Path, lesson_dir: Path, lesson_number: 
 
 def render_materials(lesson_dir: Path, lesson_number: str, lead: str) -> str:
     cards = []
+    intro_files = set()
+    if lesson_dir.parent.name in ("01", "02", "03", "04"):
+        _, _, intro_files = intro_media(lesson_dir)
     for folder, formats in FORMATS.items():
         for resource in sorted((lesson_dir / folder).rglob("*")):
-            if resource.is_file() and resource.suffix.lower() in formats:
+            if resource.is_file() and resource.suffix.lower() in formats and resource not in intro_files:
                 cards.append(resource_card(folder, resource, lesson_dir, lesson_number))
     if not cards:
         return ""
     return (
         '\n<section class="recommended-materials" aria-labelledby="supplement-title">'
-        '<div class="recommended-heading"><p class="eyebrow">DOPORUČENÉ DOPLNĚNÍ</p>'
+        '<div class="recommended-heading"><p class="eyebrow">Doporučené doplnění</p>'
         f'<h2 id="supplement-title">Prohlub si téma</h2><p>{html.escape(lead)}</p></div>'
         '<div class="recommended-grid">' + "".join(cards) + "</div></section>\n"
     )

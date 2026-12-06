@@ -1,6 +1,6 @@
 % !TeX program = xelatex
 % Samostatný zdroj bez externích obrazových souborů.
-% Překlad: xelatex cteni-o-fyzice-25.tex (dvakrát)
+% Překlad: xelatex cteni-o-fyzice-25-popularne.tex (dvakrát)
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
 \usepackage{fontspec}
@@ -9,9 +9,9 @@
 \usepackage[czech]{babel}
 \usepackage{microtype}
 \usepackage{xcolor}
-\usepackage{multicol}
+\usepackage{multicol,graphicx,array}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,babel,shapes.geometric}
 \usepackage[most]{tcolorbox}
 \usepackage{fancyhdr,lastpage}
 \usepackage{hyperref}
@@ -26,261 +26,408 @@
 \hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Když zvuk předběhne sám sebe},pdfsubject={Čtení o fyzice – Akustika, rychlost zvuku a Dopplerův jev},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / ČTENÍ O FYZICE}
-\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 25 / MECHANICKÉ KMITÁNÍ A VLNĚNÍ}
-\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} KDYŽ ZVUK PŘEDBĚHNE SÁM SEBE}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / Čtení o fyzice}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 25 / Mechanické kmitání a vlnění}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} Když zvuk předběhne sám sebe}
 \fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4.2pt}
+\setlength{\parskip}{3.8pt}
 \setlength{\columnsep}{7mm}
 \setlength{\columnseprule}{0pt}
 \setlength{\multicolsep}{3pt}
 \raggedbottom
 \emergencystretch=1.5em
 \newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
-\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont\MakeUppercase{#1}}\par\vspace{2pt}}
-\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{27}{30}\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
-\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{14}{16}\selectfont #1\par}\vspace{1pt}}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont#1}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{24}{27}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\vspace{1pt}}
 \newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
 \newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
 \newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
 \newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\enspace\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
-\begin{document}
-\color{ink}\fontsize{11.5}{14.0}\selectfont
+\newcommand{\artfig}[4]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{8}{10}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{10}{12}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,#2);\clip (0,0) rectangle (8,#2);
+#3
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9}{11}\selectfont #4\par}
+\end{minipage}\par\medskip}
+\newcommand{\minor}[1]{{\sffamily\bfseries\color{teal}\fontsize{10}{12}\selectfont #1\par}}
+\newcommand{\metric}[2]{\par{\sffamily\bfseries\color{teal}\fontsize{21}{23}\selectfont #1\par}{\sffamily\small\color{ink}#2\par}}
+\newcommand{\eqpanel}[2]{\begin{note}{#1}\centering #2\end{note}}
+
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\typeout{ARTICLE #1 BUDGET: \the\dimexpr\pagegoal-\pagetotal-5pt\relax}\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+
+
+\errorcontextlines=30\begin{document}
+\color{ink}\fontsize{11.5}{14.3}\selectfont
 \begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
-{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont FYZIKÁLNÍ LABORATOŘ / MAGAZÍN / 25\par}\vspace{4mm}
-{\sffamily\bfseries\color{white}\fontsize{36}{39}\selectfont Když zvuk předběhne sám sebe\par}\vspace{2mm}
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont Fyzikální laboratoř / magazín / 25\par}\vspace{4mm}
+{\sffamily\bfseries\color{white}\fontsize{35}{38}\raggedright\selectfont Když zvuk předběhne sám sebe\par}\vspace{2mm}
 {\sffamily\color{cyan}\fontsize{16}{20}\selectfont O siréně v ulici, zvukové bariéře, mapování oceánského dna a měření pohybu, který není možné přímo spatřit.\par}\vspace{5mm}
-\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round]
-\foreach \x/\r in {2.1/1.6,2.35/1.2,2.6/.8,2.85/.4}{\draw[cyan,thick] (\x,1.5) circle(\r);}\fill[amber] (3.1,1.5) circle(.12);\draw[white,thick,-{Latex}] (3.3,1.5)--(5.2,1.5);\draw[cyan,thick] (8,.3)--(12.1,.3);\draw[white,thick] (8.5,2.6)--(9.2,2.1)--(11,2.1)--(11.7,2.6)--cycle;\draw[amber,thick,-{Latex}] (10,2)--(9,.45);\draw[cyan,thick,-{Latex}] (9,.45)--(10.3,2);\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (3,-.3){DOPPLERŮV JEV};\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (10,-.05){ECHO};
+\begin{center}\begin{tikzpicture}[x=1cm,y=1.5cm,>=Latex,line cap=round]
+\foreach \x/\r in {2.1/1.6,2.35/1.2,2.6/.8,2.85/.4}{\draw[cyan,thick] (\x,1.5) circle(\r);}\fill[amber] (3.1,1.5) circle(.12);\draw[white,thick,-{Latex}] (3.3,1.5)--(5.2,1.5);\draw[cyan,thick] (8,.3)--(12.1,.3);\draw[white,thick] (8.5,2.6)--(9.2,2.1)--(11,2.1)--(11.7,2.6)--cycle;\draw[amber,thick,-{Latex}] (10,2)--(9,.45);\draw[cyan,thick,-{Latex}] (9,.45)--(10.3,2);\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (3,-.3){Dopplerův jev};\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (10,-.05){Echo};
 \end{tikzpicture}\end{center}\end{tcolorbox}
 \rubric{Úvodní reportáž / fiktivní příběh navazující na LAB 25}
 {\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy} Siréna v ulici\par}
-Tereza si v rozhlasové redakci přehrála dvě krátké části záznamu. Před projetím sanitky zněla siréna výše než po projetí. Daniel jí ukázal animaci vlnoploch z LAB 25. Zdroj nemusel změnit vlastní frekvenci, změnil se však rytmus, v němž vlny dorazily k posluchači. Při modelové frekvenci 800 Hz a rychlosti vozidla 108 km/h byl rozdíl dobře patrný. Při pohybu samotného posluchače vzniká příbuzný, ale nikoli totožný vztah.
+Tereza si v rozhlasové redakci přehrála dvě krátké části záznamu. Před projetím sanitky zněla siréna výše než po projetí. Daniel jí ukázal animaci vlnoploch z LAB 25. Zdroj nemusel změnit vlastní frekvenci, změnil se však rytmus, v němž vlny dorazily k posluchači. V modelu byl rozdíl mezi přibližováním a vzdalováním dobře patrný. Při pohybu samotného posluchače vzniká příbuzný, ale nikoli totožný vztah.
 
 V další části výpravy sledovali snímek proudění kolem nadzvukového letadla a nakonec se přesunuli na oceánografickou loď. Zde se zvukové impulzy vracely od mořského dna a jejich zpoždění poskytovalo informaci o hloubce. Zdánlivě nesouvisející příklady spojuje šíření vlnění v látkovém prostředí. Navštívíme Prahu devatenáctého století, leteckou laboratoř, mořskou výzkumnou stanici a ultrazvukové pracoviště. Nejde o provozní návod, ale o čtení fyziky, historie a techniky.
+Poslouchat znamená také zkoumat. V rytmu přicházejícího zvuku se může skrývat informace o pohybu zdroje, v jeho zpoždění vzdálenost od stěny či mořského dna. Budeme sledovat, jak se známé akustické jevy proměňují v nástroje vědy.
+
 \begin{note}{Na následujících stranách}
 Pražská kapitola světové fyziky • Co skutečně cestuje vzduchem • Zvuk v zimě a v létě • Sanitka mění rytmus vlnoploch • Když se mikrofon vydá naproti • Kužel, který lze spatřit • Mapa, kterou kreslí zvuk • Zvuk pod hladinou neputuje rovně • Obraz uvnitř těla • Radar měří pohyb srážek • Hvězda, která nepatrně mění barvu • Hlas hlubiny a ticho kosmu
-\end{note}\newpage
+\par\smallskip{\sffamily\bfseries První otázka:} Co všechno lze poznat z vlny, kterou vyslal vzdálený zdroj?\end{note}\newpage
+
 \feature{01 / Objev a objevitel}{Pražská kapitola světové fyziky}{Christian Doppler formuloval princip, který dnes pomáhá měřit rychlosti automobilů, proudění krve i pohyb hvězd.}
-\begin{multicols}{2}
+{\fontsize{11.23}{13.93}\selectfont\renewcommand{\figscale}{1.0}\articlecols{1}{Představ si pražskou ulici v době, kdy po ní ještě nejezdily automobily. V městské vědecké společnosti zazní myšlenka, že vzájemný pohyb hvězdy a pozorovatele může změnit pozorovanou frekvenci světla. Nápad se časem vydá za hranice astronomie a bude možné jej slyšet i z projíždějícího vlaku.
+
+\artfig{Experiment s pohybujícím se zdrojem}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[navy,very thick] (0.300,0.720)--(7.700,0.720);\filldraw[fill=teal!35,draw=navy,rounded corners=1pt] (0.700,1.000) rectangle (4.500,1.900);\filldraw[fill=teal!35,draw=navy,rounded corners=1pt] (3.600,1.900) rectangle (4.500,2.450);\filldraw[fill=navy,draw=navy] (1.250,0.980) circle (0.250);\filldraw[fill=navy,draw=navy] (3.800,0.980) circle (0.250);\filldraw[fill=navy,draw=navy] (6.700,1.850) circle (0.130);\draw[navy,thick] (6.700,1.710)--(6.700,0.970)--(6.510,0.750)--(6.700,0.970)--(6.890,0.750);\draw[navy,thick] (6.460,1.200)--(6.700,1.300)--(6.940,1.180);\draw[amber,very thick,->] (3.000,2.850)--(5.100,2.850);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (2.600,1.450) {vlak};}{Schematická železniční situace: zdroj tónu projíždí kolem posluchače.}
+
 Christian Andreas Doppler se narodil v Salcburku roku 1803. Vystudoval matematické a technické obory a část své vědecké kariéry strávil v Praze, kde působil mimo jiné na polytechnice. Dne 25. května 1842 přednesl Královské české společnosti nauk přednášku o barevném světle dvojhvězd. Právě zde představil myšlenku o změně pozorované frekvence v důsledku vzájemného pohybu zdroje a pozorovatele.\src{1}
 
 Dopplerova původní interpretace barev některých hvězd neodpovídala všem pozdějším poznatkům. Význam jeho práce ale nespočíval v tom, že by okamžitě vyřešil každý astronomický problém. Představil princip, který bylo možné matematicky zkoumat a experimentálně ověřovat. V akustice se k názorným experimentům nabízely pohybující se zdroje tónu.
+
 \sub{Hudebníci a železnice}
-V roce 1845 uskutečnil nizozemský badatel Christoph Hendrik Diederik Buys Ballot známý pokus s hudebníky a jedoucím vlakem. Porovnávání výšky tónů umožnilo zkoumat akustický Dopplerův jev v situaci, která by v klidné laboratoři vyžadovala pohybující se zdroj. Železnice zde nebyla jen dopravním prostředkem, ale součástí experimentálního zařízení.\src{2}
+V roce 1845 uskutečnil nizozemský badatel Christoph Hendrik Diederik Buys Ballot známý pokus s hudebníky a jedoucím vlakem. Porovnávání výšky tónů umožnilo zkoumat akustický Dopplerův jev v situaci, která by v klidné laboratoři vyžadovala pohybující se zdroj. Železnice zde nebyla jen dopravním prostředkem, ale součástí experimentálního zařízení.\src{2}}{Pozdější vývoj spektroskopie umožnil měřit změny vlnových délek spektrálních čar světla mnohem přesněji. Dopplerova myšlenka se tak vrátila k astronomii, odkud původně vycházela. Fyzika zvuku a světla se liší v mechanismu šíření, ale v obou případech můžeme získat informaci o relativním pohybu ze změny pozorované frekvence.
 
-Pozdější vývoj spektroskopie umožnil měřit změny vlnových délek spektrálních čar světla mnohem přesněji. Dopplerova myšlenka se tak vrátila k astronomii, odkud původně vycházela. Fyzika zvuku a světla se liší v mechanismu šíření, ale v obou případech můžeme získat informaci o relativním pohybu ze změny pozorované frekvence.
+\sub{Česká stopa}
+Dopplerův princip vznikal během pražského působení rakouského fyzika. Jeho biografii i okolnosti přednášky přibližují zdroje Masarykovy univerzity a Akademie věd ČR.
 
-Historický přechod od pozorování zvuku k astronomii nebyl jednoduchým přenesením jediného vzorce. Pro mechanické vlnění existuje prostředí, vůči němuž lze měřit pohyb zdroje a pozorovatele. U elektromagnetického záření ve vakuu je zapotřebí odlišný teoretický popis. Společná zůstává myšlenka, že frekvence přijatého signálu může poskytovat informaci o relativním pohybu.
-\begin{note}{Česká stopa }
- Dopplerův princip vznikal během pražského působení rakouského fyzika. Jeho biografii i okolnosti přednášky přibližují zdroje Masarykovy univerzity a Akademie věd ČR.
-\end{note}
-\end{multicols}
+\sub{Dobrý nápad potřebuje zkoušku}
+Dopplerova práce je zajímavá také tím, že její původní astronomické vysvětlení nebylo správným popisem všech pozorovaných barev. Základní myšlenka se však dala zkoumat samostatně. Buys Ballot využil hudebníky a železnici, aby se změna výšky tónu stala dobře pozorovatelnou. Vědecké poznání tedy nemusí vzniknout v jediném dokonalém kroku. Někdy se nová myšlenka zrodí v jednom oboru a její přesvědčivé ověření přijde z jiného. Moderní měřicí technika už nepotřebuje lidské ucho k odhadu každé frekvence, ale požadavek porovnat předpověď s pozorováním zůstává stejný. Pro českého čtenáře je pozoruhodné, že začátek tohoto příběhu patří také k dějinám Prahy.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Myšlenka};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Experiment};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Ověřený princip};}{Původní hypotéza a její pozdější využití nejsou totožné.}
+\begin{note}{Na vlastní oči}
+V pramenech \src{1} \src{2} najdi okolnosti Dopplerova pražského působení a železničního experimentu. Co bylo třeba pozorovat?
+\end{note}}}
+
 \newpage
+
 \feature{02 / Fyzika bez rovnic}{Co skutečně cestuje vzduchem}{Zvuk je mechanické vlnění: v běžném vzduchu se šíří střídající se stlačení a zředění.}
-\begin{multicols}{2}
+{\fontsize{11.9}{14.76}\selectfont\renewcommand{\figscale}{1.0}\articlecols{2}{Když na jednom konci místnosti někdo zatleská, vzduch se jako celek nepřestěhuje k posluchači. Přesto se zpráva o tlesknutí šíří prostorem. Kdybychom mohli sledovat jednotlivé částice vzduchu, viděli bychom velmi drobné pohyby a jejich vzájemné ovlivňování.
+
+\artfig{Stlačení a zředění}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=teal,draw=teal] (0.500,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (0.500,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (0.500,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (0.819,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (0.819,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (0.819,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (1.103,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (1.103,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (1.103,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (1.325,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (1.325,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (1.325,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (1.476,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (1.476,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (1.476,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (1.564,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (1.564,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (1.564,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (1.616,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (1.616,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (1.616,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (1.666,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (1.666,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (1.666,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (1.750,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (1.750,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (1.750,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (1.895,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (1.895,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (1.895,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (2.111,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (2.111,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (2.111,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (2.391,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (2.391,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (2.391,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (2.708,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (2.708,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (2.708,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (3.029,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (3.029,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (3.029,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (3.317,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (3.317,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (3.317,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (3.545,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (3.545,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (3.545,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (3.701,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (3.701,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (3.701,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (3.794,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (3.794,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (3.794,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (3.847,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (3.847,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (3.847,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (3.896,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (3.896,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (3.896,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (3.976,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (3.976,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (3.976,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (4.116,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (4.116,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (4.116,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (4.326,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (4.326,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (4.326,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (4.601,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (4.601,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (4.601,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (4.917,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (4.917,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (4.917,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (5.238,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (5.238,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (5.238,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (5.530,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (5.530,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (5.530,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (5.764,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (5.764,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (5.764,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (5.926,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (5.926,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (5.926,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (6.024,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (6.024,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (6.024,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (6.079,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (6.079,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (6.079,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (6.127,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (6.127,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (6.127,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (6.203,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (6.203,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (6.203,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (6.337,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (6.337,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (6.337,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (6.541,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (6.541,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (6.541,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (6.812,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (6.812,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (6.812,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (7.125,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (7.125,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (7.125,2.250) circle (0.052);\filldraw[fill=teal,draw=teal] (7.448,1.150) circle (0.052);\filldraw[fill=teal,draw=teal] (7.448,1.700) circle (0.052);\filldraw[fill=teal,draw=teal] (7.448,2.250) circle (0.052);\draw[amber,very thick,->] (0.700,2.900)--(7.100,2.900);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.000,0.520) {stlačení a zředění};}{Hustší a řidší oblasti představují podélnou zvukovou vlnu.}
+
 Membrána reproduktoru při pohybu vpřed stlačuje sousední vzduch a při pohybu vzad vytváří podmínky pro jeho zředění. Tato změna tlaku a hustoty se šíří prostředím. Jednotlivé částice vzduchu se v jednoduché podélné vlně pohybují přibližně ve směru šíření vlny, ale necestují spolu s ní na vzdálenost od reproduktoru až k uchu. Přenáší se především změna stavu a energie.
 
-U sinusového tónu určujeme frekvenci podle počtu úplných cyklů za sekundu. Vlnová délka představuje prostorovou vzdálenost odpovídající jednomu cyklu. Ve vzduchu s rychlostí zvuku 344 m/s má tón 800 Hz vlnovou délku přibližně 43 centimetrů. Tón o poloviční frekvenci má při stejné rychlosti šíření dvojnásobnou vlnovou délku.
+Frekvence tónu vyjadřuje počet cyklů za sekundu. Vlnová délka představuje prostorovou vzdálenost mezi stejnými fázemi sousedních cyklů. Ve stejném prostředí má hlubší tón delší vlnovou délku než vyšší tón.
+
 \sub{Zvuk není proudění vzduchu}
 Vítr znamená usměrněný makroskopický pohyb vzduchu. Zvuková vlna se může šířit i v klidném vzduchu a při běžné malé amplitudě vytváří jen drobné změny tlaku a pohybu částic. Pokud se prostředí samo pohybuje, je třeba rozlišovat rychlost zvuku vůči němu a rychlost vůči zemi.
 
-Přenos zvuku vyžaduje látkové prostředí. Ve vakuu se běžná mechanická zvuková vlna nešíří. Vibrace těles uvnitř kosmické lodi ovšem mohou být přenášeny pevnými konstrukcemi nebo vzduchem v kabině. Záběry z kosmu doprovázené mohutným zvukem jsou často filmovým prostředkem, nikoli přímým záznamem zvuku šířícího se meziplanetárním vakuem.
+Přenos zvuku vyžaduje látkové prostředí. Ve vakuu se běžná mechanická zvuková vlna nešíří.}{Vibrace těles uvnitř kosmické lodi ovšem mohou být přenášeny pevnými konstrukcemi nebo vzduchem v kabině. Záběry z kosmu doprovázené mohutným zvukem jsou často filmovým prostředkem, nikoli přímým záznamem zvuku šířícího se meziplanetárním vakuem.
 
-Představme si částici vzduchu v místě, kterým prochází jednoduchá zvuková vlna. Její výchylka bývá velmi malá a po skončení průchodu vlny se částice v idealizovaném popisu vrací do blízkosti původní polohy. Mikrofon přitom nemusí měřit přímo výchylku částic. Běžně reaguje na kolísání tlaku, které způsobí pohyb jeho membrány.
-\begin{note}{Víte, že… }
- V pevných látkách mohou kromě podélných vln existovat i příčné elastické vlny. V běžném vzduchu se akustické vlnění popisuje především jako podélné.
-\end{note}
-\end{multicols}
+\sub{Víte, že…}
+V pevných látkách mohou kromě podélných vln existovat i příčné elastické vlny. V běžném vzduchu se akustické vlnění popisuje především jako podélné.
+
+\sub{Pohyb, který předává zprávu}
+Představ si dlouhou řadu drobných pružně spojených kuliček. Posuneme-li první, ovlivní druhou a ta další. Změna se šíří po řadě, zatímco kuličky zůstávají poblíž svých původních míst. Vzduch ovšem není řetěz pevných pružin, jeho částice se chaoticky pohybují a srážejí. Přesto lze v běžném akustickém popisu zachytit šíření střídajících se stlačení a zředění. Zvuk má proto společnou vlastnost s vlnou na struně, kterou jsme pozorovali v LAB 24. Je mezi nimi také rozdíl: při zvuku ve vzduchu probíhá pohyb částic především ve směru šíření vlny, u struny napříč. Ani jeden z těchto příkladů není pouhou přepravou látky z jednoho konce na druhý.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Kmitání zdroje};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Změny tlaku};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Šíření energie};}{Zvuk potřebuje látkové prostředí.}
+\begin{note}{Na vlastní oči}
+V LAB 25 porovnej vzdálenost mezi vlnoplochami s pohybem jednotlivých částic. Co se ve skutečnosti šíří?
+\end{note}}}
+
 \newpage
+
 \feature{03 / Rychlost v různých prostředích}{Zvuk v zimě a v létě}{Rychlost zvuku není vlastnost tónu, ale především prostředí, v němž se vlna šíří.}
-\begin{multicols}{2}
-Ve vzduchu závisí rychlost zvuku na jeho termodynamických vlastnostech. Pro běžný rozsah teplot lze použít přibližný lineární vztah kolem 331 až 332 m/s při nule stupňů Celsia, s přírůstkem asi 0,6 m/s na jeden kelvin. Při 20 °C vychází v LAB 25 hodnota 343,8 m/s. Přesná hodnota se může mírně odlišovat podle složení a vlhkosti vzduchu.\src{3}
+{\fontsize{11.9}{14.76}\selectfont\renewcommand{\figscale}{1.0}\articlecols{3}{Při vzdálené bouřce zahlédneme blesk dříve, než uslyšíme hrom. Uši tak prozrazují, že světlo a zvuk cestují velmi rozdílnými rychlostmi. Fyzika prostředí se ale projeví i při méně dramatických příležitostech, třeba při odrazech zvuku v zimní nebo letní krajině.
+
+\artfig{Zvuk v různých látkách}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (1.000,2.650) {vzduch};\filldraw[fill=teal!40,draw=navy,rounded corners=1pt] (1.800,2.470) rectangle (2.120,2.830);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (1.000,1.650) {voda};\filldraw[fill=teal!40,draw=navy,rounded corners=1pt] (1.800,1.470) rectangle (3.200,1.830);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (1.000,0.650) {ocel};\filldraw[fill=teal!40,draw=navy,rounded corners=1pt] (1.800,0.470) rectangle (7.400,0.830);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.000,3.200) {poměr orientačních rychlostí};}{Orientační rychlosti při běžných podmínkách; závisí na konkrétním materiálu a stavu.}
+
+Ve vzduchu roste rychlost zvuku s teplotou. Při běžné pokojové teplotě činí přibližně 343 metrů za sekundu. Přesný údaj závisí i na složení a vlhkosti vzduchu.\src{3}
 
 V kapalinách a pevných látkách bývá rychlost zvuku často výrazně vyšší. Rozhodující není pouze hustota, nýbrž také pružnost prostředí. Voda je hustší než vzduch, ale mnohem méně stlačitelná; zvuk se v ní proto šíří rychleji. V mořské vodě se pro hrubý odhad často používá 1500 m/s, skutečná hodnota se mění s teplotou, salinitou a tlakem.
+
 \sub{Od rychlosti k času příchodu}
 Při záblesku vzdálené bouřky dorazí světlo k pozorovateli mnohem dříve než zvuk hromu. Pokud hrom slyšíme přibližně tři sekundy po záblesku, hrubý odhad vzdálenosti činí kolem jednoho kilometru. Skutečný hrom vzniká podél rozsáhlejšího kanálu blesku a atmosféra nemusí být homogenní. Odhad proto nelze zaměňovat za přesné určení polohy.
 
-Rozdíly teplot a proudění mohou způsobovat ohyb zvukových drah. Za určitých podmínek lze vzdálený zdroj slyšet lépe než za jiných, i když vysílá se stejnou intenzitou. Rychlost zvuku a útlum zvuku jsou odlišné vlastnosti. Zvuk může v prostředí cestovat rychle, a přesto se jeho energie postupně rozptylovat nebo pohlcovat.
+Zvuk šířící se podél vodní hladiny a zvuk uvnitř vody jsou dvě odlišné situace. Podobně při zvuku v pevné stěně záleží na tom, jak se vibrace do stěny dostanou a jakým způsobem z ní opět přejdou do vzduchu.}{Rozdíly teplot a proudění mohou způsobovat ohyb zvukových drah. Za určitých podmínek lze vzdálený zdroj slyšet lépe než za jiných, i když vysílá se stejnou intenzitou. Rychlost zvuku a útlum zvuku jsou odlišné vlastnosti. Zvuk může v prostředí cestovat rychle, a přesto se jeho energie postupně rozptylovat nebo pohlcovat.
 
-V suchém vzduchu při přibližně stejné teplotě není rychlost zvuku přímo úměrná atmosférickému tlaku. Změna tlaku za stejné teploty současně mění hustotu plynu a oba účinky se v modelu ideálního plynu vykompenzují. Ve skutečné atmosféře se však s výškou mění i teplota, složení a vlhkost. Vítr navíc mění rychlost šíření vzhledem k zemskému povrchu.
-\begin{warn}{Častý omyl }
- Hlasitější zvuk se za běžných akustických podmínek nešíří výrazně rychleji než tišší. U silných rázových vln už lineární aproximace nemusí platit.
-\end{warn}
-\end{multicols}
+\sub{Častý omyl}
+Hlasitější zvuk se za běžných akustických podmínek nešíří výrazně rychleji než tišší. U silných rázových vln už lineární aproximace nemusí platit.
+
+\sub{Rychlost není totéž co slyšitelnost}
+Při přenosu změny tlaku se uplatňuje pružnost prostředí i jeho setrvačnost. Představ si, že se změna musí předávat řadou vzájemně spojených částí. Záleží na tom, jak důrazně se při vychýlení ovlivňují a jak snadno se dají uvést do pohybu. To pomáhá pochopit, proč se zvuk ve vodě šíří rychleji než ve vzduchu, i když voda je hustší. V atmosféře navíc zvukové dráhy ovlivňuje změna teploty a pohyb vzduchu. Dva lidé vzdálení od téhož zdroje stejně daleko tedy nemusejí za všech podmínek slyšet stejně výrazný zvuk. Rychlost, útlum a intenzita jsou různé vlastnosti šíření.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Pružnost\\prostředí};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Hustota};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Rychlost šíření};}{Rychlejší šíření neznamená automaticky hlasitější zvuk.}
+\begin{note}{Na vlastní oči}
+Porovnej v simulaci dobu příchodu zvuku při různých rychlostech. Bouřku pozoruj pouze z bezpečného úkrytu.
+\end{note}}}
+
 \newpage
+
 \feature{04 / Rozhlasová reportáž}{Sanitka mění rytmus vlnoploch}{Pohybující se zdroj vysílá nové vlny z postupně se měnících míst.}
-\begin{multicols}{2}
+{\fontsize{11.9}{14.76}\selectfont\renewcommand{\figscale}{1.0}\articlecols{4}{Při průjezdu sanitky máme často pocit, jako by její siréna v určitém okamžiku změnila tón. Před příjezdem zní výše, po průjezdu níže. Zkusíme-li si představit jednotlivé vlnoplochy jako sérii kruhů, vysvětlení začne být překvapivě jednoduché.
+
+\artfig{Vlnoplochy za jedoucím zdrojem}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[teal,thin] (1.850,1.750) circle (0.270);\draw[teal,thin] (6.430,1.750) circle (0.270);\draw[teal,thin] (1.850,1.750) circle (0.540);\draw[teal,thin] (6.260,1.750) circle (0.540);\draw[teal,thin] (1.850,1.750) circle (0.810);\draw[teal,thin] (6.090,1.750) circle (0.810);\draw[teal,thin] (1.850,1.750) circle (1.080);\draw[teal,thin] (5.920,1.750) circle (1.080);\draw[teal,thin] (1.850,1.750) circle (1.350);\draw[teal,thin] (5.750,1.750) circle (1.350);\filldraw[fill=amber,draw=navy] (1.850,1.750) circle (0.090);\filldraw[fill=amber,draw=navy] (6.600,1.750) circle (0.090);\draw[amber,very thick,->] (6.700,1.750)--(7.550,1.750);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (1.850,0.220) {zdroj v klidu};\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (5.850,0.220) {zdroj v pohybu};}{Vlnoplochy jsou před zdrojem blíže u sebe než za ním.}
+
 Při každém cyklu sirény vzniká další vlnoplocha. Pokud je zdroj v klidu a prostředí homogenní, vzdálenost sousedních vlnoploch je v jednotlivých směrech stejná. Jestliže se zdroj pohybuje, další vlnoplochu vysílá z jiné polohy. Před zdrojem se vlnoplochy zhušťují, za ním se jejich vzdálenost zvětšuje.
 
-V modelu LAB 25 jede sanitka rychlostí 30 m/s, vydává tón 800 Hz a rychlost zvuku je 343,8 m/s. Při přímočarém přibližování přímo k stojícímu posluchači vychází přibližně 876 Hz. Při vzdalování přímo od něj asi 736 Hz. Změna výšky tónu je tedy zřetelná, přestože zdroj vytváří stále stejnou vlastní frekvenci.\src{2}
+V LAB 25 zní při přibližování modelové sanitky tón výše a při vzdalování níže. Změna závisí na rychlosti zdroje, rychlosti zvuku i směru pohybu vůči posluchači. Výsledek modelu není záznamem skutečné sirény.\src{2}
+
 \sub{Proč skutečný průjezd není skok dvou čísel}
 Pokud sanitka projíždí ulicí v určité vzdálenosti od stojícího chodce, směr její rychlosti není po celou dobu totožný se směrem šíření zvuku k posluchači. Rozhodující je složka rychlosti v příslušném směru. Frekvence se proto obvykle během míjení plynule mění. Rychlý přechod působí jako pokles tónu, ale není nutně dokonale skokový.
 
-Navíc posluchač dostává zvuk se zpožděním odpovídajícím době jeho šíření. Zvuk přijatý v daném okamžiku mohl být vyslán, když byl zdroj na jiném místě. Přesnější model trajektorie musí tuto skutečnost zohlednit. Změny hlasitosti způsobené vzdáleností, směrovostí sirény a odrazy od budov vytvářejí další charakteristické znaky průjezdu.
+Navíc posluchač dostává zvuk se zpožděním odpovídajícím době jeho šíření. Zvuk přijatý v daném okamžiku mohl být vyslán, když byl zdroj na jiném místě.}{Přesnější model trajektorie musí tuto skutečnost zohlednit. Změny hlasitosti způsobené vzdáleností, směrovostí sirény a odrazy od budov vytvářejí další charakteristické znaky průjezdu.
 
 Pro kreslení vlnoploch je třeba zachovat jejich časové pořadí. Starší vlna měla více času k šíření, takže má větší poloměr. Její střed přitom zůstává na místě, odkud byla vyslána. Jestliže je zdroj pomalejší než zvuk, nově vznikající vlnoplochy leží uvnitř starších a zdroj je nepředbíhá. Před ním jsou vlnoplochy blíže u sebe než za ním.
-\begin{note}{Důležitá hranice }
- Hodnoty 876 a 736 Hz odpovídají dvěma ideálním radiálním situacím při uvedených parametrech. Nejsou tvrzením o konkrétním skutečném vozidle nebo siréně.
-\end{note}
-\end{multicols}
 
-\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round]
-\foreach \x/\r in {4/1.75,4.3/1.3125,4.6/.875,4.9/.4375}{\draw[teal,thick] (\x,1.6) circle(\r);}\fill[amber] (5.2,1.6) circle(.12);\draw[navy,very thick,-{Latex}] (5.4,1.6)--(7,1.6);\node[font=\sffamily\small] at (2.3,-.48){větší rozestup};\node[font=\sffamily\small] at (7,-.48){menší rozestup};
-\end{tikzpicture}\end{center}\captiontext{Schematické vlnoplochy pohybujícího se zdroje v klidném prostředí; před zdrojem je vlnová délka kratší.}
+\sub{Když se zdroj přiblíží k vlastní vlně}
+Zdroj při každém cyklu vysílá další zvukovou vlnu. Pokud se mezitím pohne, nová vlna vznikne jinde než předchozí. Před pohybujícím se zdrojem se vlnoplochy přiblíží k sobě, za ním se jejich odstup zvětší. Posluchač stojící před zdrojem proto přijímá více cyklů za sekundu než posluchač za ním. Siréna přitom nemusí měnit vlastní rytmus. Při skutečném míjení nebývá přechod skokový, protože se průběžně mění směr mezi zdrojem a posluchačem. A pokud siréna sama střídá tóny, je výsledek složitější. Důležité je rozlišovat fyzikální jev od zvukové proměnlivosti samotného zdroje.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Pohyb zdroje};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Změna\\rozestupu vln};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Přijatá frekvence};}{Zdroj nemusí měnit vlastní frekvenci.}
+\begin{note}{Na vlastní oči}
+V LAB 25 sleduj vznik vlnoploch při pohybu zdroje. Před zobrazením odhadni, na které straně se zmenší jejich rozestup.
+\end{note}}}
+
 \newpage
+
 \feature{05 / Pohyb pozorovatele}{Když se mikrofon vydá naproti}{Pohyb zdroje a pohyb posluchače mají v mechanickém prostředí odlišný účinek.}
-\begin{multicols}{2}
+{\fontsize{11.9}{14.76}\selectfont\renewcommand{\figscale}{1.0}\articlecols{5}{Může se měnit i výška tónu z reproduktoru, který se vůbec nepohybuje. Stačí si představit, že kolem něj projíždí posluchač. Vlnoplochy se v klidném vzduchu šíří stejně jako předtím, ale člověk je potkává v jiném rytmu.
+
+\artfig{Pohybující se pozorovatel}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[teal,thin] (1.500,1.750) circle (0.620);\draw[teal,thin] (1.500,1.750) circle (1.240);\draw[teal,thin] (1.500,1.750) circle (1.860);\draw[teal,thin] (1.500,1.750) circle (2.480);\draw[teal,thin] (1.500,1.750) circle (3.100);\draw[teal,thin] (1.500,1.750) circle (3.720);\filldraw[fill=amber,draw=navy] (1.500,1.750) circle (0.110);\filldraw[fill=navy,draw=navy] (6.750,1.850) circle (0.130);\draw[navy,thick] (6.750,1.710)--(6.750,1.270)--(6.560,1.050)--(6.750,1.270)--(6.940,1.050);\draw[navy,thick] (6.510,1.500)--(6.750,1.600)--(6.990,1.480);\draw[amber,very thick,->] (6.500,2.550)--(5.200,2.550);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (5.850,0.450) {pohyb posluchače};}{Zdroj je nehybný; pozorovatel se pohybuje proti šířícím se vlnám.}
+
 Pokud je reproduktor v klidu a posluchač se k němu přibližuje, vzdálenost sousedních vlnoploch se v klidném prostředí nemění. Posluchač se ovšem pohybuje proti jejich směru a za sekundu jich potká více. Při vzdalování jich naopak za stejnou dobu zaznamená méně. Z pohledu měřidla se pozorovaná frekvence změní, aniž by zdroj musel vytvářet novou vlnovou délku.
 
-V LAB 25 lze ponechat zdroj o frekvenci 800 Hz v klidu a pohybovat posluchačem rychlostí 10 m/s. Při rychlosti zvuku 343,8 m/s vychází při přibližování asi 823 Hz a při vzdalování asi 777 Hz. Pokud se místo pozorovatele pohybuje zdroj stejnou rychlostí, výsledná čísla jsou nepatrně jiná. Rozdíl vyplývá z odlišné role prostředí při šíření zvuku.
-\sub{Jak se stanovuje znaménko}
-Při používání rovnic je vhodné nejprve slovně určit, kdo se pohybuje, kam a vůči čemu. Přibližování vede v běžném radiálním případě k vyšší pozorované frekvenci, vzdalování k nižší. U zvuku se rychlosti zdroje a pozorovatele vztahují k prostředí, nikoli pouze k sobě navzájem. Ve větru se situace může změnit.
+Při pohybu virtuálního posluchače v LAB 25 se mění frekvence, kterou registruje, přestože zdroj zůstává na místě. Tento pokus dovoluje oba mechanismy Dopplerova jevu dobře odlišit.
 
-Pro světlo je nutné vycházet z jiné fyzikální teorie. Světlo nepotřebuje klidný vzduch jako prostředí, vzhledem k němuž se rychlosti určují. Relativistický Dopplerův jev se proto nepopisuje prostým převzetím všech akustických vztahů. U malých radiálních rychlostí mohou mít aproximace podobný tvar, jejich fyzikální předpoklady jsou však rozdílné.
+\sub{Záleží na směru pohybu} Když posluchač míří ke zdroji, přichází k němu více cyklů za sekundu. Když se vzdaluje, přichází jich méně. U mechanického zvuku je důležité rozlišit pohyb vůči prostředí.
 
-Rozdíl mezi pohybem zdroje a pohybem pozorovatele lze vyjádřit pomocí dvou otázek. Změnila se v prostředí vzdálenost mezi vlnoplochami? Nebo pozorovatel prochází již existujícími vlnoplochami jinou rychlostí? V prvním případě se mění vlnová délka, ve druhém frekvence setkávání s vlnoplochami. Pokud se pohybují oba, uplatňují se oba účinky.
-\begin{note}{Myšlenkový pokus }
- Pohybují-li se v klidném vzduchu zdroj a posluchač stejnou rychlostí stejným směrem, přičemž zůstávají na jedné přímce, jejich vzájemná vzdálenost je stálá a v ideálním ustáleném případě se frekvence neposune.
-\end{note}
-\end{multicols}
+Pro světlo je nutné vycházet z jiné fyzikální teorie. Světlo nepotřebuje klidný vzduch jako prostředí, vzhledem k němuž se rychlosti určují. Relativistický Dopplerův jev se proto nepopisuje prostým převzetím všech akustických vztahů.}{U malých radiálních rychlostí mohou mít aproximace podobný tvar, jejich fyzikální předpoklady jsou však rozdílné.
+
+\sub{Myšlenkový pokus}
+Pohybují-li se v klidném vzduchu zdroj a posluchač stejnou rychlostí stejným směrem, přičemž zůstávají na jedné přímce, jejich vzájemná vzdálenost je stálá a v ideálním ustáleném případě se frekvence neposune.
+
+\sub{Jak často potkáváme vlny}
+Představ si cestujícího, který jde podél chodníku, a pravidelně se míjí s lidmi přicházejícími z opačného směru. Když se cestující pohybuje rychleji proti nim, potkává je častěji, ačkoli jejich vzájemné rozestupy se vůbec nemění. Podobně pohybující se posluchač protíná zvukové vlnoplochy. Na rozdíl od pohybu samotného zdroje nemusí v tomto případě docházet ke změně vlnové délky v prostředí. U mechanického zvuku je tedy důležité vědět, co se pohybuje vůči vzduchu. U světla ve vakuu je třeba použít jiný popis, protože neexistuje obdobné látkové prostředí, vůči němuž bychom měřili rychlosti.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Stejné vlnoplochy};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Pohyb\\pozorovatele};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Jiný rytmus\\přijetí};}{Pohyb zdroje a pozorovatele nejsou u zvuku zaměnitelné.}
+\begin{note}{Na vlastní oči}
+V simulaci zastav zdroj a pohybuj pouze virtuálním posluchačem. Sleduj rozestup vlnoploch a rytmus, v němž je potkává.
+\end{note}}}
+
 \newpage
+
 \feature{06 / Letecká technika}{Kužel, který lze spatřit}{Když zdroj překročí místní rychlost zvuku, obálka jeho vlnoploch vytváří Machův kužel.}
-\begin{multicols}{2}
+{\fontsize{11.69}{14.5}\selectfont\renewcommand{\figscale}{1.0}\articlecols{6}{Když se zdroj pohybuje rychleji, než se od něho šíří zvuk, může předběhnout vlastní dřívější vlnoplochy. Představa je podobná člunu jedoucímu po hladině: vlny za ním mohou vytvářet výrazný obrazec. U nadzvukového letu se ale jedná o tlakové poruchy ve stlačitelném vzduchu.
+
+\artfig{Machův kužel}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[teal,thin] (5.850,1.750) circle (0.210);\draw[teal,thin] (5.000,1.750) circle (0.420);\draw[teal,thin] (4.150,1.750) circle (0.630);\draw[teal,thin] (3.300,1.750) circle (0.840);\draw[teal,thin] (2.450,1.750) circle (1.050);\draw[teal,thin] (1.600,1.750) circle (1.260);\draw[amber,very thick] (6.700,1.750)--(0.450,3.350);\draw[amber,very thick] (6.700,1.750)--(0.450,0.150);\filldraw[fill=navy,draw=navy] (6.700,1.750) circle (0.090);\draw[amber,very thick,->] (6.800,1.750)--(7.700,1.750);}{Obálka modelových vlnoploch nadzvukového zdroje; pohyb směřuje doprava.}
+
 Machovo číslo vyjadřuje poměr rychlosti objektu vůči okolnímu prostředí k místní rychlosti zvuku. Při hodnotě menší než jedna mohou některé zvukové poruchy postupovat před pohybující se zdroj. Při nadzvukovém pohybu zdroj postupuje rychleji než malé akustické poruchy v neporušeném prostředí. Obálka vlnoploch ideálního bodového zdroje vytváří kužel.\src{4}
 
-Při Machově čísle 1,5 vychází poloviční úhel Machova kužele přibližně 41,8 stupně. Čím vyšší je Machovo číslo, tím užší je v ideálním geometrickém modelu tento kužel. Skutečné letadlo má složitý tvar a vytváří více rázových vln. Úhel silné šikmé rázové vlny nemusí přesně odpovídat Machovu úhlu slabé poruchy.
+Při vyšším Machově čísle je v jednoduchém modelu Machův kužel užší. Zdroj urazí za stejnou dobu více prostoru než zvuková porucha, která od něj vychází. Skutečné proudění kolem letadel je složitější.
+
 \sub{Zvuková bariéra není neviditelná stěna}
 Při letu blízko místní rychlosti zvuku se mění charakter proudění. Na různých místech letadla mohou vzniknout oblasti podzvukového a nadzvukového proudění i rázové vlny. Konstruktér musí řešit změny odporu, tlakových sil a ovladatelnosti. Zvuková bariéra označuje soubor technických problémů, nikoli fyzickou zeď, kterou letadlo jednou provždy prorazí.
 
-Rázová vlna nadzvukového letadla se šíří během nadzvukového letu a může zasáhnout pozorovatele na zemi jako sonický třesk. Pozorovatel neslyší jedinou univerzální explozi přesně v okamžiku, kdy letadlo překročí Mach 1. Načasování a intenzita závisejí mimo jiné na dráze letu, výšce a atmosférických podmínkách.\src{5}
+Rázová vlna nadzvukového letadla se šíří během nadzvukového letu a může zasáhnout pozorovatele na zemi jako sonický třesk.}{Pozorovatel neslyší jedinou univerzální explozi přesně v okamžiku, kdy letadlo překročí Mach 1. Načasování a intenzita závisejí mimo jiné na dráze letu, výšce a atmosférických podmínkách.\src{5}
 
-Nadzvukové letadlo nevytváří rázovou vlnu pouze v jediném okamžiku překročení rychlosti zvuku. Při pokračujícím nadzvukovém letu vzniká soustava tlakových změn průběžně. Posluchač na zemi je zaznamená, když k němu dorazí příslušná rázová vlna. Její šíření a účinek závisí na dráze letu, výšce i vlastnostech atmosféry. Z geometrického Machova kužele tedy nelze bez dalších údajů určit hlasitost zvukového třesku.
-\begin{note}{Vědecký obraz }
- Schlierenova metoda využívá změny lomu světla související s rozdíly hustoty proudícího plynu. Umožňuje zviditelnit i rázové vlny, které běžnou fotografií nevidíme.
-\end{note}
-\end{multicols}
+\sub{Vědecký obraz}
+Schlierenova metoda využívá změny lomu světla související s rozdíly hustoty proudícího plynu. Umožňuje zviditelnit i rázové vlny, které běžnou fotografií nevidíme.
+
+\sub{Rázová vlna není jednorázová zeď}
+Machův kužel můžeme chápat jako obálku vlnoploch, které zdroj vytvořil na různých místech své dráhy. Pozorovatel zaznamená sonický třesk, když k němu dorazí rázové vlny, nikoli nutně ve chvíli, kdy letadlo poprvé překročilo místní rychlost zvuku. Nadzvukové proudění vyžaduje složitější fyzikální popis než běžné zvukové vlny. Zajímavá je také schlierenova zobrazovací metoda, která dokáže zviditelnit změny lomu světla související se změnami hustoty. Díky ní lze ve vhodném experimentálním prostředí spatřit i struktury, které pouhým okem nevidíme. Fotografie tak není přímým obrazem zvuku; ukazuje jeho fyzikální účinky na prostředí.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Rychlost zdroje};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Rychlost zvuku};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Obálka vlnoploch};}{Rázové vlny vznikají během nadzvukového letu.}
+\begin{note}{Na vlastní oči}
+Prohlédni si odborné snímky nadzvukového proudění z původních pramenů. Hledej tvar rázových vln a jejich vztah k poloze letadla.
+\end{note}}}
+
 \newpage
+
 \feature{07 / Reportáž z oceánu}{Mapa, kterou kreslí zvuk}{Sonar měří dobu návratu ozvěny a z ní může odhadovat vzdálenost od odrazné plochy.}
-\begin{multicols}{2}
+{\fontsize{11.9}{14.76}\selectfont\renewcommand{\figscale}{1.0}\articlecols{7}{Nad oceánem může být klidné počasí, a přesto pod lodí leží krajina složená z hlubokých údolí a hor. Světlo do velkých hloubek neproniká snadno. Zvuk však dokáže putovat vodou a vracet se zpět s informací o tom, co potkal.
+
+\artfig{Sonarové mapování}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=cyan!30,draw=cyan,rounded corners=1pt] (0.350,0.420) rectangle (7.650,2.970);\filldraw[fill=navy!70,draw=navy,thick] (2.800,2.650)--(5.200,2.650)--(4.750,2.280)--(3.250,2.280)--cycle;\draw[navy,very thick] (0.350,0.700)--(1.500,0.900)--(2.600,0.650)--(3.800,0.400)--(5.100,0.800)--(6.400,1.050)--(7.650,0.650);\draw[teal,thick,->] (4.000,2.280)--(1.500,0.900);\draw[amber,dashed,->] (1.630,1.000)--(4.120,2.280);\draw[teal,thick,->] (4.000,2.280)--(3.800,0.400);\draw[amber,dashed,->] (3.930,0.500)--(4.120,2.280);\draw[teal,thick,->] (4.000,2.280)--(6.400,1.050);\draw[amber,dashed,->] (6.530,1.150)--(4.120,2.280);}{Loď vysílá impulzy k různým částem dna a zaznamenává jejich návrat.}
+
 Výzkumná loď vysílá krátký zvukový impulz směrem k mořskému dnu. Část energie se odrazí a vrací k přijímači. Pokud je dráha svislá a rychlost zvuku konstantní, vzdálenost dna odpovídá polovině součinu rychlosti a celkové doby cesty. Dělení dvěma je nezbytné, protože impulz musí překonat cestu tam i zpět.\src{6}
 
-V mořské vodě s modelovou rychlostí zvuku 1500 m/s představuje doba návratu 0,8 sekundy vzdálenost 600 metrů. Pokud je vysílač několik metrů pod hladinou, skutečná hloubka vzhledem k hladině musí zohlednit také jeho polohu. V reálném měření je významná orientace plavidla, pohyb na vlnách a přesné časování signálu.
+Ozvěna urazí vzdálenost ke dnu a zpět k lodi. Za stejných ostatních podmínek trvá návrat z větší hloubky déle. Přístroj proto musí znát i rychlost šíření v konkrétní vodě.
+
 \sub{Víc než jedna čára pod lodí}
 Vícepaprskový sonar zaznamenává ozvěny v mnoha směrech. Loď tak může při plavbě získávat data z pásu dna, nikoli pouze z jediné svislice. K vytvoření mapy je nutné kombinovat čas návratu impulzů, jejich směry, polohu plavidla a korekce pohybu. Výsledná data se zpracovávají v geografických informačních systémech a zobrazují jako model reliéfu.\src{7}
 
-Síla zpětně rozptýleného zvuku může poskytnout další informaci o povaze dna. Nelze ji však přímo zaměnit za hloubku. Závisí mimo jiné na úhlu dopadu, vlastnostech materiálu a frekvenci. Moderní mapa oceánu je tedy výsledkem mnoha měření, fyzikálních korekcí a výpočetního zpracování, nikoli jediného vzorce s dobou návratu.
+Síla zpětně rozptýleného zvuku může poskytnout další informaci o povaze dna. Nelze ji však přímo zaměnit za hloubku. Závisí mimo jiné na úhlu dopadu, vlastnostech materiálu a frekvenci.}{Moderní mapa oceánu je tedy výsledkem mnoha měření, fyzikálních korekcí a výpočetního zpracování, nikoli jediného vzorce s dobou návratu.
 
-Kdyby sonar vyslal nepřetržitý tón bez dalšího kódování, bylo by obtížné jednoznačně zjistit čas vyslání jeho jednotlivých částí. Krátký impulz poskytuje výraznou časovou značku. V moderních systémech lze používat i delší, známým způsobem modulované signály a návrat hledat jejich porovnáváním se vzorem. Výpočet vzdálenosti tak závisí také na vhodném zpracování signálu.
-\begin{note}{Měřicí poznámka }
- Sonar využívá zvukové vlny. Radar používá elektromagnetické vlny. Oba mohou měřit zpoždění návratu signálu, ale jejich vhodnost pro různá prostředí je odlišná.
-\end{note}
-\end{multicols}
+\sub{Měřicí poznámka}
+Sonar využívá zvukové vlny. Radar používá elektromagnetické vlny. Oba mohou měřit zpoždění návratu signálu, ale jejich vhodnost pro různá prostředí je odlišná.
 
-\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round]
-\fill[cyan!20] (0,0) rectangle (11,2.5);\draw[teal,thick] (0,2.5)--(11,2.5);\draw[navy,thick] (4.2,2.8)--(4.6,2.4)--(6.4,2.4)--(6.8,2.8)--cycle;\draw[navy,thick] (0,0)--(11,0);\draw[amber,very thick,-{Latex}] (5.3,2.2)--(4.8,.12);\draw[teal,very thick,-{Latex}] (4.8,.12)--(5.7,2.2);\draw[navy,<->] (8,.05)--(8,2.45) node[midway,right]{$h$};
-\end{tikzpicture}\end{center}\captiontext{Echo překonává cestu k překážce a zpět. Pro svislé měření s konstantní rychlostí platí h = cΔt/2.}
+\sub{Ozvěna jako měřidlo vzdálenosti}
+V horské krajině se k turistovi může vrátit ozvěna jeho hlasu. Pokud se vrátí až po chvíli, víme, že odrazná plocha není bezprostředně u něj. Sonar na výzkumné lodi využívá tutéž logiku přesněji: vysílá známý impulz a měří dobu návratu. Musí přitom počítat s cestou tam i zpět. Více vysílaných směrů dovoluje získat pás informací o dně, z něhož se postupně sestavuje mapa. Záznam obsahuje nejen vzdálenost, ale také informace o síle ozvěn a podmínkách šíření. Vznik podmořské mapy je tedy podobný skládání obrazu z mnoha jednotlivých měření, nikoli fotografování oceánského dna v jediném okamžiku.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Vyslaný impulz};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Odraz od dna};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Přijaté echo};}{Zpoždění poskytuje informaci o vzdálenosti za známých podmínek.}
+\begin{note}{Na vlastní oči}
+V materiálech NOAA nebo ve zdrojích o sonaru najdi ukázku batymetrické mapy. Při práci s LAB 25 sleduj cestu impulzu tam i zpět.
+\end{note}}}
+
 \newpage
+
 \feature{08 / Oceánografie a příroda}{Zvuk pod hladinou neputuje rovně}{V moři se rychlost zvuku mění s hloubkou, a proto mohou být zvukové dráhy zakřivené.}
-\begin{multicols}{2}
+{\fontsize{11.65}{14.45}\selectfont\renewcommand{\figscale}{1.0}\articlecols{8}{Zvuková vlna v oceánu se nemusí šířit přímou cestou jako paprsek nakreslený pravítkem. Voda má s hloubkou různou teplotu, salinitu a tlak. Tato proměnlivá krajina ovlivňuje nejen výzkumné přístroje, ale i živočichy, kteří se pod vodou dorozumívají.
+
+\artfig{Zvukové dráhy ve vodě}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=cyan!30,draw=cyan,rounded corners=1pt] (0.350,0.420) rectangle (7.650,2.970);\draw[white,thick] (0.350,1.050)--(7.650,1.050);\draw[white,thick] (0.350,1.700)--(7.650,1.700);\draw[white,thick] (0.350,2.350)--(7.650,2.350);\draw[teal,very thick,->] (.6,2.65) .. controls (2.4,.7) and (5.5,.7) .. (7.4,2.65);\draw[amber,thick,dashed] (.6,2.65)--(7.4,2.65);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.000,0.720) {proměnlivé vrstvy};}{Schematický ohyb v prostředí s proměnlivými vlastnostmi; neznázorňuje konkrétní oceánský profil.}
+
 Ve zjednodušeném modelu sonaru používáme jedinou rychlost zvuku. Oceán ale není nádrž s jednotnými vlastnostmi. Teplota vody se může s hloubkou výrazně měnit a tlak postupně roste. Roli hraje také salinita. V různých částech oceánu proto mohou mít zvukové vlny rozdílné rychlosti.\src{8}
 
 Pokud se rychlost šíření mění v prostoru, zvukové dráhy mohou měnit směr. V některých oceánských podmínkách vzniká oblast minima rychlosti, ke které se vhodně šířící zvukové paprsky ohýbají. Hlubinný zvukový kanál umožňuje šíření některých signálů na velmi velké vzdálenosti. Přesné chování závisí na skutečném rychlostním profilu a frekvenci zvuku.
+
 \sub{Co slyší mořští živočichové}
-Zvuk je významným prostředkem komunikace a orientace mnoha mořských živočichů. Ozubené velryby mohou využívat echolokaci, při níž zpracovávají ozvěny vlastních zvukových signálů. Některé jiné druhy využívají zvuky s dlouhými vlnovými délkami ke komunikaci na velké vzdálenosti. Není správné všechny velryby popisovat jediným modelem akustického chování.
+Zvuk je významným prostředkem komunikace a orientace mnoha mořských živočichů. Ozubené velryby mohou využívat echolokaci, při níž zpracovávají ozvěny vlastních zvukových signálů. Některé jiné druhy využívají zvuky s dlouhými vlnovými délkami ke komunikaci na velké vzdálenosti. Není správné všechny velryby popisovat jediným modelem akustického chování.}{Lidská činnost přidává do oceánu zvuk lodní dopravy, některých průzkumných zařízení a podvodní výstavby. Při hodnocení účinků se zkoumá frekvence, intenzita, trvání a umístění zdroje i citlivost konkrétních druhů. Podvodní akustika je proto důležitá pro oceánografii, ochranu přírody a techniku zároveň.\src{9}
 
-Lidská činnost přidává do oceánu zvuk lodní dopravy, některých průzkumných zařízení a podvodní výstavby. Při hodnocení účinků se zkoumá frekvence, intenzita, trvání a umístění zdroje i citlivost konkrétních druhů. Podvodní akustika je proto důležitá pro oceánografii, ochranu přírody a techniku zároveň.\src{9}
+\sub{Víte, že…}
+Stejný čas návratu echa nemusí za odlišných rychlostních profilů odpovídat zcela stejné geometrické vzdálenosti. Oceánografické měření rychlosti zvuku pomáhá údaje zpřesňovat.
 
-Ve vodním prostředí existují vedle přírodních zdrojů zvuku i zdroje spojené s lidskou činností. Zvuky mohou mít odlišné frekvenční složení, dobu trvání a způsob šíření. Při studiu dopadů na živočichy nestačí porovnat jediný údaj o hladině. Záleží na citlivosti konkrétního druhu a charakteru expozice. Hydrofony umožňují dlouhodobý záznam podvodního zvukového prostředí a pomáhají rozlišovat různé zdroje.
-\begin{note}{Víte, že… }
- Stejný čas návratu echa nemusí za odlišných rychlostních profilů odpovídat zcela stejné geometrické vzdálenosti. Oceánografické měření rychlosti zvuku pomáhá údaje zpřesňovat.
-\end{note}
-\end{multicols}
+\sub{Oceán jako akustická krajina}
+Když se mění rychlost šíření zvuku mezi různými vrstvami vody, mohou se jeho dráhy zakřivovat. Jde o podobnou myšlenku, jakou známe z lomu světla. Některé zvukové signály se díky vlastnostem oceánských vrstev mohou šířit na velmi velké vzdálenosti. Záleží však i na frekvenci, útlumu, dně a povrchu vody. Pro oceánografa je znalost tohoto prostředí důležitá při interpretaci ozvěny, pro biology zase při zkoumání komunikace mořských živočichů. Lodní doprava přitom do této akustické krajiny přidává další zvukové zdroje. Pod hladinou není úplné ticho: jde o prostředí s vlastními možnostmi a problémy přenosu informací.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Vrstvy vody};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Proměnlivá\\rychlost};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Zakřivená dráha};}{Vzdálenost z času echa vyžaduje znalost prostředí.}
+\begin{note}{Na vlastní oči}
+V původních zdrojích o oceánské akustice vyhledej vysvětlení změn rychlosti zvuku s hloubkou. Porovnej zakřivenou a přímou dráhu.
+\end{note}}}
+
 \newpage
+
 \feature{09 / Medicína a měření}{Obraz uvnitř těla}{Ultrazvuková diagnostika získává informaci z odrazů a frekvenčních změn zvuku v tkáních.}
-\begin{multicols}{2}
+{\fontsize{11.67}{14.47}\selectfont\renewcommand{\figscale}{1.0}\articlecols{9}{Lékař na obrazovce sleduje pohyb srdce, aniž by musel do těla přímo nahlédnout. Přístroj přitom využívá jinou část zvukového spektra, než jakou obvykle slyšíme. Z neviditelných odrazů se skládá obraz.
+
+\artfig{Ultrazvukové zobrazování}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=amber!12,draw=navy,rounded corners=1pt] (0.450,0.550) rectangle (7.550,2.750);\filldraw[fill=teal!20,draw=navy,rounded corners=1pt] (0.450,1.000) rectangle (7.550,1.450);\filldraw[fill=navy!40,draw=navy,rounded corners=1pt] (3.100,2.450) rectangle (4.900,3.000);\draw[teal,thick,->] (3.450,2.430)--(3.100,1.150);\draw[amber,dashed,->] (3.100,1.150)--(3.550,2.420);\draw[teal,thick,->] (4.000,2.430)--(3.650,1.150);\draw[amber,dashed,->] (3.650,1.150)--(4.100,2.420);\draw[teal,thick,->] (4.550,2.430)--(4.200,1.150);\draw[amber,dashed,->] (4.200,1.150)--(4.650,2.420);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (6.300,1.800) {tkáň};\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.000,3.190) {sonda};}{Schéma odrazu impulzů od rozhraní tkání, nikoli diagnostický snímek.}
+
 Ultrazvukové sondy používají piezoelektrické nebo jiné vhodné měniče k vysílání a přijímání vysokofrekvenčního zvuku. Vyslaný krátký impulz se může částečně odrazit na rozhraní tkání s rozdílnými akustickými vlastnostmi. Doba návratu poskytuje informaci o vzdálenosti rozhraní a velikost echa je jedním z podkladů pro tvorbu obrazu. Obraz vzniká počítačovým zpracováním mnoha signálů.
 
 Při vyšetření se mezi sondou a kůží používá gel, který pomáhá vytvořit vhodnou akustickou vazbu. Vzduchová mezera by způsobovala výrazný odraz a zhoršila přenos zvuku do tkáně. Ani zde tedy nejde jen o frekvenci; rozhodující jsou vlastnosti prostředí, rozhraní a způsob snímání.
+
 \sub{Dopplerův ultrazvuk}
-Pokud se zvuk odráží od pohybujících se struktur, například krevních buněk, může se frekvence přijatého signálu změnit. Změna závisí mimo jiné na složce rychlosti ve směru ultrazvukového svazku. V jednoduchém modelu malých rychlostí vzniká při odrazu přibližně dvojnásobný Dopplerův účinek oproti jednosměrnému přenosu, protože pohybující se rozptylující objekt nejprve vlnu přijímá a potom ji rozptyluje.
+Pokud se zvuk odráží od pohybujících se struktur, například krevních buněk, může se frekvence přijatého signálu změnit. Změna závisí mimo jiné na složce rychlosti ve směru ultrazvukového svazku. V jednoduchém modelu malých rychlostí vzniká při odrazu přibližně dvojnásobný Dopplerův účinek oproti jednosměrnému přenosu, protože pohybující se rozptylující objekt nejprve vlnu přijímá a potom ji rozptyluje.}{Barevný Dopplerův obraz může znázorňovat směr a odhad rychlosti proudění vzhledem k sondě. Barvy nejsou samy o sobě skutečnými barvami krve. Jejich význam určuje použitá stupnice a nastavení přístroje. Přesná interpretace lékařského vyšetření vyžaduje znalost metodiky, anatomie a klinického kontextu.
 
-Barevný Dopplerův obraz může znázorňovat směr a odhad rychlosti proudění vzhledem k sondě. Barvy nejsou samy o sobě skutečnými barvami krve. Jejich význam určuje použitá stupnice a nastavení přístroje. Přesná interpretace lékařského vyšetření vyžaduje znalost metodiky, anatomie a klinického kontextu.
+\sub{Fyzika a medicína}
+Diagnostický ultrazvuk není rentgenové záření: jde o mechanické vlnění. Používání a interpretace lékařských přístrojů patří kvalifikovaným pracovníkům.
 
-V ultrazvukovém obrazu se odrazivost rozhraní mezi tkáněmi využívá jako zdroj kontrastu. Hloubku příslušného místa přístroj odhaduje z doby návratu signálu a předpokládané rychlosti zvuku. Jestliže se skutečná rychlost od předpokládané hodnoty liší nebo se paprsek odráží složitější cestou, mohou vznikat obrazové artefakty. Znalost fyziky napomáhá odborné interpretaci zobrazení.
-\begin{note}{Fyzika a medicína }
- Diagnostický ultrazvuk není rentgenové záření: jde o mechanické vlnění. Používání a interpretace lékařských přístrojů patří kvalifikovaným pracovníkům.
-\end{note}
-\end{multicols}
+\sub{Jak se z ozvěny stane snímek}
+Ultrazvukový přístroj vysílá krátké impulzy a poslouchá jejich odrazy od různých rozhraní v těle. Čas a síla vracejícího se signálu pomáhají vytvořit obraz. Pokud se odrazná oblast pohybuje, může přístroj využít i změny frekvence nebo fáze, a tím získat informaci o pohybu podél směru měření. Barevné značky na monitoru nejsou přirozenými barvami krve: vznikají zvoleným způsobem převodu naměřených informací do obrazu. Právě zde se potkává fyzika s informatikou a medicínou. Výklad principu nám může pomoci porozumět tomu, co přístroj měří, ale hodnocení skutečného zdravotního nálezu patří odborníkům.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Vysílání zvuku};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Ozvěna};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Obraz};}{Dopplerovské měření doplňuje informaci o pohybu.}
+\begin{note}{Na vlastní oči}
+Na vzdělávacím obrázku ultrazvukového přístroje najdi sondu, rozhraní tkání a výslednou obrazovku. Jakou roli má každá část?
+\end{note}}}
+
 \newpage
+
 \feature{10 / Meteorologie a informatika}{Radar měří pohyb srážek}{Dopplerův princip umožňuje odhadovat rychlost vzdálených částic prostřednictvím elektromagnetického signálu.}
-\begin{multicols}{2}
+{\fontsize{11.61}{14.4}\selectfont\renewcommand{\figscale}{1.0}\articlecols{10}{Když meteorolog sleduje barevnou mapu srážek, nedívá se na běžnou fotografii mraku. Radar vysílá elektromagnetické vlny a zaznamenává signál rozptýlený mimo jiné na kapkách vody. Vhodně zpracovaný signál může prozradit také složku jejich pohybu.
+
+\artfig{Radar a směr měření}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=navy!30,draw=navy] (1.200,1.600) circle (0.380);\draw[teal,very thick,->] (1.200,1.600)--(6.800,2.500);\draw[amber,dashed,->] (6.700,2.400)--(1.500,1.600);\filldraw[fill=teal!60,draw=navy] (6.400,2.500) circle (0.110);\filldraw[fill=teal!60,draw=navy] (6.800,2.200) circle (0.110);\filldraw[fill=teal!60,draw=navy] (7.200,2.800) circle (0.110);\draw[amber,very thick,->] (6.100,2.900)--(5.000,2.720);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.000,0.700) {směr měření};}{Přístroj zjišťuje pohyb podél směru mezi anténou a částicemi.}
+
 Meteorologický radar vysílá rádiové impulzy a přijímá signály rozptýlené například dešťovými kapkami. Z doby návratu lze určit vzdálenost a ze směru antény oblast, v níž se rozptylující objekty nacházejí. Síla přijatého signálu poskytuje údaj související s radarovou odrazivostí. To není automaticky přesné měření množství srážek na zemi.
 
 Dopplerovský meteorologický radar využívá změny fáze nebo frekvence přijatých signálů k odhadu radiální rychlosti částic. Výsledný údaj popisuje složku pohybu směrem k radaru nebo od něj. Částice pohybující se kolmo na směr svazku může mít značnou rychlost, ale velmi malou radiální složku.\src{10}
+
 \sub{Co znamenají barevné mapy}
 Při čtení meteorologického radarového produktu je nutné rozlišovat mapu odrazivosti a mapu radiální rychlosti. Výrazná oblast v jedné nemusí odpovídat výrazné oblasti ve druhé. Barvy mají význam jen ve spojení s legendou, jednotkami a časem měření. Radar navíc snímá různé části atmosféry v odlišných výškách nad terénem.
 
-Automatické zpracování pomáhá potlačit nežádoucí ozvěny od terénu, rozlišovat některé typy srážek a vytvářet odhady jejich pohybu. Algoritmus může mít omezení například při nejednoznačnosti měřených rychlostí nebo při blokování svazku překážkou. Meteorolog proto kombinuje radarová data s pozorováními a modely atmosféry.
+Automatické zpracování pomáhá potlačit nežádoucí ozvěny od terénu, rozlišovat některé typy srážek a vytvářet odhady jejich pohybu.}{Algoritmus může mít omezení například při nejednoznačnosti měřených rychlostí nebo při blokování svazku překážkou. Meteorolog proto kombinuje radarová data s pozorováními a modely atmosféry.
 
-Meteorologický radar obvykle nezobrazuje pohyb všech částic vzduchu přímo. Zpracovává odrazy od částic, které se nacházejí v ozářeném prostoru, a z nich odhaduje vybrané vlastnosti. Radarová rychlost vyjadřuje složku pohybu ve směru paprsku, nikoli libovolný pohyb v rovině mapy. Při skládání údajů z různých směrů a stanic vzniká podstatně složitější obraz proudění.
-\begin{note}{Praktický čtenářský tip }
- Při prohlížení radarové mapy zkontroluj, zda ukazuje odrazivost, odhad srážek, nebo rychlost. Čas posledního snímku je stejně důležitý jako jeho barevnost.
-\end{note}
-\end{multicols}
+\sub{Praktický čtenářský tip}
+Při prohlížení radarové mapy zkontroluj, zda ukazuje odrazivost, odhad srážek, nebo rychlost. Čas posledního snímku je stejně důležitý jako jeho barevnost.
+
+\sub{Neviditelný pohyb na barevné mapě}
+Dopplerovský radar umožňuje odlišit přibližování a vzdalování vůči anténě. Neposkytuje ale přímo celý trojrozměrný vektor pohybu každé kapky. Představ si kameru, která umí měřit pouze to, zda se člověk pohybuje přímo směrem k ní nebo od ní. Pohyb napříč jejím zorným směrem může být téměř neviditelný. Při čtení radarových map se proto vyplatí nejprve porozumět legendě: barevná škála odrazivosti vyjadřuje jinou vlastnost než škála radiální rychlosti. Radarové pozorování představuje cenný zdroj meteorologických dat, jejichž interpretace vyžaduje znalost přístroje, geometrie i atmosféry.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Rádiový signál};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Pohyb částic};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Radiální rychlost};}{Radar neměří celý vektor rychlosti jediným paprskem.}
+\begin{note}{Na vlastní oči}
+Prohlédni si vzdělávací materiály o meteorologickém radaru. Porovnej mapu odrazivosti s mapou radiální rychlosti, pokud jsou k dispozici.
+\end{note}}}
+
 \newpage
+
 \feature{11 / Astronomie}{Hvězda, která nepatrně mění barvu}{Pohyb hvězdy můžeme měřit, i když na obloze nevypadá, že mění svou polohu.}
-\begin{multicols}{2}
+{\fontsize{11.32}{14.04}\selectfont\renewcommand{\figscale}{1.0}\articlecols{11}{Na noční obloze může hvězda vypadat jako nehybný bod. Jestliže ji ale pozorujeme spektrometrem, získáme obraz, v němž jsou jemné čáry podobné čárovému kódu. Jejich drobné posuny mohou prozradit pohyb, který je na běžné fotografii zcela nepostřehnutelný.
+
+\artfig{Posun spektrálních čar}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=cyan!30,draw=navy,rounded corners=1pt] (2.000,2.450) rectangle (7.400,2.950);\node[text=navy,align=center,font=\sffamily\fontsize{8}{11}\selectfont] at (1.000,2.700) {přibližování};\draw[navy,very thick] (4.350,2.470)--(4.350,2.930);\filldraw[fill=cyan!30,draw=navy,rounded corners=1pt] (2.000,1.550) rectangle (7.400,2.050);\node[text=navy,align=center,font=\sffamily\fontsize{8}{11}\selectfont] at (1.000,1.800) {klid};\draw[navy,very thick] (4.700,1.570)--(4.700,2.030);\filldraw[fill=cyan!30,draw=navy,rounded corners=1pt] (2.000,0.650) rectangle (7.400,1.150);\node[text=navy,align=center,font=\sffamily\fontsize{8}{11}\selectfont] at (1.000,0.900) {vzdalování};\draw[navy,very thick] (5.050,0.670)--(5.050,1.130);\draw[muted,dashed,thin] (4.700,0.500)--(4.700,3.120);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.700,0.400) {vlnová délka};}{Modelové posuny téže čáry při přibližování a vzdalování; nikoli skutečné spektrum.}
+
 Ve spektru světla hvězdy se objevují charakteristické čáry, jejichž vlnové délky souvisejí s vlastnostmi atomů a molekul. Pokud se zdroj světla vzhledem k pozorovateli pohybuje, mohou být tyto čáry posunuty. Pohyb směrem od pozorovatele při běžném radiálním Dopplerově jevu vede k posunu k delším vlnovým délkám, přibližování naopak ke kratším.
 
 Nejde nutně o viditelnou změnu barvy celé hvězdy. Měřicí přístroje určují velmi malé posuny jednotlivých spektrálních čar. Díky stabilní referenci lze sledovat změny v čase. Při analýze musí astronom zohlednit také pohyb pozorovatele, instrumentální změny a další procesy ovlivňující spektrum.
+
 \sub{Planeta, která pohybuje hvězdou}
-Planeta neobíhá kolem dokonale nehybné hvězdy. Obě tělesa se pohybují kolem společného těžiště. Pohyb hvězdy může vést k pravidelným změnám její radiální rychlosti, které se projeví jako střídavé spektrální posuny. Metoda radiálních rychlostí patří mezi důležité způsoby výzkumu exoplanet.\src{11}
+Planeta neobíhá kolem dokonale nehybné hvězdy. Obě tělesa se pohybují kolem společného těžiště. Pohyb hvězdy může vést k pravidelným změnám její radiální rychlosti, které se projeví jako střídavé spektrální posuny. Metoda radiálních rychlostí patří mezi důležité způsoby výzkumu exoplanet.\src{11}}{Z naměřeného průběhu je možné odhadovat parametry soustavy, ale bez dalších informací nemusíme znát skutečný sklon oběžné dráhy vůči pozorovateli. Proto se některé údaje získané touto metodou interpretují jako minimální hmotnost nebo jsou kombinovány s dalšími typy pozorování. Jednoduchá myšlenka změny frekvence se tak stává základem složité vědecké inverzní úlohy.
 
-Z naměřeného průběhu je možné odhadovat parametry soustavy, ale bez dalších informací nemusíme znát skutečný sklon oběžné dráhy vůči pozorovateli. Proto se některé údaje získané touto metodou interpretují jako minimální hmotnost nebo jsou kombinovány s dalšími typy pozorování. Jednoduchá myšlenka změny frekvence se tak stává základem složité vědecké inverzní úlohy.
+\sub{Častý omyl}
+Ne každý posun spektrálních čar je způsoben pouze klasickým pohybem zdroje. V astronomii mohou být významné také relativistické, gravitační a kosmologické účinky.
 
-Při hledání exoplanet metodou radiálních rychlostí se astronomové snaží rozpoznat velmi malé a opakující se změny polohy spektrálních čar. Samostatný naměřený posun by nebyl přesvědčivým důkazem planety. Podobné změny mohou souviset i s činností samotné hvězdy nebo s nedokonalostmi měřicí soustavy. Vědecká interpretace proto pracuje s dlouhodobými řadami dat a porovnává více možných vysvětlení.
-\begin{warn}{Častý omyl }
- Ne každý posun spektrálních čar je způsoben pouze klasickým pohybem zdroje. V astronomii mohou být významné také relativistické, gravitační a kosmologické účinky.
-\end{warn}
-\end{multicols}
+\sub{Planeta, kterou prozradí hvězda}
+Hvězda a planeta ve skutečnosti obíhají kolem společného těžiště. Pohyb mnohem hmotnější hvězdy bývá velmi malý, ale pokud má složku ve směru k pozorovateli či od něj, může se projevit posunem spektrálních čar. Opakovaným měřením lze hledat pravidelné změny odpovídající oběžnému pohybu. Ani zde však jeden výsledek ještě nepředstavuje nezvratný důkaz planety. Podobné změny mohou souviset i s jinými procesy ve hvězdě a měření má své nejistoty. Astronomové proto porovnávají pozorování z různých časů a podle možností používají další metody. Fyzika zvuku nás tak dovede k příbuznému principu, který pomáhá zkoumat světy daleko mimo sluneční soustavu.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Pohyb hvězdy};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Posun čar};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Nepřímý důkaz};}{U světla ve vakuu platí relativistický popis Dopplerova jevu.}
+\begin{note}{Na vlastní oči}
+V astronomických pramenech hledej graf radiální rychlosti hvězdy. Co na něm představuje opakování a co je pouze nejistota měření?
+\end{note}}}
+
 \newpage
+
 \feature{12 / Literatura, film a umění}{Hlas hlubiny a ticho kosmu}{Zvukový obraz dokáže vyvolat představu prostoru, jehož skutečná akustika může vypadat velmi odlišně.}
-\begin{multicols}{2}
+{\fontsize{11.41}{14.15}\selectfont\renewcommand{\figscale}{1.0}\articlecols{12}{Ve filmu často zaslechneme zvuk vzdálené kosmické lodi nebo charakteristické sonarové pípnutí v podmořské scéně. Zvuk má v těchto případech výpravnou moc: pomáhá představit si prostor, rychlost a napětí, přestože skutečné prostředí by mohlo být akusticky úplně jiné.
+
+\artfig{Zvukový design průjezdu}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[navy,very thick,->] (0.800,0.600)--(7.600,0.600);\draw[navy,very thick,->] (0.800,0.600)--(0.800,3.000);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (7.300,0.350) {čas};\draw[teal,very thick] (0.900,2.600)--(0.965,2.600)--(1.030,2.600)--(1.095,2.600)--(1.160,2.600)--(1.225,2.600)--(1.290,2.600)--(1.355,2.600)--(1.420,2.599)--(1.485,2.599)--(1.550,2.599)--(1.615,2.599)--(1.680,2.599)--(1.745,2.599)--(1.810,2.598)--(1.875,2.598)--(1.940,2.598)--(2.005,2.597)--(2.070,2.596)--(2.135,2.596)--(2.200,2.595)--(2.265,2.593)--(2.330,2.592)--(2.395,2.590)--(2.460,2.588)--(2.525,2.586)--(2.590,2.583)--(2.655,2.579)--(2.720,2.575)--(2.785,2.569)--(2.850,2.563)--(2.915,2.555)--(2.980,2.546)--(3.045,2.535)--(3.110,2.522)--(3.175,2.507)--(3.240,2.489)--(3.305,2.467)--(3.370,2.443)--(3.435,2.414)--(3.500,2.381)--(3.565,2.344)--(3.630,2.303)--(3.695,2.257)--(3.760,2.207)--(3.825,2.154)--(3.890,2.098)--(3.955,2.040)--(4.020,1.982)--(4.085,1.924)--(4.150,1.867)--(4.215,1.813)--(4.280,1.762)--(4.345,1.715)--(4.410,1.671)--(4.475,1.633)--(4.540,1.598)--(4.605,1.568)--(4.670,1.542)--(4.735,1.519)--(4.800,1.500)--(4.865,1.483)--(4.930,1.469)--(4.995,1.458)--(5.060,1.448)--(5.125,1.440)--(5.190,1.433)--(5.255,1.427)--(5.320,1.422)--(5.385,1.419)--(5.450,1.415)--(5.515,1.413)--(5.580,1.410)--(5.645,1.409)--(5.710,1.407)--(5.775,1.406)--(5.840,1.405)--(5.905,1.404)--(5.970,1.403)--(6.035,1.403)--(6.100,1.402)--(6.165,1.402)--(6.230,1.401)--(6.295,1.401)--(6.360,1.401)--(6.425,1.401)--(6.490,1.401)--(6.555,1.401)--(6.620,1.400)--(6.685,1.400)--(6.750,1.400)--(6.815,1.400)--(6.880,1.400)--(6.945,1.400)--(7.010,1.400)--(7.075,1.400)--(7.140,1.400)--(7.205,1.400)--(7.270,1.400)--(7.335,1.400)--(7.400,1.400);\draw[amber,very thick] (0.900,0.605)--(0.965,0.607)--(1.030,0.609)--(1.095,0.611)--(1.160,0.614)--(1.225,0.617)--(1.290,0.621)--(1.355,0.625)--(1.420,0.631)--(1.485,0.638)--(1.550,0.646)--(1.615,0.655)--(1.680,0.666)--(1.745,0.679)--(1.810,0.694)--(1.875,0.711)--(1.940,0.730)--(2.005,0.752)--(2.070,0.777)--(2.135,0.804)--(2.200,0.835)--(2.265,0.869)--(2.330,0.907)--(2.395,0.948)--(2.460,0.993)--(2.525,1.042)--(2.590,1.093)--(2.655,1.149)--(2.720,1.207)--(2.785,1.268)--(2.850,1.332)--(2.915,1.397)--(2.980,1.464)--(3.045,1.533)--(3.110,1.601)--(3.175,1.670)--(3.240,1.737)--(3.305,1.802)--(3.370,1.865)--(3.435,1.925)--(3.500,1.980)--(3.565,2.031)--(3.630,2.076)--(3.695,2.114)--(3.760,2.146)--(3.825,2.171)--(3.890,2.189)--(3.955,2.198)--(4.020,2.200)--(4.085,2.193)--(4.150,2.179)--(4.215,2.157)--(4.280,2.127)--(4.345,2.091)--(4.410,2.049)--(4.475,2.000)--(4.540,1.946)--(4.605,1.888)--(4.670,1.827)--(4.735,1.762)--(4.800,1.696)--(4.865,1.628)--(4.930,1.559)--(4.995,1.491)--(5.060,1.423)--(5.125,1.357)--(5.190,1.292)--(5.255,1.230)--(5.320,1.171)--(5.385,1.114)--(5.450,1.061)--(5.515,1.011)--(5.580,0.965)--(5.645,0.923)--(5.710,0.884)--(5.775,0.848)--(5.840,0.816)--(5.905,0.787)--(5.970,0.761)--(6.035,0.738)--(6.100,0.718)--(6.165,0.700)--(6.230,0.684)--(6.295,0.671)--(6.360,0.659)--(6.425,0.649)--(6.490,0.641)--(6.555,0.634)--(6.620,0.628)--(6.685,0.622)--(6.750,0.618)--(6.815,0.615)--(6.880,0.612)--(6.945,0.609)--(7.010,0.608)--(7.075,0.606)--(7.140,0.605)--(7.205,0.604)--(7.270,0.603)--(7.335,0.602)--(7.400,0.602);\node[text=teal,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (2.200,3.020) {výška tónu};\node[text=amber,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (5.800,2.600) {intenzita};}{Ilustrativní vývoj výšky tónu a obálky intenzity; skutečné záznamy mají složitější průběh.}
+
 Jules Verne v románu Dvacet tisíc mil pod mořem představil fantastickou výpravu podmořským světem. Čtenář, který zná fyziku zvuku ve vodě, může při četbě sledovat, jak se pod hladinou mění možnosti komunikace, orientace a pozorování. Román není technickou dokumentací moderního sonaru, ale ukazuje lidskou touhu poznávat prostor, který běžným zrakem nevidíme.
 
 Ve filmu může zvuk sonarových impulzů vytvářet napětí a informovat diváka o skrytých překážkách. Skutečný sonar nemusí vysílat slyšitelný tón ve frekvenčním rozsahu lidského sluchu. Zvuky mohou být převedeny do vhodného pásma, vizualizovány nebo zcela dodatečně vytvořeny pro filmový účinek. Akustická skutečnost a její umělecká interpretace nejsou totéž.
+
 \sub{Zvukový design pohybu}
 Zvukaři mohou pomocí změn výšky, hlasitosti a směru vytvářet dojem pohybujícího se objektu. Dopplerův posun je jedním z prostředků, nikoli jediným znakem pohybu. Například průjezd automobilu může doprovázet změna spektra motoru, odrazy od okolí a proměnlivá hlasitost.
 
-Filmy odehrávající se ve vesmíru často používají zvuk jako součást dramatického vyprávění. Pokud bychom však chtěli simulovat mechanické šíření v téměř prázdném prostoru, museli bychom zkoumat, zda má mezi objekty vůbec existovat cesta pro mechanickou vlnu. Znalost fyziky nemusí omezovat tvůrčí svobodu; pomáhá rozeznat, kdy je odchylka od skutečnosti vědomým uměleckým rozhodnutím.
+Filmy odehrávající se ve vesmíru často používají zvuk jako součást dramatického vyprávění.}{Pokud bychom však chtěli simulovat mechanické šíření v téměř prázdném prostoru, museli bychom zkoumat, zda má mezi objekty vůbec existovat cesta pro mechanickou vlnu. Znalost fyziky nemusí omezovat tvůrčí svobodu; pomáhá rozeznat, kdy je odchylka od skutečnosti vědomým uměleckým rozhodnutím.
 
-Pohyb zdroje lze ve filmovém zvuku naznačit také změnou poměru přímého zvuku k ozvěnám. Když zdroj míjí posluchače, může se změnit jeho poloha ve stereofonním obrazu, frekvenční složení i prostorová odezva. Všechny tyto efekty lze při digitální postprodukci vytvářet nezávisle. Fyzikální model nabízí tvůrci referenci, zatímco estetický záměr může vést k jejich zdůraznění nebo potlačení.
-\begin{note}{Čtenářský tip }
- Jules Verne: Dvacet tisíc mil pod mořem. Při čtení porovnávej možnosti pozorování pod hladinou se současnými metodami akustického mapování oceánu.
-\end{note}
-\end{multicols}
+\sub{Čtenářský tip}
+Jules Verne: Dvacet tisíc mil pod mořem. Při čtení porovnávej možnosti pozorování pod hladinou se současnými metodami akustického mapování oceánu.
+
+\sub{Když se obraz světa vytváří pro uši}
+Filmový zvukař může změnou výšky tónu, hlasitosti či dozvuku vytvořit dojem, že se k nám objekt přibližuje nebo se vzdaluje. Není nutné, aby každá taková zvuková stopa vznikla skutečným pohybem zdroje. V počítači lze vytvořit podobný efekt pomocí zpracování signálu. U filmového kosmu je rozdíl mezi skutečností a dramatizací zřejmý: běžný mechanický zvuk se vakuem nešíří. Vibrace se však mohou přenášet uvnitř lodi její konstrukcí nebo vzduchem. Jules Verne nás prostřednictvím literatury zavádí do jiné zvukové krajiny, do hlubin oceánu. Při čtení i sledování filmu můžeme zkoumat, co je fyzikální skutečnost, co technické zjednodušení a co umělecká licence.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Pohyb v obraze};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Zvukové\\zpracování};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Dojem diváka};}{Věrohodný efekt nemusí být přímým fyzikálním záznamem.}
+\begin{note}{Na vlastní oči}
+Vyber filmovou scénu s projíždějícím objektem. Zkus rozlišit změnu hlasitosti od změny výšky tónu.
+\end{note}}}
+
 \newpage
+
 \feature{13 / Epilog a čtenářské tipy}{Co prozradí příchod vlny}{Čas, frekvence a amplituda nesou rozdílné informace o zdroji, prostředí a pozorovateli.}
-\begin{multicols}{2}
+{\fontsize{11.83}{14.67}\selectfont\renewcommand{\figscale}{1.0}\articlecols{13}{Tereza přišla do redakce s jednoduchou otázkou o siréně. Cesta ji zavedla k mořskému dnu, do nemocnice a k astronomickému dalekohledu. Všude potkávala podobný způsob poznávání: neviditelný či vzdálený děj zanechává změnu ve vlně, která k nám dorazí.
+
+\artfig{Od kmitání k informaci}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=white,draw=navy,rounded corners=1pt] (0.450,1.050) rectangle (2.550,2.450);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (1.500,1.750) {Zdroj};\draw[amber,very thick,->] (2.580,1.750)--(2.920,1.750);\filldraw[fill=teal!20,draw=navy,rounded corners=1pt] (2.950,1.050) rectangle (5.050,2.450);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.000,1.750) {Přenos};\draw[amber,very thick,->] (5.080,1.750)--(5.420,1.750);\filldraw[fill=amber!20,draw=navy,rounded corners=1pt] (5.450,1.050) rectangle (7.550,2.450);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (6.500,1.750) {Odezva};}{Společná cesta od zdroje přes šíření k měření.}
+
 Tereza nakonec zjistila, že siréna může znít jinak, aniž by se změnila její vlastní frekvence. U nadzvukového zdroje se objevuje odlišný režim šíření a při odrazu zvukového impulzu lze měřit vzdálenost. Sonar, ultrazvuk a radar využívají příbuzný princip časování, přestože pracují s různými typy vln a různými prostředími.
 
 Při čtení výsledků je nutné odlišovat šíření vlny od pohybu jednotlivých částic a vlastní frekvenci zdroje od frekvence přijaté pozorovatelem. Z měřeného frekvenčního posunu obvykle neznáme celý vektor rychlosti; z doby návratu neznáme vzdálenost bez znalosti rychlosti šíření a dráhy. Z každého měření se stává fyzikální informace teprve při správné interpretaci.
+
 \sub{Pět lekcí, společný princip}
-V LAB 21 jsme sledovali pravidelný pohyb oscilátoru. V LAB 22 jsme zkoumali změnu energie při tlumení a nuceném kmitání. LAB 23 ukázala, jak se skládají jednotlivé průběhy. V LAB 24 se jejich skládání projevilo ve stojatých vlnách na struně. Závěrečná lekce rozšířila pojetí vlnění na přenos zvuku, odraz a relativní pohyb.
+V LAB 21 jsme sledovali pravidelný pohyb oscilátoru. V LAB 22 jsme zkoumali změnu energie při tlumení a nuceném kmitání. LAB 23 ukázala, jak se skládají jednotlivé průběhy. V LAB 24 se jejich skládání projevilo ve stojatých vlnách na struně. Závěrečná lekce rozšířila pojetí vlnění na přenos zvuku, odraz a relativní pohyb.}{Ve všech případech se objevuje vztah mezi fyzikálním modelem, měřením a skutečnou soustavou. Tento vztah je stejně důležitý v dalších oblastech fyziky i informatiky. Naučit se číst grafy, rozpoznat předpoklady rovnic a interpretovat data znamená získat nástroj, který se neomezuje na jedinou laboratorní misi.
 
-Ve všech případech se objevuje vztah mezi fyzikálním modelem, měřením a skutečnou soustavou. Tento vztah je stejně důležitý v dalších oblastech fyziky i informatiky. Naučit se číst grafy, rozpoznat předpoklady rovnic a interpretovat data znamená získat nástroj, který se neomezuje na jedinou laboratorní misi.
+\sub{Další fyzikální zastávka}
+V dalších lekcích lze podobné otázky položit elektrickým a magnetickým jevům. Mechanické vlnění je jedním z příkladů širší fyziky přenosu energie a informace.
 
-Při porovnávání sonaru s Dopplerovým měřením je užitečné pojmenovat otázku, na kterou přístroj odpovídá. Změřil časový rozdíl, frekvenční rozdíl, nebo obě veličiny? Jakou rychlost šíření předpokládal? Jakým směrem signál vyslal a z jakého směru jej přijal? Podobné otázky pomáhají číst také údaje z jiných technických zařízení. Dobře navržené měření nenabízí pouze výsledek, ale také popis postupu a jednotky.
-\begin{note}{Další fyzikální zastávka }
- V dalších lekcích lze podobné otázky položit elektrickým a magnetickým jevům. Mechanické vlnění je jedním z příkladů širší fyziky přenosu energie a informace.
-\end{note}
-\end{multicols}
+\sub{Pět čísel a jediná velká myšlenka}
+V první části kapitoly jsme se naučili rozpoznávat rytmus jednotlivého oscilátoru. Potom jsme sledovali jeho doznívání a buzení, setkání několika kmitů, šíření po struně a nakonec šíření zvuku. Když si nyní představíš jakýkoli nový vlnový jev, zkus najít zdroj, prostředí a pozorovatele. Uvažuj, zda se energie ukládá, šíří, rozptyluje nebo se přeměňuje v měřitelný signál. Potom se podívej, co opravdu zaznamenává graf nebo snímač. Tím si připravíš cestu také k elektromagnetickým jevům. Vědecká zvídavost neznamená znát všechny rovnice zpaměti. Znamená všimnout si něčeho překvapivého a umět se zeptat, proč se to děje právě takto.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Zdroj kmitání};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Přenos vlny};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Pozorování};}{Frekvence, čas a amplituda nesou rozdílné informace.}
+\begin{note}{Na vlastní oči}
+Vyber si jednu virtuální laboratoř z LAB 21–25. Nejprve popiš očekávaný výsledek vlastními slovy a potom jej porovnej s pozorováním.
+\end{note}}}
+
 \newpage
-\feature{Prameny / Další čtení}{Odkud víme, co víme}{Úvodní reportáž navazuje na fiktivní rámec LAB 25. Následující prameny a čtenářské tipy rozšiřují fyzikální výklad a jeho souvislosti.}
+\feature{Prameny / další čtení}{Odkud víme, co víme}{Úvodní reportáž navazuje na fiktivní rámec LAB 25. Následující prameny a čtenářské tipy rozšiřují fyzikální výklad a jeho souvislosti.}
 {\fontsize{10.5}{13}\selectfont\begin{multicols}{2}\rubric{Fyzika, historie a technika}
 \entry{1}{Knihovna AV ČR. Christian Doppler.}{https://lib.cas.cz/casopis-informace/christian-doppler/}
 \entry{2}{OpenStax. University Physics, 17.7 The Doppler Effect.}{https://openstax.org/books/university-physics-volume-1/pages/17-7-the-doppler-effect}
@@ -299,6 +446,24 @@ Při porovnávání sonaru s Dopplerovým měřením je užitečné pojmenovat o
 \rubric{Jak číst prameny}
 Učebnicové vztahy platí za uvedených předpokladů. Při čtení technických příkladů je třeba odlišovat výpočet idealizované soustavy od projektování skutečného zařízení. Literatura a film jsou předmětem interpretace, nikoli zdrojem technických parametrů.
 \end{multicols}}
+\rubric{Slovníček pro zvídavé čtenáře}
+\begin{multicols}{2}
+\textbf{Frekvence} — Počet cyklů za sekundu.
+
+\textbf{Vlnová délka} — Vzdálenost odpovídající jednomu cyklu postupné vlny.
+
+\textbf{Dopplerův jev} — Změna přijaté frekvence související s pohybem.
+
+\textbf{Echo} — Zvuk vracející se po odrazu.
+\end{multicols}
+\rubric{Tři cesty k dalšímu objevování}
+\begin{multicols}{2}
+\textbf{Pražská stopa} — Přečti si biografii Dopplera \src{1} \src{12}. Porovnej původní myšlenku s tím, co se podařilo ověřit experimentem.
+
+\textbf{Mapa hlubin} — Materiály NOAA \src{6} \src{7} \src{8} vysvětlují sonar a podmínky šíření zvuku ve vodě. Sleduj rozdíl mezi vzdáleností a dobou návratu.
+
+\textbf{Od zvuku ke světlu} — NASA \src{11} ukazuje, jak lze využít spektrální posuvy hvězd. Porovnej je s akustickým Dopplerovým jevem \src{2}; teorie šíření se liší.\end{multicols}
+\begin{note}{Zkus si vytvořit vlastní mapu poznání}Při čtení mapy z radaru, snímku z ultrazvuku nebo spektra hvězdy si nejprve polož otázku, co bylo skutečně změřeno. Byla to frekvence, doba návratu signálu, nebo velikost jeho odezvy? Potom hledej informace o prostředí, v němž se vlna šířila. Stejná změna signálu může mít někdy více příčin. V modelu můžeme jednu z nich izolovat a pozorovat. Ve skutečném světě musíme spojovat více důkazů. Právě tato cesta od jevu přes měření k vysvětlení spojuje všech pět čísel této kapitoly.\end{note}
 \vfill
 \captiontext{ITWORKSHOP – Čtení o fyzice. Původní vektorové ilustrace. Doplňkové populárně-naučné čtení, nikoli laboratorní protokol ani provozní návod.}
 \end{document}

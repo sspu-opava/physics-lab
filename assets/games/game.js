@@ -130,6 +130,10 @@
             <button type="submit" class="primary" id="run"></button>
           </form>
           <button type="button" class="primary" id="next" hidden></button>
+          <div class="game-preview" hidden>
+            <button type="button" class="secondary" id="preview">Poslechnout ukázku</button>
+            <span id="preview-status" role="status"></span>
+          </div>
           <details class="hint"><summary>Fyzikální nápověda</summary><p id="hint"></p></details>
         </section>
       </div>
@@ -182,7 +186,7 @@
     }
 
     atlas.addEventListener("load", draw);
-    atlas.src = "../../../assets/games/teren.png";
+    atlas.src = "../../../assets/games/" + (game.atlas || "teren.png");
 
     function descriptions(container, pairs) {
       container.replaceChildren(...pairs.map(([label, value]) => {
@@ -226,7 +230,7 @@
       function update() {
         values[spec.key] = spec.options ? input.value : Number(input.value);
         if (!spec.options) {
-          value.textContent = format(values[spec.key]) + " " + spec.unit;
+          value.textContent = format(values[spec.key], spec.digits) + (spec.unit ? " " + spec.unit : "");
           input.setAttribute("aria-valuetext", value.textContent);
         }
       }
@@ -320,6 +324,13 @@
       }
       frame = requestAnimationFrame(animate);
     });
+
+    if (game.preview) {
+      root.querySelector(".game-preview").hidden = false;
+      get("preview").addEventListener("click", () => {
+        get("preview-status").textContent = game.preview(game.levels[stage], values);
+      });
+    }
 
     function reset() {
       cancelAnimationFrame(frame);

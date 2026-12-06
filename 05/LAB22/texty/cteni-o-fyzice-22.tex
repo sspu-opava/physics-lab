@@ -1,6 +1,6 @@
 % !TeX program = xelatex
 % Samostatný zdroj bez externích obrazových souborů.
-% Překlad: xelatex cteni-o-fyzice-22.tex (dvakrát)
+% Překlad: xelatex cteni-o-fyzice-22-popularne.tex (dvakrát)
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
 \usepackage{fontspec}
@@ -9,9 +9,9 @@
 \usepackage[czech]{babel}
 \usepackage{microtype}
 \usepackage{xcolor}
-\usepackage{multicol}
+\usepackage{multicol,graphicx,array}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,babel,shapes.geometric}
 \usepackage[most]{tcolorbox}
 \usepackage{fancyhdr,lastpage}
 \usepackage{hyperref}
@@ -26,261 +26,396 @@
 \hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Když se stroj rozechvěje},pdfsubject={Čtení o fyzice – Tlumené kmitání a rezonance},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / ČTENÍ O FYZICE}
-\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 22 / MECHANICKÉ KMITÁNÍ A VLNĚNÍ}
-\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} KDYŽ SE STROJ ROZECHVĚJE}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / Čtení o fyzice}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 22 / Mechanické kmitání a vlnění}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} Když se stroj rozechvěje}
 \fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4.2pt}
+\setlength{\parskip}{3.8pt}
 \setlength{\columnsep}{7mm}
 \setlength{\columnseprule}{0pt}
 \setlength{\multicolsep}{3pt}
 \raggedbottom
 \emergencystretch=1.5em
 \newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
-\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont\MakeUppercase{#1}}\par\vspace{2pt}}
-\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{27}{30}\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
-\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{14}{16}\selectfont #1\par}\vspace{1pt}}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont#1}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{24}{27}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\vspace{1pt}}
 \newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
 \newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
 \newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
 \newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\enspace\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
-\begin{document}
-\color{ink}\fontsize{11.5}{14.0}\selectfont
+\newcommand{\artfig}[4]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{8}{10}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{10}{12}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,#2);\clip (0,0) rectangle (8,#2);
+#3
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9}{11}\selectfont #4\par}
+\end{minipage}\par\medskip}
+\newcommand{\minor}[1]{{\sffamily\bfseries\color{teal}\fontsize{10}{12}\selectfont #1\par}}
+\newcommand{\metric}[2]{\par{\sffamily\bfseries\color{teal}\fontsize{21}{23}\selectfont #1\par}{\sffamily\small\color{ink}#2\par}}
+\newcommand{\eqpanel}[2]{\begin{note}{#1}\centering #2\end{note}}
+
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\typeout{ARTICLE #1 BUDGET: \the\dimexpr\pagegoal-\pagetotal-5pt\relax}\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+
+
+\errorcontextlines=30\begin{document}
+\color{ink}\fontsize{11.5}{14.3}\selectfont
 \begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
-{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont FYZIKÁLNÍ LABORATOŘ / MAGAZÍN / 22\par}\vspace{4mm}
-{\sffamily\bfseries\color{white}\fontsize{36}{39}\selectfont Když se stroj rozechvěje\par}\vspace{2mm}
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont Fyzikální laboratoř / magazín / 22\par}\vspace{4mm}
+{\sffamily\bfseries\color{white}\fontsize{35}{38}\raggedright\selectfont Když se stroj rozechvěje\par}\vspace{2mm}
 {\sffamily\color{cyan}\fontsize{16}{20}\selectfont O pružinách, které nestačí, o hrbolech s vlastním rytmem, o mrakodrapu s obrovským kyvadlem a o hledání klidu v pohybujícím se světě.\par}\vspace{5mm}
-\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round]
-\fill[cyan!30!navy] (.7,1.7) rectangle (6.4,2.45);\draw[white,thick] (.7,1.7) rectangle (6.4,2.45);\draw[cyan,thick] (2.3,1.7)--(2.3,1.5)--(2,1.35)--(2.6,1.2)--(2,1.05)--(2.6,.9)--(2.3,.75)--(2.3,.5);\draw[amber,line width=2pt] (4.7,1.7)--(4.7,1.1);\draw[white,thick] (4.4,.5) rectangle (5,1.1);\draw[white,thick] (2.3,.5)--(4.7,.5);\draw[cyan,very thick,domain=.3:6.8,samples=60] plot (\x,{.1+.15*sin(300*\x)});\draw[white,thick,domain=7.4:12.5,samples=90] plot (\x,{1.45+1.05*exp(-.65*(\x-7.4))*cos(360*(\x-7.4)/1.3)});\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (3.5,-.2){ZAVĚŠENÍ};\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (10,-.2){DOZNÍVÁNÍ};
+\begin{center}\begin{tikzpicture}[x=1cm,y=1.5cm,>=Latex,line cap=round]
+\fill[cyan!30!navy] (.7,1.7) rectangle (6.4,2.45);\draw[white,thick] (.7,1.7) rectangle (6.4,2.45);\draw[cyan,thick] (2.3,1.7)--(2.3,1.5)--(2,1.35)--(2.6,1.2)--(2,1.05)--(2.6,.9)--(2.3,.75)--(2.3,.5);\draw[amber,line width=2pt] (4.7,1.7)--(4.7,1.1);\draw[white,thick] (4.4,.5) rectangle (5,1.1);\draw[white,thick] (2.3,.5)--(4.7,.5);\draw[cyan,very thick,domain=.3:6.8,samples=60] plot (\x,{.1+.15*sin(300*\x)});\draw[white,thick,domain=7.4:12.5,samples=90] plot (\x,{1.45+1.05*exp(-.65*(\x-7.4))*cos(360*(\x-7.4)/1.3)});\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (3.5,-.2){Zavěšení};\node[text=cyan,font=\sffamily\scriptsize\bfseries] at (10,-.2){Doznívání};
 \end{tikzpicture}\end{center}\end{tcolorbox}
 \rubric{Úvodní reportáž / fiktivní příběh navazující na LAB 22}
 {\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy} Pravidelné hrboly\par}
-Sára sledovala na monitoru záznam z vibrační stolice automobilky. David vyznačil vzdálenost mezi vrcholy pravidelných nerovností: 4,5 metru. „Vůz se nehoupá náhodně. Při určité rychlosti mu každý hrbol udělí další podnět ve vhodném okamžiku.“ V modelu LAB 22 měli odpruženou hmotu 400 kg a tuhost 36 000 N/m. Vlastní frekvence vycházela přibližně 1,51 Hz. Podněty stejného rytmu přicházely při jízdě rychlostí kolem 24,5 km/h.
+Sára sledovala na monitoru záznam z vibrační stolice automobilky. David vyznačil vzdálenost mezi vrcholy pravidelných nerovností: 4,5 metru. „Vůz se nehoupá náhodně. Při určité rychlosti mu každý hrbol udělí další podnět ve vhodném okamžiku.“ Ve virtuální laboratoři mohli sledovat, jak se při změně rychlosti mění rytmus podnětů. Při určitém nastavení se podněty časově přiblížily vlastnímu rytmu zavěšení.
 
 Když nastavili menší tlumení, začala odezva narůstat. Skutečné auto má ovšem i pružnost pneumatik, hmotnost kola a mnoho dalších konstrukčních prvků. Cílem virtuální zkoušky není určit bezpečnou rychlost konkrétního vozidla, nýbrž odhalit souvislost mezi buzením, vlastní frekvencí a tlumením. Stejnou otázku si kladou konstruktéři mostů, strojů, fotoaparátů a výškových budov. Jejich odpovědi bývají překvapivě rozdílné.
+Představ si, že každý pravidelný hrbol na silnici je jako úder do hudebního nástroje. Podle jeho načasování může být odezva malá nebo překvapivě velká. Tento příběh nás zavede také do mrakodrapu, k mostům a do domácnosti, kde technika s neklidným pohybem někdy zápasí a jindy jej využívá.
+
 \begin{note}{Na následujících stranách}
 Tlumič z jiné doby • Odeznívání není zmizení energie • Energie dodávaná ve správném rytmu • Pravidelné hrboly mají frekvenci • Co musí udržet kolo na silnici • Obří závaží v mrakodrapu • Most, který neposlouchal rovnici • Lávka, která reagovala na chůzi • Pračka není jen rotující buben • Graf, který hledá vlastní rytmus • Když pružnost chrání • Rytmus napětí
-\end{note}\newpage
+\par\smallskip{\sffamily\bfseries První otázka:} Proč se houpačka někdy rozhoupe i velmi malými podněty?\end{note}\newpage
+
 \feature{01 / Historie automobilu}{Tlumič z jiné doby}{Pružina se snaží uchovat mechanickou energii. Tlumič má za úkol část této energie rozptýlit.}
-\begin{multicols}{2}
+{\fontsize{11.3}{14.01}\selectfont\renewcommand{\figscale}{1.0}\articlecols{1}{Stačí se podívat na starý film s automobilem projíždějícím dlážděnou ulicí. Karoserie se houpe i dlouho poté, co kolo překonalo nerovnost. Pružina totiž připomíná spořivou pokladničku: energii uloží a může ji zase vrátit. Když chceme klidnější jízdu, potřebujeme také někoho, kdo část této energie odvede.
+
+\artfig{Dvě součásti zavěšení}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[muted,very thick] (1.200,2.950)--(2.800,2.950);\draw[navy,thick] (2.000,1.700)--(2.000,1.850)--(2.170,1.850)--(1.830,1.936)--(2.170,2.023)--(1.830,2.109)--(2.170,2.195)--(1.830,2.282)--(2.170,2.368)--(1.830,2.455)--(2.170,2.541)--(1.830,2.627)--(2.170,2.714)--(1.830,2.800)--(2.000,2.800)--(2.000,2.950);\filldraw[fill=teal!40,draw=navy,rounded corners=1pt] (1.450,1.100) rectangle (2.550,1.700);\filldraw[fill=white,draw=navy,rounded corners=1pt] (2.800,1.850) rectangle (3.060,2.600);\draw[navy,thick] (2.930,1.650)--(2.930,1.850)--(2.930,2.950);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (2.000,0.250) {pružina};\draw[muted,very thick] (5.100,2.950)--(6.700,2.950);\draw[navy,thick] (5.900,1.300)--(5.900,1.450)--(6.070,1.450)--(5.730,1.573)--(6.070,1.695)--(5.730,1.818)--(6.070,1.941)--(5.730,2.064)--(6.070,2.186)--(5.730,2.309)--(6.070,2.432)--(5.730,2.555)--(6.070,2.677)--(5.730,2.800)--(5.900,2.800)--(5.900,2.950);\filldraw[fill=teal!40,draw=navy,rounded corners=1pt] (5.350,0.700) rectangle (6.450,1.300);\filldraw[fill=white,draw=navy,rounded corners=1pt] (6.700,1.450) rectangle (6.960,2.200);\draw[navy,thick] (6.830,1.250)--(6.830,1.450)--(6.830,2.950);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (5.900,0.250) {s tlumičem};}{Pružina nese zatížení, hydraulický tlumič omezuje pohyb.}
+
 Když se na prvních automobilech zavádělo pružné zavěšení, ukázalo se, že samotná pružina nemůže zajistit klidnou jízdu. Listové pružiny byly schopny vyrovnávat geometrické nerovnosti a omezovat přenos prudkých rázů, současně však ukládaly energii. Po přejezdu nerovnosti se vozidlo mohlo několikrát rozhoupat. Část tlumení obstarávalo tření mezi listy, ale pro spolehlivější kontrolu pohybu byly používány samostatné tlumiče.
 
 Historický třecí tlumič André Hartford, zobrazený v doprovodné stránce LAB 22, se skládal z pák a stlačených třecích ploch. Při jejich vzájemném pohybu vznikalo tření. Mechanická práce vykonaná proti tření přecházela převážně do tepla. Takový mechanismus lze nastavit změnou přítlačné síly, ale jeho odezva se obvykle neřídí jednoduchým zákonem viskózního tlumení.
+
 \sub{Od tření k proudící kapalině}
-U moderních běžných automobilových tlumičů prochází kapalina soustavou otvorů a ventilů. Pohyb pístu vyvolává proudění, jehož odpor působí proti relativnímu pohybu. Konstruktér může přizpůsobit vlastnosti tlumiče různým rychlostem stlačování a odskoku. Tím se dá dosáhnout takové odezvy, kterou by jediná konstantní hodnota tření neposkytla.
+U moderních běžných automobilových tlumičů prochází kapalina soustavou otvorů a ventilů. Pohyb pístu vyvolává proudění, jehož odpor působí proti relativnímu pohybu. Konstruktér může přizpůsobit vlastnosti tlumiče různým rychlostem stlačování a odskoku. Tím se dá dosáhnout takové odezvy, kterou by jediná konstantní hodnota tření neposkytla.}{Tlumič se při práci zahřívá a změny teploty mohou ovlivnit viskozitu kapaliny. Mechanismus musí odvádět energii, aniž by při běžné zátěži ztrácel potřebné vlastnosti. Z hlediska předchozí kapitoly o termice je tlumič zajímavou soustavou: očekávaným výsledkem jeho práce je teplo, ačkoli jeho účelem není vytápění.
 
-Tlumič se při práci zahřívá a změny teploty mohou ovlivnit viskozitu kapaliny. Mechanismus musí odvádět energii, aniž by při běžné zátěži ztrácel potřebné vlastnosti. Z hlediska předchozí kapitoly o termice je tlumič zajímavou soustavou: očekávaným výsledkem jeho práce je teplo, ačkoli jeho účelem není vytápění.
+\sub{Časté nedorozumění}
+Pružina primárně nese statické zatížení a určuje tuhost zavěšení. Tlumič primárně omezuje relativní pohyb. Některé konstrukce obě funkce sdružují v jednom celku.
 
-U moderního tlumiče se síla může měnit s rychlostí pohybu pístu a také s jeho směrem. Jinak se chová při stlačení a jinak při roztažení. Průchod kapaliny regulačními otvory vytváří odpor a přeměňuje mechanickou práci převážně na vnitřní energii. Tlumič se proto při dlouhodobém dynamickém zatížení může zahřívat. Jediný součinitel viskózního tlumení v laboratorním modelu zachycuje základní efekt, ale nikoli úplnou charakteristiku skutečné součástky.
-\begin{note}{Časté nedorozumění }
- Pružina primárně nese statické zatížení a určuje tuhost zavěšení. Tlumič primárně omezuje relativní pohyb. Některé konstrukce obě funkce sdružují v jednom celku.
-\end{note}
-\end{multicols}
+\sub{Proč se auto nemá houpat jako loď}
+Tlumič se někdy neprávem považuje za náhradu pružiny. Jeho úkol je spíš podobný odporu při pohybu pádla ve vodě. Čím prudčeji se pohybuje, tím více energie může předávat prostředí; skutečný tlumič má ovšem ventily a mnohem složitější vlastnosti. Automobilový konstruktér nechce z kola udělat nehybnou součást. Potřebuje, aby se mohlo přizpůsobit silnici, zatímco posádka nepocítí každou nerovnost jako samostatnou sérii výkyvů. Vývoj tlumičů je příkladem techniky, která se nesnaží pohyb odstranit, nýbrž řídit jeho průběh.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Nerovnost};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Uložení energie};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Rozptýlení\\energie};}{Pružnost a tlumení mají rozdílné funkce.}
+\begin{note}{Na vlastní oči}
+Na fotografii zavěšení kola hledej pružinu a tlumič. Zkus vysvětlit, co se stane, když jeden z nich v myšlenkovém modelu odstraníš.
+\end{note}}}
+
 \newpage
+
 \feature{02 / Fyzika bez rovnic}{Odeznívání není zmizení energie}{Tlumený oscilátor ztrácí mechanickou energii, přestože zákon zachování energie nadále platí.}
-\begin{multicols}{2}
+{\fontsize{11.9}{14.76}\selectfont\renewcommand{\figscale}{1.0}\articlecols{2}{Po stisknutí klávesy klavíru tón postupně zeslábne, ačkoli se struna nepřestane pohybovat v jediném okamžiku. Podobně se po zavření dveří může ještě chvíli chvět sklo. Tlumení má svůj vlastní příběh: pravidelný pohyb pomalu předává energii velkému množství malých, méně uspořádaných dějů.
+
+\artfig{Doznívání pohybu}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[navy,very thick,->] (0.800,1.600)--(7.600,1.600);\draw[navy,very thick,->] (0.800,1.600)--(0.800,3.100);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (7.300,1.350) {čas};\draw[teal,very thick] (0.850,2.700)--(0.915,2.620)--(0.981,2.437)--(1.046,2.173)--(1.112,1.861)--(1.177,1.534)--(1.243,1.227)--(1.308,0.972)--(1.374,0.794)--(1.440,0.706)--(1.505,0.716)--(1.571,0.818)--(1.636,0.997)--(1.702,1.232)--(1.767,1.496)--(1.833,1.760)--(1.898,1.996)--(1.964,2.181)--(2.029,2.298)--(2.095,2.337)--(2.160,2.298)--(2.226,2.187)--(2.291,2.019)--(2.357,1.815)--(2.422,1.596)--(2.488,1.387)--(2.553,1.208)--(2.619,1.078)--(2.684,1.008)--(2.750,1.003)--(2.815,1.060)--(2.881,1.171)--(2.946,1.323)--(3.012,1.497)--(3.077,1.675)--(3.143,1.838)--(3.208,1.969)--(3.274,2.056)--(3.339,2.092)--(3.405,2.075)--(3.470,2.010)--(3.536,1.903)--(3.601,1.770)--(3.667,1.624)--(3.732,1.482)--(3.798,1.358)--(3.863,1.264)--(3.929,1.210)--(3.994,1.198)--(4.059,1.229)--(4.125,1.297)--(4.191,1.394)--(4.256,1.509)--(4.322,1.628)--(4.387,1.740)--(4.453,1.833)--(4.518,1.897)--(4.583,1.928)--(4.649,1.923)--(4.715,1.884)--(4.780,1.818)--(4.846,1.731)--(4.911,1.635)--(4.976,1.538)--(5.042,1.452)--(5.107,1.385)--(5.173,1.343)--(5.239,1.330)--(5.304,1.346)--(5.370,1.387)--(5.435,1.449)--(5.501,1.524)--(5.566,1.604)--(5.631,1.681)--(5.697,1.745)--(5.763,1.792)--(5.828,1.817)--(5.894,1.818)--(5.959,1.797)--(6.024,1.755)--(6.090,1.699)--(6.155,1.635)--(6.221,1.570)--(6.287,1.511)--(6.352,1.463)--(6.418,1.432)--(6.483,1.420)--(6.548,1.427)--(6.614,1.451)--(6.679,1.491)--(6.745,1.540)--(6.811,1.593)--(6.876,1.645)--(6.942,1.690)--(7.007,1.724)--(7.073,1.743)--(7.138,1.747)--(7.204,1.735)--(7.269,1.710)--(7.335,1.674)--(7.400,1.632);\draw[amber,very thick] (0.850,2.700)--(0.915,2.598)--(0.981,2.421)--(1.046,2.193)--(1.112,1.939)--(1.177,1.681)--(1.243,1.443)--(1.308,1.243)--(1.374,1.093)--(1.440,1.001)--(1.505,0.969)--(1.571,0.994)--(1.636,1.067)--(1.702,1.178)--(1.767,1.313)--(1.833,1.459)--(1.898,1.602)--(1.964,1.730)--(2.029,1.834)--(2.095,1.908)--(2.160,1.948)--(2.226,1.955)--(2.291,1.931)--(2.357,1.881)--(2.422,1.813)--(2.488,1.734)--(2.553,1.652)--(2.619,1.573)--(2.684,1.505)--(2.750,1.452)--(2.815,1.417)--(2.881,1.400)--(2.946,1.403)--(3.012,1.422)--(3.077,1.453)--(3.143,1.495)--(3.208,1.540)--(3.274,1.586)--(3.339,1.629)--(3.405,1.665)--(3.470,1.692)--(3.536,1.708)--(3.601,1.713)--(3.667,1.709)--(3.732,1.695)--(3.798,1.675)--(3.863,1.651)--(3.929,1.625)--(3.994,1.599)--(4.059,1.576)--(4.125,1.558)--(4.191,1.545)--(4.256,1.537)--(4.322,1.536)--(4.387,1.541)--(4.453,1.550)--(4.518,1.562)--(4.583,1.576)--(4.649,1.591)--(4.715,1.605)--(4.780,1.617)--(4.846,1.627)--(4.911,1.633)--(4.976,1.636)--(5.042,1.635)--(5.107,1.632)--(5.173,1.626)--(5.239,1.619)--(5.304,1.611)--(5.370,1.602)--(5.435,1.595)--(5.501,1.588)--(5.566,1.583)--(5.631,1.581)--(5.697,1.580)--(5.763,1.581)--(5.828,1.583)--(5.894,1.587)--(5.959,1.591)--(6.024,1.596)--(6.090,1.600)--(6.155,1.604)--(6.221,1.608)--(6.287,1.610)--(6.352,1.611)--(6.418,1.611)--(6.483,1.611)--(6.548,1.609)--(6.614,1.607)--(6.679,1.604)--(6.745,1.602)--(6.811,1.599)--(6.876,1.597)--(6.942,1.595)--(7.007,1.594)--(7.073,1.594)--(7.138,1.594)--(7.204,1.594)--(7.269,1.595)--(7.335,1.597)--(7.400,1.598);\node[text=teal,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (5.700,2.850) {slabší tlumení};\node[text=amber,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (5.700,0.720) {silnější tlumení};}{Modelové křivky slabšího a silnějšího podkritického tlumení.}
+
 V LAB 21 jsme pozorovali ideální pružinu, v níž se potenciální energie měnila na kinetickou a zpět. Když přidáme tlumicí prvek, vrátí se po každém cyklu do potenciální formy méně mechanické energie. Soustava se pohybuje s postupně klesající amplitudou. Příčinou může být viskózní odpor kapaliny, tření, vnitřní deformace materiálů nebo vyzařování zvuku.
 
-Jednoduchý model viskózního tlumení předpokládá, že odporová síla roste přímo úměrně relativní rychlosti. Pokud je kmitání podkriticky tlumené, časový průběh je harmonickému kmitání podobný, ale jeho krajní hodnoty ohraničuje klesající exponenciální obálka. Čím větší je poměr tlumení k setrvačnosti, tím rychleji obálka klesá.\src{1}
+V jednoduchém modelu tlumení působí odpor proti pohybu. Pokud je tlumení dost malé, těleso ještě několikrát překmitne a velikost jeho výchylek se postupně zmenšuje. Na grafu vzniká obálka připomínající zužující se trychtýř.\src{1}
+
 \sub{Kdy se těleso už nerozhoupe}
-Při vhodném kritickém tlumení se ideální lineární soustava vrací k rovnováze bez opakovaného překmitávání. Pokud tlumení ještě zvětšíme, může být návrat naopak pomalejší. Neplatí tedy jednoduchá představa, že větší tlumení vždy zrychlí každý návrat. U skutečného zavěšení je navíc třeba sledovat několik pohybů současně, například pohyb karoserie a kola.
+Při vhodném kritickém tlumení se ideální lineární soustava vrací k rovnováze bez opakovaného překmitávání. Pokud tlumení ještě zvětšíme, může být návrat naopak pomalejší. Neplatí tedy jednoduchá představa, že větší tlumení vždy zrychlí každý návrat. U skutečného zavěšení je navíc třeba sledovat několik pohybů současně, například pohyb karoserie a kola.}{Je užitečné rozlišit čas poklesu amplitudy a dobu jednotlivého kmitu. Slabě tlumený oscilátor může za dobu výrazného poklesu amplitudy vykonat mnoho kmitů. Silněji tlumená soustava může mít méně patrné výkyvy, a přesto se v určitých podmínkách vracet pomaleji než vhodně zvolená kriticky tlumená soustava.
 
-Z časového záznamu volného doznívání lze získat odhad míry ztrát. V lineárním modelu podíl dvou sousedních maxim stejného znaménka zůstává stejný. Logaritmus tohoto poměru se nazývá logaritmický dekrement. Při nepravidelném tření nebo měnící se tuhosti nemusí být obálka dokonale exponenciální. Rozdíl mezi daty a modelem pak není automaticky chyba měření; může upozornit na nedostatečný fyzikální model.
+\sub{Změna měřítka} Když rozkmit pružinového oscilátoru zmenšíme na polovinu, jeho mechanická energie se v ideálním modelu zmenší na čtvrtinu. Rozkmit a energie nejsou stejná veličina.
 
-Je užitečné rozlišit čas poklesu amplitudy a dobu jednotlivého kmitu. Slabě tlumený oscilátor může za dobu výrazného poklesu amplitudy vykonat mnoho kmitů. Silněji tlumená soustava může mít méně patrné výkyvy, a přesto se v určitých podmínkách vracet pomaleji než vhodně zvolená kriticky tlumená soustava.
-\begin{note}{Změna měřítka }
- Pokud amplituda ideálního pružinového oscilátoru klesne na polovinu, jeho energie v krajní poloze klesne na čtvrtinu.
-\end{note}
-\end{multicols}
+\sub{Když příliš mnoho odporu nepomáhá}
+Kdyby se dveřní zavírač snažil vrátit dveře do klidu bez jakéhokoli odporu, mohly by prudce narazit. Příliš silný odpor by je naopak mohl zavírat velmi pomalu. V jednoduchém modelu oscilátoru lze najít takové tlumení, které umožní rychlý návrat bez opakovaného překmitávání. Na grafu tedy nestačí sledovat jen to, kolikrát se křivka vlní. Zajímá nás i to, jak dlouho soustavě trvá, než se dostane blízko rovnováhy. Stejnou otázku si může položit výrobce měřicího přístroje, jehož ručička se má ustálit co nejdříve.
 
-\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round]
-\draw[muted,-{Latex}] (0,1.3)--(12,1.3) node[right]{$t$};\draw[muted,-{Latex}] (.1,0)--(.1,2.7) node[above]{$y$};\draw[teal,very thick,domain=.1:11.7,samples=150] plot (\x,{1.3+1.12*exp(-.23*(\x-.1))*cos(360*(\x-.1)/2)});\foreach \s in {-1,1}{\draw[amber,dashed,thick,domain=.1:11.7,samples=60] plot (\x,{1.3+\s*1.12*exp(-.23*(\x-.1))});}
-\end{tikzpicture}\end{center}\captiontext{Podkriticky tlumený oscilátor: exponenciální obálka ohraničuje doznívající výchylky.}
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Výchozí výchylka};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Ztráty energie};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Klid};}{Menší mechanická energie neznamená porušení zákona zachování energie.}
+\begin{note}{Na vlastní oči}
+V LAB 22 porovnej slabé, kritické a silné tlumení. Který průběh překmitává a který se vrací nejpomaleji?
+\end{note}}}
+
 \newpage
+
 \feature{03 / Rezonance}{Energie dodávaná ve správném rytmu}{Pravidelný vnější podnět může vytvářet velkou odezvu, pokud jeho rytmus odpovídá vlastnostem soustavy.}
-\begin{multicols}{2}
+{\fontsize{11.9}{14.76}\selectfont\renewcommand{\figscale}{1.0}\articlecols{3}{Kdo rozhoupe houpačku, nemusí být nejsilnějším člověkem na hřišti. Stačí vycítit správný okamžik. Pokud bychom při každém návratu pohyb naopak brzdili, houpačka by se zastavila. Rezonance tak připomíná dokonale načasovaný příspěvek do pohybu, který už existuje.
+
+\artfig{Rezonanční křivky}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[navy,very thick,->] (0.800,0.550)--(7.600,0.550);\draw[navy,very thick,->] (0.800,0.550)--(0.800,3.000);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (7.300,0.300) {frekvence buzení};\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (1.300,3.140) {odezva};\draw[teal,very thick] (0.850,0.624)--(0.915,0.626)--(0.981,0.629)--(1.046,0.631)--(1.112,0.634)--(1.177,0.637)--(1.243,0.640)--(1.308,0.643)--(1.374,0.646)--(1.440,0.650)--(1.505,0.654)--(1.571,0.658)--(1.636,0.663)--(1.702,0.667)--(1.767,0.673)--(1.833,0.678)--(1.898,0.685)--(1.964,0.691)--(2.029,0.699)--(2.095,0.707)--(2.160,0.715)--(2.226,0.725)--(2.291,0.736)--(2.357,0.747)--(2.422,0.760)--(2.488,0.774)--(2.553,0.790)--(2.619,0.808)--(2.684,0.828)--(2.750,0.850)--(2.815,0.875)--(2.881,0.904)--(2.946,0.936)--(3.012,0.973)--(3.077,1.016)--(3.143,1.064)--(3.208,1.120)--(3.274,1.185)--(3.339,1.261)--(3.405,1.348)--(3.470,1.449)--(3.536,1.566)--(3.601,1.700)--(3.667,1.850)--(3.732,2.016)--(3.798,2.191)--(3.863,2.367)--(3.929,2.527)--(3.994,2.653)--(4.059,2.727)--(4.125,2.735)--(4.191,2.676)--(4.256,2.561)--(4.322,2.407)--(4.387,2.233)--(4.453,2.057)--(4.518,1.888)--(4.583,1.734)--(4.649,1.596)--(4.715,1.475)--(4.780,1.371)--(4.846,1.280)--(4.911,1.202)--(4.976,1.135)--(5.042,1.077)--(5.107,1.026)--(5.173,0.983)--(5.239,0.945)--(5.304,0.911)--(5.370,0.882)--(5.435,0.856)--(5.501,0.833)--(5.566,0.813)--(5.631,0.794)--(5.697,0.778)--(5.763,0.763)--(5.828,0.750)--(5.894,0.738)--(5.959,0.727)--(6.024,0.718)--(6.090,0.709)--(6.155,0.701)--(6.221,0.693)--(6.287,0.686)--(6.352,0.680)--(6.418,0.674)--(6.483,0.669)--(6.548,0.664)--(6.614,0.659)--(6.679,0.655)--(6.745,0.651)--(6.811,0.647)--(6.876,0.644)--(6.942,0.640)--(7.007,0.637)--(7.073,0.634)--(7.138,0.632)--(7.204,0.629)--(7.269,0.627)--(7.335,0.625)--(7.400,0.623);\draw[amber,very thick] (0.850,0.702)--(0.915,0.707)--(0.981,0.712)--(1.046,0.717)--(1.112,0.723)--(1.177,0.729)--(1.243,0.736)--(1.308,0.743)--(1.374,0.750)--(1.440,0.758)--(1.505,0.766)--(1.571,0.775)--(1.636,0.784)--(1.702,0.794)--(1.767,0.805)--(1.833,0.816)--(1.898,0.828)--(1.964,0.841)--(2.029,0.854)--(2.095,0.869)--(2.160,0.885)--(2.226,0.901)--(2.291,0.919)--(2.357,0.938)--(2.422,0.959)--(2.488,0.980)--(2.553,1.004)--(2.619,1.028)--(2.684,1.055)--(2.750,1.083)--(2.815,1.113)--(2.881,1.145)--(2.946,1.179)--(3.012,1.214)--(3.077,1.251)--(3.143,1.290)--(3.208,1.330)--(3.274,1.371)--(3.339,1.412)--(3.405,1.453)--(3.470,1.494)--(3.536,1.533)--(3.601,1.570)--(3.667,1.603)--(3.732,1.632)--(3.798,1.656)--(3.863,1.674)--(3.929,1.686)--(3.994,1.690)--(4.059,1.687)--(4.125,1.677)--(4.191,1.660)--(4.256,1.637)--(4.322,1.609)--(4.387,1.576)--(4.453,1.540)--(4.518,1.501)--(4.583,1.461)--(4.649,1.419)--(4.715,1.378)--(4.780,1.337)--(4.846,1.297)--(4.911,1.258)--(4.976,1.221)--(5.042,1.185)--(5.107,1.151)--(5.173,1.119)--(5.239,1.089)--(5.304,1.060)--(5.370,1.033)--(5.435,1.008)--(5.501,0.984)--(5.566,0.962)--(5.631,0.942)--(5.697,0.922)--(5.763,0.904)--(5.828,0.888)--(5.894,0.872)--(5.959,0.857)--(6.024,0.843)--(6.090,0.830)--(6.155,0.818)--(6.221,0.807)--(6.287,0.796)--(6.352,0.786)--(6.418,0.777)--(6.483,0.768)--(6.548,0.759)--(6.614,0.752)--(6.679,0.744)--(6.745,0.737)--(6.811,0.731)--(6.876,0.724)--(6.942,0.718)--(7.007,0.713)--(7.073,0.708)--(7.138,0.703)--(7.204,0.698)--(7.269,0.693)--(7.335,0.689)--(7.400,0.685);\node[text=teal,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (5.900,2.650) {menší tlumení};\node[text=amber,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (5.950,1.800) {větší tlumení};}{Schematická odezva na harmonickou sílu; větší tlumení omezuje vrchol.}
+
 Při houpání dítěte na houpačce není nutné vynakládat po celou dobu velkou sílu. Stačí ve vhodných okamžicích dodávat malé dávky energie. Pokud se přísun opakuje v souladu s pohybem, může amplituda růst. V modelu nuceného kmitání má periodická budicí síla určitou frekvenci a soustava reaguje v ustáleném stavu touto frekvencí. Velikost odezvy však závisí na frekvenci i tlumení.\src{2}
 
 U netlumeného ideálního oscilátoru se silovým buzením přesně na vlastní frekvenci může amplituda růst bez omezení modelu. Skutečné zařízení má ztráty, konstrukční omezení a často nelineární vlastnosti. Při ustáleném nuceném kmitání se přírůstek energie za cyklus vyrovnává se ztrátami.
-\sub{Vrchol křivky a jeho poloha}
-Rezonanční křivka vyjadřuje závislost ustálené amplitudy na budicí frekvenci. Při malém tlumení bývá vrchol výrazný a leží poblíž vlastní frekvence. U tlumené soustavy se jeho poloha může od netlumené vlastní frekvence lišit. Záleží též na tom, zda budíme silou nebo pohybem podloží a zda sledujeme výchylku, rychlost či zrychlení. Není správné každou rezonanční křivku popisovat jediným přesným pravidlem o poloze maxima.
 
-Frekvence sama neurčuje přenesenou energii. Síla vykonává práci tehdy, když její složka působí ve směru pohybu. Fázový vztah mezi budicí silou a odezvou soustavy se s frekvencí mění. To vysvětluje, proč může stejně velký podnět v různých situacích vést k výrazně odlišnému výsledku.
+\sub{Vrchol křivky a jeho poloha} Na grafu rezonance sledujeme, jak velikost odezvy závisí na rytmu buzení. Slabé tlumení často vede k výraznému vrcholu; silnější tlumení jej zmenšuje a rozšiřuje. Přesná poloha maxima závisí i na způsobu buzení a měření.}{Frekvence sama neurčuje přenesenou energii. Síla vykonává práci tehdy, když její složka působí ve směru pohybu. Fázový vztah mezi budicí silou a odezvou soustavy se s frekvencí mění. To vysvětluje, proč může stejně velký podnět v různých situacích vést k výrazně odlišnému výsledku.
 
-Při periodickém buzení se kromě velikosti odezvy mění také její fáze. U jednoduchého silově buzeného oscilátoru je v blízkosti vlastní frekvence při ustáleném kmitání přibližně čtvrtperiody mezi silou a výchylkou. Tento fázový vztah pomáhá vysvětlit, proč se energie během cyklu účinně dodává.
-\begin{note}{Fyzikální rozlišení }
- Vlastní frekvence je vlastnost modelu soustavy. Budicí frekvenci určuje vnější děj, například otáčky stroje nebo sled nerovností.
-\end{note}
-\end{multicols}
+\sub{Fyzikální rozlišení}
+Vlastní frekvence je vlastnost modelu soustavy. Budicí frekvenci určuje vnější děj, například otáčky stroje nebo sled nerovností.
 
-\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round]
-\draw[muted,-{Latex}] (0,0)--(12,0) node[right]{$f$};\draw[muted,-{Latex}] (0,0)--(0,3) node[above]{$A$};\draw[teal,very thick,domain=.1:11.5,samples=120] plot (\x,{.3+2.35/(1+((\x-5.8)/.85)^2)});\draw[amber,very thick,domain=.1:11.5,samples=100] plot (\x,{.25+1.1/(1+((\x-5.4)/2.1)^2)});\node[text=teal,font=\sffamily\small] at (8,2.5){menší tlumení};\node[text=amber,font=\sffamily\small] at (9,1.35){větší tlumení};
-\end{tikzpicture}\end{center}\captiontext{Kvalitativní rezonanční křivky pro silově buzený oscilátor. Vyšší tlumení obvykle snižuje a rozšiřuje vrchol.}
+\sub{Malá pomoc, velká odezva}
+Představ si hudební nástroj, který snadno zazní při určité výšce tónu, zatímco na jiný tón reaguje slaběji. Nejde o tajemnou schopnost vybírat si hudbu. Pružné těleso má vlastní způsoby kmitání a některé podněty s nimi lépe spolupracují. Při dodávání energie záleží nejen na frekvenci, ale také na tom, v jaké části pohybu síla působí. Tlumení připomíná netěsnou nádobu, z níž energie neustále uniká do okolí. Ustálený rozkmit nastane, když se přísun a rozptyl energie vyrovnají. Proto skutečné soustavy nemusejí při rezonanci růst bez hranic.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Vnější rytmus};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Vlastní rytmus};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Velká odezva};}{Důležité je také tlumení a způsob buzení.}
+\begin{note}{Na vlastní oči}
+V simulaci pomalu změň frekvenci buzení a porovnej odezvu s různým tlumením. Sleduj tvar vrcholu, nikoli výpočet.
+\end{note}}}
+
 \newpage
+
 \feature{04 / Reportáž ze zkušebny}{Pravidelné hrboly mají frekvenci}{Vozovka vytváří časový rytmus prostřednictvím vzdáleností mezi nerovnostmi a rychlosti vozidla.}
-\begin{multicols}{2}
-Sára si v simulaci LAB 22 vybrala pravidelný profil s roztečí 4,5 m. Pokud vozidlo jede rychlostí 6,8 m/s, překoná tuto vzdálenost přibližně za 0,66 sekundy. Budicí frekvence je asi 1,51 Hz. V modelu s hmotností 400 kg a tuhostí 36 000 N/m odpovídá tato hodnota přibližné netlumené vlastní frekvenci. Převodem rychlosti na kilometry za hodinu dostaneme asi 24,5 km/h.
+{\fontsize{11.9}{14.76}\selectfont\renewcommand{\figscale}{1.0}\articlecols{4}{Pravidelně rozmístěné dlažební kostky nebo spáry na cestě vytvářejí při jízdě vlastní rytmus. Stejná cesta je pro pomalu jedoucího člověka jinou časovou zkušeností než pro rychle jedoucí vozidlo. Prostorová pravidelnost se přeměňuje v pravidelnost časovou.
+
+\artfig{Stejná cesta, různé tempo}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[muted,thin] (0.650,2.450)--(7.550,2.450);\draw[teal,very thick] (0.850,2.450)--(0.850,2.870);\draw[teal,very thick] (2.500,2.450)--(2.500,2.870);\draw[teal,very thick] (4.150,2.450)--(4.150,2.870);\draw[teal,very thick] (5.800,2.450)--(5.800,2.870);\draw[teal,very thick] (7.450,2.450)--(7.450,2.870);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.000,2.090) {pomalejší jízda};\draw[muted,thin] (0.650,1.100)--(7.550,1.100);\draw[teal,very thick] (0.850,1.100)--(0.850,1.520);\draw[teal,very thick] (1.700,1.100)--(1.700,1.520);\draw[teal,very thick] (2.550,1.100)--(2.550,1.520);\draw[teal,very thick] (3.400,1.100)--(3.400,1.520);\draw[teal,very thick] (4.250,1.100)--(4.250,1.520);\draw[teal,very thick] (5.100,1.100)--(5.100,1.520);\draw[teal,very thick] (5.950,1.100)--(5.950,1.520);\draw[teal,very thick] (6.800,1.100)--(6.800,1.520);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.000,0.740) {rychlejší jízda};}{Značky představují časové okamžiky přejezdu stejně vzdálených nerovností.}
+
+Sára si v simulaci LAB 22 vybrala pravidelný profil silnice. Při určité rychlosti přijíždějí nerovnosti v rytmu blízkém vlastnímu rytmu zavěšení. Odezva pak může být větší než při jiných rychlostech. Jde o výsledek idealizovaného modelu, nikoli doporučení k jízdě.
 
 Při jízdě stejným směrem rychlostí dvakrát větší se jednotlivé hrboly objeví v polovičních časových intervalech. Pokud sledujeme ideální sinusový profil vozovky, frekvence buzení se zdvojnásobí. Reálný povrch může mít nerovnosti různých velikostí a roztečí; jeho účinek proto nepopisuje jediná frekvence. Jednotlivé podněty se navíc přenášejí přes pneumatiku a další části vozidla.
+
 \sub{Jak správně interpretovat model}
-Model v laboratoři sleduje síly a odezvu jedné zjednodušené odpružené části. Skutečný automobil má hmotu karoserie a neodpružené hmoty, například kola, vlastní tuhost pneumatik, geometrické vazby a další možné druhy pohybu. Ztrátu kontaktu pneumatiky s vozovkou nelze spolehlivě předvídat pouze z rovnosti dvou frekvencí. Nutné je znát skutečný dynamický stav kola a sil působících v kontaktu.
+Model v laboratoři sleduje síly a odezvu jedné zjednodušené odpružené části. Skutečný automobil má hmotu karoserie a neodpružené hmoty, například kola, vlastní tuhost pneumatik, geometrické vazby a další možné druhy pohybu.}{Ztrátu kontaktu pneumatiky s vozovkou nelze spolehlivě předvídat pouze z rovnosti dvou frekvencí. Nutné je znát skutečný dynamický stav kola a sil působících v kontaktu.
 
 Hodnotu rychlosti vypočtenou v misi proto čteme jako charakteristický výsledek idealizovaného pokusu, nikoli jako univerzální kritickou rychlost při jízdě po retardérech. Pro provoz platí pokyny výrobce, pravidla silničního provozu a odborně posouzený stav vozidla.
 
-Jedním z důležitých předpokladů simulace je pravidelný profil vozovky. Ve skutečné dopravě se střídají nerovnosti mnoha různých délek a výšek. Rychlost jejich překonávání se také mění. Záznam podvozku proto může obsahovat více frekvenčních složek a jednotlivé krátké rázy. Na zkušebním zařízení lze postupně používat různé typy buzení a oddělit jejich vliv. Tak se z názorného experimentu stává metoda systematického měření dynamických vlastností vozidla.
-\begin{warn}{Z laboratoře na silnici? }
- Výpočty v simulaci neslouží k ověřování přilnavosti za skutečné jízdy. Nebezpečné stavy se zkoumají v řízených zkušebních podmínkách.
-\end{warn}
-\end{multicols}
+\sub{Z laboratoře na silnici?}
+Výpočty v simulaci neslouží k ověřování přilnavosti za skutečné jízdy. Nebezpečné stavy se zkoumají v řízených zkušebních podmínkách.
+
+\sub{Silnice jako hudební nástroj}
+Přejíždění opakujících se nerovností připomíná hru na jednoduchý mechanický nástroj, kde místo hráče pracuje jedoucí kolo. Podněty přicházejí po kratších intervalech, když se vozidlo pohybuje rychleji. Soustava může na některé rytmy reagovat výrazněji než na jiné. Skutečná silnice ovšem nebývá dokonale pravidelná. Jednotlivé nerovnosti jsou různé, podvozek má více pohybujících se částí a podmínky se mění. Vědecká hodnota modelu spočívá v tom, že nám dovoluje izolovat jeden účinek. Není z něj možné odvodit bezpečnou rychlost jízdy po konkrétní ulici.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Rozteč nerovností};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Rychlost jízdy};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Rytmus buzení};}{Stejná geometrie může vyvolat různé časové průběhy.}
+\begin{note}{Na vlastní oči}
+Ve virtuálním LAB 22 ponech stejnou rozteč hrbolů a měň rychlost. Všímej si, jak často přichází podnět.
+\end{note}}}
+
 \newpage
+
 \feature{05 / Dopravní technika}{Co musí udržet kolo na silnici}{Pohodlí posádky a schopnost kola sledovat nerovnosti nejsou vždy stejným požadavkem.}
-\begin{multicols}{2}
+{\fontsize{11.72}{14.53}\selectfont\renewcommand{\figscale}{1.0}\articlecols{5}{Když se díváme z okna automobilu, můžeme mít pocit, že vůz jede po dokonale hladké ploše. Kola přitom neustále překonávají drobné nerovnosti. Dobré zavěšení připomíná prostředníka, který se snaží smířit dva protichůdné požadavky: klid posádky a kontakt kol s vozovkou.
+
+\artfig{Kolo a karoserie}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=navy!20,draw=navy,rounded corners=1pt] (2.000,2.460) rectangle (6.000,3.010);\draw[navy,thick] (3.000,1.550)--(3.000,1.700)--(3.170,1.700)--(2.830,1.755)--(3.170,1.811)--(2.830,1.866)--(3.170,1.922)--(2.830,1.977)--(3.170,2.033)--(2.830,2.088)--(3.170,2.144)--(2.830,2.199)--(3.170,2.255)--(2.830,2.310)--(3.000,2.310)--(3.000,2.460);\filldraw[fill=white,draw=navy,rounded corners=1pt] (4.650,1.650) rectangle (5.030,2.200);\draw[navy,thick] (4.840,1.450)--(4.840,2.460);\filldraw[fill=muted!40,draw=navy] (4.000,1.000) circle (0.620);\filldraw[fill=white,draw=navy] (4.000,1.000) circle (0.280);\draw[navy,very thick] (0.400,0.360)--(2.000,0.360)--(3.300,0.500)--(4.700,0.500)--(5.600,0.360)--(7.600,0.360);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.000,3.200) {karoserie};}{Ilustrace zjednodušeného zavěšení se dvěma pohyblivými hmotami.}
+
 Zavěšení automobilu musí umožnit, aby se kola pohybovala vůči karoserii a přitom zůstávala ve vhodném kontaktu s vozovkou. Pneumatika je sama pružná a má také určitou schopnost tlumit. Pokud se vozovka prudce změní, kolo a karoserie nemusí zrychlovat současně. Čtvrtinový model automobilu se dvěma hmotami proto dokáže zobrazit nejen houpání karoserie, ale také rychlejší kmitání kola.
 
 Kdyby byla karoserie s kolem spojena dokonale tuze, nerovnosti by se na posádku přenášely velmi přímo. Příliš měkké zavěšení by zase mohlo vést k velkým změnám výšky a sklonu vozidla. Změny zatížení jednotlivých kol ovlivňují možnosti přenosu podélných i bočních sil. Konstruktér hledá kompromis, který závisí na využití vozidla.
+
 \sub{Jeden retardér, jiný experiment}
-Jednorázový přejezd zpomalovacího prahu je především přechodovým dějem. Po skončení buzení může soustava ještě několik okamžiků volně kmitat. To není totéž co dlouhodobá jízda po pravidelných nerovnostech. V prvním případě zkoumáme například rychlost doznívání a největší okamžitou odezvu, ve druhém ustálené nucené kmitání.
+Jednorázový přejezd zpomalovacího prahu je především přechodovým dějem. Po skončení buzení může soustava ještě několik okamžiků volně kmitat. To není totéž co dlouhodobá jízda po pravidelných nerovnostech. V prvním případě zkoumáme například rychlost doznívání a největší okamžitou odezvu, ve druhém ustálené nucené kmitání.}{Při testování zavěšení se vedle posunů sledují také zrychlení, relativní zdvih pružin a změny kontaktních sil. Nízká amplituda posunu karoserie nemusí znamenat nízké zrychlení; při rychlejších změnách i poměrně malý pohyb může způsobit značné zrychlení. Dobrý technický výsledek proto vyžaduje více měřených veličin, nikoli pouze jeden graf.
 
-Při testování zavěšení se vedle posunů sledují také zrychlení, relativní zdvih pružin a změny kontaktních sil. Nízká amplituda posunu karoserie nemusí znamenat nízké zrychlení; při rychlejších změnách i poměrně malý pohyb může způsobit značné zrychlení. Dobrý technický výsledek proto vyžaduje více měřených veličin, nikoli pouze jeden graf.
+\sub{Víte, že…}
+Komfort posádky se vztahuje i k frekvenčnímu složení vibrací. Stejné maximální zrychlení při jiných frekvencích může být vnímáno odlišně.
 
-Představme si cestujícího, který má na klíně otevřený počítač. Malé pomalé naklánění a drobné rychlé chvění může vnímat rozdílně, i když je maximální výchylka v obou případech stejná. U rychlého harmonického pohybu roste zrychlení s druhou mocninou frekvence. Posuzování pohodlí tedy vyžaduje nejen údaj o pohybu karoserie, ale také frekvenční analýzu a znalost místa, kde se pohyb měří. Jiné požadavky vznikají například u citlivých přístrojů převážených v nákladovém prostoru.
-\begin{note}{Víte, že… }
- Komfort posádky se vztahuje i k frekvenčnímu složení vibrací. Stejné maximální zrychlení při jiných frekvencích může být vnímáno odlišně.
-\end{note}
-\end{multicols}
+\sub{Dvě různé zkušenosti z téže jízdy}
+Představ si kameru upevněnou k vozidlu a druhou kameru zaměřenou přímo na kolo. Záběry mohou být překvapivě rozdílné, ačkoli zaznamenávají jednu událost. Pružiny, pneumatiky a tlumiče dovolují jednotlivým částem soustavy pohybovat se různě. Příliš poddajné zavěšení nemusí automaticky zaručit pohodlí ve všech situacích, stejně jako velmi tuhé zavěšení není univerzální řešení. Konstruktér sleduje více veličin současně. Je to podobné jako při návrhu židle: nestačí, aby měla jedinou výbornou vlastnost, pokud jiné důležité požadavky nesplní.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Pohyb kola};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Pohyb karoserie};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Komfort a kontakt};}{Model jedné hmoty zachycuje jen část skutečnosti.}
+\begin{note}{Na vlastní oči}
+Při sledování bezpečného záznamu testování podvozku si všímej, zda se karoserie a kolo pohybují stejným způsobem.
+\end{note}}}
+
 \newpage
+
 \feature{06 / Architektura a vítr}{Obří závaží v mrakodrapu}{Někdy se proti nežádoucímu kmitání nepoužívá větší tuhost, ale přidání dalšího vhodně naladěného oscilátoru.}
-\begin{multicols}{2}
+{\fontsize{11.61}{14.4}\selectfont\renewcommand{\figscale}{1.0}\articlecols{6}{V nejvyšších patrech mrakodrapu si někteří návštěvníci mohou všimnout velmi pomalého pohybu budovy. Představit si ocelový či betonový dům jako pružné těleso není snadné. Ale i dlouhá pevná konstrukce se dokáže nepatrně prohýbat, podobně jako dlouhá tyč.
+
+\artfig{Budova s přidanou hmotou}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=white,draw=navy,rounded corners=1pt] (2.650,0.380) rectangle (5.350,3.280);\draw[navy,thick] (2.650,2.780)--(5.350,2.780);\draw[navy,thick] (3.300,2.780)--(3.820,1.800)--(4.700,2.780);\filldraw[fill=amber!65,draw=navy] (4.000,1.550) circle (0.650);\draw[amber,very thick,->] (1.400,2.400)--(2.400,2.400);\draw[teal,very thick,->] (4.750,1.550)--(5.900,1.550);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (6.400,0.800) {tlumení};}{Přidaný oscilátor může omezit odezvu konstrukce v určitém frekvenčním rozsahu.}
+
 V budově Taipei 101 je pro návštěvníky viditelné obrovské kulové tlumicí závaží. Podle provozovatele stavby má přibližně 660 tun. Je zavěšeno v horní části budovy a jeho pohyb omezují hydraulické tlumiče. Zařízení je příkladem naladěného hmotového tlumiče, anglicky Tuned Mass Damper. Jeho hlavním účelem je omezovat nepříjemné houpání budovy způsobené silným větrem.\src{3}
 
 Přidaná hmota se nesmí pohybovat přesně stejně jako okolní konstrukce. Musí mít možnost relativního pohybu, aby se mohla podílet na změně dynamické odezvy stavby. Vhodně naladěný pomocný oscilátor může převzít část energie pohybu hlavní konstrukce; tlumiče pak energii rozptýlí. Je to příklad systému, v němž pohyb jedné části pomáhá omezovat pohyb jiné.
+
 \sub{Nejde o jedinou vlastní frekvenci}
-Výšková budova je prostorová konstrukce. Může se ohýbat v různých směrech, kroutit a vykazovat různé vlastní tvary kmitání. Vlastnosti doplňkového tlumiče se volí podle charakteru hlavní odezvy. Jedno zařízení nemusí být stejně účinné pro všechny módy pohybu a všechny možné způsoby buzení.
+Výšková budova je prostorová konstrukce. Může se ohýbat v různých směrech, kroutit a vykazovat různé vlastní tvary kmitání. Vlastnosti doplňkového tlumiče se volí podle charakteru hlavní odezvy. Jedno zařízení nemusí být stejně účinné pro všechny módy pohybu a všechny možné způsoby buzení.}{Konstruktéři musí současně splnit požadavky na únosnost, tuhost, deformace, bezpečnost a komfort uživatelů. Viditelné závaží je jen jedním prvkem celého návrhu. Nelze proto z pouhé fotografie tvrdit, že bez závaží by se budova nutně zřítila. Jeho úloha spočívá především v cíleném ovlivňování dynamiky navržené soustavy.
 
-Konstruktéři musí současně splnit požadavky na únosnost, tuhost, deformace, bezpečnost a komfort uživatelů. Viditelné závaží je jen jedním prvkem celého návrhu. Nelze proto z pouhé fotografie tvrdit, že bez závaží by se budova nutně zřítila. Jeho úloha spočívá především v cíleném ovlivňování dynamiky navržené soustavy.
+\sub{Architektonický detail}
+Tlumicí závaží je neobvyklým příkladem technického zařízení, jehož skutečná funkce je zároveň součástí návštěvnického zážitku.
 
-Naladěné tlumicí zařízení potřebuje prostor, v němž se jeho hmota může vůči stavbě pohybovat. Při extrémním zatížení mohou být důležité dorazy, omezení výchylky a schopnost rozptýlit energii. Volba parametrů se proto nemůže řídit pouze jednoduchým srovnáním dvou vlastních frekvencí. U vysoké stavby se účinnost ověřuje s ohledem na očekávané zatížení, více vlastních tvarů a chování připojovacích prvků. Tlumicí hmota je součástí konstrukce, nikoli doplněk bez vlivu na její dynamiku.
-\begin{note}{Architektonický detail }
- Tlumicí závaží je neobvyklým příkladem technického zařízení, jehož skutečná funkce je zároveň součástí návštěvnického zážitku.
-\end{note}
-\end{multicols}
+\sub{Kyvadlo uvnitř oblohy}
+Veliké závaží v Taipei 101 nepůsobí jako magický stabilizátor. Je to další dynamická soustava, která je navržena tak, aby s pohybem budovy vhodně spolupracovala. Když se budova vychýlí, přidaná hmota se může pohybovat s jinou fází. Tlumiče v tomto zařízení rozptylují část mechanické energie. Zvláštní je, že místo prostého přidávání materiálu konstruktér využije pohyb k omezení jiného pohybu. Podobné principy se objevují i v menších strojích. Viditelný tlumič v mrakodrapu umožňuje veřejnosti nahlédnout do technického řešení, které jinak často zůstává skryto.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Pohyb budovy};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Pohyb závaží};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Tlumení};}{Závaží není univerzální ochranou proti každému pohybu.}
+\begin{note}{Na vlastní oči}
+V původních pramenech najdi informace o Taipei 101. Prohlédni si zavěšení koule a hledej prvek, jenž tlumí její pohyb.
+\end{note}}}
+
 \newpage
+
 \feature{07 / Dějiny technických poruch}{Most, který neposlouchal rovnici}{Zřícení mostu Tacoma Narrows z roku 1940 bývá nepřesně vysvětlováno jako obyčejná rezonance.}
-\begin{multicols}{2}
+{\fontsize{11.58}{14.36}\selectfont\renewcommand{\figscale}{1.0}\articlecols{7}{Historický film ze státu Washington ukazuje mostovku, která se kroutí v neobvykle velkých vlnách. Divák se přirozeně snaží přiřadit výjev ke známému slovu rezonance. Právě zde ale začíná fyzikální detektivka: podobný obraz ještě neznamená stejnou příčinu.
+
+\artfig{Vzduch a pružná mostovka}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=muted!30,draw=navy,rounded corners=1pt] (1.250,0.420) rectangle (1.550,1.670);\filldraw[fill=muted!30,draw=navy,rounded corners=1pt] (6.450,0.420) rectangle (6.750,1.670);\filldraw[fill=teal!30,draw=navy,thick] (1.000,1.750)--(6.900,2.180)--(6.900,1.900)--(1.000,1.470)--cycle;\draw[amber,very thick,->] (0.350,2.450)--(2.300,2.450);\draw[amber,very thick,->] (0.350,2.800)--(2.300,2.800);\draw[amber,very thick,->] (0.350,3.100)--(2.300,3.100);\draw[amber,very thick,->] (4.8,2.6) arc (90:-100:.55);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (5.600,0.740) {kroucení};}{Změna natočení může měnit aerodynamické síly; schéma zpětné vazby.}
+
 Původní visutý most přes Tacoma Narrows ve státě Washington byl známý výraznými pohyby ve větru. Dne 7. listopadu 1940 se jeho konstrukce zřítila. Dochované filmové záběry ukazují, jak se mostovka nejen prohýbala, ale také výrazně kroutila. Nešlo o prostý případ, kdy by pravidelná vnější síla měla náhodou frekvenci shodnou s vlastní frekvencí jednoduché pružiny.
 
 Zásadní byla vzájemná vazba proudícího vzduchu a deformující se konstrukce. Změna natočení mostovky ovlivňuje aerodynamické síly, ty zase ovlivňují další pohyb mostu. Za určitých okolností může vzduch při každém cyklu dodávat energii do kroucení. Tento typ aeroelastické nestability se označuje jako flutter. Historie mostu a poučení z poruchy jsou podrobně popsány správou silnic státu Washington.\src{4}
+
 \sub{Proč je rozdíl důležitý}
-Při jednoduchém nuceném kmitání se obvykle předepisuje vnější časový průběh budicí síly. U samobuzené nestability může být samotný pohyb konstrukce součástí mechanismu, který budicí účinek vytváří. Nestačí tedy jen zjistit, jakou frekvenci má vítr. Je třeba modelovat proudění a jeho interakci se stavbou.
+Při jednoduchém nuceném kmitání se obvykle předepisuje vnější časový průběh budicí síly. U samobuzené nestability může být samotný pohyb konstrukce součástí mechanismu, který budicí účinek vytváří.}{Nestačí tedy jen zjistit, jakou frekvenci má vítr. Je třeba modelovat proudění a jeho interakci se stavbou.
 
 Zkušenost podpořila rozvoj zkoušek mostních modelů v aerodynamických tunelech. Dnes lze zároveň používat počítačové výpočty a experimentální data. Důležité je, aby model zachycoval mechanismy, které rozhodují o chování. Přesné řešení nesprávně zvolených rovnic nevede automaticky k bezpečnému návrhu.
 
-Stavbu nelze hodnotit jen podle pohybu jejího středu. Základní ohybový tvar může vyvolávat převážně svislé posuny, zatímco torzní tvar se projevuje kroucením. U štíhlého mostu může být rozhodující právě vazba mezi prouděním vzduchu a torzí. Model ve větrném tunelu nebo výpočet aeroelastického chování má odhalit, zda aerodynamické síly během cyklu energii odnímají, nebo dodávají. V druhém případě se může účinné tlumení celé soustavy zmenšovat, až se pohyb stane nestabilním.
-\begin{warn}{Častý omyl }
- Filmové záběry z Tacoma Narrows nejsou dokladem toho, že každé velké rozkmitání je důsledkem prosté rezonance. Příčinu určuje mechanismus dodávání energie.
-\end{warn}
-\end{multicols}
+\sub{Častý omyl}
+Filmové záběry z Tacoma Narrows nejsou dokladem toho, že každé velké rozkmitání je důsledkem prosté rezonance. Příčinu určuje mechanismus dodávání energie.
+
+\sub{Vítr a most se navzájem mění}
+Když se pružná mostovka nakloní, změní tím proudění vzduchu kolem sebe. Změněný proud pak opět ovlivní její síly a pohyb. Jestliže tato zpětná vazba za určitých podmínek přidává mechanickou energii rychleji, než se rozptyluje, pohyb může narůstat. Podstatný rozdíl proti obyčejnému rozhoupávání je v tom, že podnět nevzniká zcela nezávisle na chování mostu. Zpětná vazba je známá také z informatiky a regulace strojů. Případ Tacoma Narrows ukazuje, proč je důležité správně určit mechanismus, nikoli pouze vyhledat nejznámější poučku.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Proudění};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Deformace};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Změněné proudění};}{Aeroelastická nestabilita není prostá vynucená rezonance.}
+\begin{note}{Na vlastní oči}
+V archivním filmu si všímej kroucení mostovky. Porovnej ho s prostým kmitáním závaží v LAB 22.
+\end{note}}}
+
 \newpage
+
 \feature{08 / Město a lidé}{Lávka, která reagovala na chůzi}{I chodci mohou být součástí dynamického systému, pokud se jejich kroky začnou vzájemně ovlivňovat s pohybem stavby.}
-\begin{multicols}{2}
+{\fontsize{11.89}{14.74}\selectfont\renewcommand{\figscale}{1.0}\articlecols{8}{Při chůzi po lávce člověk obvykle nevěnuje pozornost každému kroku ostatních. Když se podlaha nepatrně pohne do strany, tělo však může spontánně změnit způsob chůze, aby udrželo rovnováhu. Chodec už není pouhým nezávislým zdrojem síly.
+
+\artfig{Kroky na pohyblivé lávce}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=muted!30,draw=navy,rounded corners=1pt] (1.250,0.420) rectangle (1.550,1.670);\filldraw[fill=muted!30,draw=navy,rounded corners=1pt] (6.450,0.420) rectangle (6.750,1.670);\filldraw[fill=teal!30,draw=navy,rounded corners=1pt] (0.650,1.620) rectangle (7.350,1.870);\filldraw[fill=navy,draw=navy] (1.500,2.650) circle (0.130);\draw[navy,thick] (1.500,2.510)--(1.500,2.120)--(1.310,1.900)--(1.500,2.120)--(1.690,1.900);\draw[navy,thick] (1.260,2.350)--(1.500,2.450)--(1.740,2.330);\filldraw[fill=navy,draw=navy] (2.800,2.650) circle (0.130);\draw[navy,thick] (2.800,2.510)--(2.800,2.120)--(2.610,1.900)--(2.800,2.120)--(2.990,1.900);\draw[navy,thick] (2.560,2.350)--(2.800,2.450)--(3.040,2.330);\filldraw[fill=navy,draw=navy] (4.100,2.650) circle (0.130);\draw[navy,thick] (4.100,2.510)--(4.100,2.120)--(3.910,1.900)--(4.100,2.120)--(4.290,1.900);\draw[navy,thick] (3.860,2.350)--(4.100,2.450)--(4.340,2.330);\filldraw[fill=navy,draw=navy] (5.400,2.650) circle (0.130);\draw[navy,thick] (5.400,2.510)--(5.400,2.120)--(5.210,1.900)--(5.400,2.120)--(5.590,1.900);\draw[navy,thick] (5.160,2.350)--(5.400,2.450)--(5.640,2.330);\filldraw[fill=navy,draw=navy] (6.700,2.650) circle (0.130);\draw[navy,thick] (6.700,2.510)--(6.700,2.120)--(6.510,1.900)--(6.700,2.120)--(6.890,1.900);\draw[navy,thick] (6.460,2.350)--(6.700,2.450)--(6.940,2.330);\draw[amber,very thick,->] (3.000,1.200)--(5.000,1.200);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.000,0.650) {boční pohyb};}{Schéma vzájemného působení chodců a konstrukce.}
+
 Londýnský Millennium Bridge se krátce po otevření v roce 2000 výrazně rozkmital do stran při velkém počtu chodců. Při pohybu po mírně se vychylující ploše lidé instinktivně upravují krok a udržují rovnováhu. Mohou tak vytvářet dodatečné boční síly související s pohybem lávky. Tato interakce se liší od příkladu s jedním přesně nastaveným mechanickým budičem.
 
 Lávku bylo nutné dodatečně upravit. Použity byly mimo jiné viskózní tlumiče a naladěné hmotové tlumiče, které omezily nežádoucí odezvu. Podstatné nebylo vytvořit dokonale nehybnou konstrukci, ale snížit její dynamický pohyb v relevantních provozních podmínkách.\src{5}
+
 \sub{Zpětná vazba mezi člověkem a strojem}
-Obvyklé vysvětlení houpání lávky se odkazuje na synchronizaci kroků. Výzkum mechanismů laterálního buzení však upozorňuje, že významnou roli mohou hrát také změny sil při jednotlivých krocích, aniž by museli všichni chodci vykročit přesně současně.\src{6} Model lidského chování je zde stejně důležitý jako mechanické vlastnosti stavby.
+Obvyklé vysvětlení houpání lávky se odkazuje na synchronizaci kroků. Výzkum mechanismů laterálního buzení však upozorňuje, že významnou roli mohou hrát také změny sil při jednotlivých krocích, aniž by museli všichni chodci vykročit přesně současně.\src{6} Model lidského chování je zde stejně důležitý jako mechanické vlastnosti stavby.}{Podobná zpětná vazba může vzniknout při řízení stroje. Člověk zjistí, že se zařízení pohybuje, reaguje ovládacím prvkem a změněný pohyb jej přiměje k dalšímu zásahu. Pokud reakce přichází příliš pozdě nebo je příliš silná, může regulaci zhoršit. Řízení proto není jen otázkou velikosti zásahu, ale i jeho časování.
 
-Podobná zpětná vazba může vzniknout při řízení stroje. Člověk zjistí, že se zařízení pohybuje, reaguje ovládacím prvkem a změněný pohyb jej přiměje k dalšímu zásahu. Pokud reakce přichází příliš pozdě nebo je příliš silná, může regulaci zhoršit. Řízení proto není jen otázkou velikosti zásahu, ale i jeho časování.
+\sub{Poučení z konstrukční praxe}
+Tři odlišné pojmy – nucené kmitání, samobuzené kmitání a zpětnovazební nestabilita – mohou vést k podobně působícím záznamům. Nemají však totožnou příčinu.
 
-Návštěvník lávky obvykle nevnímá jednotlivé příspěvky všech lidí. Přesto se souhrnná síla od davu může měnit podle pohybu konstrukce. Pokud lidé upravují krok tak, aby neztratili rovnováhu, vzniká statistická souvislost mezi jejich pohybem a pohybem mostu. Analýza proto potřebuje vedle statického počtu chodců také popis jejich dynamické interakce se stavbou. Podobná obtíž se objevuje u tanečních sálů a tribun, kde je společný rytmus lidí záměrný.
-\begin{note}{Poučení z konstrukční praxe }
- Tři odlišné pojmy – nucené kmitání, samobuzené kmitání a zpětnovazební nestabilita – mohou vést k podobně působícím záznamům. Nemají však totožnou příčinu.
-\end{note}
-\end{multicols}
+\sub{Dav není jen součet chodců}
+Představ si několik osob na úzkém pohybujícím se pódiu. Pokud na pohyb reagují podobným způsobem, mohou se jejich příspěvky k výslednému pohybu začít navzájem posilovat. Příběh londýnské Millennium Bridge je krásným příkladem toho, jak se potkává fyzika konstrukcí s lidským chováním. Při řešení nestačí spočítat, zda most unese hmotnost návštěvníků. Je třeba sledovat i dynamiku kroků, odezvu konstrukce a způsob, jak spolu obě části soustavy komunikují. Městská stavba není oddělená od života lidí, kteří ji používají.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Kroky};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Pohyb mostu};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Přizpůsobení\\kroků};}{Chování lidí může být součástí zpětné vazby.}
+\begin{note}{Na vlastní oči}
+Prohlédni si materiály k Millennium Bridge v původních pramenech. Zkus popsat rozdíl mezi statickým zatížením a dynamickou odezvou.
+\end{note}}}
+
 \newpage
+
 \feature{09 / Technika v domácnosti}{Pračka není jen rotující buben}{Nevyvážená rotující součást vytváří periodické síly, které se mohou přenášet na okolní konstrukci.}
-\begin{multicols}{2}
+{\fontsize{11.88}{14.73}\selectfont\renewcommand{\figscale}{1.0}\articlecols{9}{Pračka začne při odstřeďování zrychlovat. V bubnu přitom nejsou všechny kusy prádla rozloženy dokonale rovnoměrně. Kdybychom sledovali jedinou těžší mokrou hroudu, její pohyb by se opakoval s každou otáčkou. Právě tak vzniká rytmický podnět.
+
+\artfig{Nevyvážený buben}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=white,draw=navy] (4.000,1.750) circle (1.300);\draw[muted,dashed] (4.000,1.750) circle (1.050);\filldraw[fill=navy,draw=navy] (4.000,1.750) circle (0.080);\filldraw[fill=amber!65,draw=navy] (4.750,2.290) circle (0.340);\draw[amber,very thick,->] (4.000,1.750)--(4.750,2.290);\draw[teal,very thick,->] (5.5,1.2) arc (-25:100:1.6);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (2.000,2.600) {osa};\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (6.100,0.600) {těžší místo};}{Odchylka těžiště od osy vyvolává rotující mechanické působení.}
+
 Prádlo v bubnu pračky nemusí být rozloženo rovnoměrně. Když jeho těžiště neleží na ose otáčení, vytváří při rotaci proměnlivou sílu působící na zavěšení bubnu. Její frekvence odpovídá otáčkám a velikost u zjednodušeného modelu roste s druhou mocninou úhlové rychlosti. Dvojnásobné otáčky tak mohou za stejných podmínek znamenat čtyřnásobnou velikost této síly.
 
 Pružné zavěšení bubnu omezuje přenos vibrací do skříně a tlumiče snižují odezvu zejména při rozběhu, kdy soustava prochází různými frekvencemi. Elektronické řízení může detekovat příliš velkou nevyváženost a změnit průběh odstřeďování. Zde se potkává fyzika kmitání, zpracování signálů a automatické řízení.
+
 \sub{Vibrace a diagnostika}
-V průmyslu se vibrace sledují na motorech, čerpadlech, ventilátorech a převodových mechanismech. Nevyváženost se může projevit na frekvenci otáčení, poškozené ložisko vytváří složitější spektrální složky a uvolněná součást může reagovat nelineárně. Z jediného vrcholu spektra však obvykle nelze s jistotou určit příčinu.
+V průmyslu se vibrace sledují na motorech, čerpadlech, ventilátorech a převodových mechanismech. Nevyváženost se může projevit na frekvenci otáčení, poškozené ložisko vytváří složitější spektrální složky a uvolněná součást může reagovat nelineárně. Z jediného vrcholu spektra však obvykle nelze s jistotou určit příčinu.}{Technici porovnávají vývoj vibrací za podobných provozních podmínek a sledují souvislost s otáčkami, zatížením či teplotou. Senzor umístěný na nevhodném místě může zaznamenat jiný pohyb než ten, který nás zajímá. Vhodný způsob měření a znalost konstrukce jsou nezbytnou součástí diagnostiky.
 
-Technici porovnávají vývoj vibrací za podobných provozních podmínek a sledují souvislost s otáčkami, zatížením či teplotou. Senzor umístěný na nevhodném místě může zaznamenat jiný pohyb než ten, který nás zajímá. Vhodný způsob měření a znalost konstrukce jsou nezbytnou součástí diagnostiky.
+\sub{Praktický tip}
+Při neobvyklých vibracích domácího spotřebiče se řiď návodem a obrať se na servis. Laboratorní model pomáhá pochopit jev, nenahrazuje posouzení skutečného zařízení.
 
-Rotační nevyváženost vzniká, pokud těžiště rotující hmoty neleží na ose otáčení. Síla přenášená do uložení se v jednoduchém modelu zvětšuje s druhou mocninou úhlové rychlosti. Z toho vyplývá, že malá odchylka rozložení hmotnosti může mít při vysokých otáčkách značné účinky. Vyvažování rotujících součástí je proto důležitá disciplína nejen u spotřebičů, ale také u ventilátorů, turbín a přesných obráběcích strojů. Jejich kontrola vyžaduje vhodnou diagnostiku.
-\begin{note}{Praktický tip }
- Při neobvyklých vibracích domácího spotřebiče se řiď návodem a obrať se na servis. Laboratorní model pomáhá pochopit jev, nenahrazuje posouzení skutečného zařízení.
-\end{note}
-\end{multicols}
+\sub{Když program poslouchá mechaniku}
+Moderní pračka nespoléhá jen na pevnost své skříně. Řízení může podle naměřených příznaků změnit průběh odstřeďování nebo se pokusit prádlo lépe rozložit. Mechanické zavěšení bubnu mezitím omezuje přenos vibrací do skříně. Počítač tak vyhodnocuje důsledky nerovnoměrnosti, aniž musí vidět, jak přesně je prádlo uvnitř rozmístěno. Připomíná to lékaře, který z určitého příznaku pozná, že je třeba vyšetřit jeho příčinu. Důležité je odlišovat normální krátký průchod určitou oblastí otáček od nezvyklého chování skutečného spotřebiče.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Nerovnoměrná\\náplň};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Otáčení};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Periodické\\vibrace};}{Regulace může nežádoucí odezvu omezit.}
+\begin{note}{Na vlastní oči}
+Při běžném provozu sleduj zvuk pračky z bezpečné vzdálenosti. Nevstupuj do spotřebiče ani nezkoušej měnit jeho provozní podmínky.
+\end{note}}}
+
 \newpage
+
 \feature{10 / Informatika a měření}{Graf, který hledá vlastní rytmus}{Snímač vibrací může převádět mechanickou odezvu na data, v nichž se dají hledat pravidelné složky.}
-\begin{multicols}{2}
+{\fontsize{11.9}{14.76}\selectfont\renewcommand{\figscale}{1.0}\articlecols{10}{Když posloucháme stroj, někdy podle nezvyklého rytmu poznáme, že není něco v pořádku. Měřicí technika tuto zkušenost rozšiřuje: zachytí i velmi malé chvění a uloží je jako časový záznam, který můžeme prozkoumat opakovaně.
+
+\artfig{Časový průběh a spektrum}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[muted,thick] (0.450,1.700)--(3.900,1.700);\draw[teal,very thick] (0.450,1.696)--(0.484,1.689)--(0.519,1.698)--(0.553,1.709)--(0.588,1.708)--(0.623,1.682)--(0.657,1.625)--(0.692,1.538)--(0.726,1.427)--(0.760,1.305)--(0.795,1.190)--(0.829,1.100)--(0.864,1.054)--(0.898,1.062)--(0.933,1.132)--(0.968,1.259)--(1.002,1.432)--(1.036,1.635)--(1.071,1.844)--(1.105,2.038)--(1.140,2.196)--(1.174,2.302)--(1.209,2.348)--(1.244,2.334)--(1.278,2.270)--(1.312,2.169)--(1.347,2.049)--(1.381,1.929)--(1.416,1.825)--(1.450,1.749)--(1.485,1.705)--(1.519,1.690)--(1.554,1.694)--(1.588,1.706)--(1.623,1.710)--(1.657,1.694)--(1.692,1.649)--(1.726,1.572)--(1.761,1.468)--(1.795,1.348)--(1.830,1.228)--(1.864,1.128)--(1.899,1.065)--(1.933,1.053)--(1.968,1.100)--(2.002,1.208)--(2.037,1.366)--(2.071,1.561)--(2.106,1.771)--(2.140,1.973)--(2.175,2.145)--(2.209,2.271)--(2.244,2.339)--(2.279,2.346)--(2.313,2.298)--(2.347,2.207)--(2.382,2.092)--(2.416,1.970)--(2.451,1.859)--(2.486,1.773)--(2.520,1.717)--(2.554,1.692)--(2.589,1.691)--(2.623,1.702)--(2.658,1.711)--(2.692,1.703)--(2.727,1.669)--(2.761,1.603)--(2.796,1.507)--(2.830,1.391)--(2.865,1.270)--(2.900,1.160)--(2.934,1.082)--(2.969,1.050)--(3.003,1.076)--(3.038,1.163)--(3.072,1.305)--(3.107,1.489)--(3.141,1.696)--(3.175,1.904)--(3.210,2.089)--(3.244,2.233)--(3.279,2.322)--(3.313,2.350)--(3.348,2.320)--(3.383,2.243)--(3.417,2.135)--(3.451,2.013)--(3.486,1.896)--(3.520,1.800)--(3.555,1.733)--(3.590,1.698)--(3.624,1.689)--(3.658,1.698)--(3.693,1.709)--(3.728,1.708)--(3.762,1.684)--(3.796,1.630)--(3.831,1.544)--(3.865,1.434)--(3.900,1.312);\draw[amber,very thick,->] (4.000,1.700)--(4.500,1.700);\draw[navy,thick] (4.700,0.650)--(7.600,0.650);\draw[navy,thick] (4.700,0.650)--(4.700,2.900);\draw[teal,very thick] (5.500,0.650)--(5.500,2.550);\draw[amber,very thick] (6.500,0.650)--(6.500,1.700);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (2.100,0.350) {čas};\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (6.200,0.350) {frekvence};}{Ilustrativní signál složený ze dvou tónů a jeho dvě výrazné frekvenční složky.}
+
 Akcelerometr měří zrychlení a jeho záznam lze zobrazovat v časové oblasti. Jestliže soustava kmitá pravidelně, objevují se v průběhu opakované tvary. Pokud je vibrace složena z více rytmů, nemusí být možné pouhým pohledem určit všechny její složky. Frekvenční analýza nabízí jiný způsob reprezentace stejných dat.
 
 Při vzorkování je nutné zvolit vhodnou frekvenci záznamu. Příliš řídké vzorkování může vytvořit zdánlivě pomalejší kmit, který ve skutečnosti přítomen není. Tento jev se nazývá aliasing. Délka záznamu zase ovlivňuje možnost odlišit blízké frekvence. Snímek obrazovky s výsledným spektrem bez informace o měření není plnohodnotným podkladem pro diagnostiku.
+
 \sub{Rezonanci lze hledat systematicky}
-Při zkoušce soustavy lze měnit frekvenci buzení a měřit amplitudu odezvy. Abychom získali srovnatelné hodnoty, musíme respektovat přechodový děj: oscilátor se po změně frekvence neustálí okamžitě. Při příliš rychlém procházení frekvencí může být zaznamenaný vrchol posunutý nebo potlačený.
+Při zkoušce soustavy lze měnit frekvenci buzení a měřit amplitudu odezvy. Abychom získali srovnatelné hodnoty, musíme respektovat přechodový děj: oscilátor se po změně frekvence neustálí okamžitě. Při příliš rychlém procházení frekvencí může být zaznamenaný vrchol posunutý nebo potlačený.}{Simulace je užitečná k oddělení jednotlivých vlivů. V numerickém výpočtu je však důležitá velikost časového kroku a zvolená integrační metoda. Příliš velký krok může vytvářet umělé tlumení nebo nestabilitu. Dobrým postupem je porovnat výsledek při menším kroku a u jednoduché situace ověřit shodu s analytickým řešením.
 
-Simulace je užitečná k oddělení jednotlivých vlivů. V numerickém výpočtu je však důležitá velikost časového kroku a zvolená integrační metoda. Příliš velký krok může vytvářet umělé tlumení nebo nestabilitu. Dobrým postupem je porovnat výsledek při menším kroku a u jednoduché situace ověřit shodu s analytickým řešením.
+\sub{Čtení dat}
+Frekvence nejvyššího vrcholu ve spektru není nutně vlastní frekvencí soustavy. Může představovat i frekvenci vnějšího buzení.
 
-Při měření vibrací je důležitý také výběr vzorkovací frekvence. Jestliže přístroj zaznamenává příliš málo hodnot za sekundu, může se rychlá složka v datech tvářit jako pomalejší. Tento jev se nazývá aliasing. Před digitalizací se proto často využívá filtr omezující frekvence nad zvoleným pásmem. Výsledný graf není prostým otiskem mechanické reality: závisí také na snímači, analogovém zpracování, digitalizaci a algoritmu, který data následně vyhodnocuje.
-\begin{note}{Čtení dat }
- Frekvence nejvyššího vrcholu ve spektru není nutně vlastní frekvencí soustavy. Může představovat i frekvenci vnějšího buzení.
-\end{note}
-\end{multicols}
+\sub{Spektrum jako složení akordu}
+Představ si akord zahraný na klavíru. Jednotlivé tóny zazní společně, ale zkušený posluchač je dokáže alespoň částečně rozlišit. Podobnou službu pro časové záznamy provádí frekvenční analýza. Místo jediného složitého průběhu hledá, jak výrazně jsou v něm zastoupeny různé rytmy. Pokud se u stroje objeví nová výrazná složka, technik získá důvod ke zkoumání. Samotný vrchol ve spektru ovšem ještě neurčuje jednoznačnou příčinu. Musí se znát běžný stav zařízení, jeho otáčky a vlastnosti snímače. Počítač tak rozšiřuje naše vnímání, ale nenahrazuje porozumění.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Snímač};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Časový záznam};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Frekvenční\\analýza};}{Vrchol spektra je stopa, nikoli automatická diagnóza.}
+\begin{note}{Na vlastní oči}
+V LAB 22 zkus sledovat časový průběh a uvažuj, jak by vypadal graf zastoupení frekvencí při jediném pravidelném buzení.
+\end{note}}}
+
 \newpage
+
 \feature{11 / Příroda a technika}{Když pružnost chrání}{Tlumení a pružnost nacházejí uplatnění v konstrukcích, které mají přežít náraz nebo dlouhodobý pohyb.}
-\begin{multicols}{2}
+{\fontsize{11.74}{14.56}\selectfont\renewcommand{\figscale}{1.0}\articlecols{11}{Když chytáme míček, ruka se s ním může krátce pohybovat dozadu. Tím se prodlouží doba, po kterou se pohyb míčku mění. Pružné a tlumicí prvky v technice dělají něco podobného, jen kontrolovaněji a s ohledem na vlastnosti chráněného předmětu.
+
+\artfig{Pružný a tlumicí prvek}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=teal!35,draw=navy,rounded corners=1pt] (1.600,2.150) rectangle (6.400,2.800);\draw[navy,thick] (2.500,0.750)--(2.500,0.900)--(2.670,0.900)--(2.330,1.000)--(2.670,1.100)--(2.330,1.200)--(2.670,1.300)--(2.330,1.400)--(2.670,1.500)--(2.330,1.600)--(2.670,1.700)--(2.330,1.800)--(2.670,1.900)--(2.330,2.000)--(2.500,2.000)--(2.500,2.150);\draw[navy,thick] (5.500,0.750)--(5.500,0.900)--(5.670,0.900)--(5.330,1.000)--(5.670,1.100)--(5.330,1.200)--(5.670,1.300)--(5.330,1.400)--(5.670,1.500)--(5.330,1.600)--(5.670,1.700)--(5.330,1.800)--(5.670,1.900)--(5.330,2.000)--(5.500,2.000)--(5.500,2.150);\filldraw[fill=white,draw=navy,rounded corners=1pt] (3.800,1.000) rectangle (4.200,1.720);\draw[navy,thick] (4.000,1.720)--(4.000,2.150);\draw[navy,thick] (4.000,0.750)--(4.000,1.000);\filldraw[fill=muted!40,draw=navy,rounded corners=1pt] (0.800,0.420) rectangle (7.200,0.750);\draw[amber,very thick,->] (0.550,0.750)--(0.550,1.550);\node[text=navy,align=center,font=\sffamily\fontsize{10}{11}\selectfont] at (4.000,2.480) {chráněná hmota};\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.000,0.180) {pohyb podložky};}{Pohyb podložky se nemusí stejným způsobem přenést na chráněnou hmotu.}
+
 Obuv, sportovní podložka nebo ochranná výstelka přetváří průběh síly při kontaktu. Deformovatelný materiál prodlouží dobu, po kterou se pohyb mění, a část mechanické energie může rozptýlit. Výsledný účinek závisí na tloušťce, pružnosti, rychlosti deformace a způsobu zatížení. Pružina a tlumič jsou užitečné modelové prvky, ne úplný popis takových materiálů.
 
 Podobně se mohou pohybovat větve stromů ve větru. Strom je prostorový pružný objekt s mnoha vlastními tvary, jehož geometrii ovlivňuje růst. Pohyb větví a listů mění proudění a energie se rozptyluje v materiálu i okolním vzduchu. Při silném větru závisí odolnost stromu také na kořenech, stavu dřeva a půdě.
+
 \sub{Tlumit, nebo izolovat?}
-Pokud má přesný přístroj pracovat v prostředí s vibracemi, může být upevněn na pružných izolátorech. Cílem není odstranit pohyb zdroje, ale omezit jeho přenos na měřidlo. Při některých frekvencích může příliš měkké uložení odezvu zhoršit, protože přidá vlastní rezonanci. Správný návrh zohledňuje frekvenční rozsah rušení a vlastnosti celého zařízení.
+Pokud má přesný přístroj pracovat v prostředí s vibracemi, může být upevněn na pružných izolátorech. Cílem není odstranit pohyb zdroje, ale omezit jeho přenos na měřidlo. Při některých frekvencích může příliš měkké uložení odezvu zhoršit, protože přidá vlastní rezonanci. Správný návrh zohledňuje frekvenční rozsah rušení a vlastnosti celého zařízení.}{U optických stolů, citlivých mikroskopů nebo záznamové techniky se řeší také akustické vibrace, tepelná stabilita a proudění vzduchu. Izolovat pouze mechanický kontakt s podlahou nemusí stačit. V této oblasti je zvlášť důležité přesně definovat, kterou veličinu má konstrukce chránit a jak velká odchylka je přijatelná.
 
-U optických stolů, citlivých mikroskopů nebo záznamové techniky se řeší také akustické vibrace, tepelná stabilita a proudění vzduchu. Izolovat pouze mechanický kontakt s podlahou nemusí stačit. V této oblasti je zvlášť důležité přesně definovat, kterou veličinu má konstrukce chránit a jak velká odchylka je přijatelná.
+\sub{Fyzika v souvislostech}
+Pružný prvek může za jedněch podmínek vibrace izolovat a za jiných je zesílit. Rozhoduje frekvence a dynamika celé soustavy.
 
-Pružná podrážka boty může zmenšovat některé krátké silové špičky, její účinek však záleží na materiálu, tvaru a podmínkách pohybu. Podobně jsou navrhovány výplně přepravních obalů. Pro bezpečnou přepravu nestačí pouze změkčit uložení: předmět musí mít dost místa k omezenému pohybu a nesmí při velké výchylce narazit přímo na pevnou stěnu. Energie se může rozptylovat i nevratnou deformací ochranného prvku, který je pak určen k výměně.
-\begin{note}{Fyzika v souvislostech }
- Pružný prvek může za jedněch podmínek vibrace izolovat a za jiných je zesílit. Rozhoduje frekvence a dynamika celé soustavy.
-\end{note}
-\end{multicols}
+\sub{Ochrana znamená řídit cestu energie}
+Při přepravě křehkého předmětu nechceme, aby každý ráz z obalu prošel přímo na jeho povrch. Vhodný tlumicí materiál dokáže část energie rozptýlit a pružný prvek prodloužit změnu pohybu. Neznamená to však, že nejměkčí materiál bude vždy nejvhodnější. Má-li příliš malý dostupný prostor k deformaci, může se vyčerpat dříve, než splní svou úlohu. Technika proto často hledá vyvážený vztah mezi tuhostí, tlumením a dovoleným pohybem. V přírodě se podobné kompromisy projevují v pružnosti tkání a v pohybu těla, ale biologické systémy mají i aktivní regulaci.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Vnější podnět};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Pružnost};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Omezená odezva};}{Ochrana vyžaduje vhodný návrh celého systému.}
+\begin{note}{Na vlastní oči}
+Porovnej bezpečně položený lehký předmět na měkké podložce a na pevné desce. Zamysli se, jak by se lišil přenos drobného chvění.
+\end{note}}}
+
 \newpage
+
 \feature{12 / Literatura, film a umění}{Rytmus napětí}{Zvuk a pravidelný pohyb mohou být ve filmu prostředkem napětí. Fyzika pomáhá rozlišit skutečný děj a jeho dramatizaci.}
-\begin{multicols}{2}
+{\fontsize{11.62}{14.41}\selectfont\renewcommand{\figscale}{1.0}\articlecols{12}{Filmová scéna s pravidelným zvukem strojů v divákovi vyvolává očekávání. Když se rytmus najednou změní, zdánlivě všední detail se stane znepokojivým. Zvukový design tak využívá naši schopnost rozpoznat pravidelnost a zaznamenat její porušení.
+
+\artfig{Rytmus obrazu}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\draw[muted,thick] (0.500,2.500)--(7.500,2.500);\filldraw[fill=teal!30,draw=navy,rounded corners=1pt] (0.650,2.220) rectangle (1.500,2.780);\filldraw[fill=teal!30,draw=navy,rounded corners=1pt] (1.870,2.220) rectangle (2.720,2.780);\filldraw[fill=teal!30,draw=navy,rounded corners=1pt] (3.090,2.220) rectangle (3.940,2.780);\filldraw[fill=teal!30,draw=navy,rounded corners=1pt] (4.310,2.220) rectangle (5.160,2.780);\filldraw[fill=teal!30,draw=navy,rounded corners=1pt] (5.530,2.220) rectangle (6.380,2.780);\filldraw[fill=teal!30,draw=navy,rounded corners=1pt] (6.750,2.220) rectangle (7.600,2.780);\draw[muted,thick] (0.500,1.100)--(7.500,1.100);\draw[amber,very thick] (0.650,0.850)--(0.650,1.350);\draw[amber,very thick] (1.730,0.850)--(1.730,1.350);\draw[amber,very thick] (2.810,0.850)--(2.810,1.350);\draw[amber,very thick] (3.890,0.850)--(3.890,1.350);\draw[amber,very thick] (4.970,0.850)--(4.970,1.350);\draw[amber,very thick] (6.050,0.850)--(6.050,1.350);\draw[amber,very thick] (7.130,0.850)--(7.130,1.350);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.000,0.350) {čas};}{Modelová časová osa obrazových střihů a zvukových značek.}
+
 Film Koyaanisqatsi režiséra Godfreyho Reggia z roku 1982 pracuje s výrazně rytmickou montáží obrazů a hudbou Philipa Glasse. Střídání opakovaných struktur a změn tempa vytváří dojem pohybu mnohem většího celku. Jde o výtvarnou organizaci času, nikoli nutně o mechanickou rezonanci mezi předměty zachycenými kamerou.
 
 Dokumentární filmové záběry z mostu Tacoma Narrows mají jiný charakter. Poskytují historický záznam skutečného pohybu. Ani tento záznam sám však nevysvětluje všechny příčiny poruchy. Je nutné zkoumat konstrukci, podmínky proudění a technické zprávy. Film může být cenným zdrojem pozorování, ale jeho vyprávění a střih mohou měnit dojem z příčinných souvislostí.
+
 \sub{Kinetický objekt a hudební nástroj}
-V sochařství lze využít objekt, který po podnětu nějakou dobu doznívá. Takové dílo může pracovat s třením, pružností a prouděním vzduchu podobně jako technické zařízení, ale jeho cílem není přesné dodržení parametrů. Je důležité, jak změny rytmu a pohybu působí na diváka.
+V sochařství lze využít objekt, který po podnětu nějakou dobu doznívá. Takové dílo může pracovat s třením, pružností a prouděním vzduchu podobně jako technické zařízení, ale jeho cílem není přesné dodržení parametrů. Je důležité, jak změny rytmu a pohybu působí na diváka.}{Hudební nástroj zase využívá rezonanci záměrně: vhodný rezonátor může zesílit některé složky zvuku a dodat nástroji rozpoznatelnou barvu. Tlumení určuje, jak zvuk doznívá. Při nahrávání se pak akustické doznívání prostoru může stát problémem nebo žádoucím efektem. Zatímco v automobilce chceme určité kmity potlačit, hudebník je často potřebuje uchovat dostatečně dlouho.
 
-Hudební nástroj zase využívá rezonanci záměrně: vhodný rezonátor může zesílit některé složky zvuku a dodat nástroji rozpoznatelnou barvu. Tlumení určuje, jak zvuk doznívá. Při nahrávání se pak akustické doznívání prostoru může stát problémem nebo žádoucím efektem. Zatímco v automobilce chceme určité kmity potlačit, hudebník je často potřebuje uchovat dostatečně dlouho.
+\sub{Tip na sledování}
+Porovnej skutečný dokumentární záběr vibrací konstrukce s rytmizovanou filmovou sekvencí. V prvním hledej měřitelný děj, ve druhém záměr střihu a zvuku.
 
-V hudbě představuje doznívání samostatnou tvůrčí veličinu. Dva tóny stejné výšky mohou mít zcela odlišný charakter, pokud jeden zanikne téměř okamžitě a druhý zůstává dlouho slyšitelný. Při úpravě nahrávek se časový obal signálu používá k formování náběhu, trvání a ukončení zvuku. Elektronické vytvoření podobné obálky neznamená, že v počítači skutečně kmitá mechanická soustava. Matematický popis ale může napodobit některé její pozorovatelné projevy.
-\begin{note}{Tip na sledování }
- Porovnej skutečný dokumentární záběr vibrací konstrukce s rytmizovanou filmovou sekvencí. V prvním hledej měřitelný děj, ve druhém záměr střihu a zvuku.
-\end{note}
-\end{multicols}
+\sub{Jak rytmus vytváří náladu}
+Fyzik sleduje změnu amplitudy a frekvence, zatímco režisér může sledovat proměnu napětí příběhu. Tentýž obraz pravidelného pohybu dokáže v jednom filmu působit uklidňujícím dojmem a v jiném hrozivě. V dokumentárních či experimentálních filmech, jako je Koyaanisqatsi, mohou opakující se pohyby lidí a strojů vytvořit zvláštní rytmickou strukturu. Při zrychleném záznamu se ovšem mění časová reprezentace původního děje. Vnímáme novou skladbu pohybů, nikoli zázračnou změnu fyzikálních vlastností světa. Zajímavé je porovnávat rytmus obrazu s rytmem hudebního doprovodu.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Opakování};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Změna rytmu};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Očekávání};}{Umělecká interpretace přesahuje fyzikální popis.}
+\begin{note}{Na vlastní oči}
+Vyber krátký filmový úsek s pravidelným pohybem. Sleduj, zda střih a zvuk vytvářejí společný rytmus.
+\end{note}}}
+
 \newpage
+
 \feature{13 / Epilog a čtenářské tipy}{Klid není vždy nehybnost}{Dobře navržený systém může být v pohybu, a přesto plnit požadavky na stabilitu, komfort nebo přesnost.}
-\begin{multicols}{2}
+{\fontsize{11.9}{14.76}\selectfont\renewcommand{\figscale}{1.0}\articlecols{13}{Dokonale nehybný svět by nepřinesl pohodlnou dopravu, pružné stavby ani hudbu. Smyslem mnoha technických zařízení není zastavit všechen pohyb, ale umožnit právě ten, který je užitečný, a omezit pohyb nežádoucí. To je společná myšlenka tlumiče, mostu i stabilizace obrazu.
+
+\artfig{Tři účastníci kmitání}{3.5}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.5);\filldraw[fill=white,draw=navy,rounded corners=1pt] (0.450,1.050) rectangle (2.550,2.450);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (1.500,1.750) {Zdroj};\draw[amber,very thick,->] (2.580,1.750)--(2.920,1.750);\filldraw[fill=teal!20,draw=navy,rounded corners=1pt] (2.950,1.050) rectangle (5.050,2.450);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (4.000,1.750) {Přenos};\draw[amber,very thick,->] (5.080,1.750)--(5.420,1.750);\filldraw[fill=amber!20,draw=navy,rounded corners=1pt] (5.450,1.050) rectangle (7.550,2.450);\node[text=navy,align=center,font=\sffamily\fontsize{9}{11}\selectfont] at (6.500,1.750) {Odezva};}{Schematický tok energie mezi zdrojem, oscilátorem a okolím.}
+
 Sára zjistila, že modelovaná vlastní frekvence zavěšení pomáhá vysvětlit výrazné změny odezvy při pravidelných nerovnostech. Úpravou tlumení se dá ovlivnit velikost a doba trvání kmitů. Samotné zvýšení tlumení však nemůže vyřešit všechny konstrukční problémy; někdy je třeba změnit tuhost, hmotnost nebo způsob přenosu podnětů. David proto hodnotil více měřených veličin současně.
 
 Příklady mostů, budov a domácích strojů ukázaly, že rezonance není jen nebezpečí. Pomocný oscilátor ji může využít k přenosu části energie jiným směrem, zatímco hudební nástroj potřebuje některé frekvence zvýraznit. Kmitání můžeme potlačovat, řídit, měřit nebo záměrně vyvolávat podle účelu soustavy.
+
 \sub{Co zůstává v grafech}
-Při čtení záznamu rozlišuj okamžitou výchylku, obálku amplitudy a dobu mezi opakovanými maximy. Při čtení frekvenční křivky si všimni, jak byla měřena odezva a zda se soustava mohla ustálit. Má-li být výsledkem bezpečnostní závěr, je nutné vědět, zda model zachycuje mechanismy skutečného zařízení.
+Při čtení záznamu rozlišuj okamžitou výchylku, obálku amplitudy a dobu mezi opakovanými maximy. Při čtení frekvenční křivky si všimni, jak byla měřena odezva a zda se soustava mohla ustálit. Má-li být výsledkem bezpečnostní závěr, je nutné vědět, zda model zachycuje mechanismy skutečného zařízení.}{Kmitání jediné soustavy už dokážeme sledovat v čase. V dalších číslech se přesuneme k situaci, v níž současně kmitá více zdrojů. Jejich pohyby se mohou skládat, vzájemně zesilovat nebo zeslabovat. Přesně to dává do rukou nový nástroj ladiči klavíru i konstruktérovi sluchátek.
 
-Kmitání jediné soustavy už dokážeme sledovat v čase. V dalších číslech se přesuneme k situaci, v níž současně kmitá více zdrojů. Jejich pohyby se mohou skládat, vzájemně zesilovat nebo zeslabovat. Přesně to dává do rukou nový nástroj ladiči klavíru i konstruktérovi sluchátek.
+\sub{Další fyzikální zastávka}
+LAB 23 se věnuje superpozici, záznějům a aktivnímu potlačování hluku. Zkus si při čtení položit otázku, kde se ve zvuku skrývá jeho rytmus.
 
-Při zkoušce modelu je vhodné oddělit přechodový děj od ustálené odezvy. Bezprostředně po změně rychlosti nebo frekvence může současně doznívat pohyb způsobený předchozím nastavením. Hodnota odečtená v této chvíli nemusí být reprezentativní pro nový režim. Teprve po dostatečně dlouhém sledování lze hodnotit ustálené chování. Tato zásada se uplatní i při práci s počítačovými simulacemi, kde je možné rychle měnit parametry, ale fyzikální systém stále potřebuje čas na změnu stavu.
-\begin{note}{Další fyzikální zastávka }
- LAB 23 se věnuje superpozici, záznějům a aktivnímu potlačování hluku. Zkus si při čtení položit otázku, kde se ve zvuku skrývá jeho rytmus.
-\end{note}
-\end{multicols}
+\sub{Hledej rytmus a cestu energie}
+Zkus si u každého oscilátoru z tohoto čísla představit tři účastníky: zdroj podnětů, kmitající soustavu a cestu, kterou se energie rozptyluje. U auta jsou to nerovnosti, zavěšení a tlumič; u mostu může být zdrojem proudící vzduch či pohyb lidí. Pak zvaž, zda přichází jediný podnět, nebo se opakuje. Takový popis je dobrým začátkem i bez výpočtu. Když se změní způsob buzení, nemusí se změnit vlastní vlastnosti soustavy. Když naopak přidáme tlumení, změní se odezva. V následujícím čísle se zaměříme na další překvapení: setkání několika různých rytmů v jednom zvuku.
+
+\artfig{Myšlenková mapa}{2.55}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.55);\fill[teal,rounded corners=2pt] (0.220,.45) rectangle (2.587,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (1.403,1.285) {Buzení};\draw[muted,thick] (2.587,1.285)--(2.817,1.285);\fill[navy,rounded corners=2pt] (2.817,.45) rectangle (5.183,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (4.000,1.285) {Kmitání};\draw[muted,thick] (5.183,1.285)--(5.413,1.285);\fill[amber,rounded corners=2pt] (5.413,.45) rectangle (7.780,2.12);\node[text=white,align=center,font=\sffamily\fontsize{9.5}{11}\selectfont,text width=2.22cm] at (6.597,1.285) {Rozptyl energie};}{Pohyb lze ovlivnit změnou více různých vlastností.}
+\begin{note}{Na vlastní oči}
+V LAB 22 porovnej model bez pravidelného buzení a s ním. Vyprávěj, odkud pohyb získává energii a kam ji odevzdává.
+\end{note}}}
+
 \newpage
-\feature{Prameny / Další čtení}{Odkud víme, co víme}{Úvodní reportáž navazuje na fiktivní rámec LAB 22. Následující prameny a čtenářské tipy rozšiřují fyzikální výklad a jeho souvislosti.}
+\feature{Prameny / další čtení}{Odkud víme, co víme}{Úvodní reportáž navazuje na fiktivní rámec LAB 22. Následující prameny a čtenářské tipy rozšiřují fyzikální výklad a jeho souvislosti.}
 {\fontsize{10.5}{13}\selectfont\begin{multicols}{2}\rubric{Fyzika, historie a technika}
 \entry{1}{OpenStax. University Physics, 15.5 Damped Oscillations.}{https://openstax.org/books/university-physics-volume-1/pages/15-5-damped-oscillations}
 \entry{2}{OpenStax. University Physics, 15.6 Forced Oscillations.}{https://openstax.org/books/university-physics-volume-1/pages/15-6-forced-oscillations}
@@ -294,6 +429,24 @@ Při zkoušce modelu je vhodné oddělit přechodový děj od ustálené odezvy.
 \rubric{Jak číst prameny}
 Učebnicové vztahy platí za uvedených předpokladů. Při čtení technických příkladů je třeba odlišovat výpočet idealizované soustavy od projektování skutečného zařízení. Literatura a film jsou předmětem interpretace, nikoli zdrojem technických parametrů.
 \end{multicols}}
+\rubric{Slovníček pro zvídavé čtenáře}
+\begin{multicols}{2}
+\textbf{Tlumení} — Omezování kmitání rozptylem mechanické energie.
+
+\textbf{Buzení} — Vnější působení, které může udržovat pohyb.
+
+\textbf{Rezonance} — Výrazná odezva soustavy v blízkosti určité budicí frekvence.
+
+\textbf{Zpětná vazba} — Výsledek děje ovlivňuje jeho další průběh.
+\end{multicols}
+\rubric{Tři cesty k dalšímu objevování}
+\begin{multicols}{2}
+\textbf{Za mostními příběhy} — Prohlédni si záznam Tacoma Narrows \src{4} a materiál o Millennium Bridge \src{5} \src{6}. Hledej rozdílné mechanismy jejich pohybu.
+
+\textbf{Mrakodrap a jeho kyvadlo} — Podívej se na tlumicí závaží Taipei 101 \src{3}. Urči, které části umožňují pohyb a které pomáhají rozptylovat energii.
+
+\textbf{Od simulace k pozorování} — Porovnej tlumení a pravidelné buzení v LAB 22. Prameny \src{1} \src{2} využij k vysvětlení rozdílů mezi jednotlivými křivkami.\end{multicols}
+\begin{note}{Zkus si vytvořit vlastní mapu poznání}Když příště uvidíš pravidelně se pohybující stroj, zkus určit, zda jde o volné kmitání, nebo o pohyb udržovaný vnějším působením. Kde se energie ukládá a kde rozptyluje? Přemýšlej také o tom, zda je daný pohyb užitečný. V hudebním nástroji může být rezonance žádoucí, v konstrukci stroje může znamenat problém. Není třeba zkoušet skutečné nebezpečné situace: model a bezpečné pozorování mohou odhalit stejný základní princip.\end{note}
 \vfill
 \captiontext{ITWORKSHOP – Čtení o fyzice. Původní vektorové ilustrace. Doplňkové populárně-naučné čtení, nikoli laboratorní protokol ani provozní návod.}
 \end{document}

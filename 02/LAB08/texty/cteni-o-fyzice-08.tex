@@ -1,6 +1,6 @@
 % !TeX program = xelatex
 % Samostatný zdroj bez externích obrazových souborů.
-% Překlad: xelatex cteni-o-fyzice-08.tex (dvakrát)
+% Překlad: xelatex cteni-o-fyzice-08-popularne.tex (dvakrát)
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
 \usepackage{fontspec}
@@ -9,9 +9,9 @@
 \usepackage[czech]{babel}
 \usepackage{microtype}
 \usepackage{xcolor}
-\usepackage{multicol}
+\usepackage{multicol,graphicx,array}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,babel}
 \usepackage[most]{tcolorbox}
 \usepackage{fancyhdr,lastpage}
 \usepackage{hyperref}
@@ -26,32 +26,53 @@
 \hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Kolik stojí cesta vzhůru},pdfsubject={Čtení o fyzice – Mechanická práce, výkon a účinnost},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / ČTENÍ O FYZICE}
-\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 08 / MECHANIKA}
-\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} KOLIK STOJÍ CESTA VZHŮRU}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / Čtení o fyzice}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 08 / Mechanická práce, energie a hybnost}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} Kolik stojí cesta vzhůru}
 \fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
+\setlength{\parskip}{4.0pt}
 \setlength{\columnsep}{7mm}
 \setlength{\columnseprule}{0pt}
 \setlength{\multicolsep}{3pt}
 \raggedbottom
 \emergencystretch=1.5em
 \newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
-\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont\MakeUppercase{#1}}\par\vspace{2pt}}
-\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{27}{30}\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
-\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{14}{16}\selectfont #1\par}\nobreak\vspace{1pt}\nobreak}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont#1}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{24}{27}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\nobreak\vspace{1pt}\nobreak}
 \newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
 \newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
 \newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
 \newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\enspace\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
 
+\newcommand{\artfig}[4]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{8}{10}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{10}{12}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,#2);\clip (0,0) rectangle (8,#2);
+#3
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9}{11}\selectfont #4\par}
+\end{minipage}\par\medskip}
+\newcommand{\minor}[1]{{\sffamily\bfseries\color{teal}\fontsize{10}{12}\selectfont #1\par}}
+\newcommand{\metric}[2]{\par{\sffamily\bfseries\color{teal}\fontsize{21}{23}\selectfont #1\par}{\sffamily\small\color{ink}#2\par}}
+\newcommand{\eqpanel}[2]{\begin{note}{#1}\centering #2\end{note}}
 
-\begin{document}\color{ink}\fontsize{12.2}{16.3}\selectfont
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\typeout{ARTICLE #1 BUDGET: \the\dimexpr\pagegoal-\pagetotal-5pt\relax}\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+
+
+\errorcontextlines=50\begin{document}\color{ink}\fontsize{11.3}{14.2}\selectfont
 \begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
-{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont ITWORKSHOP / ČTENÍ O FYZICE / 08\par}
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont ITWORKSHOP / Čtení o fyzice / 08\par}
 \vspace{4mm}{\sffamily\bfseries\color{white}\fontsize{35}{38}\selectfont Kolik stojí cesta vzhůru\par}
 \vspace{2mm}{\sffamily\color{cyan}\fontsize{16}{20}\selectfont O horské chatě bez silnice, wattech, které spěchají, a o skrytém účetnictví strojů.\par}
 \vspace{3mm}\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=Latex]
@@ -59,8 +80,8 @@
 \fill[cyan!20!navy] (.25,.3)--(3.0,.75)--(6.2,2.0)--(9.0,3.3)--(12.7,3.8)--(12.7,.3)--cycle;
 \draw[cyan,thick] (.5,1.05)--(11.9,3.6);\draw[cyan!70!navy,dashed] (11.9,1.05)--(11.9,3.6);\node[font=\sffamily\small,text=cyan,anchor=west] at (12.02,2.3){$h$};
 \draw[cyan,thick] (6.5,2.4)--(6.5,1.87);\fill[amber!45!white,rounded corners=2pt] (5.9,1.0) rectangle (7.1,1.87);\draw[navy] (6.3,1.03)--(6.3,1.84) (6.7,1.03)--(6.7,1.84);
-\fill[cyan!45!navy] (10.1,3.25) rectangle (11.7,4.1);\draw[cyan,thick] (9.9,4.1)--(10.9,4.45)--(11.9,4.1);\node[font=\sffamily\small,text=white] at (10.9,3.65){CHATA};
-\node[font=\sffamily\bfseries\small,text=cyan] at (3.0,3.5){15 kW};\node[font=\sffamily\small,text=white] at (3.0,3.0){75 procent};\node[font=\sffamily\small,text=amber!45!white] at (6.5,.6){800 kg};
+\fill[cyan!45!navy] (10.1,3.25) rectangle (11.7,4.1);\draw[cyan,thick] (9.9,4.1)--(10.9,4.45)--(11.9,4.1);\node[font=\sffamily\small,text=white] at (10.9,3.65){Chata};
+\node[font=\sffamily\bfseries\small,text=cyan] at (3.0,3.5){Pohon};\node[font=\sffamily\small,text=white] at (3.0,3.0){Účinnost};\node[font=\sffamily\small,text=amber!45!white] at (6.5,.6){Náklad};
 \end{tikzpicture}\end{center}\end{tcolorbox}
 \rubric{Úvodní reportáž / fiktivní příběh podle LAB 08}
 
@@ -69,25 +90,45 @@ Aneta se dívá z okna horské chaty na údolí. Dole čeká osm set kilogramů 
 V příběhu se objeví zdánlivě nelogická možnost: modernizovaný motor o vyšším příkonu může spotřebovat na tutéž práci méně elektřiny. Výpočet také odhalí nesprávnou hodnotu v provozním sešitu. Podobné záhady nacházíme v historii parního stroje, při jízdě na kole, v účtech za elektřinu, v konstrukci vodních elektráren a ve spotřebě počítačů. Jejich společným jmenovatelem je potřeba odlišit energii od rychlosti jejího předávání.
 
 \begin{note}{V tomto čísle}Horská doprava • fyzikální práce • James Watt • výkon a čas • účinnost • Carnot • elektromotory • přečerpávací elektrárny • lidská práce • energetika počítačů • technika v literatuře. Modelové údaje nepopisují konstrukční nosnost skutečné lanovky.\end{note}
+
+\begin{note}{Otázka na cestu}
+Když rozsvítíš lampu, vyjedeš výtahem nebo si uvaříš čaj, je za tím práce a energie. Při čtení zkus rozlišit celkové množství energie a tempo, jakým se předává. Právě v jejich rozdílu se skrývá překvapení virtuální lanovky.
+\end{note}
+
 \newpage
-\fontsize{13.4}{18.8}\selectfont
 \feature{01 / Reportáž z hor}{Chata, ke které nevede silnice}{V horách se z každého kilogramu stává položka v energetickém i logistickém účetnictví.}
-\begin{multicols}{2}
+{\fontsize{10.6}{13.2}\selectfont\renewcommand{\figscale}{1.0}\articlecols{1}{Turista přijde k horské chatě a objedná si polévku. Na stole před ním se objeví miska, pečivo i příbor. Málokdy si při tom představí cestu, kterou musela každá z těchto věcí urazit vzhůru. Jídlo v horách má kromě ceny v korunách ještě druhou, nenápadnou cenu: energii potřebnou k jeho dopravě.
+
+\artfig{Z údolí k chatě}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[teal!25] (.15,.45)--(2.2,1.5)--(3.3,1.3)--(5.5,3.25)--(7.85,3.25)--(7.85,.45)--cycle;\draw[navy,line width=2pt] (0.650,1.750)--(6.700,3.600);\draw[navy,thick] (3.100,2.500)--(3.100,2.000);\fill[amber!70,rounded corners=2pt] (2.65,1.35) rectangle (3.55,2.0);\draw[navy,rounded corners=2pt] (2.65,1.35) rectangle (3.55,2.0);\draw[navy!50] (3.100,1.350)--(3.100,2.000);\fill[navy,rounded corners=2pt] (6.2,3.25) rectangle (7.35,3.8);\fill[amber] (6.1,3.8)--(6.77,4.15)--(7.45,3.8)--cycle;\node[text=navy,font=\sffamily\small,align=center] at (1.100,1.000) {údolí};\node[text=navy,font=\sffamily\small,align=center] at (6.500,2.600) {chata};}{Každý způsob dopravy musí překonat výškový rozdíl; schéma není v měřítku.}
+
 Zásobování horských chat je jedním z nejpřirozenějších příkladů toho, jak fyzika ovlivňuje hospodaření s materiálem. Na místo, kam nevede sjízdná cesta, se musí dopravit potraviny, nářadí, palivo i stavební materiál. Ve Vysokých Tatrách se na některých trasách tradičně uplatňují horští nosiči. \src{8} Jinde pomáhají nákladní lanové dráhy; podle okolností se využívá také letecká doprava. Každý prostředek má vlastní omezení a přináší rozdílné náklady na čas, energii a infrastrukturu.
 
 Přemístit náklad vzhůru znamená zvýšit jeho polohovou energii. Je-li hmotnost zásilky stejná, nezáleží při výpočtu samotného přírůstku gravitační energie na tom, zda náklad stoupá po serpentině, po laně nebo ve výtahu. Rozdíly nastávají v množství energie potřebném k překonání odporů, ve vlastnostech pohonu a v tom, co dalšího se při cestě pohybuje. Hmotnost vozíku, nosiče či paliva nemusí být proti nákladu zanedbatelná.
 
 \sub{Cesta tam a cesta zpět}
 
-Školní model předpokládá, že užitečná energie odpovídá zvýšení polohové energie nákladu. Provozovatel však musí počítat také s návratem dopravního prostředku, dobou nakládání a vykládání, čekáním a údržbou. Výjezd trvající sto sekund neznamená, že za každých sto sekund dorazí na chatu nová zásilka. Rozhoduje délka celého cyklu a to, které operace lze vykonávat současně.
+Školní model předpokládá, že užitečná energie odpovídá zvýšení polohové energie nákladu. Provozovatel však musí počítat také s návratem dopravního prostředku, dobou nakládání a vykládání, čekáním a údržbou. Výjezd trvající sto sekund neznamená, že za každých sto sekund dorazí na chatu nová zásilka. Rozhoduje délka celého cyklu a to, které operace lze vykonávat současně.}{Na této hranici se potkává fyzika s informatikou. Má-li program sestavit plán zásobování, musí rozlišit kapacitu zařízení, délku jednotlivé operace a propustnost celé soustavy. Podobné rozdíly nacházíme při zpracování dat: rychlost jednoho výpočtu není nutně rychlostí celé aplikace. Dobrá logistika neznamená pouze rychlejší motor, ale také vhodné uspořádání práce.
 
-Na této hranici se potkává fyzika s informatikou. Má-li program sestavit plán zásobování, musí rozlišit kapacitu zařízení, délku jednotlivé operace a propustnost celé soustavy. Podobné rozdíly nacházíme při zpracování dat: rychlost jednoho výpočtu není nutně rychlostí celé aplikace. Dobrá logistika neznamená pouze rychlejší motor, ale také vhodné uspořádání práce.
+\sub{Víte, že…}
 
-\begin{note}{Víte, že…}Hmotnost prázdných obalů či vozíku se při energetickém hodnocení nesmí automaticky ztratit. V některých dopravních systémech její účinek částečně vyvažuje klesající část soustavy.\end{note}
-\end{multicols}
+Hmotnost prázdných obalů či vozíku se při energetickém hodnocení nesmí automaticky ztratit. V některých dopravních systémech její účinek částečně vyvažuje klesající část soustavy.
+
+\sub{Neviditelná položka na jídelním lístku}
+
+V údolí lze snadno přeložit krabici z automobilu do skladu. V horách je každý další výškový metr skutečnou součástí energetické bilance. Je zajímavé sledovat stejnou zásilku z různých pohledů. Pro nosiče je důležitá námaha a rozložení váhy, pro provozovatele chaty spolehlivost zásobování, pro fyzika množství energie a způsob jejího přenosu. Cesta po pěšině může být šetrnější k lidským silám, protože je pozvolná. Ani její serpentiny však nemohou odstranit výškový rozdíl. Kromě energie potřebné ke zvednutí samotného nákladu musíme uvažovat i práci spojenou s pohybem dopravního prostředku a ztráty. Dobrá technická volba proto není jednoduše nejkratší čára na mapě. Je součástí života v konkrétní krajině, s jejími možnostmi a omezeními.
+
+\artfig{Tři pohledy na zásilku}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Energie};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {čas};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {logistika};}{Samotný výkon pohonu nepředstavuje celý dopravní systém.}
+
+\begin{note}{Pozoruj hory jinak}
+V prameni o tatranských nosičích \src{8} si prohlédni způsob dopravy. Při prohlížení mapy najdi trasu s velkým převýšením. Které vlastnosti cesty z mapy vyčteme, které nikoli?
+\end{note}}}
+
 \newpage
 \feature{02 / Fyzika a jazyk}{Práce, která není únavou}{Slovo práce používá fyzik jinak než člověk, který právě dokončil dlouhou pracovní směnu.}
-\begin{multicols}{2}
+{\fontsize{10.6}{13.2}\selectfont\renewcommand{\figscale}{1.0}\articlecols{2}{Člověk stojí ve frontě s těžkým nákupem v ruce. Po chvíli má chuť položit tašku na zem, třebaže s ní od příchodu vůbec nepohnul. Kdyby mu fyzik řekl, že na tašce právě nekoná mechanickou práci, nejspíš by mu nevěřil. Oba však mluví o něčem trochu jiném.
+
+\artfig{Držení a zvedání}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy,rounded corners=2pt] (1.05,1.1) rectangle (2.95,1.3);\fill[amber!70,rounded corners=2pt] (1.5,1.3) rectangle (2.5,1.9500000000000002);\draw[navy,rounded corners=2pt] (1.5,1.3) rectangle (2.5,1.9500000000000002);\draw[navy!50] (2.000,1.300)--(2.000,1.950);\draw[muted,thick] (1.050,0.500)--(1.050,1.100);\fill[navy,rounded corners=2pt] (5.05,2.8) rectangle (6.949999999999999,3.0);\fill[amber!70,rounded corners=2pt] (5.5,3.0) rectangle (6.5,3.65);\draw[navy,rounded corners=2pt] (5.5,3.0) rectangle (6.5,3.65);\draw[navy!50] (6.000,3.000)--(6.000,3.650);\draw[muted,thick] (5.050,0.500)--(5.050,2.800);\draw[teal,thick,->] (4.100,1.300)--(4.100,3.000);\node[text=navy,font=\sffamily\small,align=center] at (2.000,0.350) {držíme};\node[text=navy,font=\sffamily\small,align=center] at (6.000,0.350) {zvedneme};}{Síla bez posunu ve směru svého účinku nekoná mechanickou práci na daném tělese.}
+
 Pavel drží těžký pytel na místě. Svaly ho po chvíli bolí, ale pytel se nepohnul. Ve smyslu mechanické práce vykonané Pavlem na pytli je výsledek nulový: bod působení síly se neposunul. To však neznamená, že Pavel nespotřebovává energii. Udržování svalového napětí vyžaduje metabolické procesy, při nichž se chemická energie přeměňuje mimo jiné na vnitřní energii a teplo.
 
 Fyzikální pojem práce se vztahuje k přenosu energie působením síly po dráze. Při zvedání pytle ustálenou rychlostí dodává člověk energii, která se projeví jako zvýšení polohové energie soustavy pytel–Země. Při spouštění pytle může člověk působit silou vzhůru, zatímco pohyb směřuje dolů: práce této síly je záporná. Záporné znaménko neznamená chybu; vyjadřuje směr přenosu mechanické energie.
@@ -96,180 +137,301 @@ Fyzikální pojem práce se vztahuje k přenosu energie působením síly po dr�
 
 Když člověk nese batoh vodorovnou chodbou v neměnné výšce, působí proti tíze převážně svislou silou. V idealizaci tato složka síly při vodorovném posunu nekoná práci na batohu. Chůze přesto vyžaduje energii: tělo i batoh vykonávají drobné pohyby, svaly stabilizují klouby a probíhají další energeticky náročné procesy. Nelze proto měřit lidskou námahu pouze prací proti tíhové síle.
 
-Stejně tak elektromotor může spotřebovávat elektřinu, i když se výsledný předmět nepohybuje. Podle konstrukce a způsobu řízení vznikají elektrické a tepelné ztráty. Účel technického výpočtu je přesně vymezit, o kterou práci nám jde. Jestliže sledujeme polohovou energii zásilky, nezapočítali jsme automaticky energii nutnou pro všechny pomocné činnosti.
+Stejně tak elektromotor může spotřebovávat elektřinu, i když se výsledný předmět nepohybuje.}{Podle konstrukce a způsobu řízení vznikají elektrické a tepelné ztráty. Účel technického výpočtu je přesně vymezit, o kterou práci nám jde. Jestliže sledujeme polohovou energii zásilky, nezapočítali jsme automaticky energii nutnou pro všechny pomocné činnosti.
 
-\begin{note}{Praktická souvislost}Při chůzi do kopce je užitečné rozlišovat překonané převýšení a celkovou spotřebovanou metabolickou energii. Údaj o nastoupaných metrech je fyzikálně významný, ale není sám o sobě měřením spotřeby kalorií.\end{note}
-\end{multicols}
+\sub{Praktická souvislost}
+
+Při chůzi do kopce je užitečné rozlišovat překonané převýšení a celkovou spotřebovanou metabolickou energii. Údaj o nastoupaných metrech je fyzikálně významný, ale není sám o sobě měřením spotřeby kalorií.
+
+\sub{Síla může něco držet, aniž to posouvá}
+
+Dřevěná police nese knihy celý rok a přitom není každý večer unavená. Působí na knihy podpěrnou silou, ale jejich poloha se nemění. Lidský sval také může udržovat sílu bez viditelného posunu, jeho činnost ovšem vyžaduje metabolickou energii. Je tedy rozdíl mezi energetickou spotřebou člověka a prací vykonanou na předmětu. V technice se s touto odlišností setkáváme u svěrky, brzdy nebo pohonu, který má něco zadržovat. Důležité je vždy říci, co přesně sledujeme. Při přemisťování předmětu vzhůru se mění jeho gravitační energie. Pokud jej neseme stále ve stejné výšce a síla ruky působí svisle, tato síla na něj ve směru vodorovné dráhy v ideálním popisu žádnou práci nekoná. Lidská únava tím samozřejmě není vyvrácena. Fyzika pouze odlišila jednu součást celého příběhu.
+
+\artfig{Dvě různé věci}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Námaha};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {mechanická\\práce};}{Lidské tělo potřebuje energii i při nehybném držení.}
+
+\begin{note}{Předpověz rozdíl}
+Představ si lehkou knihu nejprve položenou na polici a potom přesunutou na vyšší polici. V jakém případě se změní její gravitační energie? Nepotřebuješ měřit sílu.
+\end{note}}}
+
 \newpage
 \feature{03 / Objev a objevitel}{Muž, který počítal s koňmi}{James Watt nepojmenoval jednotku výkonu. Jeho práce však zásadně změnila vztah mezi strojem, energií a časem.}
-\begin{multicols}{2}
+{\fontsize{10.4}{12.9}\selectfont\renewcommand{\figscale}{1.0}\articlecols{3}{Majitel dolu v době parních strojů dobře věděl, kolik koní potřebuje k práci. Když před něj někdo postavil nový parní stroj, mohl se zeptat přirozeně: kolik zvířat mi nahradí? Otázka byla obchodní, ale její odpověď vedla k důležité fyzikální myšlence. Nestačí vědět, co stroj dokáže. Záleží také na tom, jak dlouho mu to trvá.
+
+\artfig{Dva prostory, dva úkoly}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[amber!20,rounded corners=2pt] (0.55,0.65) rectangle (3.3499999999999996,3.3);\draw[navy,rounded corners=2pt] (0.55,0.65) rectangle (3.3499999999999996,3.3);\fill[cyan!55,rounded corners=2pt] (4.65,0.65) rectangle (7.45,3.3);\draw[navy,rounded corners=2pt] (4.65,0.65) rectangle (7.45,3.3);\fill[navy,rounded corners=2pt] (0.8,2.4) rectangle (3.0999999999999996,2.65);\draw[navy,line width=2pt] (1.950,2.650)--(1.950,3.750);\draw[teal,thick,->] (3.350,1.850)--(4.650,1.850);\node[text=navy,font=\sffamily\small,align=center] at (1.950,1.250) {válec};\node[text=navy,font=\sffamily\small,align=center] at (6.050,1.250) {kondenzátor};}{Stylizované schéma základní myšlenky Wattova odděleného kondenzátoru.}
+
 V osmnáctém století patřilo čerpání vody z dolů k důležitým úkolům parních strojů. Newcomenův atmosférický stroj využíval kondenzaci páry ve válci. Při každém cyklu se však válec ochlazoval a následně znovu ohříval. James Watt si při práci s modelem stroje uvědomil, že se při tomto opakování zbytečně spotřebovává teplo. Roku 1765 rozvíjel myšlenku odděleného kondenzátoru: pára měla kondenzovat v jiné komoře, aby pracovní válec mohl zůstat horký. Dochovaný Wattův kondenzátor je součástí britských muzejních sbírek. \src{1}
 
 Z ekonomického hlediska přinesla změna nižší spotřebu paliva na vykonanou práci. Zákazník ovšem potřeboval vědět také to, kolik práce stroj zvládne za určitý čas. Watt spojoval výkonnost parních strojů s přirovnáním ke koňské síle. Pro majitele dolu či výrobny bylo důležité, kolik dosavadní práce zvířat může zařízení nahradit, nikoli pouze jaké rozměry má jeho válec.
 
 \sub{Jednotka, která spojuje obory}
 
-Dnešní watt označuje jeden joule za sekundu. Výkon lze vyjadřovat stejnou jednotkou u elektrického zařízení, vodní turbíny, člověka na ergometru nebo procesoru. Název jednotky připomíná Wattovu historickou roli, ale její dnešní význam je přesně matematicky definován. Elektrický příkon motoru a jeho mechanický výkon mají stejnou jednotku, přesto jde o dvě odlišné veličiny.
+Dnešní watt označuje jeden joule za sekundu. Výkon lze vyjadřovat stejnou jednotkou u elektrického zařízení, vodní turbíny, člověka na ergometru nebo procesoru. Název jednotky připomíná Wattovu historickou roli, ale její dnešní význam je přesně matematicky definován. Elektrický příkon motoru a jeho mechanický výkon mají stejnou jednotku, přesto jde o dvě odlišné veličiny.}{V rozmachu parních strojů se spojily dějiny techniky a ekonomiky. Továrna mohla být méně závislá na bezprostřední dostupnosti vodního toku; palivo však bylo třeba vytěžit, dopravit a spálit. Zlepšení stroje proto není jen otázkou lepšího mechanismu. Může ovlivnit velikost výroby, organizaci práce, spotřebu surovin i podobu krajiny.
 
-V rozmachu parních strojů se spojily dějiny techniky a ekonomiky. Továrna mohla být méně závislá na bezprostřední dostupnosti vodního toku; palivo však bylo třeba vytěžit, dopravit a spálit. Zlepšení stroje proto není jen otázkou lepšího mechanismu. Může ovlivnit velikost výroby, organizaci práce, spotřebu surovin i podobu krajiny.
+\sub{Víte, že…}
 
-\begin{note}{Víte, že…}Britská mechanická horsepower odpovídá přibližně 746 W, metrická koňská síla přibližně 735,5 W. Podobný název historických jednotek tedy nezaručuje stejnou hodnotu.\end{note}
-\end{multicols}
+Britská mechanická horsepower odpovídá přibližně 746 W, metrická koňská síla přibližně 735,5 W. Podobný název historických jednotek tedy nezaručuje stejnou hodnotu.
+
+\sub{Když teplo putuje zbytečně}
+
+Wattův oddělený kondenzátor lze pochopit přirovnáním ke dvěma místnostem. Představ si, že v jedné potřebuješ udržovat teplo a ve druhé naopak chlad. Kdybys obě činnosti vykonával střídavě v téže místnosti, stále bys musel zahřívat a ochlazovat stěny. Oddělení těchto úloh šetří část energie, která by jinak putovala tam a zase zpět. U parního stroje jsou podmínky složitější, základní myšlenka však zůstává srozumitelná. Watt přemýšlel o činnosti celého zařízení, ne pouze o tom, jak zvětšit sílu pístu. V dnešním slovníku rozlišujeme výkon a účinnost. První údaj říká, jak rychle stroj energii předává, druhý, jaký podíl dodané energie se využije zamýšleným způsobem. Jeden údaj proto není náhradou druhého. Podobnou otázku klademe při výběru dnešního spotřebiče, který používáme každý den.
+
+\artfig{Co se zákazník ptá}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Jak rychle?};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {Kolik\\spotřebuje?};}{Výkon a účinnost odpovídají na odlišné otázky.}
+
+\begin{note}{Vstup do Wattovy dílny}
+Prohlédni si dochovaný kondenzátor ve Science Museum \src{1}. Najdi, co bylo u nového uspořádání odděleno od pracovního válce. Proč to pomohlo?
+\end{note}}}
+
 \newpage
-\feature{04 / Energetická detektivka}{Patnáct kilowattů a sto pět sekund}{Čas jízdy se může zkrátit, aniž bychom změnili práci nutnou ke zdvižení nákladu.}
-\begin{multicols}{2}
-V prvním modelovém případu má zásilka hmotnost 800 kg a překonává výšku 150 metrů. Užitečná práce proti tíze je přibližně 1,177 MJ. Motor o příkonu 15 kW a celkové účinnosti 75 procent poskytuje v tomto modelu užitečný výkon 11,25 kW. Z jednoduchého energetického účtu vychází čas přibližně 104,6 sekundy. Všechny uvedené údaje jsou parametry fiktivní lanovky; nejsou údaji o konkrétním existujícím zařízení.
+\feature{04 / Energetická detektivka}{Výkon, který šetří čas}{Čas jízdy se může zkrátit, aniž bychom změnili práci nutnou ke zdvižení nákladu.}
+{\fontsize{11.4}{14.2}\selectfont\renewcommand{\figscale}{1.0}\articlecols{4}{Dva lidé vyjdou do stejného patra, jeden pomalu, druhý rychle. Za předpokladu stejné hmotnosti získají stejnou gravitační energii. Druhý ale zvládne potřebnou práci za kratší čas. Právě zde je ukryt smysl slova výkon, které se často nesprávně zaměňuje s množstvím energie.
+
+\artfig{Stejné množství, jiné tempo}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[white,rounded corners=2pt] (0.75,0.65) rectangle (3.25,3.0);\draw[navy,rounded corners=2pt] (0.75,0.65) rectangle (3.25,3.0);\fill[cyan!65,rounded corners=2pt] (0.8,0.7) rectangle (3.2,2.0999999999999996);\draw[navy,line width=3pt] (2.000,3.100)--(2.000,3.850);\draw[teal,thick,->] (2.850,3.850)--(2.850,3.150);\node[text=navy,font=\sffamily\small,align=center] at (2.000,0.320) {pomaleji};\fill[white,rounded corners=2pt] (4.75,0.65) rectangle (7.25,3.0);\draw[navy,rounded corners=2pt] (4.75,0.65) rectangle (7.25,3.0);\fill[cyan!65,rounded corners=2pt] (4.8,0.7) rectangle (7.199999999999999,2.0999999999999996);\draw[navy,line width=3pt] (6.000,3.100)--(6.000,3.850);\draw[amber,thick,->] (6.850,3.850)--(6.850,2.350);\node[text=navy,font=\sffamily\small,align=center] at (6.000,0.320) {rychleji};}{Dvě nádoby lze naplnit stejným množstvím vody za různé doby; analogie výkonu.}
+
+V prvním modelovém případu je třeba dopravit zásilku z údolí na chatu. Z příkonu motoru se jen část využije k pohybu proti gravitaci. Model ukazuje, že daný náklad lze za zvolených podmínek dopravit nahoru za necelé dvě minuty. Údaje se týkají fiktivního zařízení, ne skutečné lanovky.
 
 Stejná energie může být předána velmi pomalu nebo rychle. Když malý motor o užitečném výkonu jednoho kilowattu působí déle než větší motor, může teoreticky vykonat stejnou práci. Přitom se mohou lišit okamžité zatížení elektrické sítě, teploty součástí a doba potřebná k obsluze. Příkon určuje rychlost odběru energie, nikoli automaticky jeho konečný součet.
 
-\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
-\draw[muted,->] (.5,.5)--(6.6,.5) node[right]{$t$};\draw[muted,->] (.5,.5)--(.5,3.8) node[above]{$P$};
-\fill[teal!25] (1,.5) rectangle (3.4,3.5);\draw[teal,thick] (1,.5) rectangle (3.4,3.5);
-\fill[amber!22] (1,.5) rectangle (5.8,2.0);\draw[amber,thick] (1,.5) rectangle (5.8,2.0);
-\node[text=teal,anchor=west] at (3.5,3.3){rychleji};\node[text=amber,anchor=west] at (4.0,2.2){pomaleji};\node[anchor=north] at (3.4,.4){$t$};\node[anchor=north] at (5.8,.4){$2t$};
-\end{tikzpicture}\end{center}\captiontext{Plocha pod grafem výkonu odpovídá energii. Dvojnásobný stálý výkon po poloviční dobu předá stejnou energii.}
-
 \sub{Časový limit není nosnost}
 
-Původní mise uvádí 978 kg jako mezní zásilku. Při dané účinnosti, příkonu a převýšení však během 120 sekund dodá pohon užitečnou energii 1,35 MJ. Ta vystačí přibližně na 917,4 kg. Přednastavených 978 kg by vyžadovalo asi 127,9 sekundy. Výuková stránka tuto nesrovnalost výslovně objasňuje.
+V původní misi se objeví nesrovnalost mezi navrženou mezní hmotností a výsledkem energetického výpočtu. Je to dobrý důvod k nezávislé kontrole. Za zvolený čas umí pohon předat omezené množství užitečné energie.}{Jestliže je náklad příliš těžký, bude výjezd trvat déle. Výuková stránka tuto nesrovnalost výslovně objasňuje.
 
-\begin{warn}{Omyl}Vypočtená hranice 917 kg je časová mez modelu, nikoli konstrukční nosnost. Skutečné zařízení vyžaduje ověření konstrukce, pohonu, brzd a provozních omezení.\end{warn}
-\end{multicols}
+\sub{Omyl}
+
+Vypočtená hranice 917 kg je časová mez modelu, nikoli konstrukční nosnost. Skutečné zařízení vyžaduje ověření konstrukce, pohonu, brzd a provozních omezení.
+
+\sub{Tempo a množství}
+
+Představ si dva kohoutky napouštějící stejně velké nádoby. Jeden plní vodu rychleji. Výsledné množství vody však může být stejné. Výkon se podobá tempu plnění, nikoli množství, které už je v nádobě. Přirovnání má své hranice, protože energie není kapalina, ale pro základní rozdíl je užitečné. U lanovky s vyšším užitečným výkonem trvá stejný výstup v jednoduchém modelu kratší dobu. Je-li zadán časový limit, může virtuální model odhalit, že určitá zásilka při zvoleném pohonu nestihne výjezd včas. Z toho ovšem neplyne, že je zařízení schopné bezpečně přepravovat každý lehčí náklad. Nosnost, pevnost konstrukce a provozní podmínky jsou jiné otázky. Při čtení technických tabulek se vyplatí zjišťovat, zda údaj vyjadřuje spotřebu, výkon nebo omezení konkrétního výrobku.
+
+\artfig{Výkon není nosnost}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Čas výjezdu};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {bezpečnost\\konstrukce};}{Výpočet práce není technickým schválením zařízení.}
+
+\begin{note}{Srovnej stejnou práci}
+V LAB 08 vyber stejný náklad a stejné převýšení. Změň jen výkon v modelu a sleduj dobu výstupu. Které údaje vyjadřují energii a které rychlost jejího přenosu?
+\end{note}}}
+
 \newpage
 \feature{05 / Tvar krajiny}{Serpentina šetří sílu, ne výšku}{Cesta do stejného sedla může být dlouhá i krátká. Pro gravitační energii je rozhodující převýšení.}
-\begin{multicols}{2}
+{\fontsize{11.6}{14.4}\selectfont\renewcommand{\figscale}{1.0}\articlecols{5}{Horská cesta se vine v mnoha zákrutách. Člověk, který se podívá na mapu, může mít pocit, že turisté zbytečně obcházejí vrchol. Přímá čára by přece byla mnohem kratší. Na místě však brzy poznáme, proč krajinou většinou nevedou jen přímé spojnice nejnižšího a nejvyššího bodu.
+
+\artfig{Dvě cesty do stejné výšky}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[teal!20] (.4,.6)--(7.5,3.6)--(7.5,.6)--cycle;\draw[amber,very thick] (0.600,0.650)--(7.450,3.550);\draw[teal,very thick] (0.600,0.650)--(3.800,0.950)--(1.700,1.600)--(5.400,1.950)--(3.800,2.650)--(7.450,3.550);\fill[navy] (0.600,0.650) circle (0.1);\fill[navy] (7.450,3.550) circle (0.1);\node[text=navy,font=\sffamily\small,align=center] at (2.900,3.100) {pozvolnější cesta};\node[text=navy,font=\sffamily\small,align=center] at (5.700,0.420) {stejné převýšení};}{V ideálu mají obě cesty stejný přírůstek gravitační energie.}
+
 Horská silnice se často nešplhá k vrcholu přímo, ale opakovaně se stáčí. Pokud pomineme odpor prostředí, stačí k dosažení téhož výškového rozdílu stejná práce proti gravitaci. Na delší a méně strmé dráze je však potřebná složka tažné síly menší. Výhodou mírnějšího stoupání je například možnost přenášet sílu a řídit pohyb v rozsahu, s nímž dokáže stroj pracovat. Delší dráha tak může být technicky výhodnější, přestože nepřináší úsporu ideální tíhové práce.
 
-Ve druhé části LAB 08 porovnáváme dvě modelové lanovky se stejným převýšením 150 m, ale délkami 300 a 600 metrů. Pro náklad 800 kg vychází tažná síla v idealizaci přibližně 3924 N a 1962 N. Při stejném užitečném výkonu je doba jízdy shodná a po delší trase se vozík musí pohybovat dvojnásobnou rychlostí. Takový výsledek předpokládá, že rychlost není nijak dále omezena. Skutečné zařízení by však mohlo mít nejvyšší dovolenou rychlost a jiné provozní charakteristiky.
-
-\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=Latex]
-\draw[muted,dashed] (.5,.6)--(6.2,.6) (.5,3.2)--(6.2,3.2);
-\draw[amber,very thick] (1,.6)--(3.2,3.2);\draw[teal,very thick] (1,.6)--(6.1,3.2);
-\draw[navy,<->] (.5,.6)--(.5,3.2);\node[anchor=east] at (.43,1.9){$h$};
-\node[text=amber,rotate=49] at (2.05,2.15){kratší};\node[text=teal,rotate=27] at (4.25,2.0){delší};
-\end{tikzpicture}\end{center}\captiontext{Schematicky: dvě dráhy do stejné výšky. Úspora tažné síly je vyvážena delší dráhou.}
+Ve druhé části LAB 08 porovnáváme dvě modelové lanovky se stejným převýšením, ale odlišnou délkou. Pozvolnější trasa vyžaduje v ideálním modelu menší tah. Pokud mají oba pohony stejný užitečný výkon, zvládnou stejnou práci za stejný čas; po delší trase se však musí pohybovat rychleji. Ve skutečnosti může rychlost omezovat provozní charakteristika zařízení.
 
 \sub{Reálná krajina má další požadavky}
 
-Náklady na stavbu, údržbu a provoz závisí na terénu, vedení dráhy, počasí a materiálu. U delší cesty může vzrůst energie potřebná k překonávání tření a odporu vzduchu. Odpověď na otázku, která trasa je výhodnější, se proto mění podle toho, jaká kritéria chceme minimalizovat. Školní fyzika poskytuje důležité východisko, ale optimalizace skutečného návrhu potřebuje více proměnných.
-\end{multicols}
+Náklady na stavbu, údržbu a provoz závisí na terénu, vedení dráhy, počasí a materiálu.}{U delší cesty může vzrůst energie potřebná k překonávání tření a odporu vzduchu. Odpověď na otázku, která trasa je výhodnější, se proto mění podle toho, jaká kritéria chceme minimalizovat. Školní fyzika poskytuje důležité východisko, ale optimalizace skutečného návrhu potřebuje více proměnných.
+
+\sub{Výška se nedá obejít}
+
+Nakloněná rovina přerozděluje zvedání do delšího pohybu. Menší stoupání znamená menší složku tíhové síly působící proti pohybu podél cesty. Dlouhá cesta však neznamená menší přírůstek gravitační energie při dosažení stejné výšky. Je to podobné jako rozdělit úkol do několika malých kroků. Každý krok je snazší, ale všechny dohromady stále vedou ke stejnému výsledku. V opravdové krajině se navíc přidává tření, nerovnosti a čas. Některé cesty mohou z praktických důvodů vyžadovat více energie než jiné. Znalost převýšení nám proto řekne jednu důležitou informaci, ale nepředpoví každou lidskou námahu. I při jízdě na kole bývá přijatelný sklon významnější než samotná délka trasy. Dobrá cesta umožní využít dostupný výkon a sílu v podmínkách, kterým člověk nebo stroj dokáže vyhovět.
+
+\artfig{Co se mění?}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Potřebná síla};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {délka cesty};}{Menší potřebná síla není totéž co menší práce.}
+
+\begin{note}{Čti vrstevnice}
+Najdi na mapě dvě cesty spojující podobné výškové úrovně. Která je strmější? Jakou informaci můžeš odvodit z převýšení, a co z mapy bez dalších údajů nezjistíš?
+\end{note}}}
+
 \newpage
 \feature{06 / Hranice strojů}{Carnot a sen o dokonalém motoru}{Některé ztráty lze omezit konstrukcí. Jiné souvisejí se základními zákonitostmi přeměny energie.}
-\begin{multicols}{2}
+{\fontsize{10.6}{13.2}\selectfont\renewcommand{\figscale}{1.0}\articlecols{6}{Položíme-li horký hrnek na stůl, po čase vychladne. Teplo se samovolně šíří do okolí a nevidíme, že by se hrnek po chvíli sám od sebe znovu ohřál. Zdánlivě banální zkušenost s čajem je příbuzná otázce, která zaměstnávala vědce v době parních strojů: jak účinně lze teplo proměnit v práci?
+
+\artfig{Tepelný stroj}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[amber,rounded corners=2pt] (0.45,2.95) rectangle (3.25,3.7300000000000004);\node[text=white,font=\sffamily\small,align=center] at (1.850,3.340) {teplý zdroj};\fill[navy,rounded corners=2pt] (2.9,1.5) rectangle (5.1,2.5);\node[text=white,font=\sffamily\small,align=center] at (4.000,2.000) {stroj};\fill[teal,rounded corners=2pt] (4.75,0.4) rectangle (7.55,1.2000000000000002);\node[text=white,font=\sffamily\small,align=center] at (6.150,0.800) {chladnější okolí};\draw[amber,thick,->] (2.900,2.950)--(3.650,2.500);\draw[teal,thick,->] (4.500,1.500)--(5.250,1.200);\draw[amber,thick,->] (5.100,2.000)--(7.300,2.000);\node[text=navy,font=\sffamily\small,align=center] at (6.600,2.450) {práce};}{Část energie může stroj předat jako práci, část jako teplo do okolí.}
+
 Francouzský inženýr Sadi Carnot vydal roku 1824 spis o hnací síle ohně. Parní stroj v jeho době nebyl dokonalým zařízením. Carnota však zajímala obecnější otázka: zda existuje principiální hranice, kolik práce lze získat z tepelného děje. Jeho úvahy o ideálním vratném cyklu a významu teplot vedly k výsledkům, které později přispěly k formulaci druhého zákona termodynamiky. \src{2}
 
 Zásadní je rozlišení energie a její využitelnosti. Teplo z motoru nemizí. Máme-li však malé množství tepla rozptýlené v okolí, nemůžeme je libovolně celé přeměnit zpět na mechanickou práci. Tepelný stroj ke své činnosti potřebuje teplotní rozdíl a při cyklickém provozu předává část energie chladnější soustavě. Dokonalá izolace od okolí sama tento problém nevyřeší.
 
 \sub{Proč elektromotor není parní stroj}
 
-Elektromotor přeměňuje elektrickou energii na mechanickou práci pomocí elektromagnetického působení. Není tepelným motorem, a proto na jeho účinnost nelze přímo použít Carnotovu mez. Jeho ztráty mají jiné příčiny: odpor vodičů, magnetické ztráty v jádře, mechanické tření a další účinky. Přesto pro něj platí obecné energetické účetnictví. Podíl užitečného výstupu na vstupu nemůže bez dalšího zdroje energie překročit jednotku.
+Elektromotor přeměňuje elektrickou energii na mechanickou práci pomocí elektromagnetického působení. Není tepelným motorem, a proto na jeho účinnost nelze přímo použít Carnotovu mez. Jeho ztráty mají jiné příčiny: odpor vodičů, magnetické ztráty v jádře, mechanické tření a další účinky. Přesto pro něj platí obecné energetické účetnictví. Podíl užitečného výstupu na vstupu nemůže bez dalšího zdroje energie překročit jednotku.}{V případě modelové lanovky je účinnost 75 procent zadaným celkovým číslem. Ve skutečnosti může být potřebné zvlášť posoudit měnič, motor, převody a mechanické vedení. Pokud je jednotlivý prvek velmi účinný, ale další prvek zbytečně rozptyluje energii, nemusí být účinná celá soustava. Podíly se při postupných přeměnách násobí.
 
-V případě modelové lanovky je účinnost 75 procent zadaným celkovým číslem. Ve skutečnosti může být potřebné zvlášť posoudit měnič, motor, převody a mechanické vedení. Pokud je jednotlivý prvek velmi účinný, ale další prvek zbytečně rozptyluje energii, nemusí být účinná celá soustava. Podíly se při postupných přeměnách násobí.
+\sub{Víte, že…}
 
-\begin{note}{Víte, že…}Tepelné čerpadlo může dodat více tepla, než kolik spotřebuje elektřiny. Nejde o porušení zachování energie ani o motor s účinností nad sto procent: další energie pochází z okolního prostředí.\end{note}
-\end{multicols}
+Tepelné čerpadlo může dodat více tepla, než kolik spotřebuje elektřiny. Nejde o porušení zachování energie ani o motor s účinností nad sto procent: další energie pochází z okolního prostředí.
+
+\sub{Rozdíl, který dává možnost pracovat}
+
+Tepelný stroj potřebuje zdroj tepla i možnost část tepla odevzdat chladnějšímu prostředí. Myšlenku lze přirovnat k vodnímu kolu mezi dvěma hladinami. Bez rozdílu výšek by nemělo co pohánět, ačkoli vody může být mnoho. Podobně pouhé velké množství vnitřní energie ještě nezaručuje schopnost proměnit je celé na mechanickou práci v cyklickém tepelném stroji. Carnot pomohl odhalit základní omezení, které nesouvisí jen s nekvalitním ložiskem nebo špatně utěsněným válcem. Přirovnání k vodě však není úplné: v termodynamice hrají důležitou roli teplota a nevratné změny. Elektromotor zase získává energii jiným způsobem, a proto na něj nelze mechanicky přenést stejné omezení tepelného stroje. Vývoj techniky vyžaduje rozumět tomu, o jaké přeměně energie právě mluvíme.
+
+\artfig{Dva typy omezení}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Konstrukční\\ztráty};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {fyzikální\\hranice};}{Ne každé omezení lze odstranit zdokonalením součástky.}
+
+\begin{note}{Sleduj cestu tepla}
+V historickém článku APS \src{2} si najdi, proč Carnota zajímal rozdíl teplot. V běžném životě si všimni, že chladicí část lednice odevzdává teplo okolí.
+\end{note}}}
+
 \newpage
 \feature{07 / Průmyslová energetika}{Motor, který spotřebuje méně, a přesto spěchá}{Vyšší příkon může znamenat kratší pracovní dobu. O celkové spotřebě rozhoduje také účinnost.}
-\begin{multicols}{2}
-Aneta čte štítek modernizovaného modelového pohonu: 18 kW, účinnost 88 procent. Starší zařízení mělo příkon 15 kW a účinnost 75 procent. Při porovnání stejné tisícikilogramové zásilky vystupující o 150 metrů se mění doba výjezdu i energie odebraná ze sítě. Práce proti gravitaci je stále 1,4715 MJ. Starší pohon na ni potřebuje zhruba 0,545 kWh, nový asi 0,464 kWh. Modelová spotřeba klesne přibližně o patnáct procent a výjezd se zkrátí.
+{\fontsize{11.5}{14.3}\selectfont\renewcommand{\figscale}{1.0}\articlecols{7}{Při ohřívání vody můžeme použít starší konvici nebo novější, která odebírá více elektrického výkonu. Pokud rychlejší konvice ohřívá vodu za kratší dobu a s menšími ztrátami, nemusí být její celková spotřeba větší. Podobné překvapení čeká Anetu u virtuální horské lanovky.
 
-\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
-\node[anchor=west,text=navy] at (.1,3.1){Starší pohon: 75 procent};\fill[teal] (.1,2.5) rectangle (3.8,2.9);\fill[amber] (3.8,2.5) rectangle (5.03,2.9);
-\node[anchor=west,text=navy] at (.1,1.75){Novější pohon: 88 procent};\fill[teal] (.1,1.15) rectangle (3.8,1.55);\fill[amber] (3.8,1.15) rectangle (4.30,1.55);
-\fill[teal] (.1,.25) rectangle (.35,.5);\node[anchor=west] at (.45,.37){užitečná práce};\fill[amber] (3.6,.25) rectangle (3.85,.5);\node[anchor=west] at (3.95,.37){ztráty};
-\end{tikzpicture}\end{center}\captiontext{Stejná užitečná práce, rozdílná vstupní energie. Pruhy mají společné měřítko.}
+\artfig{Stejný cíl, různé ztráty}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy,rounded corners=2pt] (0.4,1.55) rectangle (2.4499999999999997,2.7);\node[text=white,font=\sffamily\small,align=center] at (1.425,2.120) {vstup};\fill[teal,rounded corners=2pt] (3.0,1.55) rectangle (5.0,2.7);\node[text=white,font=\sffamily\small,align=center] at (4.000,2.120) {přeměna};\fill[teal,rounded corners=2pt] (5.65,2.3) rectangle (7.7,3.3499999999999996);\node[text=white,font=\sffamily\small,align=center] at (6.675,2.820) {užitek};\fill[amber,rounded corners=2pt] (5.65,0.6) rectangle (7.7,1.65);\node[text=white,font=\sffamily\small,align=center] at (6.675,1.120) {okolí};\draw[teal,thick,->] (2.450,2.120)--(3.000,2.120);\draw[teal,thick,->] (5.000,2.120)--(5.650,2.820);\draw[amber,thick,->] (5.000,2.120)--(5.650,1.120);\node[text=navy,font=\sffamily\small,align=center] at (4.000,0.250) {Energie se neztrácí};}{Modelové energetické bilance znázorňují, proč vyšší účinnost snižuje potřebný vstup.}
+
+Aneta čte štítek modernizovaného modelového pohonu. Oproti starému má vyšší příkon, ale také lepší účinnost. Stejnou zásilku dopraví do stejné výšky rychleji. Protože menší část dodané energie odchází do okolí, spotřebuje při modelovém výjezdu i méně elektřiny. Práce proti gravitaci se přitom vůbec nezměnila.
 
 \sub{Číslo na štítku má přesný význam}
 
 Na štítku běžného elektromotoru se často uvádí jmenovitý mechanický výkon na hřídeli. Zadané hodnoty v této laboratoři jsou naproti tomu výslovně elektrické příkony. Bez rozlišení těchto pojmů může být výsledek výpočtu chybný. Účinnost se navíc v praxi mění se zatížením a rychlostí. Motor s příznivou hodnotou v jmenovitém bodě nemusí být stejně úsporný při dlouhém provozu hluboko pod tímto bodem.
 
-Americké ministerstvo energetiky při průmyslových úsporách zdůrazňuje hodnocení celých motorových systémů, nejen jednotlivých motorů. \src{3} U čerpadel, ventilátorů i dopravníků závisí spotřeba také na volbě rychlosti, regulaci a pracovním režimu.
+Americké ministerstvo energetiky při průmyslových úsporách zdůrazňuje hodnocení celých motorových systémů, nejen jednotlivých motorů. \src{3} U čerpadel, ventilátorů i dopravníků závisí spotřeba také na volbě rychlosti, regulaci a pracovním režimu.}{\sub{Omyl}
 
-\begin{warn}{Omyl}Samotný vyšší jmenovitý výkon nezaručuje nižší spotřebu. Úspora v laboratorním scénáři plyne z vyšší účinnosti při stejné užitečné práci.\end{warn}
-\end{multicols}
+Samotný vyšší jmenovitý výkon nezaručuje nižší spotřebu. Úspora v laboratorním scénáři plyne z vyšší účinnosti při stejné užitečné práci.
+
+\sub{Proč je důležité přestat včas}
+
+Výkonný motor může během krátkého pracovního cyklu spotřebovat méně energie než pomalý, pokud dokáže větší podíl využít na žádaný pohyb. Nelze však z toho odvodit, že každý výkonnější stroj je úspornější. Záleží na zatížení, vlastnostech pohonu, době chodu a pomocných částech. Kdo nakupuje spotřebič pouze podle velkého nebo malého čísla na štítku, může přehlédnout skutečný účel zařízení. Například u dvou vysavačů není vyšší elektrický příkon automaticky známkou lepšího výsledku úklidu. Musíme vědět, co se stane s dodanou energií a jak srovnávat stejný úkol. U lanovky je užitečným výsledkem zvýšení gravitační energie zásilky. Výhodnější model ji může dodat s menšími ztrátami a současně rychleji. V technické praxi je ovšem třeba hodnotit celý provoz, nejen jeden výjezd.
+
+\artfig{Při výběru pohonu}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Doba práce};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {celková energie};}{Vyšší okamžitá spotřeba energie může trvat kratší dobu.}
+
+\begin{note}{Porovnej dva pohony}
+V LAB 08 sleduj dobu jízdy a celkovou spotřebu při změně účinnosti. Zkus nejprve vysvětlit výsledek slovy: který motor předává více energie užitečným způsobem?
+\end{note}}}
+
 \newpage
 \feature{08 / Česká energetika}{Hora, která dovede elektřinu schovat}{Přečerpávací elektrárna využívá stejný princip zvýšení polohové energie jako lanovka, ale v mimořádném měřítku.}
-\begin{multicols}{2}
+{\fontsize{11.2}{13.9}\selectfont\renewcommand{\figscale}{1.0}\articlecols{8}{Na vrcholu Jeseníků se rozprostírá nádrž, která na první pohled připomíná obyčejné jezero. Její výjimečnost není jen v krajině, ale v úkolu, který plní. Voda v nádrži je energetickou zásobou. Může zůstat nahoře, dokud nebude potřeba, aby svou cestou dolů pomohla vyrábět elektřinu.
+
+\artfig{Voda mezi dvěma nádržemi}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[teal!25] (.1,.45)--(2.3,1.2)--(4.9,3.6)--(7.9,3.6)--(7.9,.45)--cycle;\fill[cyan!70,rounded corners=2pt] (0.4,0.55) rectangle (3.05,1.2000000000000002);\draw[navy,rounded corners=2pt] (0.4,0.55) rectangle (3.05,1.2000000000000002);\fill[cyan!70,rounded corners=2pt] (5.0,3.12) rectangle (7.5,3.77);\draw[navy,rounded corners=2pt] (5.0,3.12) rectangle (7.5,3.77);\draw[navy,line width=5pt] (2.950,0.900)--(5.000,3.450);\draw[teal,thick,->] (3.150,1.450)--(4.550,3.200);\draw[amber,thick,->] (4.850,2.880)--(3.450,1.130);\node[text=navy,font=\sffamily\small,align=center] at (1.650,1.550) {dolní};\node[text=navy,font=\sffamily\small,align=center] at (6.300,2.650) {horní};}{Při čerpání energii ukládáme, při sestupu vody část získáme zpět.}
+
 V Jeseníkách se nachází přečerpávací vodní elektrárna Dlouhé stráně. Horní a dolní vodní nádrž spojuje energetické zařízení, které může v jednom režimu čerpat vodu vzhůru a v druhém využívat její sestup k výrobě elektřiny. Dvě reverzní soustrojí mají každé jmenovitý turbínový výkon 325 MW. \src{4} V součtu jde o 650 MW výkonu, nikoli o hodnotu energie uložené v nádrži.
 
 Pro pochopení účelu elektrárny je významný čas. Ve chvíli, kdy je v elektrizační soustavě vhodná příležitost k odběru elektřiny, může pracovat jako spotřebič a zvětšovat polohovou energii vody. Při pozdějším požadavku na dodávku může pracovat jako zdroj. Nejde o zařízení, které by během úplného cyklu vyrobilo více energie, než přijalo. Smyslem je přemístit dostupnost energie v čase a poskytovat soustavě další služby.
 
-\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=Latex]
-\fill[teal!25] (.5,2.7) rectangle (2.8,3.4);\draw[teal,thick] (.5,2.7) rectangle (2.8,3.4);\node at (1.65,3.05){horní nádrž};
-\fill[teal!25] (3.9,.45) rectangle (6.2,1.15);\draw[teal,thick] (3.9,.45) rectangle (6.2,1.15);\node at (5.05,.8){dolní nádrž};
-\draw[amber,thick,->] (2.8,2.85)--(4.5,1.2);\draw[teal,thick,->] (4.85,1.2)--(3.05,3.0);\node[text=amber,rotate=317] at (3.4,1.65){výroba};\node[text=teal,rotate=317] at (4.4,2.45){čerpání};
-\end{tikzpicture}\end{center}\captiontext{Zjednodušený princip přečerpávacího úložiště, nikoli skutečný stavební řez.}
-
 \sub{Výkon a kapacita}
 
-Kdybychom znali pouze výkon elektrárny, neznali bychom dobu, po kterou může tento výkon dodávat. Potřebujeme ještě dostupnou energii; u přečerpávací elektrárny závisí zejména na využitelném množství vody a výškovém rozdílu. Podobně samotný počet kilowattů u motoru lanovky neříká, kolik zásilek přemístíme za den.
+Kdybychom znali pouze výkon elektrárny, neznali bychom dobu, po kterou může tento výkon dodávat. Potřebujeme ještě dostupnou energii; u přečerpávací elektrárny závisí zejména na využitelném množství vody a výškovém rozdílu.}{Podobně samotný počet kilowattů u motoru lanovky neříká, kolik zásilek přemístíme za den.
 
-\begin{note}{Víte, že…}Megawatt je jednotka výkonu. Megawatthodina je jednotka energie. Záměna těchto údajů může zásadně změnit význam zprávy o energetice.\end{note}
-\end{multicols}
+\sub{Víte, že…}
+
+Megawatt je jednotka výkonu. Megawatthodina je jednotka energie. Záměna těchto údajů může zásadně změnit význam zprávy o energetice.
+
+\sub{Voda jako velká baterie}
+
+Přečerpávací elektrárnu si můžeme představit jako obrovské zařízení, které využívá gravitaci k uložení energie. Elektřina pohání čerpadla, jež dopraví vodu do horní nádrže. Později může voda proudit opačně a pohánět turbínu spojenou s generátorem. Ve srovnání s baterií zde nejde o stejný chemický princip, ale plní podobnou službu: umožňuje oddělit okamžik dodání energie od okamžiku jejího využití. Čerpání i výroba mají ztráty, takže v celém cyklu nezískáme více elektřiny, než jsme dodali. Přesto má možnost změnit čas spotřeby velkou hodnotu. Pokud potřebujeme velký výkon právě v určité chvíli, pouhé celkové množství energie nám ještě nepomůže. Horská nádrž je tak propojením fyziky, krajiny a plánování elektrické soustavy. Užitečný stroj nemusí energii pouze přeměňovat, někdy je cenné i to, že ji umí dočasně uchovat.
+
+\artfig{Dva provozní směry}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Čerpadlo};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {turbína a\\generátor};}{Akumulace posouvá využití energie v čase.}
+
+\begin{note}{Výprava do Dlouhých strání}
+Na stránce elektrárny \src{4} prozkoumej fotografie nádrží a zařízení. Sleduj v myšlenkách směr vody při ukládání a při výrobě elektřiny.
+\end{note}}}
+
 \newpage
 \feature{09 / Energetické měřítko}{Kolik stojí jeden kilogram ve výšce}{Kilowatthodina je běžná účetní jednotka, ale její fyzikální význam si lze představit pomocí obyčejného výstupu do kopce.}
-\begin{multicols}{2}
+{\fontsize{10.7}{13.3}\selectfont\renewcommand{\figscale}{1.0}\articlecols{9}{Na účtu za elektřinu vidíme kilowatthodiny. Slovo je natolik známé, že se snadno stane pouhou značkou vedle ceny. Co si pod ním vlastně představit? Jeden způsob je přenést číslo ze zásuvky do krajiny, kde můžeme vidět, jak energie zvedá náklad.
+
+\artfig{Příkon a doba}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[white,rounded corners=2pt] (0.75,0.65) rectangle (3.25,3.0);\draw[navy,rounded corners=2pt] (0.75,0.65) rectangle (3.25,3.0);\fill[cyan!65,rounded corners=2pt] (0.8,0.7) rectangle (3.2,2.0999999999999996);\draw[navy,line width=3pt] (2.000,3.100)--(2.000,3.850);\draw[teal,thick,->] (2.850,3.850)--(2.850,3.150);\node[text=navy,font=\sffamily\small,align=center] at (2.000,0.320) {pomaleji};\fill[white,rounded corners=2pt] (4.75,0.65) rectangle (7.25,3.0);\draw[navy,rounded corners=2pt] (4.75,0.65) rectangle (7.25,3.0);\fill[cyan!65,rounded corners=2pt] (4.8,0.7) rectangle (7.199999999999999,2.0999999999999996);\draw[navy,line width=3pt] (6.000,3.100)--(6.000,3.850);\draw[amber,thick,->] (6.850,3.850)--(6.850,2.350);\node[text=navy,font=\sffamily\small,align=center] at (6.000,0.320) {rychleji};}{Stejné množství energie lze dodat různým tempem.}
+
 Jedna kilowatthodina odpovídá 3,6 milionu joulů. Kdybychom tuto energii mohli beze ztrát věnovat výhradně zvyšování polohové energie, stačila by přibližně ke zdvižení jedné tuny o 367 metrů v blízkosti zemského povrchu. Je to užitečná představa měřítka, nikoli předpověď výkonu konkrétního stroje. Reálné energetické náklady budou zahrnovat další položky.
 
-V modelu LAB 08 stojí první jízda při zvoleném ilustračním tarifu 6,50 Kč/kWh asi 2,83 Kč. Toto číslo zahrnuje pouze modelovou cenu dodané elektrické energie. Pokud by někdo za tuto částku nabízel horskou přepravu jako službu, musel by do výpočtu zahrnout pořizovací náklady, údržbu, práci obsluhy, náklady na návrat a další provozní výdaje. Cena jedné formy energie není cenou celého procesu.
+V LAB 08 se modelové množství odebrané elektrické energie násobí ilustračním tarifem. Tím získáme pouze cenu elektřiny pro jediný výjezd. Pro cenu skutečné služby by bylo třeba zahrnout pořízení zařízení, údržbu, práci obsluhy a další provozní výdaje. Cena jedné formy energie není cenou celého procesu.
 
 \sub{MacKayův způsob srovnávání}
 
-Britský fyzik David J. C. MacKay ve své knize \textit{Sustainable Energy – Without the Hot Air} používal společné jednotky a řádové odhady, aby se daly různé energetické potřeby a zdroje rozumně porovnávat. \src{5} Jeho přístup pomáhá i zde: než prohlásíme zařízení za úsporné, měli bychom určit, jak velkou službu poskytuje, jaké má vstupy a v jaké jednotce výsledky porovnáváme. Jedno zařízení může spotřebovat méně energie na jednu operaci, ale více energie za den, protože pracuje častěji.
+Britský fyzik David J. C. MacKay ve své knize \textit{Sustainable Energy – Without the Hot Air} používal společné jednotky a řádové odhady, aby se daly různé energetické potřeby a zdroje rozumně porovnávat. \src{5} Jeho přístup pomáhá i zde: než prohlásíme zařízení za úsporné, měli bychom určit, jak velkou službu poskytuje, jaké má vstupy a v jaké jednotce výsledky porovnáváme. Jedno zařízení může spotřebovat méně energie na jednu operaci, ale více energie za den, protože pracuje častěji.}{Vaclav Smil ve svých knihách připomíná širší vazby mezi energetikou, materiály a infrastrukturou. V případě lanovky nelze zapomenout na ocel v nosné konstrukci, dopravu materiálu při stavbě či údržbu během životnosti zařízení. Rozdíl mezi provozní energií a energetickými náklady celého životního cyklu je podstatný, máme-li posuzovat skutečnou technologii.
 
-Vaclav Smil ve svých knihách připomíná širší vazby mezi energetikou, materiály a infrastrukturou. V případě lanovky nelze zapomenout na ocel v nosné konstrukci, dopravu materiálu při stavbě či údržbu během životnosti zařízení. Rozdíl mezi provozní energií a energetickými náklady celého životního cyklu je podstatný, máme-li posuzovat skutečnou technologii.
+\sub{Praktický tip}
 
-\begin{note}{Praktický tip}Při čtení účtu za elektřinu rozlišujte skutečně odebranou energii v kWh od sjednané kapacity, stálých poplatků a ceny za jednotlivé kWh.\end{note}
-\end{multicols}
+Při čtení účtu za elektřinu rozlišujte skutečně odebranou energii v kWh od sjednané kapacity, stálých poplatků a ceny za jednotlivé kWh.
+
+\sub{Překládej jednotky do zkušeností}
+
+Když postavíme vedle sebe zvedání pytle, ohřev vody a svícení lampy, na první pohled je spojuje jen to, že něco stojí. Všechny však zahrnují přenos a proměnu energie. Jedna jednotka nám umožňuje srovnat velmi odlišné činnosti. Samotné srovnání neříká, která je užitečnější, protože každý člověk má jiné potřeby. Připomíná ale význam měřítka. Přístroj s malým příkonem může po dlouhé době odebrat podobné množství energie jako silný přístroj za krátkou dobu. Proto se v domácnosti vyplatí dívat nejen na štítek, ale také na způsob používání. Výpočet ceny navíc závisí na zvoleném tarifu a dalších podmínkách účtu. Fyzikální veličinu lze oddělit od obchodního údaje: stejná kilowatthodina nepřestane být stejným množstvím energie, když se změní její cena. To je drobná, ale důležitá součást orientace v technickém světě.
+
+\artfig{Čtení účtu}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Energie};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {tarif};}{Spotřeba v kilowatthodinách není totéž co peněžní cena.}
+
+\begin{note}{Doma bez výpočtu}
+Prohlédni si údaj o příkonu u dvou běžných spotřebičů a zamysli se, jak dlouho pracují. Které z údajů potřebuješ k porovnání jejich denní spotřeby? Neodhaduj ji jen podle výkonu.
+\end{note}}}
+
 \newpage
 \feature{10 / Informatika a fyzika}{Výpočet, který zahřívá místnost}{Také počítač má příkon, užitečný výsledek a dobu potřebnou k jeho dosažení. Jeho účinnost ovšem nelze popsat stejným způsobem jako účinnost lanovky.}
-\begin{multicols}{2}
+{\fontsize{10.2}{12.7}\selectfont\renewcommand{\figscale}{0.9}\articlecols{10}{Při náročné počítačové hře se ozvou ventilátory a z výdechů počítače proudí teplý vzduch. Výpočet probíhá v neviditelných elektronických obvodech, ale jeho energetické důsledky lze pocítit na vlastní ruce. Provoz počítače je podobně jako provoz lanovky skutečným fyzikálním dějem.
+
+\artfig{Od elektřiny k výsledku}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy,rounded corners=2pt] (0.6,0.65) rectangle (3.6,3.4499999999999997);\fill[teal!70!navy,rounded corners=2pt] (0.8,0.85) rectangle (3.4000000000000004,3.25);\fill[muted!55,rounded corners=2pt] (1.45,1.45) rectangle (2.75,2.55);\draw[white,rounded corners=2pt] (1.45,1.45) rectangle (2.75,2.55);\node[text=white,font=\sffamily\small,align=center] at (2.100,1.990) {Cpu};\draw[teal,thick,->] (3.600,2.600)--(5.200,3.250);\draw[amber,thick,->] (3.600,1.550)--(5.200,0.950);\node[text=navy,font=\sffamily\small,align=center] at (6.200,3.300) {data};\node[text=navy,font=\sffamily\small,align=center] at (6.200,0.950) {teplo};}{Počítač vytváří užitečný informační výsledek, ale předaná energie se z velké části rozptýlí jako teplo.}
+
 Procesor při činnosti přepíná tranzistory. Elektrická energie se nakonec z velké části mění ve vnitřní energii zařízení a okolí. Chladič přenáší teplo z malého čipu do vzduchu nebo kapaliny. Z hlediska uživatele ale není výsledkem výpočtu mechanická práce. Je jím například zpracovaný obraz, výsledná databázová operace, přeložený program či odpověď na dotaz. Proto je vhodné energetickou efektivitu měřit například množstvím vykonané práce ve smyslu výpočetních operací na jednotku energie, nikoli prostým poměrem mechanického výkonu k příkonu.
 
 Představme si dva počítače, které zpracují totéž video. První odebírá v průměru 100 wattů po dobu jedné hodiny. Druhý má příkon 180 wattů, ale práci zvládne za dvacet minut. První spotřebuje 100 Wh, druhý 60 Wh. Čísla jsou pouze ilustrační, ale demonstrují týž princip jako nový pohon lanovky: vyšší okamžitý odběr nemusí znamenat vyšší celkovou energii. Aby srovnání bylo platné, musí oba stroje vytvořit srovnatelný výsledek.
 
 \sub{Přesně definovaný výsledek}
 
-U počítačového programu může vývojář šetřit energii vhodnějším algoritmem. Snížení počtu zbytečných výpočtů má v mnoha situacích větší význam než zrychlení jediného příkazu. Má-li být výsledkem video, záleží také na rozlišení, kodeku a kvalitě. U databáze může vhodný index zmenšit množství dat, které je nutné načíst. Pravidlo stejné služby při srovnání energií je stejně důležité jako pravidlo stejné hmotnosti při porovnávání lanovek.
+U počítačového programu může vývojář šetřit energii vhodnějším algoritmem. Snížení počtu zbytečných výpočtů má v mnoha situacích větší význam než zrychlení jediného příkazu. Má-li být výsledkem video, záleží také na rozlišení, kodeku a kvalitě. U databáze může vhodný index zmenšit množství dat, které je nutné načíst. Pravidlo stejné služby při srovnání energií je stejně důležité jako pravidlo stejné hmotnosti při porovnávání lanovek.}{Také energetickou náročnost počítače je třeba měřit s rozmyslem. Příkon se během činnosti mění, část energie spotřebují další komponenty a spotřeba v nečinnosti nemusí být nulová. Výsledek energetického měření by proto měl zahrnovat celý sledovaný interval a jasně určenou hranici soustavy.
 
-Také energetickou náročnost počítače je třeba měřit s rozmyslem. Příkon se během činnosti mění, část energie spotřebují další komponenty a spotřeba v nečinnosti nemusí být nulová. Výsledek energetického měření by proto měl zahrnovat celý sledovaný interval a jasně určenou hranici soustavy.
+\sub{Praktický tip}
 
-\begin{note}{Praktický tip}Při porovnání dvou algoritmů sleduj dobu běhu, shodu výsledku, spotřebu paměti a případně energii. Samotné procento vytížení procesoru není měřením energie.\end{note}
-\end{multicols}
+Při porovnání dvou algoritmů sleduj dobu běhu, shodu výsledku, spotřebu paměti a případně energii. Samotné procento vytížení procesoru není měřením energie.
+
+\sub{Kam se poděla elektřina z výpočtu}
+
+Počítač na rozdíl od lanovky nezvedá těžký náklad. Jeho užitečným výsledkem mohou být data, obrázek nebo správně dokončená úloha. V elektrických obvodech se energie při provozu z velké části mění na vnitřní energii a odchází do okolí jako teplo. Chladicí zařízení pomáhá udržet součástky ve vhodných podmínkách, přičemž také může spotřebovávat energii. Počítač tedy nelze hodnotit stejným jednoduchým poměrem jako elektromotor, pokud předem neřekneme, jaký užitečný výsledek budeme srovnávat. Zajímavým příkladem jsou dvě aplikace, které vytvoří stejný obraz. Rychlejší nemusí vždy spotřebovat méně energie, pokud využívá podstatně více výpočetních prostředků. A pomalejší nemusí být automaticky hospodárnější. Fyzikální otázka se zde mění v návrh experimentu: jak za podobných podmínek porovnat dobu, energii a kvalitu výsledku? Je to praktická obdoba rozhodování nad horskou lanovkou.
+
+\artfig{Jak porovnat výpočet?}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Stejný výsledek};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {energie a čas};}{Měřítko účinnosti musí odpovídat konkrétnímu úkolu.}
+
+\begin{note}{Digitální pozorování}
+Ve správci úloh běžného počítače sleduj při bezpečném používání zatížení procesoru. Nezaměňuj procento vytížení za skutečný příkon. Co bys potřeboval k měření spotřeby?
+\end{note}}}
+
 \newpage
 \feature{11 / Katastrofa jako zdroj poznání}{Přehrada, která zůstala stát}{Voda uložená vysoko nad údolím představuje energetický zdroj. Polohová energie se však může uvolnit i zcela nezamýšleným způsobem.}
-\begin{multicols}{2}
+{\fontsize{10.5}{13.1}\selectfont\renewcommand{\figscale}{1.0}\articlecols{11}{Při pohledu na přehradu obvykle obdivujeme její hráz. Je to nejviditelnější část stavby, proto může působit jako symbol bezpečnosti celého údolí. Událost v italském Vajontu však ukázala, že přírodní a technický systém zasahuje mnohem dál než k hranicím betonové konstrukce.
+
+\artfig{Nádrž je součástí krajiny}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[teal!30] (.25,.4)--(2.2,3.65)--(3.5,1.35)--(6.8,1.35)--(7.7,3.7)--(7.7,.4)--cycle;\fill[cyan!70] (2.9,2.05)--(6.9,2.05)--(6.65,1.35)--(3.45,1.35)--cycle;\fill[navy] (6.6,.4)--(6.95,2.8)--(7.28,2.8)--(7.45,.4)--cycle;\node[text=navy,font=\sffamily\small,align=center] at (1.550,3.100) {svah};\node[text=navy,font=\sffamily\small,align=center] at (4.650,2.550) {nádrž};\node[text=navy,font=\sffamily\small,align=center] at (6.500,0.700) {hráz};}{Obecné schéma vztahů v krajině, nikoli rekonstrukce katastrofy.}
+
 Dne 9. října 1963 se do vodní nádrže Vajont v severní Itálii sesunula mohutná masa horniny. Sesuv vytlačil vodu a vytvořil ničivou vlnu, která překonala hráz a zasáhla obce v údolí. Pozoruhodnou a tragickou skutečností bylo, že betonová hráz zůstala v zásadě stát. Zničení okolí nebylo nutně spojeno se zhroucením samotné hráze. Případ se stal jedním ze zásadních témat moderního geotechnického inženýrství. \src{6}\src{7}
 
 Na začátku byl rozdíl výšek. Velká hmota horniny měla polohovou energii, která se při pohybu částečně přeměnila na kinetickou energii. Interakce se zásobou vody vyvolala další pohyb. Zjednodušený výklad zákona zachování energie nám dovoluje pochopit, odkud se mohla energie ničivého děje vzít, ale sám nám neřekne, kdy svah ztratí stabilitu, jak se budou pohybovat jednotlivé části horniny a jakou podobu získá vlna. To jsou jiné, náročnější úlohy.
 
 \sub{Hranice projektu nekončí zdí}
 
-Konstrukční projekt přehrady musí zkoumat nejen samotnou hráz, ale také geologické podmínky a změny okolní krajiny. Vliv nádrže na svahy může být významný, přestože se na výkresu samotné přehrady nijak neprojeví. Podobně výkonný elektromotor lanovky ještě nezaručuje použitelnost celé trasy: její vlastnosti závisejí na terénu, infrastruktuře a dalších prvcích.
+Konstrukční projekt přehrady musí zkoumat nejen samotnou hráz, ale také geologické podmínky a změny okolní krajiny. Vliv nádrže na svahy může být významný, přestože se na výkresu samotné přehrady nijak neprojeví. Podobně výkonný elektromotor lanovky ještě nezaručuje použitelnost celé trasy: její vlastnosti závisejí na terénu, infrastruktuře a dalších prvcích.}{Historie Vajontu je varováním proti zúžení technického úkolu na veličiny, které umíme nejsnadněji vypočítat. Při zkoumání dlouhodobých rizik je nezbytné brát vážně i odchylky od očekávání a porovnávat různé druhy měření. Inženýrský výpočet musí být spojen s poznáním skutečného prostředí. Zkušenosti z tohoto případu jsou dodnes součástí výuky bezpečnosti vodních děl.
 
-Historie Vajontu je varováním proti zúžení technického úkolu na veličiny, které umíme nejsnadněji vypočítat. Při zkoumání dlouhodobých rizik je nezbytné brát vážně i odchylky od očekávání a porovnávat různé druhy měření. Inženýrský výpočet musí být spojen s poznáním skutečného prostředí. Zkušenosti z tohoto případu jsou dodnes součástí výuky bezpečnosti vodních děl.
+\sub{Poučení}
 
-\begin{warn}{Poučení}Zachování energie nezaručuje kontrolovaný průběh její přeměny. O bezpečnosti technické soustavy rozhoduje i to, zda jsou známé a zohledněné její možné interakce s okolím.\end{warn}
-\end{multicols}
+Zachování energie nezaručuje kontrolovaný průběh její přeměny. O bezpečnosti technické soustavy rozhoduje i to, zda jsou známé a zohledněné její možné interakce s okolím.
+
+\sub{Krajina je také součástí stroje}
+
+Představ si velkou mísu naplněnou vodou. Když se v ní přemístí něco, co zabírá značný objem, hladina zareaguje. Ve skutečné horské nádrži se může uplatňovat geologie okolních svahů, voda i pohyb horniny. Jednotlivé jevy nelze hodnotit zcela odděleně. Energie uložená ve výšce je přitom stejný fyzikální pojem, s nímž jsme pracovali u horské lanovky a přečerpávací elektrárny. V jednom případě ji technika využívá řízeným způsobem, v jiném se může projevit nezamýšleným pohybem. Zkušenosti z technických katastrof pomáhají rozpoznávat důležitost nezávislých měření, odborných výhrad a bezpečnostního rozhodování. Čtenář si z tohoto příběhu nemusí odnést podrobnou znalost konstrukce přehrad. Měl by si však položit širší otázku: které součásti prostředí jsme při hodnocení systému vůbec zahrnuli do svého modelu?
+
+\artfig{Co musíme zkoumat?}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Stavbu};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {okolní\\prostředí};}{Bezpečnost konstrukce nelze oddělit od podmínek jejího okolí.}
+
+\begin{note}{Čti odborné poučení}
+V případové studii \src{6} se zaměř na význam geologických poznatků a systémové bezpečnosti. Jaké důsledky může mít příliš úzké vymezení problému?
+\end{note}}}
+
 \newpage
 \feature{12 / Kultura a epilog}{Stroj, který změnil horu}{Technika nám umožňuje překonat překážky, ale nikdy nás nezbavuje nutnosti nést energetické náklady.}
-\begin{multicols}{2}
+{\fontsize{10.4}{12.9}\selectfont\renewcommand{\figscale}{1.0}\articlecols{12}{Na konci dne může Aneta sledovat zásilku, která dorazila na chatu. Zcela obyčejný úkol se ukázal jako malá výprava do historie motorů, geometrie cest a energetiky. Každá nová otázka přitom rozšířila původní pohled: od toho, jak rychle lze vyjet, k tomu, co všechno vyžaduje celý dopravní systém.
+
+\artfig{Čtyři otázky o stroji}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy,rounded corners=2pt] (0.4,1.55) rectangle (2.4499999999999997,2.7);\node[text=white,font=\sffamily\small,align=center] at (1.425,2.120) {vstup};\fill[teal,rounded corners=2pt] (3.0,1.55) rectangle (5.0,2.7);\node[text=white,font=\sffamily\small,align=center] at (4.000,2.120) {přeměna};\fill[teal,rounded corners=2pt] (5.65,2.3) rectangle (7.7,3.3499999999999996);\node[text=white,font=\sffamily\small,align=center] at (6.675,2.820) {užitek};\fill[amber,rounded corners=2pt] (5.65,0.6) rectangle (7.7,1.65);\node[text=white,font=\sffamily\small,align=center] at (6.675,1.120) {okolí};\draw[teal,thick,->] (2.450,2.120)--(3.000,2.120);\draw[teal,thick,->] (5.000,2.120)--(5.650,2.820);\draw[amber,thick,->] (5.000,2.120)--(5.650,1.120);\node[text=navy,font=\sffamily\small,align=center] at (4.000,0.250) {Energie se neztrácí};}{Energetická bilance pomáhá číst techniku bez složitého výpočtu.}
+
 Ve Verneově románu \textit{Ocelové město} stojí průmyslové zázemí v centru příběhu. Technické prostředky umožňují organizovat obrovské množství materiálu a energie; jejich působení má současně společenský a politický rozměr. Jules Verne dokázal techniku používat jako součást literární stavby světa, nikoli pouze jako dekoraci. Na rozdíl od matematického modelu může román zkoumat také to, čemu stroj slouží a kdo rozhoduje o jeho použití.
 
 Karel Čapek v \textit{R.U.R.} zkoumá důsledky snahy osvobodit člověka od námahy pomocí technických bytostí. Mechanická práce je zde součástí širšího lidského pojmu práce, který obsahuje odpovědnost, dovednost a vztahy. To, že technika umožní přemístit zásilku rychleji, nemusí samo o sobě určovat, jak se změní život lidí na horské chatě. Rozhoduje, jaké činnosti se uvolní, jaká nová infrastruktura vznikne a kdo se o ni bude starat.
 
 \sub{Návrat k Anetě a Pavlovi}
 
-Fiktivní pracovní sešit z LAB 08 začínal třemi jednoduchými čísly: hmotností, výškou a příkonem. Postupně se ukázalo, že mezi příkonem a užitečnou prací stojí účinnost. Že kratší doba jízdy ještě nemusí znamenat vyšší spotřebu. A že číslo označené slovem nosnost může ve skutečnosti vyjadřovat jen jedno kritérium z mnoha. Výpočet nepřinesl zázračnou konstrukci; přinesl způsob, jak klást otázky.
+Fiktivní pracovní sešit z LAB 08 začínal třemi jednoduchými čísly: hmotností, výškou a příkonem. Postupně se ukázalo, že mezi příkonem a užitečnou prací stojí účinnost. Že kratší doba jízdy ještě nemusí znamenat vyšší spotřebu. A že číslo označené slovem nosnost může ve skutečnosti vyjadřovat jen jedno kritérium z mnoha. Výpočet nepřinesl zázračnou konstrukci; přinesl způsob, jak klást otázky.}{Když se na konci dne rozsvítí světla na horské chatě, za každým předmětem stojí neviditelná historie dopravy, výroby a lidské práce. Fyzika umožňuje některé její položky přesně změřit. Ekonomika a společenské vědy zkoumají další. Literatura umožňuje promyslet, proč jsme se vůbec rozhodli dopravit materiál právě sem. Každý z těchto pohledů má vlastní otázky, ale mohou se navzájem doplňovat.
 
-Když se na konci dne rozsvítí světla na horské chatě, za každým předmětem stojí neviditelná historie dopravy, výroby a lidské práce. Fyzika umožňuje některé její položky přesně změřit. Ekonomika a společenské vědy zkoumají další. Literatura umožňuje promyslet, proč jsme se vůbec rozhodli dopravit materiál právě sem. Každý z těchto pohledů má vlastní otázky, ale mohou se navzájem doplňovat.
+\sub{Na další cestu}
 
-\begin{note}{Na další cestu}Při pohledu na jakýkoli stroj si polož tři odlišné otázky: co je jeho užitečným výsledkem, kolik energie k němu potřebuje a za jak dlouho jej poskytne.\end{note}
-\end{multicols}
+Při pohledu na jakýkoli stroj si polož tři odlišné otázky: co je jeho užitečným výsledkem, kolik energie k němu potřebuje a za jak dlouho jej poskytne.
+
+\sub{Fyzika za každou službou}
+
+Stroj se často stává neviditelným právě ve chvíli, kdy pracuje dobře. Rozsvítíme lampu a nesledujeme cestu energie od elektrárny. Stiskneme tlačítko výtahu a nevidíme motor, protizávaží ani celý řídicí systém. Na horské chatě je energetická stránka života mnohem názornější: výškový rozdíl a omezená doprava se připomínají při každé zásilce. Z předchozích článků si můžeme odnést jednoduchý návyk, který se hodí i bez kalkulačky. Když něco pracuje, zkusme si představit, odkud přichází energie, jak rychle je předávána, co z ní získáme a co odchází do okolí. Pak teprve má smysl porovnávat čísla a hledat úspory. Je to cesta k porozumění, která spojuje práci svalů, historii průmyslu i moderní elektroniku. V příštím čísle se vydáme k jednoduchým strojům a zjistíme, proč ani kladkostroj nemůže energii vytvořit.
+
+\artfig{Od pozorování k poznání}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Všimnout si};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {vysvětlit};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {ověřit};}{Fyzika začíná otázkou, ne kalkulačkou.}
+
+\begin{note}{Na cestu}
+Otevři některý z odkazů na závěrečné straně. Vyber jeden stroj, který znáš, a popiš jeho vstup, užitečný účinek a ztráty vlastními slovy.
+\end{note}}}
+
 \newpage
 
+
 \feature{Prameny a další čtení}{Odkud víme, co víme}{Odborné a historické zdroje a doporučená literatura k práci, výkonu a energetice.}
-\fontsize{10.7}{13.5}\selectfont
+\fontsize{10.2}{12.7}\selectfont
 \begin{multicols}{2}
 \entry{1}{Science Museum Group: Watt's second separate condenser, 1765.}{https://collection.sciencemuseumgroup.org.uk/objects/co50928/watts-second-separate-condenser-1765-condensers}
 \entry{2}{American Physical Society: Sadi Carnot Publishes Treatise on Heat Engines (2009).}{https://www.aps.org/apsnews/2009/05/sadi-carnot-heat-engines}
@@ -297,4 +459,16 @@ Karel Čapek: \textit{R.U.R.} (1920).
 LAB 08 – Zásobování horské chaty lanovkou; dodané soubory původního experimentu a výukové stránky. Příběh Anety a Pavla je fiktivní. Tarif a parametry motorů jsou školní modelové hodnoty. Schémata jsou původní ilustrace, nikoli výkresy skutečného zařízení. Kulturní paralely jsou redakční interpretací.
 \end{multicols}
 
+
+
+\sub{Malý slovníček}{\fontsize{10.5}{13}\selectfont\begin{multicols}{2}\textbf{Práce.} Přenos energie působením síly po dráze.
+
+\textbf{Výkon.} Tempo předávání energie.
+
+\textbf{Účinnost.} Podíl dodané energie, který se využije zamýšleným způsobem.
+
+\textbf{Kilowatthodina.} Jednotka energie, nikoli výkonu.\end{multicols}}
+\begin{note}{Kam dál?}\href{https://www.withouthotair.com/}{David MacKay: Sustainable Energy} — Prozkoumej různá měřítka každodenní spotřeby.\end{note}
+\sub{Tudy vede cesta k dalšímu poznání}
+{\fontsize{10.5}{13}\selectfont Prohlédni si Wattův historický kondenzátor [1] a zkus vysvětlit, proč bylo užitečné oddělit ochlazování páry od pracovního válce. V materiálech o Dlouhých stráních [4] sleduj dva opačné směry přeměny energie. Pokud tě zajímá energetika celé společnosti, otevři MacKayovu knihu [5]. Porovnávej v ní především stejné druhy údajů: energii s energií a výkon s výkonem. Podobné rozlišení se hodí i při čtení vyúčtování elektřiny.\par}
 \end{document}

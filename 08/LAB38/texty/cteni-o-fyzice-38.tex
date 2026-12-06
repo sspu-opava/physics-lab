@@ -1,0 +1,468 @@
+% !TeX program = xelatex
+% Samostatný zdroj bez externích obrazových souborů.
+% Překlad: xelatex cteni-o-fyzice-38-popularne.tex (dvakrát)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{TeXGyrePagella}{\setmainfont{TeXGyrePagella}}{\IfFontExistsTF{TeX Gyre Pagella}{\setmainfont{TeX Gyre Pagella}}{\setmainfont{Latin Modern Roman}}}
+\IfFontExistsTF{Lato}{\setsansfont{Lato}}{\setsansfont{Latin Modern Sans}}
+\usepackage[czech]{babel}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{multicol}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathmorphing}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,lastpage}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{102B43}
+\definecolor{ink}{HTML}{243648}
+\definecolor{teal}{HTML}{007F91}
+\definecolor{cyan}{HTML}{84D4DC}
+\definecolor{amber}{HTML}{B66C09}
+\definecolor{light}{HTML}{EAF3F5}
+\definecolor{cream}{HTML}{FCF5E7}
+\definecolor{muted}{HTML}{596B7D}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Teplo z atomového jádra},pdfsubject={Čtení o fyzice – Jaderné reakce, hmotnostní úbytek a jaderný reaktor},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / Čtení o fyzice}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 38 / Fyzika mikrosvěta}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} Teplo z atomového jádra}
+\fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\columnsep}{7mm}
+\setlength{\columnseprule}{0pt}
+\setlength{\multicolsep}{3pt}
+\raggedbottom
+\emergencystretch=1.5em
+\newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont#1}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{25}{28}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\vspace{1pt}}
+\newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm,before skip=4pt,after skip=4pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
+\newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm,before skip=4pt,after skip=4pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
+\newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
+\newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\par\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\typeout{ARTICLE #1 BUDGET: \the\dimexpr\pagegoal-\pagetotal-5pt\relax}\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+
+
+
+\newcommand{\smallfig}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{9.6}{11.4}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,3.10);\clip (0,0) rectangle (8,3.10);\fill[light,rounded corners=3pt] (0,0) rectangle (8,3.10);
+#2
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9.2}{11}\selectfont #3\par}\end{minipage}\par\medskip}
+\newcommand{\concept}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}\sffamily
+{\bfseries\color{teal}\fontsize{9}{11}\selectfont Souvislosti v obraze\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+\path[use as bounding box] (0,0) rectangle (8,1.55);
+\foreach \x/\t in {0/1,2.83/2,5.66/3}{\fill[light,rounded corners=3pt] (\x,0.12) rectangle +(2.34,1.31);\node[text=teal,font=\sffamily\bfseries\scriptsize,anchor=north west] at (\x+.12,1.32){\t};}
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.8}\selectfont] at (1.17,.73){#1};
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.8}\selectfont] at (4,.73){#2};
+\node[align=center,text=navy,text width=2.0cm,font=\sffamily\fontsize{9}{10.8}\selectfont] at (6.83,.73){#3};
+\draw[teal,line width=.9pt] (2.43,.78)--(2.74,.78);\draw[teal,line width=.9pt] (5.26,.78)--(5.57,.78);
+\end{tikzpicture}}}\end{minipage}\par\medskip}
+\newcommand{\explore}[1]{\begin{note}{Na vlastní oči}#1\end{note}}
+
+
+\begin{document}\color{ink}\fontsize{11.5}{14.2}\selectfont
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont Fyzikální laboratoř / Magazín / 38\par}\vspace{4mm}
+{\sffamily\bfseries\color{white}\fontsize{36}{39}\selectfont Teplo z atomového jádra\par}\vspace{2mm}
+{\sffamily\color{cyan}\fontsize{16}{20}\selectfont Od zákona zachování energie k výrobě elektřiny a odpovědnosti za její bezpečnost.\par}\vspace{5mm}
+\begin{center}\color{white}\begin{tikzpicture}[x=1.05cm,y=0.92cm,>=Latex,line cap=round,font=\sffamily\small]\foreach \x/\a/\b in {1.5/jádro/teplo,4.5/tepelný děj/pohyb páry,7.5/turbína/otáčení,10.5/generátor/elektřina}{\node[draw=cyan,fill=cyan!22!navy,rounded corners,minimum width=2.55cm,minimum height=1.2cm,align=center,text=white,font=\sffamily\small] at (\x,1.2){\a\\\b};}\foreach \x in {2.8,5.8,8.8}{\draw[->,cyan,thick] (\x,1.2)--(\x+.35,1.2);}\node[text=white,font=\sffamily\small] at (6,2.3){Přeměny energie v tepelné elektrárně};\end{tikzpicture}\end{center}\end{tcolorbox}
+\rubric{Úvodní reportáž / fiktivní příběh navazující na LAB 38}
+{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy} Co znamená stabilní graf?\par}
+Ema a David stojí před velkým snímkem elektrárny Dukovany. Z chladicích věží stoupají bílé oblaky. David si nejprve myslí, že právě v těchto věžích se odehrává jaderná reakce. Ema otevře schéma tepelné elektrárny a ukáže mu, že viditelná část stavby může mít úplně jinou funkci než ta nejdůležitější část celého zařízení. Věž je součástí hospodaření s teplem. Energie vznikající při změnách atomových jader je zdrojem tepla, nikoli přímo elektrického proudu.
+
+V dodané virtuální laboratoři sledují předvolené modelové grafy, které ukazují odlišné časové průběhy. Jejich úkolem není řídit skutečný reaktor, ale chápat, že okamžitá hodnota a trend jsou dvě odlišné informace. Stejné rozlišení využívá technik, který sleduje teplotu stroje, i lékař, který porovnává údaje z dlouhodobého monitorování.
+
+Když se vrátí ke schématu elektrárny, zaujme je ještě jedna věc. Uvolňování jaderné energie neodstraňuje zákony termodynamiky, o nichž četli v předchozích číslech. Turbína, generátor, kondenzace páry i odvádění odpadního tepla jsou fyzikální procesy, které známe z mnoha jiných technologií. Rozdílný je zdroj energie a s ním spojené požadavky na bezpečnost, organizaci práce a dlouhodobou odpovědnost.
+\begin{note}{Na následujících stranách}
+Objev štěpení • Hmotnost a energie • Jaderná reakce • Statistický trend • Tepelná elektrárna • Dukovany • Zbytkové teplo • Bezpečnost • Měření • Palivo a odpady • Energetická soustava • Literatura • Epilog
+\end{note}\vspace{3mm}\begin{tcolorbox}[colback=navy,colframe=navy,boxrule=0pt,arc=1mm,left=4mm,right=4mm,top=3mm,bottom=3mm]{\sffamily\bfseries\color{cyan} Tři otázky na cestu\par}\smallskip{\color{white}Proč se jaderná elektrárna podobá jiným tepelným elektrárnám? K čemu slouží nápadné věže? Co ještě potřebujeme vědět, když graf vypadá klidně?}\end{tcolorbox}\newpage
+\feature{01 / Historie vědy}{Objev, který změnil měřítko energie}{Štěpení atomového jádra se podařilo vysvětlit na základě chemických i fyzikálních důkazů.}
+{\fontsize{11.46}{14.15}\selectfont\renewcommand{\figscale}{1}\articlecols{38-1}{Chemický rozbor může být stejně napínavý jako detektivní příběh. Když Hahn a Strassmann nalezli neočekávaný výsledek, nestačilo ho přiřadit k dosavadní představě o jádře. Meitnerová a Frisch pomohli odhalit, že nastala podstatně hlubší změna. Nová interpretace ukázala, jak úzce jsou spojené chemické a fyzikální důkazy.
+
+\smallfig{Od důkazu k vysvětlení}{\draw[navy,thick] (.5,.7) rectangle (2.3,2.55);\foreach \y in {1.1,1.4,1.7,2,2.3}{\draw[teal,line width=1.5pt] (.8,\y)--(1.95,\y);}\draw[amber,very thick,->] (2.5,1.6)--(3.2,1.6);\draw[navy,thick] (4,1.8) circle (.6);\draw[navy,line width=4pt] (4.43,1.37)--(5,.8);\draw[amber,very thick,->] (5.2,1.6)--(5.9,1.6);\draw[teal,thick] (6.2,.9) rectangle (7.55,2.35);\draw[teal,very thick] (6.45,1.62)--(6.75,1.3)--(7.25,2.0);\node at (1.4,.3){Stopy};\node at (4,.3){Výklad};\node at (6.85,.3){Kontrola};}{Pozorovaná stopa musí být spojena s vysvětlením a jeho nezávislou kontrolou.}
+
+Na konci třicátých let dvacátého století se fyzikové a chemici snažili porozumět výsledkům jaderných experimentů. Otto Hahn a Fritz Strassmann zjistili přítomnost produktů, které bylo obtížné vysvětlit tehdejší představou o přeměnách těžkých jader. Lise Meitnerová a Otto Frisch interpretovali výsledky jako rozdělení těžkého jádra na lehčí části. Jejich výklad z přelomu let 1938 a 1939 spojil chemickou identifikaci produktů s fyzikálním modelem a energetickou bilancí.
+
+Objev ukázal, že atomové jádro není neměnnou kuličkou. Je to kvantová soustava, která může za určitých okolností přejít do jiného uspořádání. Při štěpení se část klidové energie výchozí soustavy projeví jako pohybová energie a další formy energie produktů. V látce se pohyb částic postupně přenáší na okolní atomy a zvyšuje její vnitřní energii.
+\sub{Od objevu k odpovědnosti}
+Význam jaderného štěpení se projevil nejen ve vědě, ale také v dějinách dvacátého století. Jeho využití v energetice, výzkumu a medicíně existuje vedle závažných historických zkušeností s vojenským zneužitím jaderné fyziky.}{Obory proto nelze chápat jen jako soubor matematických vztahů bez společenského kontextu.
+
+Příběh objevu připomíná také úlohu různých specializací. Chemik umí rozpoznat produkty reakce, fyzik vysvětlit jejich vznik a metrolog posoudit spolehlivost údajů. Teprve společná práce umožnila přesvědčivý výklad. V moderním jaderném výzkumu se k těmto oborům přidávají materiálové vědy, termodynamika, informatika a řada bezpečnostních disciplín.
+
+Z historické perspektivy je důležité připomínat příspěvek Meitnerové, jejíž výklad sehrál zásadní roli. Historie vědy není pouze seznam oceněných objevitelů: často je příběhem souhry mnoha lidí, jejichž příspěvky měly různé podoby.
+
+\begin{note}{Dějiny v jedné otázce}
+Proč bylo zjištění neočekávaného chemického prvku důležité pro vytvoření nové fyzikální teorie?
+\end{note}
+
+\sub{Jiný pohled}
+
+Představ si badatele, který najde na konci experimentu jinou látku, než očekával. Může pochybovat o přístroji, zkoumat čistotu vzorku, nebo hledat nový mechanismus. Důležité je, aby jednotlivé možnosti prověřoval nezávisle. Historie štěpení ukazuje, že velké objevy často nevznikají v jediném osamělém okamžiku. Potřebují spolupráci lidí, kteří se na stejné důkazy dívají z rozdílných odborných hledisek. A jejich společenské důsledky nelze oddělit od odpovědnosti za poznání.
+
+\concept{Chemický výsledek}{Fyzikální model}{Energetická bilance}
+
+\explore{Vyhledej životopis Lise Meitnerové v historických materiálech. Zaměř se na její roli ve vysvětlení výsledků a na to, jak vzniká vědecké uznání.}}}
+\newpage
+\feature{02 / Relativita}{Hmotnost není oddělená od energie}{Einsteinova rovnice vyjadřuje souvislost mezi klidovou hmotností a klidovou energií soustavy.}
+{\fontsize{12.01}{14.83}\selectfont\renewcommand{\figscale}{1}\articlecols{38-2}{V kuchyni si rozdílu hmotnosti mezi teplým a studeným hrnkem nevšimneš. Přesto fyzika ukazuje, že zvýšená vnitřní energie odpovídá nepatrnému zvýšení klidové hmotnosti. Hmotnost není účetní veličina oddělená od všech ostatních fyzikálních dějů. Při změnách uvnitř jádra se tento vztah stává mnohem nápadnějším.
+
+\smallfig{Energie dvou stavů}{\draw[navy,line width=1.5pt] (4,.5)--(4,2.45) (1.1,2.25)--(6.9,2.25);\draw[navy,thick] (1.25,2.25)--(.6,1.15)--(1.9,1.15)--cycle (6.75,2.25)--(6.1,1.15)--(7.4,1.15)--cycle;\fill[teal] (1.0,1.17) rectangle (1.55,1.6);\fill[amber] (6.45,1.17) rectangle (7.0,1.6);\node at (1.25,.62){Stav A};\node at (6.75,.62){Stav B};\node at (4,2.8){Porovnání stavů};}{Porovnání stavů vyžaduje shodně definovaný předmět měření.}
+
+V klasické chemii jsme zvyklí pracovat se zákonem zachování hmotnosti jako mimořádně přesnou aproximací. Relativistická fyzika ukazuje, že energie soustavy souvisí také s její klidovou hmotností. Pro těleso v klidu platí $E_0=mc^2$. Pokud uzavřenou soustavu zahřejeme, její klidová energie se zvýší. Odpovídající změna hmotnosti je v běžných tepelných dějích nesmírně malá.
+
+Při jaderných přeměnách jsou rozdíly energií mnohem větší než u obvyklých chemických reakcí. Proto se relativistická souvislost stává přímo měřitelnou součástí fyzikálního popisu. Je-li klidová hmotnost produktů menší než klidová hmotnost původních částic, rozdíl odpovídá energii, která se může projevit v jiných formách.
+
+\begin{note}{Správná interpretace}
+Rovnice $E=mc^2$ sama o sobě neudává, jaký proces proběhne. Energetická bilance musí být spojena s fyzikálním mechanismem a zákony zachování.
+\end{note}}{Celková energie izolované soustavy se přitom zachovává.
+\sub{Co znamená hmotnostní úbytek?}
+Není to množství hmoty, které zmizelo z vesmíru. Porovnáváme klidové hmotnosti přesně definovaných počátečních a koncových stavů. Část energie může nést pohyb produktů nebo elektromagnetické záření. Při bilanci musíme zahrnout všechny relevantní složky soustavy, jinak může vzniknout dojem, že energie nebyla zachována.
+
+Podobný princip platí i při vzniku chemické vazby, ale změny hmotnosti jsou tam pro běžné váhy příliš malé. Rozdíl mezi chemickým a jaderným dějem není existence nebo neexistence zákona zachování energie; je to zejména odlišná struktura hmoty a odlišné energetické měřítko.
+
+\sub{Souvislosti}
+
+V běžném životě vyjadřujeme hodnotu téže částky různými měnami. Einsteinův vztah není finanční převodník, ale podobně nás učí nezapočítávat dvakrát stejnou fyzikální skutečnost. Když porovnáváme dva stavy soustavy, musíme zahrnout jejich energii, pohyb a případnou energii odnesenou do okolí. Populární tvrzení, že hmota prostě zmizela, je příliš zjednodušené. Podstatný je rozdíl klidových energií a celkový zákon zachování energie.
+
+\concept{Počáteční stav}{Předání energie}{Koncový stav}
+
+\explore{Vrať se k článkům o mechanické a tepelné energii. Vysvětli, proč samotné vážení v běžné kuchyni neukáže rozdíl mezi nabitou a vybitou baterií.}}}
+\newpage
+\feature{03 / Jaderná fyzika}{Když se změní samotné jádro}{Jaderná reakce se od běžné chemické reakce odlišuje tím, jaká část atomu se mění.}
+{\fontsize{11.83}{14.61}\selectfont\renewcommand{\figscale}{1}\articlecols{38-3}{Když rozebereme stavebnici a její díly složíme do jiného tvaru, nezměnili jsme samotný materiál dílů. Chemické reakce se v tomto ohledu týkají hlavně přeskupení atomů a elektronů. Při jaderné přeměně zasahuje děj do struktury atomového jádra. Nejde pouze o jiný způsob chemického spojení.
+
+\smallfig{Dvě úrovně změny}{\foreach \x/\y in {1.2/1.5,2.3/1.5,1.75/2.2}{\fill[teal!35] (\x,\y) circle (.5);\fill[navy] (\x,\y) circle (.08);}\draw[amber,very thick] (1.2,1.5)--(2.3,1.5)--(1.75,2.2)--cycle;\draw[muted,dashed] (4,.4)--(4,2.75);\fill[teal!15] (6,1.65) circle (1);\foreach \x/\y/\c in {5.8/1.6/teal,6.25/1.6/amber,6/2.0/teal,6/1.18/amber}{\fill[\c] (\x,\y) circle (.24);}\node at (1.75,.35){Chemické vazby};\node at (6,.35){Jádro, zvětšeno};}{Chemické vazby a jádro představují různá měřítka struktury hmoty.}
+
+Při hoření uhlí, reakci kyseliny se zásadou nebo nabíjení akumulátoru se mění především uspořádání elektronů a chemických vazeb. Počet protonů v jádrech přitom zůstává stejný. Jaderné reakce se naproti tomu týkají samotných jader, jejich částic nebo energetických stavů. Výsledkem může být jiný nuklid či několik produktů a další částice.
+
+Zápis jaderné reakce obsahuje informace o nuklidech a částicích. Na obou stranách musí odpovídat příslušné zákony zachování. K popisu děje nestačí pouze názvy prvků, protože izotopy téhož prvku mohou mít rozdílné jaderné vlastnosti. Ani každá matematicky sestavená rovnice nepředstavuje děj, který za zvolených podmínek skutečně probíhá.
+\sub{Energie je měřitelný účet}
+Při štěpení těžkého jádra mohou vznikat různé dvojice jaderných produktů. Nejde o jedinou univerzální rovnici, která popisuje všechny události. Část produktů může být radioaktivní a podléhat dalším přeměnám. Proto se v energetice sledují jak okamžité jaderné procesy, tak následné chování vzniklých látek.}{Jádra mají vlastní kvantovou strukturu. Při jejich změnách je třeba zohledňovat nejen náboje, ale i jaderné interakce, energii a další veličiny. Vazebná energie, kterou podrobněji rozebere LAB 39, pomáhá vysvětlit, proč se energetická bilance některých jaderných přeměn liší od jiných.
+
+Velká energie na jednu mikroskopickou událost však ještě neříká, jak velký je výkon makroskopického zařízení. Výkon závisí na množství energie předané za jednotku času a na tom, jakými cestami se energie přenáší. Elektrárna navíc nemůže veškeré vzniklé teplo převést na elektrickou energii. Její fyzikální omezení plynou z termodynamiky.
+
+\begin{note}{Dvě měřítka}
+Energie jedné události a výkon zařízení jsou různé veličiny. Rozlišuj také jadernou energii od užitečné elektrické energie.
+\end{note}
+
+\sub{Jiný pohled}
+
+To vysvětluje, proč běžná změna chemického složení a jaderná změna představují odlišné energetické měřítko. Při čtení novin je užitečné rozlišovat palivo, zdroj energie a způsob jejího využití. Ani velké množství energie uvolněné v mikroskopickém ději samo o sobě neříká nic o užitečném výkonu celého zařízení. V energetice navíc stále platí obyčejné zákony šíření tepla a účinnosti, které známe z předchozích čísel.
+
+\concept{Elektronové vazby}{Stav jádra}{Různé energetické měřítko}
+
+\explore{Na papíře nakresli dvě symbolické změny: přeskupení atomů v molekule a změnu stavu jádra. Nepopisuj konkrétní jadernou reakci; zaměř se na rozdíl měřítka.}}}
+\newpage
+\feature{04 / Modelování}{Co znamená stálý graf?}{Soustava s konstantním makroskopickým údajem může obsahovat mnoho probíhajících mikroskopických dějů.}
+{\fontsize{11.94}{14.75}\selectfont\renewcommand{\figscale}{1}\articlecols{38-4}{Když stojíš u silnice a každou minutu kolem projede přibližně stejný počet automobilů, neznamená to, že se žádné auto nepohybuje. Stejná hodnota v grafu může být výsledkem mnoha probíhajících událostí. Ve fyzice tento rozdíl mezi jednotlivým dějem a celkovým pozorovaným stavem potkáváme velmi často.
+
+\smallfig{Číst graf}{\draw[muted,->] (.7,.55)--(7.5,.55) node[below left]{čas};\draw[muted,->] (.7,.55)--(.7,2.8);\draw[teal,very thick] (.8,1.65)--(7.3,1.65);\foreach \x/\y in {1/1.6,1.7/1.8,2.4/1.55,3.1/1.65,3.8/1.85,4.5/1.45,5.2/1.7,5.9/1.5,6.6/1.8,7.2/1.65}{\fill[amber] (\x,\y) circle (.075);}\node at (4,2.7){Modelová data a průměr};}{Modelový záznam ukazuje rozdíl mezi jednotlivými body a souhrnným trendem.}
+
+Ve školním příběhu Ema porovnává tři schematické průběhy. Jeden roste, druhý klesá a třetí je v průměru stálý. Takové grafy se nevyskytují pouze v jaderné fyzice. Ekonom sleduje počet událostí na trhu, biolog počet organismů v populaci a technik signály ze stroje. V každém případě se ptají, zda pozorují změnu trendu nebo jen statistický výkyv.
+
+Řetězová reakce je obecně proces, při němž některé produkty předcházejících dějů umožňují vznik dalších dějů. V jaderném prostředí je důležité, zda se počet navazujících událostí v průměru mění. Stabilní makroskopický signál neznamená nečinnost, ale určitý průměrný stav soustavy. Jednotlivé mikroskopické události nemusejí probíhat v pravidelných časových intervalech.
+\sub{Kritický není synonymem nebezpečný}
+Odborné slovo kritický má ve fyzice přesně vymezený význam, který se liší od běžného označení havarijní situace. V jaderné energetice označuje rovnovážný stav samoudržující se řetězové reakce.}{Samotné slovo však nevypovídá o všech podmínkách bezpečnosti. K hodnocení skutečného zařízení je třeba mnoho nezávislých údajů a licencovaných postupů.
+
+Školní simulace zobrazuje několik vybraných veličin, aby umožnila porozumět trendům. Skutečné zařízení je prostorově rozlehlá, časově proměnlivá soustava s řadou vzájemně působících dějů. Graf vytvořený zjednodušeným algoritmem proto nemůže sloužit k nastavování skutečného provozu.
+
+\begin{note}{Čtení trendu}
+Nezaměňuj okamžitou hodnotu, časový průměr a rychlost změny. Tato trojice pojmů patří k základům technického monitorování.
+\end{note}
+
+\sub{Souvislosti}
+
+Z časového grafu lze získat odlišné informace: okamžitou hodnotu, její změnu nebo dlouhodobý trend. Jeden bod nám neřekne, co mu předcházelo. Klidná čára navíc neznamená, že je celý skutečný systém dokonale prozkoumán. Proto se v odborných oborech nespoléhá na jediné měření. Virtuální laboratoř může ukazovat abstraktní časové průběhy; nesmí se zaměňovat za nástroj řízení skutečných energetických zařízení.
+
+\concept{Jednotlivý údaj}{Časový průběh}{Interpretace}
+
+\explore{Porovnej předem připravené grafy z LAB 38 pouze jako obecné časové záznamy. Vysvětli rozdíl mezi hodnotou v bodě a trendem.}}}
+\newpage
+\feature{05 / Energetika}{Turbína, která nepozná zdroj tepla}{Jaderná elektrárna patří mezi tepelné elektrárny. Výroba elektřiny vyžaduje několik přeměn energie.}
+{\fontsize{12.1}{14.94}\selectfont\renewcommand{\figscale}{1}\articlecols{38-5}{Představ si vodní mlýn, který nepracuje s vodou v potoce, ale s energií páry. V tepelných elektrárnách se nejprve získává teplo a potom se jeho část promění v mechanickou práci. Generátor nakonec převádí otáčení na elektrickou energii. Pro pochopení tohoto řetězce je užitečné připomenout si elektromagnetickou indukci z LAB 30.
+
+\smallfig{Proměny energie}{\fill[amber!35,rounded corners=2pt] (.5,.9) rectangle (2,2.3);\foreach \x in {.8,1.25,1.7}{\draw[amber!90!black,thick] plot[smooth] coordinates {(\x,1.15)({\x+.12},1.45)(\x,1.75)({\x+.12},2.02)};}\draw[teal,thick,->] (2.2,1.6)--(3.1,1.6);\draw[navy,thick] (4,1.6) circle (.75);\foreach \a in {0,90,180,270}{\fill[teal] (4,1.6)--++(\a:.7)--++(\a+110:.36)--cycle;}\draw[teal,thick,->] (4.9,1.6)--(5.8,1.6);\fill[navy] (6,1) rectangle (7.5,2.2);\draw[cyan,thick] plot[domain=6.1:7.4,samples=40] (\x,{1.6+.35*sin(360*(\x-6.1))});\node at (1.25,.42){Teplo};\node at (4,.42){Pohyb};\node at (6.75,.42){Elektřina};}{Pojmový řetězec přeměn, nikoli technické schéma elektrárny.}
+
+V tepelné elektrárně se nejprve získává teplo z určitého zdroje. Tepelný děj umožňuje získat mechanickou práci, která roztáčí turbínu. Generátor převádí mechanickou energii na energii elektrickou pomocí elektromagnetické indukce. Jaderná elektrárna využívá teplo pocházející ze štěpení, zatímco v elektrárně spalující fosilní paliva je zdrojem tepla chemická energie. \src{1}
+
+Při každé přeměně je třeba rozlišovat energii a výkon. Joule nebo kilowatthodina vyjadřují množství energie; watt vyjadřuje energii za sekundu. Například údaj o elektrickém výkonu neříká, kolik energie zařízení dodalo za celý rok, pokud neznáme jeho časový průběh. Skutečná výroba se získá integrací výkonu v čase.
+\sub{Proč nelze využít veškeré teplo?}
+Tepelný stroj potřebuje rozdíl teplot a část energie musí předat chladnějšímu prostředí. I ideální tepelný stroj je omezen termodynamickými zákony. V reálném zařízení se navíc projevuje tření, elektrické ztráty a vlastní spotřeba.}{Elektrická energie získaná na výstupu proto představuje jen část dodané tepelné energie.
+
+Kondenzace páry, výměníky tepla a chladicí soustavy jsou dalšími oblastmi, v nichž se setkáváme s učivem LAB 16–20. Při čtení energetických statistik musí být jasné, zda údaj označuje tepelný nebo elektrický výkon, hrubou či čistou výrobu elektřiny. Rozdílné hranice bilance mohou vést k rozdílným hodnotám, aniž by došlo k chybě měření.
+
+\begin{note}{Energetická bilance}
+Vstupní a výstupní energie musí být popsány pro stejný časový interval a pro jasně vymezenou soustavu.
+\end{note}
+
+\sub{Jiný pohled}
+
+Turbínu nezajímá historický příběh tepla, které jí bylo k dispozici. Rozhodující jsou fyzikální podmínky, za nichž může tepelný děj vykonávat práci. Ani nejlepší generátor však nezruší termodynamická omezení celého procesu. Část energie se odvádí do prostředí jako odpadní teplo. Stejné schéma energetických přeměn proto nalezneme u různých tepelných elektráren, přestože jejich zdroje a dopady na okolí jsou odlišné.
+
+\concept{Teplo}{Mechanická práce}{Elektřina}
+
+\explore{Prohlédni si veřejné vzdělávací schéma elektrárny [1]. Najdi v něm místo mechanického pohybu a místo přeměny na elektřinu.}}}
+\newpage
+\feature{06 / Česká energetika}{Věže nad Dukovany}{Velké stavby elektrárny jsou viditelné z dálky. Jejich tvar však neprozrazuje všechny fyzikální děje, které se uvnitř odehrávají.}
+{\fontsize{11.4}{14.08}\selectfont\renewcommand{\figscale}{1}\articlecols{38-6}{Když člověk přijíždí k Dukovanům, může si z dálky všimnout nejprve chladicích věží. Je přirozené považovat největší a nejvýraznější část stavby za její hlavní stroj. Ve skutečnosti věže souvisejí především s odvodem tepla. Jejich vzhled tedy připomíná, že viditelný projev technologie nemusí být její příčinou.
+
+\smallfig{Viditelná elektrárna}{\fill[cyan!25] (0,0) rectangle (8,3.1);\fill[teal!35] (0,0) rectangle (8,.4);\foreach \x in {1.8,4.2}{\fill[muted!75] ({\x-1},.4)--({\x-.65},1.4)--({\x-.78},2.3)--({\x+.78},2.3)--({\x+.65},1.4)--({\x+1},.4)--cycle;\foreach \dx/\y in {-.32/2.55,.1/2.72,.5/2.8}{\fill[white,opacity=.8] ({\x+\dx},\y) ellipse (.47 and .24);}}\fill[navy!65] (6,.4) rectangle (7.7,1.55);\node[text=navy] at (4,.18){Ilustrační pohled};}{Vektorová ilustrace chladicích věží, nikoli plán areálu Dukovany.}
+
+Jaderná elektrárna Dukovany patří k významným zařízením české energetiky. Z dálky ji lze poznat především podle chladicích věží. Ty odvádějí část odpadního tepla do prostředí. Viditelný bílý oblak vzniká kondenzací vodní páry na drobné kapky v okolním vzduchu. Podobné věže lze nalézt i v elektrárnách, které nevyužívají jadernou energii.
+
+Přítomnost chladicí věže sama o sobě neříká, jaký zdroj tepla je použit. Z hlediska termodynamiky je důležitý přenos energie z teplého prostředí do chladnějšího. Rozsah viditelného oblaku závisí mimo jiné na venkovní teplotě a vlhkosti. Není možné z něj pouhým pohledem určit elektrický výkon ani stav jednotlivých částí zařízení.
+\sub{Elektrárna v krajině}
+Výstavba velkého energetického zařízení souvisí s dopravou, vodním hospodářstvím, elektrickou přenosovou soustavou a územním plánováním. Odborné posouzení musí brát v úvahu nejen účinnost technologie, ale i dlouhodobé vlivy na okolí. Důležité jsou také dostupnost personálu, výzkumné zázemí a schopnost kontrolovat zařízení po celou dobu jeho života.}{Při porovnávání elektráren se v různých dokumentech mohou vyskytovat údaje o instalovaném výkonu, vyrobené energii, využití kapacity nebo emisích. Instalovaný výkon představuje jmenovitý údaj o schopnosti vyrábět elektřinu, nikoli záruku trvale stejné výroby. Roční dodávku ovlivňuje plánovaná údržba, odstávky a požadavky energetické soustavy.
+
+Technickou exkurzi je dobré spojit s otázkou, jak se jednotlivé funkce elektrárny odlišují. Z veřejného schématu můžeme pochopit přeměny energie a úlohu součástí, aniž bychom znali provozní nastavení. Základní fyzika se tak přirozeně propojuje s geografií a s ekonomikou energetiky.
+
+\begin{note}{Pozorování}
+Při čtení fotografie elektrárny zkus určit, které části jsou viditelnou energetickou infrastrukturou a které fyzikální děje na snímku přímo vidět nelze.
+\end{note}
+
+\sub{Souvislosti}
+
+Na výletě si lze podobného omylu všimnout i u jiných staveb. Komín, střecha továrny nebo vedení prozrazují jen část příběhu. V případě tepelné elektrárny je potřeba rozlišit vznik tepla, výrobu elektřiny a jeho předávání okolí. Pohled na bílý oblak sám neříká, jaké látky jsou v něm přítomny. K porozumění pomáhají veřejná schémata, odborné zprávy a měření, nikoli dojem z fotografie. Zajímavým úkolem pro čtenáře je poznat funkci výrazných staveb.
+
+\concept{Zdroj tepla}{Výroba proudu}{Odvod tepla}
+
+\explore{Prohlédni si veřejné fotografie Dukovan. Podle popisků rozliš chladicí věže od ostatních budov; nevyvozuj provozní závěry z jejich vzhledu.}}}
+\newpage
+\feature{07 / Termodynamika}{Teplo po skončení reakce}{Ukončení řetězové reakce není totožné s okamžitým ukončením všech zdrojů tepla.}
+{\fontsize{11.74}{14.5}\selectfont\renewcommand{\figscale}{1}\articlecols{38-7}{Po vypnutí domácího vařiče můžeme stále pozorovat, že hrnec zůstává horký. V jaderném prostředí má ale tepelný příběh další důležitou část: po ukončení řetězové reakce mohou pokračovat radioaktivní přeměny vzniklých látek. Ty představují další zdroj energie. Teplo tedy není jen zbytek předchozího zahřívání.
+
+\smallfig{Dva tepelné děje}{\draw[navy,thick,fill=amber!35] (.7,.8) rectangle (2.7,1.8);\draw[navy,thick] (2.7,1.4)--(3.1,1.4);\foreach \x in {1,1.7,2.4}{\draw[amber,thick,->] (\x,1.9)--(\x,2.6);}\draw[muted,dashed] (4,.4)--(4,2.8);\fill[teal!35] (5.1,.8) rectangle (7.3,1.8);\foreach \x in {5.5,6.2,6.9}{\draw[amber,thick,->] (\x,1.9)--(\x,2.6);}\node at (1.8,.4){Uložené teplo};\node at (6.2,.4){Další zdroj tepla};}{Uložená tepelná energie a přetrvávající zdroj tepla jsou různé pojmy.}
+
+Radioaktivní produkty jaderných reakcí se mohou přeměňovat ještě dlouho poté, co hlavní proces štěpení ustal. Při jejich přeměnách se uvolňuje energie. Část této energie se předává okolní látce jako teplo. Takzvané zbytkové teplo je důvodem, proč zůstává hospodaření s teplem důležitou funkcí i po odstavení reaktoru. \src{2}
+
+V běžné zkušenosti známe podobný rozdíl mezi okamžikem vypnutí zdroje a ochlazením tělesa. Rozžhavená deska elektrického vařiče je horká i po odpojení elektrického proudu. V jaderném zařízení ovšem k uložené tepelné energii přistupuje také pokračující vznik energie v důsledku radioaktivních přeměn. Analogii proto nelze chápat doslovně.
+\sub{Časové měřítko bezpečnosti}
+Různé fyzikální děje mají různá časová měřítka. Elektrický signál může reagovat rychle, zatímco teplota masivní konstrukce se mění pomaleji.
+
+\begin{note}{Častý omyl}
+Odstavené zařízení nemusí být ihned studené. Stav hlavního procesu a tepelný stav soustavy se musí posuzovat odděleně.
+\end{note}}{Radioaktivní přeměny mají vlastní časovou závislost. Bezpečné posouzení soustavy musí brát ohled na okamžité i opožděné následky změn. Nelze se spolehnout pouze na jeden okamžitý údaj.
+
+Tento princip má obecný význam také při návrhu technických systémů. Následky ztráty určité funkce nemusí být patrné v témže okamžiku. Kvalitní bezpečnostní analýza zkoumá, jaké funkce musejí být zachovány a jak se soustava chová při neobvyklých událostech. U jaderných zařízení taková analýza patří kvalifikovaným odborníkům a nezávislému dozoru.
+
+Pro studenty je zbytkové teplo názorným spojením dvou již známých oblastí. Exponenciální statistika jaderných přeměn z LAB 37 souvisí s uvolňováním energie a učivo o tepelné výměně s jejím přenosem. Úplný průběh však není dán jediným poločasem, protože se mohou uplatňovat různé radionuklidy.
+
+\sub{Jiný pohled}
+
+Tato odlišnost je důvodem, proč bezpečnost nelze chápat pouze jako možnost něco vypnout. U skutečných zařízení musí odborníci zohledňovat i děje, které po ukončení činnosti přetrvávají. Pro čtenáře je důležité rozlišit uloženou tepelnou energii od dalšího vzniku tepla. První je dobře známý z běžného života, druhý vychází z vlastností radioaktivních látek. Nepřetržitý dohled a odborné posouzení mají v takové technologii zásadní význam.
+
+\concept{Uložená energie}{Další vznik tepla}{Dlouhodobá odpovědnost}
+
+\explore{Přečti si definici zbytkového tepla [2]. Vlastními slovy vysvětli, proč vypnutí určitého procesu nemusí ukončit všechny tepelné děje.}}}
+\newpage
+\feature{08 / Bezpečnostní kultura}{Soustava, která nesmí záviset na jediném prvku}{Bezpečnost jaderné energetiky je výsledkem konstrukce, kvalifikované obsluhy, dozoru a dlouhodobé kontroly.}
+{\fontsize{11.26}{13.91}\selectfont\renewcommand{\figscale}{1}\articlecols{38-8}{V počítačové síti může výpadek jediné součástky způsobit velký problém, pokud na ní závisí všechno ostatní. Proto se při návrhu kritických služeb přemýšlí o nezávislosti, kontrolách a schopnosti zvládnout poruchu. Bezpečnost jaderné energetiky je ovšem mnohem širší problém než jednoduchá záloha počítače.
+
+\smallfig{Bezpečnost jako systém}{\foreach \x/\c/\lab in {.5/teal/{První pohled},3/amber/{Další údaj},5.5/navy/{Posouzení}}{\fill[\c!18,rounded corners=3pt] (\x,.8) rectangle +(2,1.7);\draw[\c,thick] ({\x+.3},1.2) rectangle +(1.4,.9);\node[align=center] at ({\x+1},.38){\lab};}\draw[teal,thick,->] (2.55,1.65)--(2.9,1.65);\draw[teal,thick,->] (5.05,1.65)--(5.4,1.65);}{Rozdílné informace se doplňují. Obrázek není návrhem bezpečnostního systému.}
+
+Ve složitých technických systémech nelze předpokládat, že žádná součást nikdy neselže. Bezpečnostní inženýrství se proto zabývá prevencí poruch, jejich včasným rozpoznáním a omezením následků. V jaderné energetice se používá koncepce ochrany do hloubky: bezpečnost není založena jen na jediné bariéře nebo jediném rozhodnutí.
+
+Obecné pojmy redundance a diverzita známe i z informatiky. Redundance znamená více prostředků k zajištění určité funkce. Diverzita se snaží o to, aby nezávislé prostředky nebyly zranitelné totožným mechanismem selhání. Samotný počet kopií však nezaručuje nezávislost. Sdílený zdroj, prostředí či chybný předpoklad může ovlivnit několik částí systému současně.
+\sub{Kultura je víc než technické vybavení}
+Historické havárie ukázaly, že významnou roli hrají také organizace práce, transparentnost, předávání informací a připravenost na neobvyklé situace. Bezpečnostní kultura zahrnuje ochotu včas oznamovat zjištěné nedostatky a respektovat odbornou kontrolu. Nelze ji nahradit pouhou deklarací, že je zařízení bezpečné.
+
+Pro výuku je vhodné rozlišovat nebezpečí a riziko.}{Nebezpečí popisuje možnost škodlivého účinku. Riziko zohledňuje také pravděpodobnost a závažnost následků v konkrétním kontextu. Vyjádření rizika se může lišit podle použité metodiky a dostupnosti údajů. Při veřejné diskusi je proto důležité vědět, co určité hodnocení skutečně zahrnuje.
+
+Veřejnost má oprávněný zájem na srozumitelném vysvětlování bezpečnosti a dlouhodobých dopadů. Odborné posouzení musí být založeno na ověřitelných informacích, nikoli na jednoduché analogii či školní simulaci. Bezpečnostní pravidla jsou součástí odpovědného využívání vědy.
+
+\begin{note}{Informatická paralela}
+Záloha dat není spolehlivá, pokud ji postihne tatáž chyba jako originál. Tato obecná myšlenka ukazuje, proč je důležitá skutečná nezávislost ochranných opatření.
+\end{note}
+
+\sub{Souvislosti}
+
+Ani několik bariér samo nezaručí bezpečnost, pokud organizace nedokáže rozpoznávat nové hrozby, učit se z chyb a respektovat odborný dohled. V každém oboru se proto vyplatí hledat rozdíl mezi zapsaným pravidlem a skutečnou praxí. Kultura bezpečnosti zahrnuje ochotu hlásit problém, analyzovat jej a jednat v souladu s odpovědností. Nejde jen o fyzikální vlastnosti materiálů; záleží také na tom, jak lidé rozhodují a jak jsou jejich rozhodnutí kontrolována.
+
+\concept{Konstrukce}{Odborní lidé}{Nezávislý dohled}
+
+\explore{Najdi ve veřejném zdroji instituce radiačního či jaderného dozoru vysvětlení bezpečnostní kultury. Porovnej ho s principem kontroly kvality softwaru.}}}
+\newpage
+\feature{09 / Měření a informatika}{Měřit neznamená vědět všechno}{Snímače převádějí fyzikální děje na data. Význam dat závisí na měřicí metodě, nejistotě a kontextu.}
+{\fontsize{11.74}{14.5}\selectfont\renewcommand{\figscale}{1}\articlecols{38-9}{Když se v telefonu zobrazí teplota, neznamená to, že přístroj přesně zná teplotu každého místa uvnitř. Snímač měří určitou veličinu za určitých podmínek. Zbytek může být výsledkem výpočtu nebo odhadu. U složitých energetických zařízení je správná interpretace údajů obzvlášť důležitá.
+
+\smallfig{Od snímače k poznání}{\draw[navy,thick] (1.1,2.4)--(1.1,1.1);\fill[amber] (1.1,1) circle (.3);\draw[amber,line width=2pt] (1.1,1)--(1.1,2.1);\draw[teal,thick,->] (1.6,1.7)--(2.6,1.7);\fill[navy,rounded corners] (2.8,.75) rectangle (7.5,2.65);\draw[cyan,thick] plot[smooth] coordinates {(3.05,1.1)(3.7,1.5)(4.4,1.4)(5.1,1.9)(5.65,1.7)(6.35,2.2)(7.2,2.1)};\node at (1.1,.35){Snímač};\node at (5.2,.35){Modelový záznam};}{Ilustrační záznam; skutečná kvalita dat závisí na měření a interpretaci.}
+
+Velké technické zařízení nelze sledovat jediným teploměrem. Pro porozumění jeho stavu je zapotřebí více měřených veličin a znalost jejich vzájemných vztahů. Jedno čidlo obvykle zaznamenává lokální údaj. Tento údaj nemusí reprezentovat celý prostor a může obsahovat zpoždění, šum nebo systematickou chybu. Základním úkolem metrologie je tyto vlivy popsat.
+
+V informatice se setkáváme s obdobným problémem při práci s časovými řadami. Je třeba zaznamenat jednotku, čas měření, stav přístroje a případné označení chybějících dat. Program by neměl automaticky považovat chybějící hodnotu za nulu. Nulový údaj, nezjištěná hodnota a údaj mimo rozsah přístroje mají rozdílný význam.
+\sub{Vizualizace může pomáhat i mást}
+Graf umožňuje rychle rozpoznat průběh, ale jeho vzhled závisí na volbě rozsahu os a na způsobu zpracování.
+
+\begin{note}{Datová zásada}
+Každý důležitý údaj musí mít jednotku, časovou značku, známý původ a informaci o nejistotě nebo kvalitě měření.
+\end{note}}{Malé výkyvy mohou na příliš úzké stupnici působit dramaticky; velká stupnice je naopak může zcela skrýt. Vyhlazování signálu může zvýraznit trend, současně však potlačit krátkodobé změny. Správné zobrazení proto musí zachovat možnost dohledat původní data.
+
+Rozdíl mezi simulací a měřením je zásadní. Simulace poskytuje výsledek zvolených rovnic, parametrů a počátečních podmínek. Měření je záznam fyzikálního jevu prostřednictvím konkrétního přístroje. Při ověřování modelu porovnáváme jeho předpovědi s nezávislými daty a zkoumáme příčiny rozdílů.
+
+V jaderných zařízeních mají měřicí a řídicí systémy zvláštní nároky na spolehlivost a kvalifikaci. Školní grafy jsou vhodným cvičením pro čtení dat, nikoli napodobeninou skutečného řídicího rozhraní. Odborné posouzení nikdy nesmí být nahrazeno jediným grafem bez kontextu.
+
+\sub{Jiný pohled}
+
+Údaje lze přirovnat k bodům na mapě: mezi místy měření mohou ležet oblasti, o nichž víme méně. Model pomáhá doplnit souvislosti, musí však být kontrolován nezávislými údaji. Informatika zde nabízí prostředky pro ukládání a zobrazování dat, nikoli automatickou záruku jejich správnosti. Pokud je porouchaný snímač, krásně zpracovaný graf může být stejně zavádějící jako špatně označené pravítko. K dobrému měření patří i znalost nejistoty a původu dat.
+
+\concept{Měřicí přístroj}{Datový záznam}{Odborný výklad}
+
+\explore{Vytvoř modelový graf pokojové teploty, do kterého vložíš chybný údaj. Zkus slovně navrhnout, jak jej odlišit od skutečné změny.}}}
+\newpage
+\feature{10 / Materiály a životní prostředí}{Příběh, který nekončí výrobou proudu}{Energetická technologie zahrnuje celý životní cyklus materiálů, zařízení i vzniklých odpadů.}
+{\fontsize{11.6}{14.33}\selectfont\renewcommand{\figscale}{1}\articlecols{38-10}{Když kupujeme mobilní telefon, jeho příběh nezačíná u pokladny a nekončí v okamžiku, kdy jej přestaneme používat. Materiály někdo získal, zpracoval a dopravil. Podobně je třeba uvažovat o energetických technologiích v celém jejich životním cyklu, nikoli pouze v době, kdy vyrábějí elektřinu.
+
+\smallfig{Životní cyklus}{\foreach \x/\y/\lab in {2/2.3/{Materiály},6/2.3/{Výroba},6/.8/{Provoz},2/.8/{Konec života}}{\fill[teal!20,rounded corners=2pt] ({\x-1.25},{\y-.3}) rectangle +(2.5,.6);\node at (\x,\y){\lab};}\draw[teal,thick,->] (3.35,2.3)--(4.65,2.3);\draw[teal,thick,->] (6,1.94)--(6,1.16);\draw[teal,thick,->] (4.65,.8)--(3.35,.8);}{Úvahy o technologii zahrnují i období před provozem a po něm.}
+
+Výroba elektřiny není izolovaná událost v elektrárně. Začíná získáváním surovin, výrobou zařízení a dopravou. Pokračuje provozem, údržbou a výměnou opotřebených částí. Po ukončení provozu následuje vyřazování zařízení a nakládání s materiály, které po něm zůstanou. Každý zdroj energie má určitý životní cyklus.
+
+Při využívání jaderné energie se zvláštní pozornost věnuje materiálům obsahujícím radionuklidy. Různé druhy radioaktivních odpadů mají odlišné vlastnosti a vyžadují odpovídající odborné nakládání. Není správné zacházet s nimi jako s jedinou nerozlišenou kategorií. Důležitý je jejich charakter, aktivita, časový vývoj i další fyzikální a chemické vlastnosti.
+\sub{Dlouhodobá odpovědnost}
+Některé otázky jaderné energetiky přesahují dobu existence jednoho zařízení a vyžadují dlouhodobé institucionální zajištění. Posuzování úložišť zahrnuje geologii, materiálové vědy, bezpečnost a společenskou diskusi.
+
+\begin{note}{Otázka k diskusi}
+Které části životního cyklu bys musel zahrnout, pokud bys porovnával dva zdroje elektřiny z hlediska životního prostředí?
+\end{note}}{Smyslem je omezit nežádoucí kontakt radioaktivních látek s prostředím. Nestačí posoudit pouze stav v okamžiku uložení.
+
+Při porovnání energetických zdrojů se používá analýza životního cyklu. Zahrnuje různé fáze výroby a využívání technologie a snaží se umožnit srovnání dopadů na společnou jednotku, například na vyrobenou elektrickou energii. Výsledky závisí na předpokladech a použitých datech. Uhlíková stopa není jediným hlediskem: důležité mohou být také voda, materiály, využití území a bezpečnostní závazky.
+
+Odpovědná diskuse nevychází z představy, že některá technologie nemá vůbec žádné důsledky. Ptá se, jaké dopady vznikají, kdy se projevují a jak lze jejich význam věrohodně porovnat. Zároveň rozlišuje fyzikální vlastnosti materiálu od rozhodnutí společnosti o jeho využívání.
+
+\sub{Souvislosti}
+
+Jaderná energetika má v tomto ohledu zvláštní požadavky na dlouhodobou správu materiálů a odpadů. Nejde o jediný druh odpadu ani o jednu univerzální situaci. Rozdíly v jeho vlastnostech a časových měřítkách vyžadují odborná a institucionální řešení. Při srovnávání různých zdrojů energie je třeba používat stejné hranice posuzovaného systému: například zahrnout stavbu zařízení, provoz a dobu po ukončení jeho funkce. Teprve tehdy lze vést smysluplnou diskusi o výhodách a nevýhodách.
+
+\concept{Materiály a stavba}{Provoz}{Dlouhodobá péče}
+
+\explore{Nakresli obecnou mapu životního cyklu výrobku od získání materiálů až po konec používání. Porovnej ji s veřejným přehledem životního cyklu elektrárny.}}}
+\newpage
+\feature{11 / Energetická soustava}{Elektrárna není ostrov}{O užitečnosti zdroje rozhoduje také jeho role v širší elektrizační soustavě.}
+{\fontsize{11.63}{14.36}\selectfont\renewcommand{\figscale}{1}\articlecols{38-11}{Elektrická zásuvka neprozradí, ze které elektrárny právě přišla energie. Je součástí sítě, v níž se potkává mnoho zdrojů a spotřebičů. V různých částech dne se poptávka mění a jiné technologie mohou přispívat odlišným způsobem. Nestačí tedy znát výkon jedné elektrárny.
+
+\smallfig{Síť jako celek}{\foreach \y/\lab in {.65/{Zdroj A},1.55/{Zdroj B},2.45/{Zdroj C}}{\fill[teal!25] (.4,{\y-.29}) rectangle (2.25,{\y+.29});\node at (1.32,\y){\lab};\draw[teal,thick] (2.25,\y)--(3.9,1.55);}\fill[navy] (3.75,1.25) rectangle (4.3,1.85);\foreach \y/\lab in {.65/{Dům},1.55/{Škola},2.45/{Továrna}}{\draw[teal,thick] (4.3,1.55)--(5.65,\y);\fill[amber!25] (5.65,{\y-.29}) rectangle (7.6,{\y+.29});\node at (6.62,\y){\lab};}}{Zdroje a spotřebitelé jsou součástmi společné soustavy.}
+
+Elektřina musí být v soustavě průběžně vyráběna, spotřebovávána, přenášena či ukládána. Rozložení spotřeby se mění během dne i roku. Výroba z jednotlivých zdrojů má rozdílné časové charakteristiky. Některé závisí na počasí, jiné na dostupnosti paliva nebo technickém stavu zařízení. Energetická soustava propojuje tyto odlišné možnosti.
+
+Jaderné elektrárny patří mezi velké zdroje tepelného typu. Ve veřejné diskusi se často porovnává jejich vysoká dlouhodobá výroba s možnostmi obnovitelných zdrojů. Je však třeba rozlišovat průměrné hodnoty od okamžitých možností soustavy a nezaměňovat výkon s energií. Technologie, které mají stejný instalovaný výkon, nemusejí dodat stejnou roční energii.
+\sub{Jak správně číst statistiku}
+Využití kapacity porovnává skutečnou výrobu za dané období s energií, kterou by zdroj dodal při nepřetržitém jmenovitém výkonu.
+
+\begin{note}{Praktické rozlišení}
+Megawatt je jednotka výkonu. Megawatthodina je jednotka energie. Jejich záměna může znehodnotit celé srovnání energetických zdrojů.
+\end{note}}{Jde o časově integrovaný ukazatel, nikoli samostatné měřítko kvality či ekonomické výhodnosti. Nevypovídá sám o tom, zda výroba odpovídala okamžikům nejvyšší poptávky. Pro takové posouzení potřebujeme časové řady a údaje o soustavě.
+
+Ekonomika zdroje zahrnuje počáteční investici, provozní náklady, financování, údržbu a další dlouhodobé závazky. Při porovnávání odhadů je důležité ověřit společný časový horizont a předpoklady. Jedna cena bez uvedení, co zahrnuje, může vést k zavádějícímu závěru. Fyzika pomáhá určit technická omezení, ale sama o sobě neurčuje společenské priority.
+
+Rozhodování o energetice je proto mezioborové. Potřebuje spolehlivé technické údaje, ekonomické modely, environmentální hodnocení a veřejnou diskusi. Školní fyzika poskytuje důležité nástroje k pochopení veličin, které se v této diskusi objevují.
+
+\sub{Jiný pohled}
+
+Energetickou soustavu lze přirovnat k dopravní síti. Jeden velký vlak není odpovědí na všechny přepravní potřeby: záleží na spojích, časování, kapacitě a možnostech při výpadku. V elektrické síti musí být výroba a spotřeba průběžně v rovnováze, s využitím různých zdrojů a služeb. Výhodu či nevýhodu technologie proto nelze posoudit jen podle jediné fotografie nebo jednoho čísla. Smyslem je porozumět celku a otevřeně uvádět, které okolnosti do hodnocení zahrnujeme.
+
+\concept{Různé zdroje}{Společná síť}{Spotřebitelé}
+
+\explore{Prohlédni si veřejný graf výroby a spotřeby elektřiny. Všímej si rozdílu mezi výkonem v určitém okamžiku a množstvím energie za den.}}}
+\newpage
+\feature{12 / Literatura a společnost}{Vědci mezi objevem a odpovědností}{Jaderná fyzika vyvolala otázky, které přesahují hranice laboratoře a dodnes ovlivňují kulturu.}
+{\fontsize{11.74}{14.5}\selectfont\renewcommand{\figscale}{1}\articlecols{38-12}{Dürrenmattovi Fyzikové nejsou učebnicí jaderné fyziky. Přesto mohou být dobrým východiskem k rozhovoru o vědě. Ukazují totiž svět, v němž poznání získá společenský význam bez ohledu na osobní přání člověka, který se podílel na jeho vzniku.
+
+\smallfig{Poznání a odpovědnost}{\draw[navy,thick] (.5,.7) rectangle (2.3,2.55);\foreach \y in {1.1,1.4,1.7,2,2.3}{\draw[teal,line width=1.5pt] (.8,\y)--(1.95,\y);}\draw[amber,very thick,->] (2.5,1.6)--(3.2,1.6);\draw[navy,thick] (4,1.8) circle (.6);\draw[navy,line width=4pt] (4.43,1.37)--(5,.8);\draw[amber,very thick,->] (5.2,1.6)--(5.9,1.6);\draw[teal,thick] (6.2,.9) rectangle (7.55,2.35);\draw[teal,very thick] (6.45,1.62)--(6.75,1.3)--(7.25,2.0);\node at (1.4,.3){Stopy};\node at (4,.3){Výklad};\node at (6.85,.3){Kontrola};}{Pozorovaná stopa musí být spojena s vysvětlením a jeho nezávislou kontrolou.}
+
+Friedrich Dürrenmatt ve hře Fyzikové představuje vědecké poznání jako téma odpovědnosti. Postavy a dramatická situace jsou literární fikcí. Hra se však ptá na reálný problém: kdo může kontrolovat důsledky objevu, jakmile se informace dostane mimo původní vědecké prostředí? Vědec nemusí být jediným člověkem, který rozhoduje o praktickém využití svého poznatku.
+
+V dějinách dvacátého století se jaderná fyzika spojila s mimořádně silnými politickými a etickými otázkami. Zároveň přinesla poznatky o hmotě a aplikace, které mají význam pro energetiku, medicínu a vědecký výzkum. Není vhodné hodnotit každý obor podle jediné historické zkušenosti, ale ani oddělit technický pokrok od odpovědnosti za jeho důsledky.
+\sub{Co může umění nabídnout fyzice?}
+Divadelní hra může přiblížit rozhodování člověka v situaci, která má morální důsledky.
+
+\begin{note}{Tip ke čtení}
+Friedrich Dürrenmatt: Fyzikové. Při četbě sleduj konflikt mezi poznáním, osobní odpovědností a institucemi, které mohou s poznáním nakládat.
+\end{note}}{Fyzikální učebnice vysvětlí zákon zachování energie, avšak sama neřeší, kdo bude rozhodovat o využití nového poznatku. Oba druhy textu mají odlišnou funkci. Při čtení je třeba rozlišovat fikci od historického dokumentu i od odborné studie.
+
+Ve veřejné komunikaci jaderné energetiky se často setkáváme s vizuálními symboly: chladicími věžemi, atomovými modely a výstražnými značkami. Jejich význam závisí na konkrétním kontextu. Symbol může vyjadřovat obecnou představu vědeckého pokroku nebo varování, aniž přesně popisuje probíhající fyzikální proces.
+
+Důležitou schopností čtenáře je proto oddělit estetickou či emocionální stránku sdělení od ověřitelných tvrzení. Vědecká odpovědnost zahrnuje nejen provádění měření a výpočtů, ale také způsob, jakým se jejich výsledky sdělují lidem, kteří nejsou specialisty.
+
+\sub{Souvislosti}
+
+Fyzik může prokázat určitý vztah mezi veličinami, ale samotná rovnice nerozhoduje o tom, jak je správné nové poznání využít. To vyžaduje další druhy argumentů. V historii jaderné fyziky je rozdíl mezi výzkumem, technickými aplikacemi a jejich společenským hodnocením mimořádně zřetelný. Při čtení literatury nemusíme hledat přesný popis přístroje. Můžeme sledovat, jak se mění vztahy mezi vědcem, institucemi a veřejností. Otázky odpovědnosti patří ke vzdělanosti stejně jako znalost zákonů přírody.
+
+\concept{Objev}{Možnosti využití}{Společenská volba}
+
+\explore{Přečti si ukázku z dramatu Fyzikové. Rozliš otázku, co lze vědecky zjistit, od otázky, jak by se s poznáním mělo zacházet.}}}
+\newpage
+\feature{13 / Epilog}{Od jádra k rozsvícené lampě}{Jaderná elektrárna spojuje fyziku mikrosvěta se zákony, které jsme poznali už při studiu tepla a elektromagnetismu.}
+{\fontsize{11.46}{14.15}\selectfont\renewcommand{\figscale}{1}\articlecols{38-13}{Když se Ema a David vrátí ke snímku Dukovan, vědí už, že velká elektrárna spojuje řadu zdánlivě nesouvisejících fyzikálních témat. Mikroskopický děj se promítá do přenosu tepla, mechanické práce a elektromagnetické indukce. Rozsvícená lampa je koncem dlouhého energetického příběhu.
+
+\smallfig{Od děje k lampě}{\fill[amber!35,rounded corners=2pt] (.5,.9) rectangle (2,2.3);\foreach \x in {.8,1.25,1.7}{\draw[amber!90!black,thick] plot[smooth] coordinates {(\x,1.15)({\x+.12},1.45)(\x,1.75)({\x+.12},2.02)};}\draw[teal,thick,->] (2.2,1.6)--(3.1,1.6);\draw[navy,thick] (4,1.6) circle (.75);\foreach \a in {0,90,180,270}{\fill[teal] (4,1.6)--++(\a:.7)--++(\a+110:.36)--cycle;}\draw[teal,thick,->] (4.9,1.6)--(5.8,1.6);\fill[navy] (6,1) rectangle (7.5,2.2);\draw[cyan,thick] plot[domain=6.1:7.4,samples=40] (\x,{1.6+.35*sin(360*(\x-6.1))});\node at (1.25,.42){Teplo};\node at (4,.42){Pohyb};\node at (6.75,.42){Elektřina};}{Pojmový řetězec přeměn, nikoli technické schéma elektrárny.}
+
+Ema a David se vracejí k fotografii chladicích věží. Už vědí, že oblak nad věží není viditelným obrazem štěpení. Dokážou popsat přeměnu klidové energie soustavy na jiné formy energie, tepelný děj, pohyb turbíny a vznik elektrického proudu v generátoru. Pochopili také, že každá část soustavy má vlastní funkci.
+
+V laboratorním příběhu se nejprve setkali s grafy. Naučili se pozorovat trend a rozlišovat stálou hodnotu od absence dějů. Z vědeckého hlediska je však stejně důležité chápat, které předpoklady byly použity k vytvoření grafu. Školní model může ilustrovat určitý zákon, ale neobsahuje skutečný popis všech vazeb a bezpečnostních požadavků průmyslového zařízení.
+\sub{Příští zastávka: hvězda}
+Jaderná energie se může uvolňovat i při slučování lehkých jader. Fyzikální souvislost obou procesů se ukáže prostřednictvím vazebné energie. V LAB 39 se přesuneme od elektrárny k nitru Slunce. Hvězda není tepelnou elektrárnou v průmyslovém smyslu: je rozsáhlou gravitačně vázanou soustavou, jejíž vlastnosti určují jiné podmínky.
+
+Při přemýšlení o energetice je užitečné klást čtyři samostatné otázky.}{Odkud pochází energie? V jaké formě ji soustava předává? Jakou část lze využít? Jaké další důsledky a závazky s sebou proces přináší? Tyto otázky spojují fyziku, technologii a odpovědnost za životní prostředí.
+
+Rozsvícená lampa na stole není jen koncovým bodem elektrického obvodu. Za ní stojí rozsáhlý technický systém, jehož popis vyžaduje znalosti mechaniky, termodynamiky, elektromagnetismu a dalších oborů. V tom spočívá důležitý smysl studia fyziky: pomáhá pochopit souvislosti mezi jevy, které se zpočátku zdají zcela oddělené.
+
+\begin{note}{Co si odnést}
+Zdroj tepla, tepelný výkon, elektrický výkon, radiační ochrana a bezpečnostní stav jsou různé pojmy. Rozlišování jejich významů je základem dobré technické gramotnosti.
+\end{note}
+
+\sub{Jiný pohled}
+
+Na celé cestě se neztrácí základní zákony, které jsme poznávali v předchozích číslech. Energie mění podobu, část je užitečně předána, část se rozptýlí. Zároveň musíme rozumět bezpečnostním a společenským souvislostem. Dobrý čtenář nemusí umět řídit elektrárnu. Měl by ale rozlišit fyzikální princip, praktickou technologii a rozhodnutí o jejím využití. Právě tato schopnost mu dovolí lépe porozumět zprávám, veřejným debatám a vlastním otázkám o budoucnosti energetiky.
+
+\concept{Jaderná energie}{Přeměny energie}{Užití elektřiny}
+
+\explore{Nakresli cestu energie od jaderného děje k lampě. Označ proměnu na teplo, mechanickou práci a elektřinu; připomeň i energii předanou okolí.}}}
+\newpage
+\feature{Prameny a další čtení}{Odkud víme, co víme}{Úvodní reportáž je fiktivní. Odborné prameny doplňují laboratorní modely. Odkazy jsou převzaty z původního vydání; k dalšímu poznávání přidáváme čtenářský rozcestník.}
+{\fontsize{10.5}{13}\selectfont\begin{multicols}{2}\rubric{Fyzika, historie a technika}
+\entry{1}{U.S. Nuclear Regulatory Commission. How Does a Nuclear Power Plant Make Electricity? Obecný výklad přeměn energie.}{https://www.nrc.gov/education-regulatory-research/the-student-corner/science-101/how-does-a-nuclear-power-plant-make-electricity}
+\entry{2}{U.S. NRC. Decay heat: definice zbytkového tepla.}{https://www.nrc.gov/education-regulatory-research/glossary/decay-heat}
+\entry{3}{U.S. NRC. Nuclear power plant: definice tepelné elektrárny s jaderným zdrojem tepla.}{https://www.nrc.gov/education-regulatory-research/glossary/nuclear-power-plant}
+\entry{4}{U.S. NRC. What Is Nuclear Energy? Obecné vzdělávací materiály.}{https://www.nrc.gov/reading-rm/basic-ref/students/what-is-nuclear-energy}
+\entry{5}{Nobel Prize. Přehled nositelů cen a historické souvislosti jaderného výzkumu.}{https://www.nobelprize.org/prizes/lists/all-nobel-prizes/all/}
+\rubric{Literatura}
+Friedrich Dürrenmatt: Fyzikové. Drama o odpovědnosti za důsledky vědeckého poznání.
+\rubric{Hranice publikace}
+Tento magazín rozvíjí fyzikální a společenské souvislosti laboratorního příběhu. Schémata jsou záměrně koncepční. Neobsahují provozní parametry, konstrukční specifikace ani postupy pro řízení reaktoru či manipulaci s jadernými materiály.
+\rubric{Východisko laboratorního příběhu}\textbf{LAB 38 – Jaderné reakce, hmotnostní úbytek a jaderný reaktor.} Dodaná výuková stránka a interaktivní simulace. Rozšiřující články jsou samostatným populárně-naučným výkladem.
+\rubric{Jak číst prameny}
+Při četbě materiálů [1, 3–4] se zaměř na přeměny energie a rozdíl mezi jaderným zdrojem tepla a generátorem. Zdroj [2] pomůže pochopit význam zbytkového tepla. Historické souvislosti nabízí archiv Nobelových cen [5]. Všechny technické údaje posuzuj v kontextu konkrétního zdroje.
+\rubric{Malý slovníček}
+\textbf{Štěpení}. Rozdělení atomového jádra na lehčí produkty.
+
+\textbf{Klidová energie}. Energie související s klidovou hmotností.
+
+\textbf{Výkon}. Předaná energie za jednotku času.
+
+\textbf{Turbína}. Stroj převádějící energii tekutiny na otáčení.
+
+\textbf{Generátor}. Stroj přeměňující mechanickou energii na elektrickou.
+
+\textbf{Zbytkové teplo}. Teplo vznikající mimo jiné následnými radioaktivními přeměnami.
+
+\textbf{Bezpečnostní kultura}. Odpovědný přístup k bezpečnosti a jejímu ověřování.
+
+\textbf{Životní cyklus}. Etapy od získání materiálů po konec využití.
+\end{multicols}}\begin{note}{Zkus pokračovat v objevování} Vyber jednu otázku z titulní strany. Otevři příslušný odborný pramen, prohlédni si obrázky nebo grafy a zkus otázku zodpovědět vlastními slovy. Vysvětli, co je pozorovaný údaj a co jeho interpretace.\end{note}\vspace{3mm}\rubric{Ještě tři zastavení}Začni u zásuvky: zkus vysvětlit, jak lze přeměnit teplo v pohyb a pohyb v elektřinu. Pokračuj veřejným vzdělávacím schématem tepelné elektrárny a najdi fyzikální jevy, které znáš z předchozích čísel. Nakonec si přečti historický text o výzkumu Lise Meitnerové. Přemýšlej, jak se liší vědecká otázka, technické využití objevu a společenská odpovědnost. Při porovnávání energetických zdrojů se zajímej o celý životní cyklus a kontext elektrizační soustavy.\par\vfill\captiontext{ITWORKSHOP – Čtení o fyzice. Původní vektorové ilustrace. Doplňkové čtení, nikoli laboratorní protokol, provozní nebo léčebný návod.}\end{document}

@@ -1,6 +1,6 @@
 % !TeX program = xelatex
 % Samostatný zdroj bez externích obrazových souborů.
-% Překlad: xelatex cteni-o-fyzice-09.tex (dvakrát)
+% Překlad: xelatex cteni-o-fyzice-09-popularne.tex (dvakrát)
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=17mm,top=20mm,bottom=19mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
 \usepackage{fontspec}
@@ -9,9 +9,9 @@
 \usepackage[czech]{babel}
 \usepackage{microtype}
 \usepackage{xcolor}
-\usepackage{multicol}
+\usepackage{multicol,graphicx,array}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,babel}
 \usepackage[most]{tcolorbox}
 \usepackage{fancyhdr,lastpage}
 \usepackage{hyperref}
@@ -23,34 +23,57 @@
 \definecolor{light}{HTML}{EAF3F5}
 \definecolor{cream}{HTML}{FCF5E7}
 \definecolor{muted}{HTML}{596B7D}
-\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Kámen, který musí vzhůru},pdfsubject={Čtení o fyzice – Jednoduché stroje a zlaté pravidlo mechaniky},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Kámen, který musí vzhůru},pdfsubject={Čtení o fyzice – Jednoduché stroje},pdfauthor={ITWORKSHOP – Fyzikální laboratoř}}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / ČTENÍ O FYZICE}
-\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 09 / MECHANICKÁ PRÁCE, ENERGIE A HYBNOST}
-\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} KÁMEN, KTERÝ MUSÍ VZHŮRU}
+\fancyhead[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} ITWORKSHOP / Čtení o fyzice}
+\fancyhead[R]{\sffamily\fontsize{8}{10}\selectfont\color{teal} LAB 09 / Mechanická práce, energie a hybnost}
+\fancyfoot[L]{\sffamily\fontsize{8}{10}\selectfont\color{muted} Kámen, který musí vzhůru}
 \fancyfoot[R]{\sffamily\fontsize{8}{10}\selectfont\color{muted}\thepage\ / \pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4.2pt}
+\setlength{\parskip}{4.0pt}
 \setlength{\columnsep}{7mm}
 \setlength{\columnseprule}{0pt}
 \setlength{\multicolsep}{3pt}
 \raggedbottom
 \emergencystretch=1.5em
 \newcommand{\src}[1]{\textsuperscript{\sffamily\color{teal}\hyperlink{ref#1}{[#1]}}}
-\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont\MakeUppercase{#1}}\par\vspace{2pt}}
-\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{27}{30}\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
-\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{14}{16}\selectfont #1\par}\vspace{1pt}}
+\newcommand{\rubric}[1]{{\sffamily\bfseries\color{teal}\fontsize{9}{11}\selectfont#1}\par\vspace{2pt}}
+\newcounter{articlepage}\newcommand{\feature}[3]{\stepcounter{articlepage}\pdfbookmark[1]{#2}{article-\thearticlepage}\rubric{#1}{\sffamily\bfseries\color{navy}\fontsize{24}{27}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\selectfont #2\par}\vspace{4pt}{\sffamily\color{ink}\fontsize{12}{15}\selectfont #3\par}\vspace{6pt}{\color{teal}\hrule height 1.2pt}\vspace{8pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\nobreak\vspace{1pt}\nobreak}
 \newtcolorbox{note}[2][]{colback=light,colframe=teal,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{teal},coltitle=teal,title={#2},attach title to upper={\par\smallskip},#1}
 \newtcolorbox{warn}[1]{colback=cream,colframe=amber,boxrule=0pt,leftrule=2pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=5pt,after skip=5pt,fonttitle=\sffamily\bfseries\color{amber},coltitle=amber,title={#1},attach title to upper={\par\smallskip}}
 \newcommand{\captiontext}[1]{{\sffamily\small\color{muted}#1\par}}
 \newcommand{\entry}[3]{\par\begin{samepage}\hypertarget{ref#1}{}\textcolor{teal}{\sffamily\bfseries [#1]}\enspace #2\enspace\href{#3}{\textsf{Otevřít zdroj}}\par\end{samepage}}
-\begin{document}
-\color{ink}\fontsize{11.5}{14.0}\selectfont
+
+\newcommand{\artfig}[4]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{teal}\fontsize{8}{10}\selectfont #1\par}\vspace{2pt}
+\makebox[\linewidth][c]{\resizebox{\figscale\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,font=\sffamily\fontsize{10}{12}\selectfont]
+\path[use as bounding box] (0,0) rectangle (8,#2);\clip (0,0) rectangle (8,#2);
+#3
+\end{tikzpicture}}}\par\vspace{2pt}{\sffamily\color{muted}\fontsize{9}{11}\selectfont #4\par}
+\end{minipage}\par\medskip}
+\newcommand{\minor}[1]{{\sffamily\bfseries\color{teal}\fontsize{10}{12}\selectfont #1\par}}
+\newcommand{\metric}[2]{\par{\sffamily\bfseries\color{teal}\fontsize{21}{23}\selectfont #1\par}{\sffamily\small\color{ink}#2\par}}
+\newcommand{\eqpanel}[2]{\begin{note}{#1}\centering #2\end{note}}
+
+\newlength{\articlecolwidth}
+\setlength{\articlecolwidth}{\dimexpr(\textwidth-\columnsep)/2\relax}
+\newsavebox{\leftarticle}\newsavebox{\rightarticle}
+\newcommand{\articlecols}[3]{%
+\par\noindent\begin{lrbox}{\leftarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#2\end{minipage}\end{lrbox}%
+\begin{lrbox}{\rightarticle}\begin{minipage}[t]{\articlecolwidth}\vspace{0pt}#3\end{minipage}\end{lrbox}%
+\typeout{ARTICLE #1 HEIGHTS: \the\dimexpr\ht\leftarticle+\dp\leftarticle\relax / \the\dimexpr\ht\rightarticle+\dp\rightarticle\relax}%
+\typeout{ARTICLE #1 BUDGET: \the\dimexpr\pagegoal-\pagetotal-5pt\relax}\noindent\usebox{\leftarticle}\hfill\usebox{\rightarticle}\par}
+\newcommand{\figscale}{1}
+
+
+\errorcontextlines=50\begin{document}
+\color{ink}\fontsize{11.3}{14.2}\selectfont
 \begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=7mm,right=7mm,top=6mm,bottom=5mm]
-{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont FYZIKÁLNÍ LABORATOŘ / MAGAZÍN / 09\par}
+{\sffamily\bfseries\color{cyan}\fontsize{10}{12}\selectfont Fyzikální laboratoř / Magazín / 09\par}
 \vspace{4mm}
 {\sffamily\bfseries\color{white}\fontsize{36}{39}\selectfont Kámen, který\\musí vzhůru\par}
 \vspace{2mm}
@@ -63,24 +86,32 @@
 \draw[cyan,line width=1.5pt] (4.8,.35)--(7.5,.35)--(7.5,1.65)--cycle;\draw[white,thick,-{Latex}] (5.5,.7)--(6.7,1.28);
 \draw[white,thick,-{Latex}] (7.8,.85)--(8.9,.85);
 \draw[cyan,thick] (9.25,0)--(9.25,1.35) (12.95,0)--(12.95,1.35);\draw[cyan,line width=5pt] (9.25,1.35) arc (180:0:1.85 and 1.15);\draw[white,thick] (9.0,1.35)--(13.2,1.35);\foreach \x in {9.25,12.95}{\draw[white] (\x-.25,0)--(\x+.25,0);}
-\foreach \x/\lab in {1.65/KLADKOSTROJ,6.1/MECHANICKÁ VÝHODA,11.1/MOST}{\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (\x,-.4){\lab};}
+\foreach \x/\lab in {1.65/Kladkostroj,6.1/Mechanická výhoda,11.1/Most}{\node[font=\sffamily\scriptsize\bfseries,text=cyan] at (\x,-.4){\lab};}
 \end{tikzpicture}
 \end{center}
 \end{tcolorbox}
 \rubric{Úvodní reportáž / fiktivní příběh navazující na LAB 09}
 {\sffamily\bfseries\fontsize{21}{24}\selectfont\color{navy} Šest lan a jeden problém\par}
-Na dřevěné podložce u historického mostu leží žulový blok. Karel se zadívá na kladky: „Čtyři sta osmdesát kilogramů. Šest nosných úseků, to zvládneme.“ Tereza si všimne starých ložisek. Kámen má vystoupat o tři metry, ale dvojice pracovníků má v modelu k dispozici sílu nejvýše devět set newtonů.
+Na dřevěné podložce u historického mostu leží žulový blok. Karel se zadívá na kladky: „Šest nosných úseků, to snad zvládneme.“ Tereza si všimne starých ložisek. Kámen má vystoupat o tři metry, ale dvojice pracovníků má v modelu k dispozici sílu nejvýše devět set newtonů.
 
-Tereza navrhne nejprve ověřit situaci ve virtuální laboratoři. Dokonalý kladkostroj by potřeboval necelých osm set newtonů. Skutečnější model s účinností 85 procent však přináší překvapení: potřebná síla je vyšší než daný limit. Karel si uvědomí, že práce s kladkostrojem není otázkou pouhého počtu kladek. Čím větší výhodu v síle získá, tím více lana musí vytáhnout. A navíc stroj ztrácí část dodané mechanické energie.
+Tereza navrhne nejprve ověřit situaci ve virtuální laboratoři. Dokonalý kladkostroj by v modelu stačil. Realističtější model, který zahrnuje ztráty, však přináší překvapení: potřebný tah je vyšší než zadaný limit. Karel si uvědomí, že práce s kladkostrojem není otázkou pouhého počtu kladek. Čím větší výhodu v síle získá, tím více lana musí vytáhnout. A navíc stroj ztrácí část dodané mechanické energie.
 
 Příběh je východiskem laboratorního experimentu. Vydáme se za ním dál: k historickým jeřábům, výtahům, cyklistice, hydraulickým strojům i do galerie. Nebudeme sestavovat pracovní protokol ani návod ke skutečnému zdvihu. Budeme sledovat jednu myšlenku, která se projevuje v celé technice.
 \begin{note}{Na následujících stranách}
 Jednoduché stroje • Kladky • Zlaté pravidlo mechaniky • Historické jeřáby • Mosty • Převody • Šrouby • Hydraulika • Účinnost • Protizávaží • Výtahy • Literatura, film a umění.
 \end{note}
 
+
+\begin{note}{Otázka na cestu}
+Při každém otevření láhve či změně převodu na kole používáme některou podobu myšlenky, kterou poznáme v příběhu kladkostroje. Sleduj, co se změnilo na potřebné síle a jakou cenu za tuto výhodu platíme v podobě delšího pohybu.
+\end{note}
+
 \newpage
 \feature{01 / Fyzika bez rovnic}{Šest příbuzných strojů}{Od nůžek po závit šroubu: některé mechanismy se tváří jako zcela odlišné vynálezy, ale spojuje je převod síly a dráhy.}
-\begin{multicols}{2}
+{\fontsize{10.2}{12.6}\selectfont\renewcommand{\figscale}{0.9}\articlecols{1}{Kdo by při otevírání láhve čekal, že drží v ruce příbuzného velkého jeřábu? Přitom oba mechanismy využívají známou myšlenku: dovolí nám působit silou jiným způsobem, než kdybychom pracovali holýma rukama.
+
+\artfig{Páka v každodenním životě}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy] (3.45,1.0)--(4.55,1.0)--(4,1.8)--cycle;\draw[navy,line width=5pt] (0.650,2.450)--(7.400,1.480);\fill[amber!70,rounded corners=2pt] (6.35,1.6) rectangle (7.3999999999999995,2.25);\draw[navy,rounded corners=2pt] (6.35,1.6) rectangle (7.3999999999999995,2.25);\draw[navy!50] (6.875,1.600)--(6.875,2.250);\draw[teal,thick,->] (1.150,3.600)--(1.150,2.700);\node[text=navy,font=\sffamily\small,align=center] at (2.000,3.800) {síla ruky};\node[text=navy,font=\sffamily\small,align=center] at (4.000,0.600) {opora};}{Rozdílné nástroje mohou využívat stejnou výměnu síly za dráhu.}
+
 Tradiční výčet jednoduchých strojů zahrnuje páku, kladku, kolo na hřídeli, nakloněnou rovinu, klín a šroub. Toto třídění pomáhá rozpoznat jednoduché principy uvnitř složitějšího zařízení. Není seznamem všech možných mechanismů. Moderní stroje často kombinují více principů, přidávají převody, motor a elektronické řízení.
 
 Páka je tuhé těleso, které se může otáčet kolem opěrného bodu. Dlouhá rukojeť otvíráku usnadňuje působení na víčko, protože síla působí dál od osy. Nůžky se skládají ze dvou pák spojených čepem; blízko čepu získáme větší účinek na řezaný materiál, zatímco konce čepelí urazí při stejném otočení delší dráhu. Kolo na hřídeli využívá podobnou vlastnost otáčivého pohybu: velký poloměr umožňuje vyvinout při stejné síle větší moment.
@@ -89,19 +120,32 @@ Páka je tuhé těleso, které se může otáčet kolem opěrného bodu. Dlouhá
 
 Nakloněná rovina rozprostře zdvih na delší cestu. Klín je geometricky příbuzný rampě, jen se pohybuje sám mezi částmi materiálu. Jeho účelem může být oddělování, řezání či zajištění. Šroub lze v geometrickém smyslu chápat jako nakloněnou rovinu ovinutou kolem válce. Otáčení se díky závitu mění na posuv. U všech těchto nástrojů je důležitá skutečná geometrie a tření; samotný tvar neříká vše o účinnosti.
 
-Kladka se od páky na první pohled liší, ale i na ní se uplatňuje moment síly. Dvě napjaté části lana působí na obvod kolečka. Při rovnoměrném pohybu ideální kladky se jejich momenty vyrovnávají. Když je kladka pohyblivá, přenáší síly z lana na své zavěšení. Pohled na jednoduché stroje jako na systém sil a pohybů nám umožňuje porozumět i mechanismu, který jsme dosud neviděli.
+Kladka se od páky na první pohled liší, ale i na ní se uplatňuje moment síly. Dvě napjaté části lana působí na obvod kolečka. Při rovnoměrném pohybu ideální kladky se jejich momenty vyrovnávají. Když je kladka pohyblivá, přenáší síly z lana na své zavěšení.}{Pohled na jednoduché stroje jako na systém sil a pohybů nám umožňuje porozumět i mechanismu, který jsme dosud neviděli.
 
-Při pohledu do dílny si všimneme ještě dalšího důsledku převodu. Dlouhá rukojeť nezvyšuje sílu, kterou dokáže vyvinout ruka; zvětšuje její moment vzhledem k ose nástroje. Při stejném otočení rukojeť opisuje větší oblouk než krátké pracovní rameno. Stejně je tomu u velkého volantu: ruce mají k dispozici dlouhou dráhu a relativně jemně ovládají menší pohyb jiného mechanismu. Význam takového uspořádání není pouze v síle, ale také v přesnosti ovládání. Je jednodušší přesně odměřit delší pohyb než stejně malou část pohybu velmi krátkého.
 \sub{Nástroj jako pokračování ruky}
+
 Ve skutečnosti může člověk s jednoduchým strojem ztratit něco, co od něj na první pohled nečeká: cit pro velikost výstupní síly. Když malým pohybem ruky vyvolá velký tlak na materiál, může překročit jeho pevnost dříve, než si toho všimne. Proto má některé nářadí omezenou délku rukojeti nebo mechanismus signalizující dosažení momentu. Konstruktér tedy nemusí hledat maximální mechanickou výhodu. Často hledá takovou, při níž lze práci bezpečně a přesně řídit. Mechanika a ergonomie zde řeší tutéž úlohu z různých stran. U ručního nářadí je důležitý také tvar úchopu a poloha zápěstí. Ani ideální převod nepomůže, pokud obsluha nedokáže pohodlně vykonat potřebný pohyb.\src{5}
-\begin{note}{Víte, Že…}
+
+\sub{Víte, Že…}
+
 Kleště obvykle spojují dvě páky, jejichž ramena mají různé délky. U některých typů jsou navíc další kloubové převody. I zdánlivě jednoduchý nástroj tak může mít několik stupňů mechanické výhody.
-\end{note}
-\end{multicols}
+
+\sub{Rodokmen nástrojů}
+
+Dlouhá klika, nakloněná rampa i závit spojuje výměna mezi silou a pohybem. V dílně proto některé na pohled odlišné věci vyprávějí překvapivě podobný příběh. Otevírák nabízí páku, u šroubu se cesta vzhůru stáčí kolem osy, kladka zase pomáhá přenášet tah. Někdy je největší výhodou menší potřebná síla, jindy přesnější řízení drobného pohybu. Všechny však potřebují vstupní energii a vhodnou konstrukci.
+
+\artfig{Přemýšlej o pohybu}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Vstup};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {převod};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {výstup};}{Stroj mění podmínky, za nichž vykonáme práci.}
+
+\begin{note}{Hledej příbuzné}
+Bez rozebírání si prohlédni běžné nástroje v domácnosti. Najdi alespoň tři jednoduché stroje. Jaký pohyb člověk vykonává a jaký pohyb získá?
+\end{note}}}
 
 \newpage
 \feature{02 / Technický portrét}{Kladka, která pomáhá jinak}{Změnit směr tahu a zmenšit potřebnou sílu jsou dva různé úkoly. Pevná a volná kladka je řeší různými způsoby.}
-\begin{multicols}{2}
+{\fontsize{10.2}{12.6}\selectfont\renewcommand{\figscale}{0.9}\articlecols{2}{U studny je pro člověka příjemnější táhnout za provaz směrem dolů, než zvedat kbelík přímo vzhůru. Už taková drobná změna může být cenná, přestože ideální kladka upevněná na místě nezmenšuje potřebnou sílu.
+
+\artfig{Dva typy kladky}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\draw[navy,line width=2pt] (0.600,3.750)--(7.400,3.750);\draw[navy,line width=2pt] (2,3.05) circle(0.53);\draw[navy,thick] (2.000,3.580)--(2.000,3.750);\draw[teal,thick] (1.470,3.050)--(1.470,1.150);\draw[teal,thick] (2.530,3.050)--(2.530,0.850);\fill[amber!70,rounded corners=2pt] (0.95,0.55) rectangle (2.0,1.15);\draw[navy,rounded corners=2pt] (0.95,0.55) rectangle (2.0,1.15);\draw[navy!50] (1.475,0.550)--(1.475,1.150);\draw[amber,thick,->] (2.900,1.650)--(2.900,0.850);\draw[navy,line width=2pt] (6,1.65) circle(0.6);\draw[teal,thick] (5.400,1.650)--(5.400,3.750);\draw[teal,thick] (6.600,1.650)--(6.600,3.450);\draw[navy,thick] (6.000,1.050)--(6.000,0.850);\fill[amber!70,rounded corners=2pt] (5.47,0.25) rectangle (6.529999999999999,0.85);\draw[navy,rounded corners=2pt] (5.47,0.25) rectangle (6.529999999999999,0.85);\draw[navy!50] (6.000,0.250)--(6.000,0.850);\node[text=navy,font=\sffamily\small,align=center] at (2.000,0.250) {pevná};\node[text=navy,font=\sffamily\small,align=center] at (6.000,3.450) {nosné úseky};}{Pevná mění směr, pohyblivá může rozdělit účinek mezi nosné úseky lana.}
+
 Představme si kbelík zavěšený na laně vedeném přes kolečko upevněné nad studnou. Taháme dolů, kbelík stoupá vzhůru. Pevná kladka nám nezajistí v ideálním případě menší velikost tažné síly, ale umožní pohodlnější směr jejího působení. Člověk se může při tahu dolů lépe zapřít, zatímco při přímém zvedání by musel zvedat ruce a břemeno.
 
 Jiná situace nastává u kladky pohybující se se zátěží. Jestliže pohyblivý blok nesou dva svislé úseky téhož ideálního lana, jejich tahy společně vyrovnávají tíhovou sílu. Zvětšením počtu skutečně nosných úseků vzniká větší mechanická výhoda. Při pohledu na skutečné zařízení tedy sledujeme především lano: kde je jeho konec uchycen, kudy prochází a které části vedou k pohyblivému bloku. Kolečko měnící pouze směr volného konce se na mechanické výhodě nemusí podílet.
@@ -110,23 +154,31 @@ Jiná situace nastává u kladky pohybující se se zátěží. Jestliže pohybl
 
 Při zvedání je zároveň třeba počítat s reakcí podpěry. Konstrukce nad břemenem přenáší síly z upevnění kladek i konců lana. Menší síla ruky proto neznamená menší tíhu zvedaného tělesa ani automaticky malé zatížení nosníku. Podobně samotná tahová síla v jednom úseku lana nevypovídá o zatížení všech čepů a závěsů. Na každý prvek působí síly podle jeho konkrétního uspořádání.
 
-V simulaci je kladkostroj popsán ideálními nosnými úseky a jediným parametrem účinnosti. Takový popis velmi dobře vysvětluje základní závislosti, ale neznázorňuje každý detail reálného zařízení. Konstruktér by musel posuzovat skutečnou geometrii, pevnost, materiály a provozní podmínky. Mezi školním obrázkem a průmyslovým zdvihacím zařízením je právě tento rozdíl.
+V simulaci je kladkostroj popsán ideálními nosnými úseky a jediným parametrem účinnosti. Takový popis velmi dobře vysvětluje základní závislosti, ale neznázorňuje každý detail reálného zařízení.}{Konstruktér by musel posuzovat skutečnou geometrii, pevnost, materiály a provozní podmínky. Mezi školním obrázkem a průmyslovým zdvihacím zařízením je právě tento rozdíl.
 
 Kladky se používají také v napínacích zařízeních železničního trakčního vedení. Dlouhé kovové vodiče mění s teplotou svou délku. Napínací mechanismus musí umožnit posun a současně udržovat vhodné mechanické napětí vodiče. Na sloupu lze někdy zahlédnout závaží a kladky, jejichž úkolem není doprava nákladu, ale přizpůsobování soustavy změně délky. Zde se výrazně projevuje další přednost jednoduchých strojů: dokážou přizpůsobit vztah mezi velikostí síly a rozsahem dostupného pohybu požadavkům konkrétního zařízení. Samotné závaží představuje zdroj tíhové síly, nikoli nevyčerpatelný zdroj energie.
+
 \sub{Co prozradí siloměr}
-Ve třídě lze na lehkém demonstračním zařízení ukázat rozdíl mezi tahem v laně a reakcí podpěry. Siloměr zavěšený mezi pevnou kladkou a stojanem totiž nemusí ukázat totéž co siloměr na volném konci lana. Pokud obě větve míří svisle dolů a jejich tahy jsou stejné, na osu kladky působí jejich součet; přičíst je třeba vlastní tíhu kladky. Jestliže se směr jedné větve změní, musíme síly skládat jako vektory. Stejné lano tak může zatížit dvě podpěry rozdílným způsobem. To je pěkný příklad, kdy skalární číslo o velikosti síly nestačí a záleží i na směru jejího působení.
-\end{multicols}
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
-\fill[light,rounded corners=3pt] (0,0) rectangle (16,2.2);\draw[navy,thick] (.6,1.85)--(5.2,1.85);\foreach \x in {1.1,2.3,3.5,4.7}{\draw[teal,thick] (\x,.65)--(\x,1.85);\draw[teal,thick,-{Latex}] (\x,1)--(\x,1.6);}\draw[navy,fill=white,thick] (.8,.25) rectangle (5,.65);\node[font=\sffamily\small,text=teal,align=center] at (8,1.1){Čtyři nosné úseky\\sdílejí zatížení};\node[font=\sffamily\small,text=navy,align=center] at (13,1.1){Čtyřnásobná dráha\\volného konce lana};\draw[navy,thick,-{Latex}] (10.2,1.1)--(11.25,1.1);
-\end{tikzpicture}
-\end{center}
-\captiontext{Schéma sil, nikoli návod k vedení lana. Čtyři svislé nosné úseky ideálního lana odpovídají čtyřnásobné mechanické výhodě.}
+
+Na lehkém školním demonstračním zařízení lze sledovat rozdíl mezi tahem v laně a reakcí podpěry. Je-li pevná kladka zatížena dvěma svislými větvemi lana, jejich tahy se na ose sčítají. Stejné lano tak může zatěžovat různé podpěry odlišně. Záleží i na směru působení.
+
+\sub{Sleduj cestu lana}
+
+Představ si zátěž nesenou dvěma lidmi na dlouhém držadle. Každý se podílí na její podpoře. U ideální pohyblivé kladky lze obdobně sledovat nosné části lana. Každý nosný úsek má vlastní tah, ale společně působí na pohyblivý blok. Nejde o to spočítat kolečka, nýbrž poznat, kudy síly putují. Pozornost věnovaná cestě lana pomáhá pochopit i složitější zařízení, aniž bychom museli začínat rovnicí.
+
+\artfig{Co se mění?}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Směr tahu};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {velikost tahu};}{Jde o dva různé druhy pomoci.}
+
+\begin{note}{Dívej se na lano}
+Ve školní simulaci LAB 09 rozliš pevnou a pohyblivou kladku. Všimni si, které úseky se podílejí na podpoře břemene. Skutečné zdvihací zařízení sami nenavrhujte.
+\end{note}}}
 
 \newpage
 \feature{03 / Práce a energie}{Dvacet metrů lana}{Zlaté pravidlo mechaniky není trik, jak získat energii zdarma. Je přesným popisem obchodu mezi silou a vzdáleností.}
-\begin{multicols}{2}
-V druhé badatelské misi se zvedá 400kilogramový blok o dva a půl metru. Čtyři nosné úseky lana znamenají, že pracovníci musejí v ideálním modelu vytáhnout deset metrů. Když se počet nosných úseků zdvojnásobí, projde rukama dvacet metrů lana. Zdvih kamene se přitom nezmění ani o centimetr. Právě zde je nejlépe vidět, za co menší tažnou sílu platíme.
+{\fontsize{10.2}{12.6}\selectfont\renewcommand{\figscale}{1.0}\articlecols{3}{Představ si výlet do stejného sedla dvěma různými cestami. Strmá zkratka je krátká, mírnější stezka však umožní překonat výšku bez prudkého stoupání. Podobně nám kladkostroj dovolí rozložit práci na delší pohyb lana.
+
+\artfig{Výměna síly za dráhu}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\draw[navy,line width=2pt] (0.600,3.750)--(7.400,3.750);\draw[navy,line width=2pt] (2,3.05) circle(0.53);\draw[navy,thick] (2.000,3.580)--(2.000,3.750);\draw[teal,thick] (1.470,3.050)--(1.470,1.150);\draw[teal,thick] (2.530,3.050)--(2.530,0.850);\fill[amber!70,rounded corners=2pt] (0.95,0.55) rectangle (2.0,1.15);\draw[navy,rounded corners=2pt] (0.95,0.55) rectangle (2.0,1.15);\draw[navy!50] (1.475,0.550)--(1.475,1.150);\draw[amber,thick,->] (2.900,1.650)--(2.900,0.850);\draw[navy,line width=2pt] (6,1.65) circle(0.6);\draw[teal,thick] (5.400,1.650)--(5.400,3.750);\draw[teal,thick] (6.600,1.650)--(6.600,3.450);\draw[navy,thick] (6.000,1.050)--(6.000,0.850);\fill[amber!70,rounded corners=2pt] (5.47,0.25) rectangle (6.529999999999999,0.85);\draw[navy,rounded corners=2pt] (5.47,0.25) rectangle (6.529999999999999,0.85);\draw[navy!50] (6.000,0.250)--(6.000,0.850);\node[text=navy,font=\sffamily\small,align=center] at (2.000,0.250) {pevná};\node[text=navy,font=\sffamily\small,align=center] at (6.000,3.450) {nosné úseky};}{Menší potřebný tah je v ideálním stroji vyvážen delším pohybem lana.}
+
+V druhé badatelské misi se zvedá modelový kamenný blok do stejné výšky při různém počtu nosných úseků lana. Při jejich zdvojnásobení musí projít rukama dvojnásobná délka lana, ačkoli se výška zdvihu nezměnila. Právě zde je nejlépe vidět, za co menší tažnou sílu platíme.
 
 Mechanická práce není totéž co pocit únavy. Když člověk drží těžkou tašku nehybně, svaly spotřebovávají energii, ale na tašce nekonají mechanickou práci, protože se nepohybuje. U kladkostroje se práce skutečně přenáší z působiště síly na zdvíhaný předmět. V ideálním případě se rovná přírůstku jeho tíhové polohové energie. Zvětšíme-li mechanickou výhodu, můžeme práci rozdělit na delší a méně náročný pohyb.
 
@@ -134,44 +186,60 @@ Mechanická práce není totéž co pocit únavy. Když člověk drží těžkou
 
 Stejné pravidlo platí pro rychlost. Při stálé rychlosti vytahování lana se břemeno s větším počtem nosných úseků pohybuje pomaleji. Jestliže chceme stejný zdvih uskutečnit za stejný čas, musíme volný konec lana pohybovat rychleji. Výkon, tedy rychlost konání práce, tvoří samostatný požadavek. Na stavbě proto nemusí být největší mechanická výhoda automaticky nejpraktičtějším řešením.
 
-V běžném životě se stejný kompromis objevuje při chůzi po dlouhé serpentině, jízdě na kole do kopce i zvedání nákladu šroubovým mechanismem. Na mírnější trase nemusíme překonávat tak velkou složku tíhové síly, ale putujeme déle. Získaná výška představuje stejný přírůstek polohové energie. Tření a další ztráty mohou celkovou spotřebu zvýšit, a proto samotné srovnání síly neříká, která možnost je energeticky nejvýhodnější.
+V běžném životě se stejný kompromis objevuje při chůzi po dlouhé serpentině, jízdě na kole do kopce i zvedání nákladu šroubovým mechanismem. Na mírnější trase nemusíme překonávat tak velkou složku tíhové síly, ale putujeme déle. Získaná výška představuje stejný přírůstek polohové energie.}{Tření a další ztráty mohou celkovou spotřebu zvýšit, a proto samotné srovnání síly neříká, která možnost je energeticky nejvýhodnější.
+
 \sub{Pomalejší neznamená méně výkonné}
+
 Když se volný konec lana pohybuje rychlostí jeden metr za sekundu, břemeno nesené čtyřmi úseky ideálního lana stoupá čtvrtinovou rychlostí. Síla na břemeni je však čtyřikrát větší než síla na konci lana. Součin síly a rychlosti, tedy okamžitý mechanický výkon při souhlasném směru, zůstává stejný. Z této úvahy vyplývá, proč je důležité vědět, zda nás omezuje síla pracovníků, jejich výkon, nebo čas. Rozdílné převody mohou umožnit splnit rozdílné podmínky, ale žádný z nich neodstraní všechny současně. Podobnou směnu mezi momentem a úhlovou rychlostí najdeme v převodovkách. I když na výstupní hřídeli získáme větší moment, její otáčky obvykle odpovídajícím způsobem klesnou.
 
 Při rozjezdu přibývá ještě potřeba změnit kinetickou energii všech pohyblivých částí. Výkon potřebný během přechodného děje proto nemusí odpovídat výkonu při ustáleném zdvihu.
-\end{multicols}
-\begin{center}
-\begin{tikzpicture}[x=.57cm,y=1cm]
-\node[font=\sffamily\small,anchor=east,text=navy] at (0,1.55){4 úseky};\fill[teal] (.2,1.35) rectangle (10.2,1.75);\node[font=\sffamily\small,anchor=west] at (10.4,1.55){10 m};
-\node[font=\sffamily\small,anchor=east,text=navy] at (0,.65){8 úseků};\fill[navy] (.2,.45) rectangle (20.2,.85);\node[font=\sffamily\small,anchor=west] at (20.4,.65){20 m};
-\end{tikzpicture}
-\end{center}
-\captiontext{Při shodném zdvihu 2,5 m je v modelu délka vytaženého lana úměrná počtu nosných úseků.}
+
+\sub{Mechanika jako směnárna}
+
+V obchodě se vzdáme jedné věci výměnou za jinou. U ideálního kladkostroje je výměnou za menší potřebný tah delší cesta volného konce lana. To může působit jako kouzlo, dokud sledujeme jen sílu ruky. Když se však podíváme na celou práci, přestane se záhada jevit tak překvapivá. Skutečné zařízení navíc část energie předá okolí například třením. Proto u stroje není rozumné slibovat, že vše, co získáme na síle, dostaneme zadarmo.
+
+\artfig{Ideál a skutečnost}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Převod};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {ztráty};}{Ani dobře navržený stroj nevytváří energii.}
+
+\begin{note}{Pozorování místo počítání}
+V LAB 09 změň počet nosných úseků lana a sleduj současně potřebný tah a délku odvíjeného lana. Jak se promění oba údaje?
+\end{note}}}
 
 \newpage
 \feature{04 / Dějiny techniky}{Obří kola nad řekou Motławou}{Gdaňský Żuraw ukazuje, že velké stroje nepotřebovaly vždy parní kotel nebo elektromotor. Stačil důmyslný mechanismus a lidská práce.}
-\begin{multicols}{2}
+{\fontsize{11.1}{13.8}\selectfont\renewcommand{\figscale}{0.9}\articlecols{4}{Při návštěvě Gdaňsku zaujme historická stavba, v níž se kdysi mohli lidé pohybovat uvnitř obrovských kol. Nevytvářeli elektřinu ani nepoháněli motor v dnešním smyslu. Vlastní chůzi proměňovali v sílu a pohyb nákladu.
+
+\artfig{Lidský krok a naviják}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy] (2.050,2.000) circle (1.45);\fill[muted!55] (2.050,2.000) circle (0.986);\fill[teal] (2.050,2.000) circle (0.29);\draw[white,thick] (2.383,2.000)--(2.963,2.000);\draw[white,thick] (2.217,2.289)--(2.507,2.791);\draw[white,thick] (1.883,2.289)--(1.593,2.791);\draw[white,thick] (1.716,2.000)--(1.136,2.000);\draw[white,thick] (1.883,1.711)--(1.593,1.209);\draw[white,thick] (2.217,1.711)--(2.507,1.209);\begin{scope}[shift={(2.05,1.1)},scale=0.7]\fill[amber] (0,.72) circle (.15);\draw[amber,line width=1.6pt] (0,.56)--(0,.15) (-.34,.35)--(0,.5)--(.32,.33) (-.25,-.2)--(0,.15)--(.25,-.2);\end{scope}\draw[navy,line width=3pt] (2.050,2.000)--(5.600,2.000);\draw[teal,line width=3pt] (5.6,2) circle(0.43);\draw[navy,thick] (6.030,2.000)--(6.030,0.950);\fill[amber!70,rounded corners=2pt] (5.48,0.3) rectangle (6.58,0.95);\draw[navy,rounded corners=2pt] (5.48,0.3) rectangle (6.58,0.95);\draw[navy!50] (6.030,0.300)--(6.030,0.950);\node[text=navy,font=\sffamily\small,align=center] at (2.000,3.730) {šlapací kolo};\node[text=navy,font=\sffamily\small,align=center] at (5.900,3.050) {naviják};}{Stylizovaná ilustrace principu historického šlapacího jeřábu, ne stavební plán.}
+
 Na nábřeží polského Gdaňsku stojí mohutná stavba se dvěma zděnými věžemi a dřevěnou střední částí. Není to pouze brána někdejšího opevnění. Ukrývá přístavní jeřáb, známý pod jménem Żuraw. Národní námořní muzeum v Gdaňsku připomíná, že jeho mechanismus využíval dvě dvojice velkých šlapacích kol. Pracovníci se pohybovali uvnitř podobně jako člověk na otáčejícím se pásu.\src{1}
 
 Při každém kroku se lidská síla podílí na otáčení velkého kola. Na společném otáčejícím se mechanismu je možné pomocí lana vyvolat mnohem pomalejší posun těžkého nákladu. Velký obvod kola umožňuje, aby člověk působil po značné dráze. Náklad přitom vykoná menší zdvih. Princip je analogický šroubovému zvedáku nebo kladkostroji: stroj pracuje s poměrem sil a vzdáleností, nikoliv s tvorbou energie.
 
 \sub{Jak pracoval přístav}
 
-Přístavní mechanizace měnila ekonomiku měst. Vykládání a nakládání těžkých předmětů nebylo jen otázkou přítomnosti dostatečného počtu dělníků. Důležité byly také správná organizace, prostor na nábřeží a možnost překonávat výškový rozdíl mezi lodí a skladem. Plynulejší manipulace zbožím šetřila čas a umožňovala pracovat i s nákladem, jehož přímé přenášení by bylo nemožné. Přístavní jeřáb se stal součástí infrastruktury stejně jako most nebo skladiště.
+Přístavní mechanizace měnila ekonomiku měst. Vykládání a nakládání těžkých předmětů nebylo jen otázkou přítomnosti dostatečného počtu dělníků. Důležité byly také správná organizace, prostor na nábřeží a možnost překonávat výškový rozdíl mezi lodí a skladem.}{Plynulejší manipulace zbožím šetřila čas a umožňovala pracovat i s nákladem, jehož přímé přenášení by bylo nemožné. Přístavní jeřáb se stal součástí infrastruktury stejně jako most nebo skladiště.
 
 Dnešní návštěvník vidí historickou stavbu, která prošla válečným zničením a poválečnou rekonstrukcí. Muzejní expozice představuje nejen minulost města, ale také možnost číst stavbu jako fyzikální model. Dřevěná kola, hřídele, lana a závěsy tvoří cestu, po níž se přenáší síla. V jejich měřítku je zlaté pravidlo mechaniky mnohem působivější než v učebnicové větě.
 
-Velká šlapací kola připomínají také přístroje používané při stavbě monumentálních budov. Jejich velikost neznamená, že by pracovníci museli vynakládat obrovskou sílu při každém kroku. Právě naopak: rozměry pomáhaly přizpůsobit pohyb člověka práci, která vyžadovala pomalý, kontrolovaný zdvih. Historický stroj nebyl nutně primitivní jen proto, že neměl elektromotor. Výběr dřeva, spojení konstrukčních částí a uložení hřídelí představovaly náročné řemeslné úkoly. Současné zařízení využívá nové materiály a zdroje energie, ale jeho mechanické převody stále řeší podobný problém.
-\sub{Od lidského kroku k lodní dopravě}
-Přístavní mechanismus byl součástí obchodního systému. Když loď připlula, nešlo jen o to, zda náklad lze zvednout, ale také jak rychle lze uvolnit místo u nábřeží, skladovat zboží a připravit další přepravu. Z hlediska dnešní logistiky byl jeřáb jedním z článků řetězce. Využití energie lidí bylo omezené; při dlouhé směně bylo nutné počítat s únavou a střídáním pracovníků. Moderní kontejnerový terminál řeší obdobnou otázku s elektrickými pohony, počítačovou evidencí a přesným řízením. Podoba nákladu se změnila, fyzika jeho zdvihu nikoliv. I obrovský stroj musí každou dodanou energii někde získat.
-\begin{note}{Tip Na Prohlídku}
+\sub{Tip Na Prohlídku}
+
 Web Národního námořního muzea nabízí historii Żurawu a informace o jeho mechanismu. Všímej si rozdílu mezi průměrem šlapacího kola a částí zařízení, která navíjí lano.\src{1}
-\end{note}
-\end{multicols}
+
+\sub{Přístav v lidském měřítku}
+
+Velké kolo umožňovalo lidem působit daleko od osy. Pomalu se otáčející naviják mohl díky tomu přeměňovat jejich chůzi na menší pohyb těžkého nákladu. Na starém mechanismu je vidět něco, co moderní stroj často schovává pod krytem. Můžeme očima sledovat cestu od nohou pracovníka přes otáčení kola až k lanu. Dějiny techniky jsou zajímavé právě proto, že za architekturou a výstavnými fasádami objevujeme každodenní práci, která město udržovala v pohybu.
+
+\artfig{Dějiny v jednom mechanismu}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (2.586666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.403,1.480) {Lidská\\práce};\draw[muted,thick] (2.587,1.480)--(2.740,1.480);\fill[navy,rounded corners=2pt] (2.74,0.65) rectangle (5.106666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (3.923,1.480) {přenos\\pohybu};\draw[muted,thick] (5.107,1.480)--(5.260,1.480);\fill[amber,rounded corners=2pt] (5.26,0.65) rectangle (7.626666666666667,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (6.443,1.480) {náklad};}{Průmyslové stroje existovaly dávno před elektřinou.}
+
+\begin{note}{Vydej se do přístavu}
+V digitálním muzeu Gdaňského jeřábu \src{1} si prohlédni historickou konstrukci. Kde se pohybují lidé a kde se navíjí lano?
+\end{note}}}
 
 \newpage
 \feature{05 / Architektura a statika}{Když kámen uzamkne oblouk}{Kladkostroj pomáhá kameny dopravit na místo. O tom, zda most unese zatížení, rozhoduje zcela jiná kapitola mechaniky.}
-\begin{multicols}{2}
+{\fontsize{10.2}{12.6}\selectfont\renewcommand{\figscale}{0.9}\articlecols{5}{Z dálky působí kamenný most jako jediný pevný předmět. Přistoupíme-li blíž, uvidíme mnoho jednotlivých kamenů. Každý je přitom vystaven tíze a zatížení. Jak dokážou společně vytvořit cestu přes prázdný prostor?
+
+\artfig{Kamenný oblouk}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[muted!55] (.55,.55) arc[start angle=180,end angle=0,x radius=3.45,y radius=3.15]--(6.7,.55) arc[start angle=0,end angle=180,x radius=2.7,y radius=2.4]--cycle;\draw[white,thick] (6.700,0.550)--(7.450,0.550);\draw[white,thick] (6.537,1.371)--(7.242,1.627);\draw[white,thick] (6.068,2.093)--(6.643,2.575);\draw[white,thick] (5.350,2.628)--(5.725,3.278);\draw[white,thick] (4.469,2.914)--(4.599,3.652);\draw[white,thick] (3.531,2.914)--(3.401,3.652);\draw[white,thick] (2.650,2.628)--(2.275,3.278);\draw[white,thick] (1.932,2.093)--(1.357,2.575);\draw[white,thick] (1.463,1.371)--(0.758,1.627);\draw[white,thick] (1.300,0.550)--(0.550,0.550);\fill[navy,rounded corners=2pt] (0.2,0.2) rectangle (1.4,0.75);\fill[navy,rounded corners=2pt] (6.6,0.2) rectangle (7.8,0.75);\draw[amber,thick,->] (4.000,4.100)--(4.000,3.700);\draw[teal,thick,->] (1.150,0.720)--(0.650,0.720);\draw[teal,thick,->] (6.850,0.720)--(7.350,0.720);}{Ilustrace cesty zatížení obloukem k opěrám, bez určení bezpečných sil.}
+
 Při stavbě kamenného oblouku bývají jednotlivé kameny ukládány na dočasnou podpůrnou konstrukci, skruž. Dokud oblouk není dokončen, nemůže se na něj spolehlivě přenést zatížení stejným způsobem jako po uzavření. Skruž pomáhá udržet správnou geometrii. Závěrečný kámen v horní části, klenák, je výrazným symbolem dokončení, ale stabilita nevzniká pouze zásluhou jediného kusu.
 
 Kameny a zdivo snášejí tlak obvykle lépe než tah. Oblouk využívá tvar, který umožňuje přenášet zatížení především tlakovými silami směrem k opěrám. Síly v konstrukci nejsou jen svislé: na koncích oblouku vznikají i vodorovné složky. Opěry je musí zachytit a předat dál. Jestliže se rozestoupí, může se změnit geometrie a konstrukce přijít o stabilitu.
@@ -180,20 +248,29 @@ Kameny a zdivo snášejí tlak obvykle lépe než tah. Oblouk využívá tvar, k
 
 Důležitou úlohou stavitele je rozlišit stav během výstavby a stav po dokončení. V prvním případě jsou některé části dočasně podepřené a zatížení se mění s každým novým kamenem. V druhém případě má konstrukce vlastní systém přenosu sil. Zdvihací mechanismus, který spolehlivě dopraví blok na místo, tedy neřeší automaticky bezpečnost celé stavby. Práce při zdvihu a rovnováha sil v hotovém mostě patří do odlišných částí fyziky.
 
-Při pohledu na historický most se vyplatí sledovat nejen pěkné zdivo, ale také tvar oblouků, šířku pilířů a jejich vztah k terénu. Každý prvek odpovídá některému z konstrukčních problémů. Kamenné mosty zároveň ukazují, jak mohou řemeslné zkušenosti a geometrické znalosti předcházet modernímu matematickému výpočtu. Neznamená to však, že každý starý oblouk byl automaticky dobře navržen nebo že jej lze bez odborného průzkumu zatížit moderní dopravou.
+Při pohledu na historický most se vyplatí sledovat nejen pěkné zdivo, ale také tvar oblouků, šířku pilířů a jejich vztah k terénu. Každý prvek odpovídá některému z konstrukčních problémů. Kamenné mosty zároveň ukazují, jak mohou řemeslné zkušenosti a geometrické znalosti předcházet modernímu matematickému výpočtu.}{Neznamená to však, že každý starý oblouk byl automaticky dobře navržen nebo že jej lze bez odborného průzkumu zatížit moderní dopravou.
 
 Zcela jiné řešení představuje visutý Brooklynský most v New Yorku. Jeho hlavní lana nesou mostovku a předávají zatížení do věží a kotev. Kongresová knihovna USA dokumentuje Roeblingův systém kotev a ocelových drátů, které byly spojovány do velkých kabelů.\src{3} Zatímco zděný oblouk využívá především tlak, visutý most využívá výraznou tahovou funkci lan. To je důvod, proč nelze jeden konstrukční princip prostě zaměnit za druhý. Kabel nesoucí zatížení hotového mostu a lano stavebního kladkostroje mohou vypadat podobně, ale slouží odlišným účelům.
-\sub{Most během stavby a po ní}
-Hotový oblouk je jiný mechanický systém než nedokončená řada kamenů. Během výstavby může být nutné dočasné skružení, které podpírá jednotlivé části do okamžiku, kdy je konstrukce schopna přenést zatížení vlastní geometrií. Odstranění podpěr znamená změnu okrajových podmínek: síly se musejí rozdělit novým způsobem. Tento rozdíl je důležitý i pro rekonstrukci, protože oprava nosné části může dočasně změnit způsob, jímž most funguje. Výkres konečného stavu nestačí k posouzení všech etap stavebního postupu. Fyzika jednoduchého zdvihu z LAB 09 se tu setkává s mnohem rozsáhlejší úlohou stavební mechaniky.
-\begin{note}{Dva Druhy Úloh}
+
+\sub{Dva Druhy Úloh}
+
 Zvedání bloku mění jeho polohovou energii. Stabilita hotového oblouku znamená rovnováhu sil a momentů a vhodné napětí uvnitř materiálu. Jedna úloha nemůže nahradit druhou.
-\end{note}
-\end{multicols}
+
+\sub{Cesta od kamene k zemi}
+
+Kamenný oblouk si můžeme představit jako skupinu lidí, kteří se o sebe opírají rameny. Tlak jednoho článku se předává dalšímu a na krajích musí existovat opora. Kameny nemají vlastní kouzelnou soudržnost; záleží na tvaru a uložení celé konstrukce. Během stavby navíc nemusí neúplný oblouk ještě fungovat stejným způsobem jako dokončený. Jeřáb řeší dopravu materiálu, statika zase dlouhodobý přenos sil. Jsou to odlišné úlohy, které se setkávají na jednom staveništi.
+
+\artfig{Dva úkoly stavby}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Dopravit kámen};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {nést zatížení};}{Kladkostroj a most řeší jinou mechanickou otázku.}
+
+\begin{note}{Čti most očima}
+Na fotografii kamenného mostu sleduj cestu od horní části oblouku k opěrám. Ve sbírce Library of Congress \src{3} porovnej s konstrukcí visutého mostu.
+\end{note}}}
 
 \newpage
 \feature{06 / Fyzika v každodenním životě}{Od převodníku k rampě}{Při stoupání do kopce vítězí správný převod, nikoliv pouze síla svalů. Mechanika jízdního kola je blízkým příbuzným kladkostroje.}
-\begin{multicols}{2}
-Cyklista před strmým kopcem obvykle zvolí lehčí převod. Pedály se mohou otáčet i při malé rychlosti jízdy a na jednu jejich otáčku ujede kolo kratší vzdálenost. Pohyb svalů je tak lépe přizpůsoben velké síle potřebné na obvodu hnacího kola. Když jezdec naopak jede po rovině, může zvolit těžší převod a na jednu otáčku pedálů urazit delší dráhu. Převody pomáhají využít lidské tělo v vhodném rozsahu síly a rychlosti.
+{\fontsize{10.5}{13.0}\selectfont\renewcommand{\figscale}{0.9}\articlecols{6}{Cyklista před stoupáním změní převod. Najednou je možné šlapat lehčeji, ale jeden pohyb pedálů posune kolo méně daleko. Kdo už někdy jel do kopce, zná princip mechanické výhody vlastníma nohama.
+
+\artfig{Dva rozdílné převody}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy] (2.200,2.100) circle (1.55);\fill[muted!55] (2.200,2.100) circle (1.054);\fill[teal] (2.200,2.100) circle (0.31000000000000005);\draw[white,thick] (2.557,2.100)--(3.177,2.100);\draw[white,thick] (2.378,2.409)--(2.688,2.946);\draw[white,thick] (2.022,2.409)--(1.712,2.946);\draw[white,thick] (1.844,2.100)--(1.224,2.100);\draw[white,thick] (2.022,1.791)--(1.712,1.254);\draw[white,thick] (2.378,1.791)--(2.688,1.254);\fill[teal] (5.900,2.100) circle (0.86);\fill[muted!55] (5.900,2.100) circle (0.5848);\fill[teal] (5.900,2.100) circle (0.17200000000000001);\draw[white,thick] (6.098,2.100)--(6.442,2.100);\draw[white,thick] (5.999,2.271)--(6.171,2.569);\draw[white,thick] (5.801,2.271)--(5.629,2.569);\draw[white,thick] (5.702,2.100)--(5.358,2.100);\draw[white,thick] (5.801,1.929)--(5.629,1.631);\draw[white,thick] (5.999,1.929)--(6.171,1.631);\draw[muted,line width=2pt] (2.200,3.650)--(5.900,2.960);\draw[muted,line width=2pt] (2.200,0.550)--(5.900,1.240);\node[text=navy,font=\sffamily\small,align=center] at (2.200,0.230) {větší kolo};\node[text=navy,font=\sffamily\small,align=center] at (5.900,0.230) {menší kolo};}{Ozubená kola mohou změnit poměr otáček a momentů.}
 
 Převod jízdního kola nepřemění náročný kopec na energeticky bezplatný výlet. Soustava člověka a kola získá při výjezdu do stejné nadmořské výšky přibližně stejnou tíhovou polohovou energii. Liší se čas, rychlost, působící síly, ztráty v převodu a také účinnost svalové práce. Proto není fyzikální práce na kole totéž co metabolická energie, kterou spotřebuje cyklista.
 
@@ -203,54 +280,92 @@ Nakládací rampa používá podobný princip bez ozubených kol. Má-li předm�
 
 Podobný pohled je užitečný i v bezbariérové architektuře. Rampa musí zohledňovat nejen výškový rozdíl, ale i možnosti uživatele, prostor, povrch a bezpečnost. Fyzika pomáhá vysvětlit, proč jsou sklony důležité. Konkrétní konstrukční požadavky ovšem patří do oblasti technických pravidel a přístupnosti. Všední příklady jsou cenné právě tím, že ukazují rozdíl mezi idealizovaným vztahem a skutečnou potřebou člověka.
 
-Na jízdním kole se navíc setkáváme s opačnou situací při sjezdu. Gravitace může zvyšovat kinetickou energii a cyklista ji musí při brzdění odvádět. Práce vykonaná při výjezdu se tak nemusí vrátit v podobě využitelné mechanické práce. U elektrokola nebo automobilu s rekuperací je v určitých podmínkách možné část energie při zpomalování znovu uložit, ani tam ale není návrat úplný. Z tohoto hlediska je zlaté pravidlo mechaniky součástí širšího přemýšlení o toku energie během celé cesty.
+Na jízdním kole se navíc setkáváme s opačnou situací při sjezdu. Gravitace může zvyšovat kinetickou energii a cyklista ji musí při brzdění odvádět. Práce vykonaná při výjezdu se tak nemusí vrátit v podobě využitelné mechanické práce.}{U elektrokola nebo automobilu s rekuperací je v určitých podmínkách možné část energie při zpomalování znovu uložit, ani tam ale není návrat úplný. Z tohoto hlediska je zlaté pravidlo mechaniky součástí širšího přemýšlení o toku energie během celé cesty.
+
 \sub{Převod a lidské tělo}
+
 Cyklista obvykle nevolí převod pouze podle rychlosti. Snaží se držet rozumnou frekvenci šlapání a nepůsobit na pedály tak velkou silou, aby se rychle unavil. Výhodný převod se proto mění se sklonem cesty, rychlostí i schopnostmi jezdce. Čistě mechanický model řetězového převodu nic neříká o účinnosti svalů. Biologický zdroj energie se chová jinak než elektromotor s přesně známou charakteristikou. To vysvětluje, proč dva převody s podobnou mechanickou účinností nemusejí být pro člověka stejně pohodlné. Při delším stoupání je důležité nejen dostat se na vrchol, ale také rozložit úsilí v čase.
-\begin{note}{Na Cestě}
-Až budeš pozorovat cyklistu při výjezdu, porovnej rychlost otáčení pedálů s rychlostí jízdy. Převod mění jejich poměr; neodstraňuje výškový rozdíl.
-\end{note}
-\end{multicols}
+
+\sub{Když nám stroj přizpůsobí pohyb}
+
+Převod lze chápat jako prostředníka mezi člověkem a úkolem. Není zázračným zdrojem síly, ale mění způsob, jak využijeme své možnosti. Dobře vybraný převod přizpůsobuje potřebný moment a tempo pohybu tomu, co dokáže jezdec. Podobná myšlenka se uplatňuje u kliky a navijáku, u robotických kloubů i při otevírání těžkých dveří. Právě zde mechanika přechází do ergonomie: cílem není největší možný převod, ale takový, který dovolí pohyb pohodlně a kontrolovaně vykonat.
+
+\artfig{Nejde o energii zdarma}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Lehčí šlapání};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {kratší posun};}{Převod vyměňuje jeden druh výhody za jiný.}
+
+\begin{note}{Pozoruj převod bez jízdy}
+Prohlédni si obrázek řetězového převodu kola. Všímej si rozdílných velikostí ozubených kol. Co se mění mezi otáčením pedálů a zadního kola?
+\end{note}}}
 
 \newpage
 \feature{07 / Technický portrét}{Šroub: pomalá cesta k velké síle}{Závit je nakloněná rovina přeměněná v prostorový mechanismus. Jeho výhodou není rychlost, ale možnost přesně řídit pohyb.}
-\begin{multicols}{2}
+{\fontsize{10.5}{13.0}\selectfont\renewcommand{\figscale}{1.0}\articlecols{7}{Když otáčíme víčkem sklenice, téměř neviditelně stoupá nebo klesá. Drobný závit dokáže proměnit snadno pozorovatelnou otáčku v malý posun podél osy. Právě tato vlastnost dělá ze šroubu univerzální technickou pomůcku.
+
+\artfig{Od rampy k závitu}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[teal!25] (.35,.65)--(3.7,.65)--(3.7,2.85)--cycle;\draw[teal,very thick] (.35,.65)--(3.7,2.85);\fill[navy!35] (5.3,.7) rectangle (6.6,3.55);\draw[navy] (5.3,.7) rectangle (6.6,3.55);\draw[teal,line width=2pt] (5.3,0.85) .. controls (5.65,0.6499999999999999) and (6.25,1.05) .. (6.6,1.15);\draw[teal,line width=2pt] (5.3,1.4) .. controls (5.65,1.2) and (6.25,1.5999999999999999) .. (6.6,1.7);\draw[teal,line width=2pt] (5.3,1.95) .. controls (5.65,1.75) and (6.25,2.15) .. (6.6,2.25);\draw[teal,line width=2pt] (5.3,2.5) .. controls (5.65,2.3) and (6.25,2.7) .. (6.6,2.8);\draw[teal,line width=2pt] (5.3,3.05) .. controls (5.65,2.8499999999999996) and (6.25,3.25) .. (6.6,3.3499999999999996);\draw[teal,thick,->] (3.950,2.100)--(4.950,2.100);\node[text=navy,font=\sffamily\small,align=center] at (2.000,0.320) {rampa};\node[text=navy,font=\sffamily\small,align=center] at (5.950,0.320) {závit};}{Geometrická analogie: šikmá čára se po ovinutí válce stáčí kolem osy.}
+
 Při pohledu na šroubový lis zaujme zdánlivě nepatrný pohyb pracovní desky. Obsluha otáčí dlouhou rukojetí, zatímco lis postupuje jen o malou vzdálenost. Za jednu úplnou otáčku opíše ruka kružnici. Pohyblivá část šroubu se však posune o vzdálenost určenou stoupáním závitu. Rozdíl mezi těmito dvěma drahami dovoluje získat značnou mechanickou výhodu. Podobně jako u kladkostroje výstupní sílu platíme delší dráhou na vstupu.
 
 Závit přitom může být součástí spojovacího prvku i převodem pohybu. Šroub v sestaveném nábytku má spoj držet, zatímco šroub v posuvovém mechanismu stroje má umožnit přesně měnit polohu. Obě úlohy jsou příbuzné, ale konstruktér u nich požaduje jiné vlastnosti. Tření, které pomáhá udržet spoj, může být nežádoucí v rychlém a účinném posuvu.
+
 \sub{Otočení jako údaj o délce}
+
 Mikrometrický šroub využívá závitu k přesnému odměřování malé vzdálenosti. Otáčení stupnice je snadné pozorovat, a tak lze rozlišit posun, který by na obyčejném pravítku byl špatně čitelný. Šroub tu neplní především úlohu zesilovače síly, ale mechanického převodníku. Přesnost přístroje závisí i na kvalitě závitu, teplotě a síle, kterou měřicí doteky působí na předmět.
 
-V počítačem řízených strojích se mechanický posuv spojuje s motorovým pohonem a snímači polohy. Kuličkový šroub může omezovat třecí ztráty při převodu otáčení na lineární pohyb. To je žádoucí u stroje, který má opakovaně a rychle měnit polohu nástroje. Přesto není možné odvodit přesnost obrábění pouze z přesnosti závitu: přidávají se deformace konstrukce, vůle, regulace a teplotní vlivy.
+V počítačem řízených strojích se mechanický posuv spojuje s motorovým pohonem a snímači polohy.}{Kuličkový šroub může omezovat třecí ztráty při převodu otáčení na lineární pohyb. To je žádoucí u stroje, který má opakovaně a rychle měnit polohu nástroje. Přesto není možné odvodit přesnost obrábění pouze z přesnosti závitu: přidávají se deformace konstrukce, vůle, regulace a teplotní vlivy.
+
 \sub{Když se pohyb obrátí}
+
 Některé šroubové převody mají tendenci při vhodných podmínkách držet polohu i bez aktivního pohonu. Jiné se při zatížení mohou zpětně roztočit. Tato vlastnost závisí na geometrii a tření, nikoli jen na přítomnosti závitu. Proto nelze samosvornost předpokládat u každého šroubového mechanismu. U zařízení, jehož selhání by ohrozilo člověka, musí být bezpečnost řešena nezávisle na takovém předpokladu.
-\begin{note}{Víte, že…}
+
+\sub{Víte, že…}
+
 U posuvného šroubu je dobré rozlišovat stoupání jednotlivého závitu a axiální posun za jednu otáčku. U vícechodého závitu se tyto veličiny liší.
-\end{note}
-\end{multicols}
+
+\sub{Rampa sbalená do malého prostoru}
+
+Představme si proužek papíru ve tvaru pravoúhlého trojúhelníku. Když ho ovineme kolem válce, jeho šikmá hrana začne připomínat závit. Tato analogie nepostihuje všechny vlastnosti skutečného spoje, ale názorně vysvětluje, proč s otáčením přichází postupný posun. U svěráku nebo měřicího mikrometru je právě malý posun na jednu otáčku žádoucí. Uživatel může působit velmi přesně, i když jeho vlastní ruka urazí podstatně delší cestu.
+
+\artfig{Co nabízí šroub?}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Pomalý posun};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {přesné řízení};}{Pomalost může být v technice výhodou.}
+
+\begin{note}{Podívej se na závit}
+Na nepotřebném víčku nebo velkém neostrém plastovém šroubu sleduj, jak se mění poloha při otáčení. Porovnej hrubý a jemný závit jen pohledem.
+\end{note}}}
 
 \newpage
 \feature{08 / Fyzika v průmyslu}{Síla pod hladinou oleje}{Hydraulický lis vypadá jako popření zlatého pravidla mechaniky. Ve skutečnosti jeho pravidlo pouze převádí do jiného prostředí.}
-\begin{multicols}{2}
+{\fontsize{10.9}{13.5}\selectfont\renewcommand{\figscale}{1.0}\articlecols{8}{Při pohledu na rypadlo nás může překvapit, že jeho mohutné rameno ovládá poměrně malý pohyb ruky obsluhy. Za tímto zdánlivým kouzlem stojí pohon, řídicí prvky a tlak kapaliny, která umí přenášet síly.
+
+\artfig{Dva písty, jedna kapalina}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[white,rounded corners=2pt] (0.65,1.0) rectangle (2.65,3.65);\draw[navy,rounded corners=2pt] (0.65,1.0) rectangle (2.65,3.65);\fill[white,rounded corners=2pt] (4.1,1.0) rectangle (7.3999999999999995,3.65);\draw[navy,rounded corners=2pt] (4.1,1.0) rectangle (7.3999999999999995,3.65);\fill[cyan!70,rounded corners=2pt] (0.7,1.05) rectangle (2.5999999999999996,2.55);\fill[cyan!70,rounded corners=2pt] (4.15,1.05) rectangle (7.3500000000000005,2.55);\fill[cyan!70,rounded corners=2pt] (2.65,1.0) rectangle (4.1,1.35);\draw[navy,rounded corners=2pt] (2.65,1.0) rectangle (4.1,1.35);\fill[navy,rounded corners=2pt] (0.65,2.55) rectangle (2.65,2.8);\fill[navy,rounded corners=2pt] (4.1,2.55) rectangle (7.3999999999999995,2.8);\draw[amber,thick,->] (1.650,3.550)--(1.650,2.850);\draw[teal,thick,->] (5.750,2.850)--(5.750,3.600);\node[text=navy,font=\sffamily\small,align=center] at (1.650,0.450) {menší plocha};\node[text=navy,font=\sffamily\small,align=center] at (5.750,0.450) {větší plocha};}{Schéma ideálního hydraulického přenosu, nikoli návod ke stavbě zařízení.}
+
 Konstruktér nemusí sílu přenášet lanem, ozubeným kolem ani pákou. Může ji přenášet prostřednictvím kapaliny. V hydraulickém zařízení se v uzavřeném prostoru zvýší tlak a působí na plochy pístů. V jednoduchém ideálním modelu je přírůstek tlaku přenášen do celé kapaliny. Na větší ploše proto může vzniknout větší síla než na ploše menší.
 
 Na malé straně lisu se však píst pohybuje mnohem dál než na straně velké. Kapalina má v běžných hydraulických modelech téměř stálý objem. Malý píst tedy musí vytlačit dostatečné množství kapaliny, aby velký píst popošel. Zvýšení síly je opět vyváženo zmenšením dráhy. Stejnou úvahu jako u kladkostroje můžeme provést v soustavě, která žádné lano vůbec nepotřebuje.
+
 \sub{Rypadlo jako prostorový mechanismus}
+
 Na rameni stavebního stroje jsou nápadné hydraulické válce. Jejich úkolem není pouze zvedat předmět přímo vzhůru. Každý válec působí na část kloubového mechanismu a způsobuje otáčení ramene. V závislosti na poloze kloubů se mění směr i velikost účinku na pracovní nástroj. Síla samotného válce proto nepopisuje všechny možné síly na lžíci.
 
-Pohon čerpadla poskytuje energii celé soustavě. Při práci se kapalina pohybuje potrubím, prochází ventily a působí na písty. V každé z těchto částí mohou nastávat ztráty. Při intenzivním provozu je třeba počítat i s ohřevem oleje. Také hydraulické zařízení je skutečný stroj s vlastní účinností, nikoliv mechanismus vyrábějící energii z tlaku.
+Pohon čerpadla poskytuje energii celé soustavě. Při práci se kapalina pohybuje potrubím, prochází ventily a působí na písty.}{V každé z těchto částí mohou nastávat ztráty. Při intenzivním provozu je třeba počítat i s ohřevem oleje. Také hydraulické zařízení je skutečný stroj s vlastní účinností, nikoliv mechanismus vyrábějící energii z tlaku.
+
 \sub{Přesné řízení místo hrubé síly}
+
 V moderním průmyslu se hydraulika propojuje s elektronikou. Čidlo sleduje polohu, tlak nebo jinou veličinu a řídicí systém upravuje pohyb prostřednictvím ventilů. Mechanismus pak musí být posuzován nejen podle velikosti síly, ale i podle rychlosti odezvy a schopnosti udržovat polohu. Některé úlohy výhodněji řeší elektrické pohony. Volba závisí na pracovních podmínkách, požadované dynamice, údržbě a účinnosti celého systému. Jednotlivé stroje proto nelze spolehlivě seřadit pouze podle toho, jak velkou sílu dokážou vyvinout.
-\end{multicols}
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
-\draw[navy,thick] (2,1.8)--(2,.2)--(12,.2)--(12,1.8) (3,1.8)--(3,.8)--(9,.8)--(9,1.8);\fill[cyan!45] (2.03,.23) rectangle (11.97,.77);\fill[cyan!45] (2.03,.77) rectangle (2.97,1.2);\fill[cyan!45] (9.03,.77) rectangle (11.97,1.2);\draw[navy,line width=3pt] (2,1.2)--(3,1.2) (9,1.2)--(12,1.2);\draw[teal,thick,-{Latex}] (2.5,2.35)--(2.5,1.35);\draw[amber,thick,-{Latex}] (10.5,1.3)--(10.5,2.0);\node[font=\sffamily\small,text=teal] at (5,1.9){malý píst};\node[font=\sffamily\small,text=navy] at (7,.45){kapalina};\node[font=\sffamily\small,text=amber] at (13,1.9){velký píst};
-\end{tikzpicture}
-\end{center}
-\captiontext{Princip hydraulického převodu. Větší síla na výstupním pístu odpovídá menšímu posunu.}
+
+\sub{Když pohyb cestuje kapalinou}
+
+Představ si dva písty spojené naplněnou trubicí. Tlak se v idealizované kapalině přenáší a větší plocha druhého pístu může znamenat větší sílu. Avšak při stejném objemu přemístěné kapaliny se velký píst posune méně. Tím se vrací známá výměna síly za dráhu, tentokrát bez dlouhého provazu. V reálném rypadle zajišťuje energii čerpadlo a konstrukce musí bezpečně snášet zatížení. Kapalina energii nevytváří, pouze zprostředkovává její přenos.
+
+\artfig{Známý obchod}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Síla};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {dráha};}{Hydraulika neobchází zákon zachování energie.}
+
+\begin{note}{Sleduj rameno stroje}
+Při sledování běžného videa bagru hledej hydraulické válce. Jak se jejich posuv promění v otáčení ramene? Skutečná tlaková zařízení patří odborníkům.
+\end{note}}}
 
 \newpage
 \feature{09 / Energie a účinnost}{Proč se stroj zahřívá}{Ložiska, maziva a deformace lana rozhodují o tom, kolik vstupní energie se promění v užitečný výsledek.}
-\begin{multicols}{2}
+{\fontsize{10.3}{12.7}\selectfont\renewcommand{\figscale}{0.9}\articlecols{9}{Po delším používání se některé součásti stroje zahřejí. Pro člověka může být jejich teplota pouhým doprovodným jevem. Pro fyzika je připomínkou, že část dodané mechanické nebo elektrické energie se využila jinak, než bylo původně zamýšleno.
+
+\artfig{Energie ve stroji}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy,rounded corners=2pt] (0.4,1.55) rectangle (2.4499999999999997,2.7);\node[text=white,font=\sffamily\small,align=center] at (1.425,2.120) {vstup};\fill[teal,rounded corners=2pt] (3.0,1.55) rectangle (5.0,2.7);\node[text=white,font=\sffamily\small,align=center] at (4.000,2.120) {přeměna};\fill[teal,rounded corners=2pt] (5.65,2.3) rectangle (7.7,3.3499999999999996);\node[text=white,font=\sffamily\small,align=center] at (6.675,2.820) {užitek};\fill[amber,rounded corners=2pt] (5.65,0.6) rectangle (7.7,1.65);\node[text=white,font=\sffamily\small,align=center] at (6.675,1.120) {okolí};\draw[teal,thick,->] (2.450,2.120)--(3.000,2.120);\draw[teal,thick,->] (5.000,2.120)--(5.650,2.820);\draw[amber,thick,->] (5.000,2.120)--(5.650,1.120);\node[text=navy,font=\sffamily\small,align=center] at (4.000,0.250) {Energie se neztrácí};}{Část vstupní energie může přejít do vnitřní energie materiálu a okolí.}
+
 V reálném kladkostroji se kladky otáčejí v ložiscích, lano se opakovaně ohýbá a jeho povrch se dotýká drážek. Každý z těchto dějů může přeměňovat část mechanické energie na vnitřní energii součástek a okolí. Ložiska se při práci mohou zahřívat; v lanu vznikají vnitřní deformace. Systém proto vyžaduje větší vstupní práci, než odpovídá samotnému zvýšení břemene.
 
 Účinnost je poměr užitečné energie k energii dodané. Když má stroj účinnost 85 procent, nepředstavuje zbývajících 15 procent nějakou záhadně zmizelou energii. Jde o podíl vstupu, který nebyl využit k definovanému užitečnému výsledku. V jiném zařízení může být naopak vznik tepla záměrem: elektrické topidlo nemá za úkol vyrábět mechanickou práci. O účinnosti nelze smysluplně mluvit bez určení účelu zařízení.
@@ -259,36 +374,62 @@ V reálném kladkostroji se kladky otáčejí v ložiscích, lano se opakovaně 
 
 V laboratorním modelu lze změnit počet nosných úseků a účinnost nezávisle. Je to vhodné pro izolované zkoumání jejich vlivu. Ve skutečné konstrukci se však při změně uspořádání může změnit i počet ložisek, ohybů lana a míst, kde vzniká tření. Účinnost proto není neměnnou vlastností slova kladkostroj. Může záviset na zatížení, rychlosti, stavu součástí a konkrétním mechanismu.
 
-Kdyby existoval stroj s mechanickou účinností větší než jedna, který by bez jiného zdroje soustavně dodával více energie, než přijímá, odporoval by zákonu zachování energie. Historické návrhy perpetua mobile často skrývaly zdroj energie nebo nesprávně vyhodnocovaly celý cyklus. Závaží může vykonat práci při sestupu, ale pokud jej chceme vrátit na začátek, musíme mu energii znovu dodat. Pohled na celý cyklus je proto dobrou obranou proti zdánlivě zázračným konstrukcím.
+Technik může hledat ztráty i podle vedlejších příznaků. Neobvyklý hluk, vibrace nebo zahřívání mohou upozornit na změnu mechanických poměrů.}{Žádný z těchto příznaků ovšem sám o sobě neurčuje přesnou příčinu. Zvuk může vznikat v převodu, ložisku nebo uvolněném krytu. Termokamera ukáže rozložení povrchové teploty, nikoli přímo hodnotu účinnosti. I při diagnostice tedy rozlišujeme pozorovaný jev a fyzikální výklad. Nezávislé měření vstupní a výstupní práce poskytuje jinou informaci než prostý pocit, že se stroj při provozu zahřívá.
 
-Technik může hledat ztráty i podle vedlejších příznaků. Neobvyklý hluk, vibrace nebo zahřívání mohou upozornit na změnu mechanických poměrů. Žádný z těchto příznaků ovšem sám o sobě neurčuje přesnou příčinu. Zvuk může vznikat v převodu, ložisku nebo uvolněném krytu. Termokamera ukáže rozložení povrchové teploty, nikoli přímo hodnotu účinnosti. I při diagnostice tedy rozlišujeme pozorovaný jev a fyzikální výklad. Nezávislé měření vstupní a výstupní práce poskytuje jinou informaci než prostý pocit, že se stroj při provozu zahřívá.
 \sub{Mazání jako součást konstrukce}
+
 Tenká vrstva maziva může omezit přímý styk nerovností kovových povrchů. Vhodné mazivo je ovšem třeba volit podle rychlosti, teploty, zatížení a konstrukce ložiska. Ani kuličkové ložisko nemá nulový odpor a přidání většího množství maziva samo o sobě nezaručuje menší ztráty. Účinnost se navíc může měnit během životnosti zařízení. Konstruktér proto navrhuje nejen mechanismus, ale i podmínky jeho kontroly a údržby. Vyšší pořizovací cena kvalitního ložiska může mít smysl tam, kde stroj pracuje velmi dlouho. Spotřeba energie, provozní spolehlivost a náklady se zde spojují v jediné technické rozhodnutí.
-\begin{note}{Víte, Že…}
-Tření není jen závada. Brzda využívá přeměnu mechanické energie na teplo záměrně; sevření mezi předměty může bez tření selhat. Rozhodující je, kde a k jakému účelu tření působí.
-\end{note}
-\end{multicols}
+
+\sub{Dva úkoly, opačné přání}
+
+V ložisku chceme tření omezit, v brzdě jej často potřebujeme. V prvním případě má pohyb pokračovat co nejsnáze, ve druhém potřebujeme část mechanické energie odvést. Stejná fyzikální přeměna je tedy někde žádoucí a jinde znamená ztrátu. To vysvětluje, proč otázka „je tření dobré, nebo špatné?“ nemá obecnou odpověď. Dobrý konstruktér neodstraňuje všechny odpory bez rozmyslu, ale přizpůsobuje vlastnosti každého místa jeho úkolu.
+
+\artfig{Tření má dvojí roli}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Ložisko};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {brzda};}{Stejný jev může jednou škodit a jindy pomáhat.}
+
+\begin{note}{Hledej rozdílné role}
+Na obrázku jízdního kola najdi ložiska a brzdy. Ve kterém místě chceme co nejsnazší pohyb a kde naopak jeho zastavení?
+\end{note}}}
 
 \newpage
 \feature{10 / Energie, čas a konstrukce}{Gravitace ve službě dopravy}{Protizávaží umožní přesouvat těžká tělesa s menším nárokem na pohon. Neznamená to však, že se tíha břemene zmenšila.}
-\begin{multicols}{2}
+{\fontsize{10.4}{12.8}\selectfont\renewcommand{\figscale}{1.0}\articlecols{10}{Když se podíváme na pohyb výtahu a jeho protizávaží, připomíná to váhu se dvěma miskami. Jedna část stoupá, zatímco druhá klesá. Jejich pohyby mohou spolupracovat místo toho, aby motor při každé cestě překonával celou tíhu kabiny.
+
+\artfig{Stoupání a klesání}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\draw[navy,line width=3pt] (4,3.05) circle(0.8);\fill[muted] (4.000,3.050) circle (0.17);\draw[navy,thick] (3.200,3.050)--(3.200,1.000);\draw[navy,thick] (4.800,3.050)--(4.800,1.900);\fill[teal!55,rounded corners=2pt] (2.6,0.35) rectangle (3.8,1.0);\draw[navy,rounded corners=2pt] (2.6,0.35) rectangle (3.8,1.0);\draw[navy!50] (3.200,0.350)--(3.200,1.000);\fill[amber!75,rounded corners=2pt] (4.0,1.12) rectangle (5.6,1.9000000000000001);\draw[navy,rounded corners=2pt] (4.0,1.12) rectangle (5.6,1.9000000000000001);\draw[navy!50] (4.800,1.120)--(4.800,1.900);\draw[teal,thick,->] (2.100,0.700)--(2.100,1.750);\draw[amber,thick,->] (6.000,2.200)--(6.000,0.800);}{Pohyb jedné části je spojen s opačným pohybem druhé.}
+
 Představme si dvě kabiny spojené lanem, které se mohou pohybovat po svahu. Když jedna klesá, druhá stoupá. U ideální soustavy se stejnou hmotností kabin a stejným sklonem dráhy je změna jejich tíhové polohové energie při malém posunu navzájem vyrovnaná. Pohon přitom stále musí překonat tření, uvést části do pohybu a řídit jejich zastavení. Jeho úloha se liší od zvedání jediné kabiny bez protizávaží.
 
 Podobný princip se využívá u pozemních lanových drah. Vhodně uspořádaná soustava umožňuje, aby klesající část poskytovala část energie stoupající části. Jestliže se mění počet cestujících, mění se také energetická bilance. Rozdíl hmotností a výšek je třeba kompenzovat pohonem nebo brzděním. Dvě kabiny samy o sobě nejsou nevyčerpatelným zdrojem energie.
+
 \sub{Protizávaží je skutečné těleso}
+
 Na výkresu působí protizávaží jako elegantní prostředek ke zmenšení nároků na motor. V reálném zařízení však zaujímá prostor a musí být vedeno po vlastní dráze. Jeho hmotnost zvyšuje nároky na konstrukci, na níž je zavěšeno, a při změnách rychlosti se musí měnit také jeho kinetická energie. Při poruše se navíc nesmí nekontrolovaně pohybovat. Zjednodušený energetický účet nám tak ukazuje přínos protizávaží, ale úplný technický návrh přidává další otázky.
 
-Mechanismus mostu, který je možné otevírat, může využívat podobné vyvážení. U pohyblivého mostního pole se vhodným rozmístěním hmotnosti omezí moment, který musí pohon překonat. Vyvážení ovšem neznamená, že stačí zanedbat zatížení konstrukce. Vítr, změny polohy a dynamika pohybu mají vlastní účinky.
+Mechanismus mostu, který je možné otevírat, může využívat podobné vyvážení. U pohyblivého mostního pole se vhodným rozmístěním hmotnosti omezí moment, který musí pohon překonat.}{Vyvážení ovšem neznamená, že stačí zanedbat zatížení konstrukce. Vítr, změny polohy a dynamika pohybu mají vlastní účinky.
+
 \sub{Zpětný tok energie}
+
 Jestliže se těžší část systému pohybuje dolů, může být nutné část mechanické energie odvádět. U některých moderních zařízení se při vhodných podmínkách využívá generátorový režim pohonu. Energie se pak může vracet do elektrické soustavy namísto toho, aby se celá měnila v teplo v brzdách. Takové řešení se neuplatní za všech provozních stavů. Zpětný tok energie ale názorně připomíná, že jednoduchý stroj není jednosměrným zesilovačem; může pracovat i s energií již uloženou v poloze těles.
-\begin{warn}{Omyl: protizávaží odstraní tíhu}
+
+\sub{Omyl: protizávaží odstraní tíhu}
+
 Podpěry nesou hmotnost obou částí soustavy. Vyvážení může omezit nároky na pohon, nikoli samo o sobě zatížení celé stavby.
-\end{warn}
-\end{multicols}
+
+\sub{Pomoc, která musí mít zdroj}
+
+Protizávaží při klesání odevzdává část své gravitační energie. Pokud příště stoupá, musí ji naopak získat. Z tohoto uspořádání se nestává perpetuum mobile, ale vhodný způsob využití souhry pohybů. Stejná představa pomáhá porozumět některým lanovým drahám, kde klesající část může pomáhat stoupající. Zvláště zajímavé je, že výhodnost závisí na zatížení obou částí a na tom, jak se soustava pohybuje. Reálný pohon stále musí překonávat ztráty a řídit jízdu.
+
+\artfig{Energie má cestu zpět}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Sestup};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {výstup};}{Protizávaží je skutečná pohybující se část stroje.}
+
+\begin{note}{Všímej si druhé strany}
+Vrať se k číslu 05 o Atwoodově stroji. V čem připomíná lanovku? Co se změní, když se jedna strana zatíží více?
+\end{note}}}
 
 \newpage
 \feature{11 / Dějiny a bezpečnost}{Výtah, který se nezřítil}{Dějiny vertikální dopravy ukazují, že mechanická výhoda je jen jednou částí spolehlivého stroje. Stejně významné je zvládnutí poruchy.}
-\begin{multicols}{2}
+{\fontsize{10.2}{12.6}\selectfont\renewcommand{\figscale}{0.9}\articlecols{11}{Vstoupíme-li dnes do výtahu, většinou netestujeme, zda je jeho kabina spolehlivě zavěšená. Bereme jako samozřejmost, že existují nezávislé ochranné mechanismy. Dějiny výškových budov nám připomínají, jak zásadní bylo získat důvěru lidí v cestování vzhůru.
+
+\artfig{Výtah jako systém}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[white,rounded corners=2pt] (1.5,0.25) rectangle (6.5,4.1);\draw[navy,rounded corners=2pt] (1.5,0.25) rectangle (6.5,4.1);\draw[navy,line width=2pt] (4,3.15) circle(0.85);\draw[navy,thick] (3.150,3.150)--(3.150,1.950);\draw[navy,thick] (4.850,3.150)--(4.850,1.150);\fill[cyan!35,rounded corners=2pt] (2.25,0.55) rectangle (4.05,1.95);\draw[navy,rounded corners=2pt] (2.25,0.55) rectangle (4.05,1.95);\fill[amber,rounded corners=2pt] (4.425,0.45) rectangle (5.2749999999999995,1.15);\draw[navy,rounded corners=2pt] (4.425,0.45) rectangle (5.2749999999999995,1.15);\node[text=navy,font=\sffamily\small,align=center] at (3.150,1.250) {kabina};}{Ilustrační pohled na funkce výtahu, nikoli návod k zásahu do zařízení.}
+
 Když filmová postava ve výtahu uslyší prasknutí lana, divák instinktivně očekává pád. Takové scény fungují, protože tíhová síla působí i bez motoru. Skutečné výtahy jsou ovšem navrhovány tak, aby porucha jedné části nemusela vést ke katastrofě. Historie výtahu je proto současně historií brzd, zachycovacích mechanismů, kontroly pohybu a dalších bezpečnostních prvků.
 
 Na newyorské výstavě v Crystal Palace v polovině 19. století předváděl Elisha Graves Otis zařízení, které mělo omezit nebezpečí volného pádu zdviže. Jeho demonstrace se stala známou epizodou dějin výtahů. Skyscraper Museum ji spojuje s vývojem vertikální dopravy a vznikem výškových budov.\src{2} Samotné zvedání lidí a nákladů bylo samozřejmě starší. Nová byla možnost důvěryhodněji řešit riziko poruchy.
@@ -297,37 +438,62 @@ Na newyorské výstavě v Crystal Palace v polovině 19. století předváděl E
 
 Mechanická energie zůstává významná také při jízdě výtahu dolů. Klesající kabina může prostřednictvím systému pohánět jiné části mechanismu. Protizávaží umožňuje omezit rozdíl zatížení, který musí pohon překonat, ale nezaručuje samo o sobě bezpečný chod. Když mají obě strany systému rozdílnou hmotnost, jejich tíhové síly se nevyrovnávají. A i vyvážený systém musí při rozjezdu měnit svou kinetickou energii.
 
-Praktická bezpečnost vyžaduje přemýšlet nejen o normálním pohybu, ale i o poruchových stavech. Co se stane, když se zařízení zastaví? Jak lze zabránit nekontrolovanému sestupu? Co když se změní náklad? Příběh Karla a Terezy ukazuje podobné myšlení v menším měřítku: překročení limitu se nesmí ignorovat jen proto, že jsme očekávali dobrý výsledek. Zjištění problému v modelu má hodnotu právě tehdy, když podle něj upravíme další rozhodnutí.
+Dějiny mostů rovněž připomínají, že technický pokrok provázela pracovní rizika. Při stavbě Brooklynského mostu zemřel roku 1869 jeho původní projektant John Roebling na tetanus po úrazu na staveništi.}{Jeho syn Washington se později potýkal s následky dekompresní nemoci související s prací v přetlakových kesonech.\src{4} Tyto události nelze vysvětlovat pouhou mechanikou kladek; ukazují, že rozsáhlý projekt přináší rozdílné typy rizik. Bezpečnost zahrnuje nejen vlastnosti výsledného díla, ale i podmínky, za nichž vzniká.
 
-Dějiny mostů rovněž připomínají, že technický pokrok provázela pracovní rizika. Při stavbě Brooklynského mostu zemřel roku 1869 jeho původní projektant John Roebling na tetanus po úrazu na staveništi. Jeho syn Washington se později potýkal s následky dekompresní nemoci související s prací v přetlakových kesonech.\src{4} Tyto události nelze vysvětlovat pouhou mechanikou kladek; ukazují, že rozsáhlý projekt přináší rozdílné typy rizik. Bezpečnost zahrnuje nejen vlastnosti výsledného díla, ale i podmínky, za nichž vzniká.
 \sub{Cesta do výškového města}
+
 Rozšíření výtahů proměnilo využitelnost vyšších podlaží. Bez pohodlné vertikální dopravy by horní patra vysoké budovy byla obtížně dostupná, přestože jejich konstrukce je možná. Výtah tak není jen izolovaný mechanismus, ale také součást architektonického návrhu. Ve velké budově záleží na počtu kabin, jejich kapacitě, rychlosti a řízení provozu. Při čekání na výtah se projevuje algoritmus stejně jako mechanika; systém musí rozhodnout, kterou kabinu poslat ke kterému cestujícímu. Výkon motoru tedy není jedinou mírou kvality služby. Za bezpečným a plynulým pohybem stojí práce mnoha technických oborů.
-\begin{note}{Fyzika Ve Filmu}
-U scény s visícím nákladem se ptej, které síly jej drží, kudy se přenášejí a kde je energie. Film často zjednodušuje bezpečnostní prvky, protože dramatický efekt má přednost před technickou věrností.
-\end{note}
-\end{multicols}
+
+\sub{Důvěra má technickou podobu}
+
+Představ si stroj, který za běžných okolností výborně vykonává svůj úkol, avšak neví, jak se má chovat při poruše. Takové zařízení ještě není hotovým dopravním systémem. Historie výtahu ukazuje, že významnou inovací nemusí být vyšší výkon nebo hezčí kabina. Může jí být promyšlená reakce na nečekanou situaci. Bezpečnost se týká i stavebního prostoru, řízení dveří a pravidel údržby. Technická důvěra vzniká z více vzájemně nezávislých vlastností, ne z jediné působivé demonstrace.
+
+\artfig{Nejen pohyb}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Běžný provoz};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {reakce na\\poruchu};}{Bezpečný stroj počítá i s odchylkou od normálního stavu.}
+
+\begin{note}{Navštiv digitální muzeum}
+V archivu Skyscraper Museum \src{2} najdi historické vyobrazení Otisova bezpečnostního mechanismu. Zamysli se, proč takový objev ovlivnil i podobu měst.
+\end{note}}}
 
 \newpage
 \feature{12 / Literatura, film a umění}{Mechanika jako nástroj představivosti}{Technický princip nemusí skončit v dílně. Ve fikci se stává součástí příběhu a v sochařství přímo prostředkem uměleckého vyjádření.}
-\begin{multicols}{2}
+{\fontsize{10.2}{12.6}\selectfont\renewcommand{\figscale}{1.0}\articlecols{12}{Hrdinové dobrodružných knih často nemají k dispozici obrovský motor ani moderní dílnu. Právě omezení dává vzniknout zajímavým příběhům: člověk musí porozumět okolí a využít toho, co má po ruce.
+
+\artfig{Rovnováha jako umění}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\draw[navy,thick] (4.000,4.000)--(4.000,3.300);\draw[navy,thick] (1.400,3.300)--(6.600,3.300);\draw[navy] (1.400,3.300)--(1.400,2.300);\draw[navy] (6.600,3.300)--(6.600,2.400);\fill[amber] (1.400,2.000) circle (0.48);\draw[navy] (4.700,2.400)--(7.500,2.400);\draw[navy] (4.700,2.400)--(4.700,1.350);\draw[navy] (7.500,2.400)--(7.500,1.300);\fill[teal,rounded corners=2pt] (4.15,0.8) rectangle (5.25,1.35);\fill[navy] (7.500,1.050) circle (0.28);}{Vlastní schéma pohyblivé plastiky, nikoli reprodukce Calderova díla.}
+
 \sub{Verne: důvtip místo zázraku}
+
 V románu Tajemný ostrov Julese Verna se skupina trosečníků snaží proměnit přírodní prostředí ve fungující zázemí pro přežití. Inženýr Cyrus Smith představuje literární typ člověka, který dokáže hledat souvislosti mezi dostupnými materiály, pozorováním a technickými znalostmi.\src{8} Pro čtenáře mechaniky je zajímavé sledovat především způsob kladení otázek. Co je možné přesunout, z čeho lze vytvořit nástroj a co musí poskytnout energii? Ne každý technický detail románu je vhodným návodem. Literární představa však dovoluje porovnat omezení známého stroje s tím, co si přeje jeho uživatel.
 
 Ve školním příběhu s Karlem a Terezou má podobnou úlohu obyčejný kladkostroj. Postavy nejsou nadlidsky silné. Překonání problému vyžaduje správně použít mechanismus a rozpoznat, které jeho vlastnosti nelze zanedbat. Právě tento přechod od přání k proveditelnému řešení je podstatou technického vyprávění.
-\sub{Calder: páka v galerii}
-Americký sochař Alexander Calder vystudoval strojní inženýrství a od počátku třicátých let 20. století vytvářel pohyblivé plastiky označované jako mobily.\src{9} Lehká ramena a zavěšené plochy v jeho dílech vytvářejí proměnlivá uspořádání. Některé se pohybují vlivem proudění vzduchu. Tvar díla není v každém okamžiku stejný, přestože se jednotlivé prvky nemění.
 
-V rovnováze takového ramena záleží nejen na hmotnosti jednotlivých částí, ale i na jejich vzdálenosti od místa zavěšení. Na rozdíl od ručního nástroje však výtvarník nehledá největší možnou výstupní sílu. Zajímá jej vztah mezi klidem, lehkostí, rytmem a proměnou kompozice. Fyzikální podmínky a estetický účinek jsou dvě odlišné vrstvy téhož objektu.
+\sub{Calder: páka v galerii}
+
+Americký sochař Alexander Calder vystudoval strojní inženýrství a od počátku třicátých let 20. století vytvářel pohyblivé plastiky označované jako mobily.\src{9} Lehká ramena a zavěšené plochy v jeho dílech vytvářejí proměnlivá uspořádání. Některé se pohybují vlivem proudění vzduchu. Tvar díla není v každém okamžiku stejný, přestože se jednotlivé prvky nemění.}{V rovnováze takového ramena záleží nejen na hmotnosti jednotlivých částí, ale i na jejich vzdálenosti od místa zavěšení. Na rozdíl od ručního nástroje však výtvarník nehledá největší možnou výstupní sílu. Zajímá jej vztah mezi klidem, lehkostí, rytmem a proměnou kompozice. Fyzikální podmínky a estetický účinek jsou dvě odlišné vrstvy téhož objektu.
+
 \sub{Film a neviditelná práce}
+
 V dobrodružných filmech bývají stroje často znázorněny v dramatickém okamžiku, kdy se obrovský předmět právě pohne. Méně nápadná je dlouhá dráha lana, příprava zařízení či zdroj energie. Divák proto může získat dojem, že rozhodující je jeden krátký záběr na silné ruce. Zkus se při sledování podobné scény zaměřit na to, co kamera ponechala mimo obraz. Fyzikální otázka se zde stává zároveň otázkou filmového vyprávění.
-\begin{note}{Kam se podívat}
+
+\sub{Kam se podívat}
+
 Smithsonian Hirshhorn Museum představuje Calderovy pohyblivé plastiky a jejich výtvarný kontext.\src{9} U fotografií si všímej různých délek ramen, nikoli jen tvarů zavěšených ploch.
-\end{note}
-\end{multicols}
+
+\sub{Když se nástroj změní v myšlenku}
+
+Ve Verneově fikci bývá důvtip mostem mezi přáním a uskutečněním. V galerii Alexandera Caldera může být stejná mechanická myšlenka prostředkem k docela jinému cíli: lehké rameno se pomalu pohybuje a vytváří proměnlivý obraz. Fyzika dokáže vysvětlit, proč se soustava vyvažuje a co jí dovoluje měnit polohu. Není však náhradou estetického prožitku. Právě propojení obou světů může otevřít otázky, které by při obyčejném řešení školní rovnice vůbec nevznikly.
+
+\artfig{Dva světy}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Technický\\důvtip};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {umělecká\\představivost};}{Stejná mechanika může sloužit velmi odlišným cílům.}
+
+\begin{note}{Dvě zastavení}
+Přečti si část Tajemného ostrova \src{8} a otevři Calderovy plastiky \src{9}. V obou hledej, co může mechanické porozumění přinést navíc.
+\end{note}}}
 
 \newpage
 \feature{13 / Epilog a čtenářské tipy}{Stroj, který nic nevyrábí}{Od kladky ve studni po velký přístavní jeřáb se opakuje jediný princip: mechanismus mění podmínky práce, nikoliv množství energie, které lze získat z ničeho.}
-\begin{multicols}{2}
+{\fontsize{10.4}{12.9}\selectfont\renewcommand{\figscale}{1.0}\articlecols{13}{Karel a Tereza se vracejí ke kamennému bloku. Už nečekají, že větší počet koleček sám od sebe zaručí úspěch. Místo toho pozorují, jak se pohyb ruky promění v pohyb nákladu, a hledají, kde se část mechanické energie předává okolí.
+
+\artfig{Malá síla a dlouhá cesta}{4.2}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,4.2);\fill[navy] (3.45,1.0)--(4.55,1.0)--(4,1.8)--cycle;\draw[navy,line width=5pt] (0.650,2.450)--(7.400,1.480);\fill[amber!70,rounded corners=2pt] (6.35,1.6) rectangle (7.3999999999999995,2.25);\draw[navy,rounded corners=2pt] (6.35,1.6) rectangle (7.3999999999999995,2.25);\draw[navy!50] (6.875,1.600)--(6.875,2.250);\draw[teal,thick,->] (1.150,3.600)--(1.150,2.700);\node[text=navy,font=\sffamily\small,align=center] at (2.000,3.800) {síla ruky};\node[text=navy,font=\sffamily\small,align=center] at (4.000,0.600) {opora};}{Základní myšlenka mechanické výhody se uplatňuje v řadě různých strojů.}
+
 Vraťme se ke kameni z virtuální laboratoře. Karel měl původně za to, že kladkostroj prostě uspoří práci. Tereza jej upozornila, že úspora síly a úspora energie jsou dvě různé věci. Když se ukázalo, že původní konfigurace při započtení ztrát nevyhovuje, nešlo o selhání fyziky. Naopak: model pomohl odhalit problém dříve, než se stal skutečným nebezpečím.
 
 Zlaté pravidlo mechaniky se neomezuje na historické stroje. Kdykoliv se v technice mění poměr síly a rychlosti nebo momentu a úhlové rychlosti, stojí za to přezkoumat energetickou bilanci. V mechanických převodech automobilů, dílenských nástrojích či robotických kloubech je důležité, aby výstupní síla odpovídala úkolu a aby byl dostupný potřebný výkon. Přitom nesmíme přehlédnout účinnost ani omezení materiálů.
@@ -336,24 +502,24 @@ Zlaté pravidlo mechaniky se neomezuje na historické stroje. Kdykoliv se v tech
 
 Užitečným návykem je rozlišovat tři otázky. Co potřebujeme vykonat? Který mechanismus převede dostupný pohyb na požadovaný? Kde vzniknou ztráty nebo rizika? Tyto otázky nevyžadují složitý výpočet, ale dobré fyzikální porozumění. Přesná čísla mají význam až tehdy, když víme, co popisují.
 
-Dobrý stroj není zařízení, které porušuje fyzikální zákony. Je to zařízení, které je využívá ve vhodném měřítku. Kladkostroj je v tomto ohledu krásně názorný: pracovník vykoná delší pohyb, těžký předmět pomalu stoupá a fyzikální bilance vysvětluje, proč obě věci patří k sobě.
-\sub{Feynmanova optika: účet, který musí souhlasit}
+Dobrý stroj není zařízení, které porušuje fyzikální zákony. Je to zařízení, které je využívá ve vhodném měřítku. Kladkostroj je v tomto ohledu krásně názorný: pracovník vykoná delší pohyb, těžký předmět pomalu stoupá a fyzikální bilance vysvětluje, proč obě věci patří k sobě.}{\sub{Feynmanova optika: účet, který musí souhlasit}
+
 Richard Feynman v kapitole o zachování energie přirovnává hledání energie k průběžnému počítání předmětů, které mohou být ukryty různými způsoby. Podstatné je zjistit pravidla účetnictví, nikoli představovat si energii jako hmotnou látku.\src{6} V případě kladkostroje je třeba započítat i teplo v kladkách a práci vykonanou na pohyblivých částech. Obdobně lze číst údaje o spotřebě výrobků: nestačí vědět, jak velkou sílu vyvinou, musíme vědět, jakou energii odebírají a jak dlouho pracují.
 
 Smilova kniha Energy and Civilization: A History ukazuje, že dostupné zdroje energie a schopnost využít je v práci ovlivňovaly vývoj zemědělství, průmyslu i dopravy.\src{7} Kladka se v tomto pohledu stává drobným, avšak podstatným článkem dlouhého příběhu o lidské práci.
-\end{multicols}
-\begin{note}{Tři malé tipy pro pozorného čtenáře}
-\textbf{1.} Hledej páku v běžných nástrojích. Sleduj osu a délky ramen.
 
-\textbf{2.} Rozlišuj sílu a práci: malá síla působící po dlouhé dráze nemusí znamenat malou práci.
+\sub{Malá myšlenka pro velký svět}
 
-\textbf{3.} Při čtení technických údajů rozlišuj účinnost, výkon a bezpečnostní omezení.
-\end{note}
-\begin{tcolorbox}[colback=navy,colframe=navy,arc=2mm,boxrule=0pt,left=5mm,right=5mm,top=3mm,bottom=3mm]
-\color{white}\sffamily\bfseries\fontsize{15}{19}\selectfont Stroj může změnit podmínky práce. Energii však nemůže vytvořit z ničeho.
-\end{tcolorbox}
+Ve všedním životě se jednoduché stroje často schovávají v předmětech, které už ani nevnímáme jako stroje: v klice, otevíráku, šroubovacím víčku nebo dveřním pantu. Pokud si jednou všimneme vztahu mezi silou a cestou, začneme vidět jejich skrytou příbuznost. Neznamená to, že musíme všechny nástroje měřit a počítat. Pochopení principu nám nejprve dovolí položit lepší otázku. Teprve podle potřeby ji převedeme do experimentu nebo výpočtu.
+
+\artfig{Otázky pro zvědavého}{2.9}{\fill[light,rounded corners=3pt] (0,0) rectangle (8,2.9);\fill[teal,rounded corners=2pt] (0.22,0.65) rectangle (3.77,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (1.995,1.480) {Odkud energie?};\draw[muted,thick] (3.770,1.480)--(4.000,1.480);\fill[navy,rounded corners=2pt] (4.0,0.65) rectangle (7.55,2.3);\node[text=white,align=center,font=\sffamily\fontsize{10}{12}\selectfont] at (5.775,1.480) {kam putuje?};}{Přesné číslo má cenu až po porozumění jevu.}
+
+\begin{note}{Čti svět kolem sebe}
+Najdi tři mechanismy a zkus u každého popsat vstupní pohyb, výstupní pohyb a možné ztráty. Začni vlastní zkušeností, potom využij OpenStax \src{5}.
+\end{note}}}
 
 \newpage
+
 \feature{Prameny / Další čtení}{Odkud víme, co víme}{Úvodní příběh je fiktivní rámec z LAB 09. Historické příklady vycházejí z uvedených pramenů; fyzikální výklad a literární souvislosti jsou autorským zpracováním.}
 {\fontsize{10.5}{13}\selectfont
 \begin{multicols}{2}
@@ -374,6 +540,18 @@ Smilova kniha Energy and Civilization: A History ukazuje, že dostupné zdroje e
 \rubric{Jak číst prameny}
 Historický exponát nebo muzejní text poskytuje kontext vzniku přístroje. Učebnice vykládá fyzikální principy a předpoklady modelu. Literární dílo ani film nelze používat jako technickou dokumentaci. Číselné příklady z virtuální laboratoře jsou idealizované; u skutečného zařízení se mohou projevit další vlivy.
 \end{multicols}}
-\vfill
+
 \captiontext{Východisko: LAB 09 – Jednoduché stroje a zlaté pravidlo mechaniky. Schémata jsou původní vektorové ilustrace. Dokument je doplňkovým populárně-naučným čtením, nikoli laboratorním protokolem nebo bezpečnostním návodem.}
+
+
+\sub{Malý slovníček}{\fontsize{10.5}{13}\selectfont\begin{multicols}{2}\textbf{Mechanická výhoda.} Poměr velikostí výstupní a vstupní síly.
+
+\textbf{Páka.} Těleso, které přenáší sílu otáčením kolem opory.
+
+\textbf{Kladka.} Kolečko, které vede lano a může měnit směr či převod síly.
+
+\textbf{Účinnost.} Podíl užitečné energie na celkovém vstupu.\end{multicols}}
+\begin{note}{Kam dál?}\href{https://openstax.org/books/physics/pages/9-3-simple-machines}{OpenStax: Simple Machines} — Hledej jednoduché stroje v každodenních nástrojích.\end{note}
+\sub{Tudy vede cesta k dalšímu poznání}
+{\fontsize{10.5}{13}\selectfont V digitálních materiálech námořního muzea v Gdaňsku [1] se podívej na historický jeřáb. Hledej místo, kudy člověk předával stroji energii, a místo, kde se pohyboval náklad. V přehledu jednoduchých strojů [5] zkus přiřadit ke každému principu jeden předmět z domácnosti. Nakonec si prohlédni Calderovy pohyblivé plastiky [9]. Kde by se při nepatrné změně polohy závěsu mohl změnit jejich tvar?\par}
 \end{document}

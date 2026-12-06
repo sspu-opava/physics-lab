@@ -1,3 +1,43 @@
+const instrumentHeadings = {
+  "Barometr a hloubkoměr — Tlak v atmosféře i kapalinách": "Barometr a hloubkoměr — tlak v atmosféře i kapalinách",
+  "Barometr & Hloubkoměr —": "Barometr & hloubkoměr —",
+  "Výškoměr & Hloubkoměr (Průřez)": "Výškoměr & hloubkoměr (průřez)",
+  "Torricelliho trubice & Manometr": "Torricelliho trubice & manometr",
+  "Graf závislosti tlaku p(h) & Porovnání dvou stavů (Bod A vs. Bod B)": "Graf závislosti tlaku p(h) & porovnání dvou stavů (bod A vs. bod B)",
+  "Fyzikální konstanty a převodník soustav jednotek — Kapesní metrologický atlas (CODATA 2022)": "Fyzikální konstanty a převodník soustav jednotek — kapesní metrologický atlas (CODATA 2022)",
+  "Interaktivní elektromagnetické spektrum — Fotonový kompas a spektroskop": "Interaktivní elektromagnetické spektrum — fotonový kompas a spektroskop",
+  "Obousměrný fotonový převodník & Tok fotonů": "Obousměrný fotonový převodník & tok fotonů",
+  "Prostorové měřítko vlny & Exponenciální útlum v látce": "Prostorové měřítko vlny & exponenciální útlum v látce",
+  "Interaktivní výukový průvodce — Objevitelské experimenty ve spektru": "Interaktivní výukový průvodce — objevitelské experimenty ve spektru",
+  "Kalkulačka měrných veličin látek a převodník hustot — Materiálová laboratoř": "Kalkulačka měrných veličin látek a převodník hustot — materiálová laboratoř",
+  "Výpočet hmotnosti a objemu (Vzorek A)": "Výpočet hmotnosti a objemu (vzorek A)",
+  "Kalorimetrie a skupenské přeměny (Vzorek A)": "Kalorimetrie a skupenské přeměny (vzorek A)",
+  "Entalpická křivka T(Q) & Fázový stav látky": "Entalpická křivka T(Q) & fázový stav látky",
+  "Převodník souřadnic, vektorů a kinematických veličin — Vektorový kompas a kinematický pult": "Převodník souřadnic, vektorů a kinematických veličin — vektorový kompas a kinematický pult",
+  "Kartézské (x, y) ↔ Polární (r, φ) souřadnice & Výslednice": "Kartézské (x, y) ↔ Polární (r, φ) souřadnice & výslednice",
+  "Parametry nakloněné roviny & Výpočet sil": "Parametry nakloněné roviny & výpočet sil",
+  "Stroboskopický záznam dráhy & Grafy s(t), v(t), a(t)": "Stroboskopický záznam dráhy & grafy s(t), v(t), a(t)",
+  "Jednotková kružnice & Oblouková míra": "Jednotková kružnice & oblouková míra",
+  "Převodník úhlů & Pohyb hmotného bodu po kružnici": "Převodník úhlů & pohyb hmotného bodu po kružnici",
+  "Teplotní kompas a fázový teploměr 2.0 — Termodynamika, fázový diagram a tepelné jevy": "Teplotní kompas a fázový teploměr 2.0 — termodynamika, fázový diagram a tepelné jevy",
+  "Souběžný odečet teplotních stupnic & Kinetická teorie": "Souběžný odečet teplotních stupnic & kinetická teorie",
+  "💧 Fázový diagram vody (IAPWS) & Tlak": "💧 Fázový diagram vody (IAPWS) & tlak",
+  "Výkladový průvodce termodynamikou & Volitelné demonstrace": "Výkladový průvodce termodynamikou & volitelné demonstrace",
+  "Zvukový syntezátor a akustický ladič — Akustický laboratorní pult": "Zvukový syntezátor a akustický ladič — akustický laboratorní pult",
+  "Generátor tónů & Chromatická ladička": "Generátor tónů & chromatická ladička",
+  "Podélné vlnění molekul v prostředí & Osciloskop / FFT": "Podélné vlnění molekul v prostředí & osciloskop / FFT",
+  "Hladina intenzity zvuku L [dB] & Hlasitost": "Hladina intenzity zvuku L [dB] & hlasitost",
+  "Multimetr a Ohmův kalkulátor obvodů 2.0 — Laboratoř elektrických obvodů": "Multimetr a Ohmův kalkulátor obvodů 2.0 — laboratoř elektrických obvodů",
+  "Interaktivní schémata zapojení & Vliv přístroje na obvod": "Interaktivní schémata zapojení & vliv přístroje na obvod",
+  "Demonstrace reálných měření & Fyzikální souvislosti": "Demonstrace reálných měření & fyzikální souvislosti",
+  "Moderní fyzikální orloj — Měření času a rytmy vesmíru": "Moderní fyzikální orloj — měření času a rytmy vesmíru",
+  "Občanský, sluneční a hvězdný čas & Kalendáře": "Občanský, sluneční a hvězdný čas & kalendáře",
+  "Výkladový průvodce měřením času & Demonstrační scénáře": "Výkladový průvodce měřením času & demonstrační scénáře",
+  "Měřítko vesmíru & Univerzální komparátor délek": "Měřítko vesmíru & univerzální komparátor délek",
+  "Univerzální převodník jednotek & Všech 25 předpon SI": "Univerzální převodník jednotek & všech 25 předpon SI",
+  "Výkladový průvodce & Fyzikální demonstrace": "Výkladový průvodce & fyzikální demonstrace"
+};
+
 function fitInstrument(frame) {
   let observer;
   let request;
@@ -8,6 +48,17 @@ function fitInstrument(frame) {
     const doc = frame.contentDocument;
     if (!doc?.body || doc.URL === "about:blank") return;
     doc.documentElement.setAttribute("data-lab-embedded", "");
+    // Correct displayed labels while preserving the original instrument files.
+    for (const heading of doc.querySelectorAll("title, h1, h2, h3, h4, h5, h6, summary, legend")) {
+      const textNodes = doc.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+      while (textNodes.nextNode()) {
+        const node = textNodes.currentNode;
+        const label = node.data.trim();
+        if (Object.hasOwn(instrumentHeadings, label)) {
+          node.data = node.data.replace(label, instrumentHeadings[label]);
+        }
+      }
+    }
     // User-supplied instruments may set a viewport-height minimum.
     // Override it for measurement only, without modifying their source files.
     doc.documentElement.style.setProperty("min-height", "0", "important");

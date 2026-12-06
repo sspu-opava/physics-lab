@@ -13,6 +13,7 @@ from assistant_lessons import GROUPS, LESSONS, Lesson
 from assistant_pages import lesson_groups, render_lesson
 from assistant_revision import rebase_revision_preview, render_revision, section_bounds
 from lesson_materials import render_materials
+from lesson_media import ensure_intro_media
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -172,7 +173,7 @@ def render_home(
     <section class="home-hero">
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> MÍSTO, KDE SE VZORCE DÁVAJÍ DO POHYBU</p>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Místo, kde se vzorce dávají do pohybu</p>
         <h1>Fyzika se nejlépe<br><span>pozná v akci.</span></h1>
         <p class="hero-lede">Zkoumej, měř, měň podmínky a objevuj zákonitosti, které stojí za světem kolem nás.</p>
         <div class="hero-actions">
@@ -204,7 +205,7 @@ def render_home(
       <a class="scroll-cue" href="#kapitoly"><span aria-hidden="true">↓</span> PROJÍT LABORATOŘ</a>
     </section>
     <section class="content-section" id="kapitoly">
-      <div class="section-heading"><div><p class="eyebrow">VYBER SI SMĚR</p><h2>Devět cest fyzikou</h2></div><p>Každá oblast otevírá sadu praktických misí, simulací a badatelských úloh.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">Vyber si směr</p><h2>Devět cest fyzikou</h2></div><p>Každá oblast otevírá sadu praktických misí, simulací a badatelských úloh.</p></div>
       <div class="chapter-grid">{cards}
       </div>
     </section>
@@ -217,7 +218,7 @@ def render_home(
 {lesson_groups(assistants, "00/")}
     </section>
     <section class="search-section" id="hledat">
-      <div class="search-copy"><p class="eyebrow">MÁŠ KONKRÉTNÍ OTÁZKU?</p><h2>Najdi svou lekci</h2><p>Hledej podle tématu, čísla laboratoře nebo fyzikální oblasti.</p></div>
+      <div class="search-copy"><p class="eyebrow">Máš konkrétní otázku?</p><h2>Najdi svou lekci</h2><p>Hledej podle tématu, čísla laboratoře nebo fyzikální oblasti.</p></div>
       <label class="search-box"><span aria-hidden="true">⌕</span><input id="lesson-search" type="search" aria-label="Hledat lekci" placeholder="např. rezonance, tlak, LAB 27…" autocomplete="off" aria-controls="home-results"></label>
       <div class="search-panel" id="home-results" hidden>
         <div class="search-panel-head"><span id="search-count" aria-live="polite"></span><span>Vyber lekci a začni zkoumat <span aria-hidden="true">↗</span></span></div>
@@ -296,7 +297,7 @@ def lesson_game_info(lesson_dir: Path) -> tuple[str, str] | None:
     return text_only(title.group(1).split(" | ")[0]), html.unescape(description.group(1))
 
 
-def chapter_games(lessons: list[dict[str, str]]) -> str:
+def chapter_games(chapter: dict[str, str], lessons: list[dict[str, str]]) -> str:
     cards = []
     for lesson in lessons:
         folder = Path(lesson["href"]).parent
@@ -314,9 +315,10 @@ def chapter_games(lessons: list[dict[str, str]]) -> str:
         </a></li>""")
     if not cards:
         return ""
+    heading = "Hry z mechaniky" if chapter["number"] <= "03" else "Hry k této kapitole"
     return f"""
     <section class="chapter-games" id="hry" aria-labelledby="hry-nadpis">
-      <h2 id="hry-nadpis">Hry z mechaniky</h2>
+      <h2 id="hry-nadpis">{heading}</h2>
       <ul>{"".join(cards)}
       </ul>
     </section>"""
@@ -327,7 +329,7 @@ def render_chapter(chapter: dict[str, str], lessons: list[dict[str, str]], total
     title = html.escape(chapter["title"])
     description = html.escape(chapter["description"])
     items = "".join(chapter_lesson_item(chapter, lesson, i) for i, lesson in enumerate(lessons, 1))
-    games = chapter_games(lessons)
+    games = chapter_games(chapter, lessons)
     head = shared_head(f"Kapitola {number}: {chapter['title']}", chapter['description'], "../")
     games_nav = ""
     if games:
@@ -346,7 +348,7 @@ def render_chapter(chapter: dict[str, str], lessons: list[dict[str, str]], total
   <main id="obsah">
     <section class="chapter-hero accent-{number}">
       <div class="chapter-hero-copy">
-        <p class="eyebrow">KAPITOLA {number} <span class="eyebrow-divider">/</span> {html.escape(chapter['field']).upper()}</p>
+        <p class="eyebrow">Kapitola {number} <span class="eyebrow-divider">/</span> {html.escape(chapter['field'])}</p>
         <h1>{title}</h1>
         <p class="hero-lede">{description}</p>
         <div class="chapter-facts"><span><strong>{len(lessons):02d}</strong> lekcí v této kapitole</span><span><strong>{total:02d}</strong> lekcí v celé laboratoři</span></div>
@@ -354,7 +356,7 @@ def render_chapter(chapter: dict[str, str], lessons: list[dict[str, str]], total
       <div class="chapter-orbit" aria-hidden="true"><span class="orbit-ring orbit-ring-one"></span><span class="orbit-ring orbit-ring-two"></span><span class="orbit-core">{html.escape(chapter['symbol'])}</span><span class="orbit-dot"></span><span class="orbit-label">LAB / {number}</span></div>
     </section>
     <section class="chapter-lessons" id="lekce">
-      <div class="section-heading"><div><p class="eyebrow">PRAKTICKÉ MISE</p><h2>Vstup do lekce</h2></div><p>Každá lekce propojuje fyzikální model s pozorováním a vlastním rozhodnutím.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">Praktické mise</p><h2>Vstup do lekce</h2></div><p>Každá lekce propojuje fyzikální model s pozorováním a vlastním rozhodnutím.</p></div>
       <label class="search-box chapter-search"><span aria-hidden="true">⌕</span><input id="lesson-search" type="search" placeholder="Filtrovat lekce…" autocomplete="off" aria-controls="chapter-results"></label>
       <div class="lesson-list-panel" id="chapter-results">
         <p class="chapter-result-count" id="search-count" aria-live="polite">{len(lessons)} lekcí v této kapitole</p>
@@ -528,7 +530,10 @@ def main() -> None:
     assistants = discover_assistants()
     total = sum(len(items) for items in lessons_by_chapter.values())
     for chapter in CHAPTERS:
+        titles = {lesson["number"]: lesson["title"] for lesson in lessons_by_chapter[chapter["number"]]}
         for lesson_dir in sorted((ROOT / chapter["number"]).glob("LAB*")):
+            if chapter["number"] in ("01", "02", "03", "04"):
+                ensure_intro_media(lesson_dir, titles[lesson_dir.name[3:]])
             ensure_lesson_navigation(lesson_dir)
             ensure_recommended_materials(lesson_dir)
             ensure_game_link(lesson_dir)

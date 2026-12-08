@@ -226,7 +226,7 @@ def render_home(
         <div class="search-panel-head"><span id="search-count" aria-live="polite"></span><span>Vyber lekci a začni zkoumat <span aria-hidden="true">↗</span></span></div>
         <ul class="search-results">{results}
         </ul>
-        <p id="no-results" class="no-results" hidden>Nic jsme nenašli. Zkus jiné slovo nebo číslo lekce.</p>
+        <p id="no-results" class="no-results" hidden aria-hidden="true">Nic jsme nenašli. Zkus jiné slovo nebo číslo lekce.</p>
       </div>
     </section>
   </main>
@@ -364,7 +364,7 @@ def render_chapter(chapter: dict[str, str], lessons: list[dict[str, str]], total
         <p class="chapter-result-count" id="search-count" aria-live="polite">{len(lessons)} lekcí v této kapitole</p>
         <ol class="lesson-list">{items}
         </ol>
-        <p id="no-results" class="no-results" hidden>V této kapitole takovou lekci nenajdeme. Zkus jiný výraz.</p>
+        <p id="no-results" class="no-results" hidden aria-hidden="true">V této kapitole takovou lekci nenajdeme. Zkus jiný výraz.</p>
       </div>
       <a class="back-link" href="../"><span aria-hidden="true">←</span> Zpět na všechny oblasti</a>
     </section>{games}

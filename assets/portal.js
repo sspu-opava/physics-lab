@@ -26,7 +26,11 @@
         const label = shown === 1 ? "lekce" : "lekcí";
         count.textContent = home ? shown + " " + label : shown + " " + label + " v této kapitole";
       }
-      if (empty) empty.hidden = shown !== 0 || !query;
+      if (empty) {
+        const isEmpty = shown === 0 && query.length > 0;
+        empty.hidden = !isEmpty;
+        empty.setAttribute("aria-hidden", String(!isEmpty));
+      }
     };
     search.addEventListener("input", filter);
   }

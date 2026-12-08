@@ -15,7 +15,7 @@ def lesson_groups(lessons: tuple[Lesson, ...], prefix: str = "") -> str:
           <span class="assistant-card-field">{escape(lesson.field)}</span>
           <strong>{escape(lesson.title)}</strong>
           <span>{escape(lesson.summary)}</span>
-          <span class="assistant-card-open" aria-hidden="true">Otevřít lekci ↗</span>
+          <span class="assistant-card-open" aria-hidden="true">Otevřít lekci →</span>
         </a>"""
             for lesson in lessons if lesson.group == group
         )
@@ -149,7 +149,7 @@ def render_lesson(
     <section class="lab-section" id="aplikace">
       <div class="lab-workspace-head">
         {section_heading(lesson.instrument, "Přístroj pro oba pokusy")}
-        <a class="button button-quiet" href="aplikace.html" target="_blank" rel="noopener">Otevřít aplikaci v nové kartě ↗</a>
+        <a class="button button-quiet" href="aplikace.html" target="_blank" rel="noopener">Otevřít aplikaci v nové kartě →</a>
       </div>
       <iframe class="assistant-frame" id="assistant-frame" src="aplikace.html" title="{escape(lesson.instrument)}" loading="lazy"></iframe>
       <p class="lab-return"><a href="#pokus-1">↑ Záznam pokusu 1</a><a href="#pokus-2">↑ Záznam pokusu 2</a></p>

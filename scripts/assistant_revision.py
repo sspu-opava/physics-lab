@@ -36,14 +36,14 @@ def instrument_section(lesson: Lesson, alternative: str, section_id: str) -> str
     if alternative:
         alternative_link = (
             f'\n      <a class="btn" href="{alternative}" target="_blank" rel="noopener">'
-            'Otevřít alternativní aplikaci ↗</a>'
+            'Otevřít alternativní aplikaci →</a>'
         )
     return f"""
     <section class="block gemini-workspace" id="{section_id}">
       <h2>{instrument}</h2>
       <p>Vložený přístroj je původní aplikace Gemini. Úlohy níže vycházejí z jejích ovládacích prvků.</p>
       <div class="gemini-actions">
-        <a class="btn" href="aplikace.html" target="_blank" rel="noopener">Otevřít původní aplikaci ↗</a>{alternative_link}
+        <a class="btn" href="aplikace.html" target="_blank" rel="noopener">Otevřít původní aplikaci →</a>{alternative_link}
       </div>
       <div class="gemini-tasks" id="pokusy">
         <h3>Pokusy v původní aplikaci</h3>

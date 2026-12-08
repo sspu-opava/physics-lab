@@ -18,7 +18,7 @@ from lesson_media import ensure_intro_media, ensure_lesson_graphics, lesson_grap
 ROOT = Path(__file__).resolve().parents[1]
 
 CHAPTERS = (
-    {"number": "01", "title": "Pohyb a síly", "field": "Mechanika I", "symbol": "↗",
+    {"number": "01", "title": "Pohyb a síly", "field": "Mechanika I", "symbol": "→",
      "description": "Zachraň, zabrzdi a rozlož síly. Kinematika a dynamika v situacích, kde záleží na každé sekundě."},
     {"number": "02", "title": "Energie a hybnost", "field": "Mechanika II", "symbol": "Δ",
      "description": "Sleduj, co přechází do pohybu, tepla či impulzu — od horské dráhy až po srážku."},
@@ -124,7 +124,7 @@ def chapter_card(chapter: dict[str, str], lessons: list[dict[str, str]]) -> str:
         <span class="chapter-symbol" aria-hidden="true">{html.escape(chapter['symbol'])}</span>
         <span class="chapter-name">{html.escape(chapter['title'])}</span>
         <span class="chapter-description">{html.escape(chapter['description'])}</span>
-        <span class="chapter-card-bottom"><span><strong>{len(lessons)}</strong> lekcí</span> <span class="arrow">Prozkoumat <span aria-hidden="true">↗</span></span></span>
+        <span class="chapter-card-bottom"><span><strong>{len(lessons)}</strong> lekcí</span> <span class="arrow">Prozkoumat <span aria-hidden="true">→</span></span></span>
       </a>"""
 
 
@@ -138,7 +138,7 @@ def home_lesson_item(
           <span class="search-result-number">{number_prefix} {lesson['number']}</span>
           <span class="search-result-title">{html.escape(lesson['title'])}</span>
           <span class="search-result-chapter">{html.escape(chapter['title'])}</span>
-          <span aria-hidden="true" class="search-result-arrow">↗</span>
+          <span aria-hidden="true" class="search-result-arrow">→</span>
         </a>
       </li>"""
 
@@ -180,7 +180,7 @@ def render_home(
         <p class="hero-lede">Zkoumej, měř, měň podmínky a objevuj zákonitosti, které stojí za světem kolem nás.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="#kapitoly">Vybrat oblast <span aria-hidden="true">↓</span></a>
-          <button class="button button-quiet" id="surprise-button" type="button">Překvapit mě <span aria-hidden="true">↗</span></button>
+          <button class="button button-quiet" id="surprise-button" type="button">Překvapit mě <span aria-hidden="true">→</span></button>
         </div>
         <a class="surprise-result" id="surprise-result" href="01/LAB01/index.html" hidden></a>
         <div class="hero-stats" aria-label="Rozsah laboratoře">
@@ -204,7 +204,6 @@ def render_home(
         </svg>
         <figcaption>Trajektorie je otázka. Měření je začátek odpovědi.</figcaption>
       </figure>
-      <a class="scroll-cue" href="#kapitoly"><span aria-hidden="true">↓</span> PROJÍT LABORATOŘ</a>
     </section>
     <section class="content-section" id="kapitoly">
       <div class="section-heading"><div><p class="eyebrow">Vyber si směr</p><h2>Devět cest fyzikou</h2></div><p>Každá oblast otevírá sadu praktických misí, simulací a badatelských úloh.</p></div>
@@ -223,14 +222,14 @@ def render_home(
     <div class="search-copy"><p class="eyebrow">Máš konkrétní otázku?</p><h2>Najdi svou lekci</h2><p>Hledej podle tématu, čísla laboratoře, aplikace nebo fyzikální oblasti.</p></div>
     <label class="search-box"><span aria-hidden="true">⌕</span><input id="lesson-search" type="search" aria-label="Hledat lekci" placeholder="např. rezonance, tlak, LAB 27, APP 04…" autocomplete="off" aria-controls="home-results"></label>
       <div class="search-panel" id="home-results" hidden>
-        <div class="search-panel-head"><span id="search-count" aria-live="polite"></span><span>Vyber lekci a začni zkoumat <span aria-hidden="true">↗</span></span></div>
+        <div class="search-panel-head"><span id="search-count" aria-live="polite"></span><span>Vyber lekci a začni zkoumat <span aria-hidden="true">→</span></span></div>
         <ul class="search-results">{results}
         </ul>
         <p id="no-results" class="no-results" hidden aria-hidden="true">Nic jsme nenašli. Zkus jiné slovo nebo číslo lekce.</p>
       </div>
     </section>
   </main>
-    <footer class="site-footer"><a class="brand brand-small" href="./"><span class="brand-mark" aria-hidden="true">φ</span> <span><strong>VIRTUÁLNÍ</strong> <small>FYZIKÁLNÍ LABORATOŘ</small></span></a><p>Učení začíná dobrou otázkou.</p><span>{len(CHAPTERS)} oblastí · {total} lekcí</span></footer>
+    <footer class="site-footer"><a class="brand brand-small" href="./"><span class="brand-mark" aria-hidden="true">φ</span> <span><strong>VIRTUÁLNÍ</strong> <small>FYZIKÁLNÍ LABORATOŘ</small></span></a><div class="footer-credit"><strong>SŠPU Opava</strong> <small>Střední škola průmyslová a umělecká Opava</small> <a href="https://github.com/sspu-opava/physics-lab" target="_blank" rel="noopener noreferrer">Repozitář ↗</a></div><p>Učení začíná dobrou otázkou.</p><span>{len(CHAPTERS)} oblastí · {total} lekcí</span></footer>
 </body>
 </html>"""
 
@@ -284,7 +283,7 @@ def chapter_lesson_item(chapter: dict[str, str], lesson: dict[str, str]) -> str:
             <img class="chapter-lesson-cover" src="../{motif.as_posix()}" alt="" width="1440" height="720" loading="lazy" decoding="async">
             <span class="lesson-number">LAB {lesson['number']}</span>
             <strong>{html.escape(lesson['title'])}</strong>
-            <span class="game-link-open" aria-hidden="true">Otevřít lekci ↗</span>
+            <span class="game-link-open" aria-hidden="true">Otevřít lekci →</span>
           </a>
         </li>"""
 
@@ -315,7 +314,7 @@ def chapter_games(chapter: dict[str, str], lessons: list[dict[str, str]]) -> str
           <span class="chapter-game-cover cover-{n}" aria-hidden="true"></span>
           <span class="game-link-label">LAB {n}</span>
           <strong>{title}</strong><span class="game-link-summary">{description}</span>
-          <span class="game-link-open" aria-hidden="true">Hrát ↗</span>
+          <span class="game-link-open" aria-hidden="true">Hrát →</span>
         </a></li>""")
     if not cards:
         return ""
@@ -416,7 +415,7 @@ def ensure_game_link(lesson_dir: Path) -> None:
     link = f"""
 <section class="lesson-game-link" id="hra" aria-labelledby="herni-ukol">
   <div><p class="game-link-label">Počítačová hra</p><h2 id="herni-ukol">{title}</h2><p>{summary}</p></div>
-  <a href="game/index.html">Spustit hru <span aria-hidden="true">↗</span></a>
+    <a href="game/index.html">Spustit hru <span aria-hidden="true">→</span></a>
 </section>
 """
     source = source[:end] + link + source[end:]

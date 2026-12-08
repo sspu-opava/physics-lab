@@ -47,7 +47,7 @@
       const number = link?.querySelector(".search-result-number")?.textContent?.trim();
       if (!link || !title) return;
       surpriseResult.href = link.getAttribute("href");
-      surpriseResult.textContent = (number || "") + " · " + title + " — otevřít lekci ↗";
+      surpriseResult.textContent = (number || "") + " · " + title + " — otevřít lekci →";
       surpriseResult.hidden = false;
       surpriseResult.focus({ preventScroll: true });
     });

@@ -432,7 +432,7 @@
           const p = unitPos[u.id];
           const isHl = highlightedUnits.has(u.id);
           return `
-            <g class="si-node" data-si-id="${u.id}">
+            <g class="si-node" data-si-id="${u.id}" role="button" tabindex="0" aria-label="${u.name} (${u.sym})" aria-pressed="${state.selectedSiNode === u.id}">
               <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="28"
                 fill="${isHl ? "#1e293b" : "#0f172a"}"
                 stroke="${isHl ? "#38bdf8" : "#334155"}" stroke-width="${isHl ? 3 : 1.8}" />
@@ -447,7 +447,7 @@
           const p = constPos[c.id];
           const isHl = highlightedConsts.has(c.id);
           return `
-            <g class="si-node" data-si-id="${c.id}">
+            <g class="si-node" data-si-id="${c.id}" role="button" tabindex="0" aria-label="${c.name} (${c.sym})" aria-pressed="${state.selectedSiNode === c.id}">
               <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="23"
                 fill="${isHl ? "rgba(245, 158, 11, 0.22)" : "#0b1120"}"
                 stroke="${isHl ? "#fbbf24" : "#475569"}" stroke-width="${isHl ? 2.5 : 1.4}" />
@@ -470,10 +470,17 @@
         `;
 
         svg.querySelectorAll(".si-node").forEach((g) => {
-          g.addEventListener("click", () => {
+          const selectNode = () => {
             state.selectedSiNode = g.dataset.siId;
             updateSiInspector();
             renderSiWheel();
+          };
+          g.addEventListener("click", selectNode);
+          g.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              selectNode();
+            }
           });
         });
       }

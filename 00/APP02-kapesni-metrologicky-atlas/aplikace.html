@@ -2,8 +2,9 @@
 <html lang="cs">
 <head>
   <meta charset="UTF-8" />
+  <meta name="description" content="Fyzik&#225;ln&#237; str&#225;nka k t&#233;matu: Fyzik&#225;ln&#237; konstanty a převodn&#237;k soustav jednotek — Kapesn&#237; metrologick&#253; atlas.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fyzikální konstanty a převodník soustav jednotek — Kapesní metrologický atlas (CODATA 2022)</title>
+  <title>Fyzik&#225;ln&#237; konstanty a převodn&#237;k soustav jednotek — Kapesn&#237; metrologick&#253; atlas (CODATA 2022) | Virtu&#225;ln&#237; fyzik&#225;ln&#237; laboratoř</title>
   <style>
     :root {
       --bg-void: #05080f;
@@ -224,6 +225,12 @@
 
     .si-node {
       cursor: pointer;
+    }
+
+    #siWheelSvg:focus-within {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+      border-radius: 50%;
     }
 
     .si-inspector {
@@ -836,7 +843,7 @@
     <div class="header-inner">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
             <circle cx="12" cy="12" r="9" />
             <circle cx="12" cy="12" r="4" stroke="#38bdf8" />
             <path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke-linecap="round" />
@@ -875,7 +882,7 @@
 
       <div class="si-reform-grid">
         <div class="si-wheel-wrap">
-          <svg id="siWheelSvg" viewBox="0 0 460 460"></svg>
+          <svg id="siWheelSvg" viewBox="0 0 460 460" role="group" aria-label="Výběr základních jednotek SI a definujících konstant">
         </div>
 
         <div class="si-inspector">
@@ -967,7 +974,7 @@
           <div style="font-size:0.76rem; font-weight:800; color:#7dd3fc;">
             Jednotková kružnice (kladný směr proti hodinovým ručičkám)
           </div>
-          <svg id="angleCircleSvg" viewBox="0 0 260 260">
+          <svg id="angleCircleSvg" viewBox="0 0 260 260" aria-hidden="true">
             <circle cx="130" cy="130" r="95" fill="#0a0f1d" stroke="#2c3e5e" stroke-width="1.8" />
             <line x1="20" y1="130" x2="240" y2="130" stroke="#334155" stroke-width="1.2" />
             <line x1="130" y1="20" x2="130" y2="240" stroke="#334155" stroke-width="1.2" />
@@ -1706,7 +1713,7 @@
           const p = unitPos[u.id];
           const isHl = highlightedUnits.has(u.id);
           return `
-            <g class="si-node" data-si-id="${u.id}">
+            <g class="si-node" data-si-id="${u.id}" role="button" tabindex="0" aria-label="${u.name} (${u.sym})" aria-pressed="${state.selectedSiNode === u.id}">
               <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="28"
                 fill="${isHl ? "#1e293b" : "#0f172a"}"
                 stroke="${isHl ? "#38bdf8" : "#334155"}" stroke-width="${isHl ? 3 : 1.8}" />
@@ -1721,7 +1728,7 @@
           const p = constPos[c.id];
           const isHl = highlightedConsts.has(c.id);
           return `
-            <g class="si-node" data-si-id="${c.id}">
+            <g class="si-node" data-si-id="${c.id}" role="button" tabindex="0" aria-label="${c.name} (${c.sym})" aria-pressed="${state.selectedSiNode === c.id}">
               <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="23"
                 fill="${isHl ? "rgba(245, 158, 11, 0.22)" : "#0b1120"}"
                 stroke="${isHl ? "#fbbf24" : "#475569"}" stroke-width="${isHl ? 2.5 : 1.4}" />
@@ -1744,10 +1751,17 @@
         `;
 
         svg.querySelectorAll(".si-node").forEach((g) => {
-          g.addEventListener("click", () => {
+          const selectNode = () => {
             state.selectedSiNode = g.dataset.siId;
             updateSiInspector();
             renderSiWheel();
+          };
+          g.addEventListener("click", selectNode);
+          g.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              selectNode();
+            }
           });
         });
       }

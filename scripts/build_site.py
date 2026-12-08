@@ -73,6 +73,7 @@ def discover_lessons() -> dict[str, list[dict[str, str]]]:
             source = page.read_text(encoding="utf-8-sig")
             match = re.search(r"<title[^>]*>(.*?)</title>", source, re.I | re.S)
             title = text_only(match.group(1)) if match else lesson_dir.name
+            title = re.sub(r"\s*\|\s*Virtuální fyzikální laboratoř$", "", title, flags=re.I)
             title = re.sub(r"^LAB\s*\d+\s*[|–-]\s*", "", title, flags=re.I)
             number_match = re.search(r"LAB(\d+)", lesson_dir.name, re.I)
             number = number_match.group(1) if number_match else lesson_dir.name
@@ -159,7 +160,7 @@ def render_home(
         number_prefix="APP",
     ) for app in assistants)
     description = f"Vstupní portál do virtuální fyzikální laboratoře: {len(CHAPTERS)} oblastí a {total} interaktivních výukových lekcí."
-    return f"""{shared_head("Virtuální fyzikální laboratoř", description, assistants=True)}
+    return f"""{shared_head("SŠPU Opava", description, assistants=True)}
 <body data-page="home">
   <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
   <header class="site-header">

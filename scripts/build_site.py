@@ -120,11 +120,11 @@ def chapter_card(chapter: dict[str, str], lessons: list[dict[str, str]]) -> str:
     number = chapter["number"]
     return f"""
       <a class="chapter-card accent-{number}" href="{number}/index.html">
-        <span class="chapter-card-top"><span>OBLAST {number}</span><span>{html.escape(chapter['field'])}</span></span>
+        <span class="chapter-card-top"><span>OBLAST {number}</span> <span>{html.escape(chapter['field'])}</span></span>
         <span class="chapter-symbol" aria-hidden="true">{html.escape(chapter['symbol'])}</span>
         <span class="chapter-name">{html.escape(chapter['title'])}</span>
         <span class="chapter-description">{html.escape(chapter['description'])}</span>
-        <span class="chapter-card-bottom"><span><strong>{len(lessons):02d}</strong> lekcí</span><span class="arrow">Prozkoumat <span aria-hidden="true">↗</span></span></span>
+        <span class="chapter-card-bottom"><span><strong>{len(lessons):02d}</strong> lekcí</span> <span class="arrow">Prozkoumat <span aria-hidden="true">↗</span></span></span>
       </a>"""
 
 
@@ -166,7 +166,7 @@ def render_home(
   <header class="site-header">
     <a class="brand" href="./" aria-label="Virtuální fyzikální laboratoř – úvod">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="13" stroke="currentColor" stroke-width="1.5"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(-32 20 20)" stroke="currentColor" stroke-width="1.5"/><circle cx="33" cy="12" r="3" fill="currentColor"/></svg></span>
-      <span><strong>VIRTUÁLNÍ</strong><small>FYZIKÁLNÍ LABORATOŘ</small></span>
+    <span><strong>VIRTUÁLNÍ</strong> <small>FYZIKÁLNÍ LABORATOŘ</small></span>
     </a>
     <nav class="site-nav lab-site-nav" aria-label="Hlavní navigace"><a href="#kapitoly">Kapitoly</a><a href="#svet-kolem-nas">Svět kolem nás</a><a href="#hledat">Najít lekci</a></nav>
   </header>
@@ -175,7 +175,7 @@ def render_home(
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-copy">
         <p class="eyebrow"><span class="eyebrow-dot"></span> Místo, kde se vzorce dávají do pohybu</p>
-        <h1>Fyzika se nejlépe<br><span>pozná v akci.</span></h1>
+        <h1>Fyzika se nejlépe <br><span>pozná v akci.</span></h1>
         <p class="hero-lede">Zkoumej, měř, měň podmínky a objevuj zákonitosti, které stojí za světem kolem nás.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="#kapitoly">Vybrat oblast <span aria-hidden="true">↓</span></a>
@@ -183,9 +183,9 @@ def render_home(
         </div>
         <a class="surprise-result" id="surprise-result" href="01/LAB01/index.html" hidden></a>
         <div class="hero-stats" aria-label="Rozsah laboratoře">
-          <div><strong>{len(CHAPTERS):02d}</strong><span>oblastí fyziky</span></div>
-          <div><strong>{total:02d}</strong><span>interaktivních lekcí</span></div>
-          <div><strong>∞</strong><span>otázek k objevování</span></div>
+          <div><strong>{len(CHAPTERS):02d}</strong> <span>oblastí fyziky</span></div>
+          <div><strong>{total:02d}</strong> <span>interaktivních lekcí</span></div>
+          <div><strong>∞</strong> <span>otázek k objevování</span></div>
         </div>
       </div>
       <figure class="hero-figure" aria-label="Schematické znázornění oběžné dráhy a vektorů rychlosti a síly">
@@ -197,8 +197,8 @@ def render_home(
           <ellipse cx="270" cy="210" rx="212" ry="104" transform="rotate(-28 270 210)" fill="none" stroke="#dbeafe" stroke-opacity=".12" stroke-dasharray="3 9"/>
           <path d="M52 329C115 104 262 45 390 123C467 169 429 260 334 292C254 319 168 292 122 236" fill="none" stroke="url(#track)" stroke-width="2.5"/><circle cx="390" cy="123" r="9" fill="#effaff" stroke="#67e8f9" stroke-width="4"/>
           <path d="M387 119L329 91" stroke="#67e8f9" stroke-width="2" marker-end="url(#arrow-cyan)"/><path d="M390 123L315 181" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrow-amber)"/>
-          <text x="298" y="82" fill="#a5f3fc" font-size="15" font-family="ui-monospace,monospace">v</text><text x="298" y="196" fill="#fcd34d" font-size="15" font-family="ui-monospace,monospace">F<tspan baseline-shift="sub" font-size="10">g</tspan></text>
-          <text x="46" y="375" fill="#94a3b8" font-size="12" font-family="ui-monospace,monospace">POZOROVÁNÍ</text><path d="M46 390H140" stroke="#38bdf8" stroke-opacity=".65"/><text x="332" y="355" fill="#94a3b8" font-size="12" font-family="ui-monospace,monospace">MODEL → DŮKAZ</text>
+          <text x="298" y="82" fill="#a5f3fc" font-size="15" font-family="ui-monospace,monospace">v</text> <text x="298" y="196" fill="#fcd34d" font-size="15" font-family="ui-monospace,monospace">F<tspan baseline-shift="sub" font-size="10">g</tspan></text>
+          <text x="46" y="375" fill="#94a3b8" font-size="12" font-family="ui-monospace,monospace">POZOROVÁNÍ</text> <path d="M46 390H140" stroke="#38bdf8" stroke-opacity=".65"/><text x="332" y="355" fill="#94a3b8" font-size="12" font-family="ui-monospace,monospace">MODEL → DŮKAZ</text>
           <circle cx="114" cy="122" r="2" fill="#f8fafc" fill-opacity=".7"/><circle cx="457" cy="298" r="2" fill="#f8fafc" fill-opacity=".7"/><circle cx="177" cy="49" r="1.5" fill="#f8fafc" fill-opacity=".6"/><circle cx="84" cy="267" r="1.5" fill="#f8fafc" fill-opacity=".5"/><circle cx="464" cy="179" r="1.5" fill="#f8fafc" fill-opacity=".6"/>
         </svg>
         <figcaption>Trajektorie je otázka. Měření je začátek odpovědi.</figcaption>
@@ -229,7 +229,7 @@ def render_home(
       </div>
     </section>
   </main>
-  <footer class="site-footer"><a class="brand brand-small" href="./"><span class="brand-mark" aria-hidden="true">φ</span><span><strong>VIRTUÁLNÍ</strong><small>FYZIKÁLNÍ LABORATOŘ</small></span></a><p>Učení začíná dobrou otázkou.</p><span>{len(CHAPTERS):02d} oblastí · {total} lekcí</span></footer>
+    <footer class="site-footer"><a class="brand brand-small" href="./"><span class="brand-mark" aria-hidden="true">φ</span> <span><strong>VIRTUÁLNÍ</strong> <small>FYZIKÁLNÍ LABORATOŘ</small></span></a><p>Učení začíná dobrou otázkou.</p><span>{len(CHAPTERS):02d} oblastí · {total} lekcí</span></footer>
 </body>
 </html>"""
 
@@ -243,7 +243,7 @@ def assistant_header(prefix: str, in_catalog: bool = False) -> str:
   <header class="site-header">
     <a class="brand" href="{prefix}index.html" aria-label="Virtuální fyzikální laboratoř – úvod">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="13" stroke="currentColor" stroke-width="1.5"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(-32 20 20)" stroke="currentColor" stroke-width="1.5"/><circle cx="33" cy="12" r="3" fill="currentColor"/></svg></span>
-      <span><strong>VIRTUÁLNÍ</strong><small>FYZIKÁLNÍ LABORATOŘ</small></span>
+    <span><strong>VIRTUÁLNÍ</strong> <small>FYZIKÁLNÍ LABORATOŘ</small></span>
     </a>
     <nav class="site-nav lab-site-nav" aria-label="Drobečková navigace"><a href="{prefix}index.html">Domů</a>{current}</nav>
   </header>"""
@@ -342,7 +342,7 @@ def render_chapter(chapter: dict[str, str], lessons: list[dict[str, str]], total
   <header class="site-header">
     <a class="brand" href="../" aria-label="Virtuální fyzikální laboratoř – úvod">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="13" stroke="currentColor" stroke-width="1.5"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(-32 20 20)" stroke="currentColor" stroke-width="1.5"/><circle cx="33" cy="12" r="3" fill="currentColor"/></svg></span>
-      <span><strong>VIRTUÁLNÍ</strong><small>FYZIKÁLNÍ LABORATOŘ</small></span>
+    <span><strong>VIRTUÁLNÍ</strong> <small>FYZIKÁLNÍ LABORATOŘ</small></span>
     </a>
     <nav class="site-nav" aria-label="Drobečková navigace"><a href="../">Všechny oblasti</a><span aria-hidden="true">/</span><span>Kapitola {number}</span>{games_nav}</nav>
   </header>
@@ -368,7 +368,7 @@ def render_chapter(chapter: dict[str, str], lessons: list[dict[str, str]], total
       <a class="back-link" href="../"><span aria-hidden="true">←</span> Zpět na všechny oblasti</a>
     </section>{games}
   </main>
-  <footer class="site-footer"><a class="brand brand-small" href="../"><span class="brand-mark" aria-hidden="true">φ</span><span><strong>VIRTUÁLNÍ</strong><small>FYZIKÁLNÍ LABORATOŘ</small></span></a><p>Kapitola {number} · {title}</p><span>Virtuální fyzikální laboratoř</span></footer>
+    <footer class="site-footer"><a class="brand brand-small" href="../"><span class="brand-mark" aria-hidden="true">φ</span> <span><strong>VIRTUÁLNÍ</strong> <small>FYZIKÁLNÍ LABORATOŘ</small></span></a><p>Kapitola {number} · {title}</p><span>Virtuální fyzikální laboratoř</span></footer>
 </body>
 </html>"""
 

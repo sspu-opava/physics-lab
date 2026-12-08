@@ -147,7 +147,8 @@ def render_home(
     lessons_by_chapter: dict[str, list[dict[str, str]]],
     assistants: tuple[Lesson, ...],
 ) -> str:
-    total = sum(len(items) for items in lessons_by_chapter.values())
+    lab_total = sum(len(items) for items in lessons_by_chapter.values())
+    total = lab_total + len(assistants)
     cards = "".join(chapter_card(c, lessons_by_chapter[c["number"]]) for c in CHAPTERS)
     results = "".join(
         home_lesson_item(chapter, lesson)
@@ -159,7 +160,7 @@ def render_home(
         {"number": app.folder[3:5], "title": app.title, "href": f"00/{app.folder}/index.html"},
         number_prefix="APP",
     ) for app in assistants)
-    description = f"Vstupní portál do virtuální fyzikální laboratoře: {len(CHAPTERS)} oblastí a {total} interaktivních výukových lekcí."
+    description = f"Vstupní portál do virtuální fyzikální laboratoře: {len(CHAPTERS)} oblastí, {lab_total} laboratoří a {len(assistants)} aplikací, celkem {total} lekcí."
     return f"""{shared_head("SŠPU Opava", description, assistants=True)}
 <body data-page="home">
   <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
@@ -529,7 +530,8 @@ def main() -> None:
     args = parser.parse_args()
     lessons_by_chapter = discover_lessons()
     assistants = discover_assistants()
-    total = sum(len(items) for items in lessons_by_chapter.values())
+    lab_total = sum(len(items) for items in lessons_by_chapter.values())
+    total = lab_total + len(assistants)
     for chapter in CHAPTERS:
         titles = {lesson["number"]: lesson["title"] for lesson in lessons_by_chapter[chapter["number"]]}
         for lesson_dir in sorted((ROOT / chapter["number"]).glob("LAB*")):

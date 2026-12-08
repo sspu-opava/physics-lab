@@ -124,7 +124,7 @@ def chapter_card(chapter: dict[str, str], lessons: list[dict[str, str]]) -> str:
         <span class="chapter-symbol" aria-hidden="true">{html.escape(chapter['symbol'])}</span>
         <span class="chapter-name">{html.escape(chapter['title'])}</span>
         <span class="chapter-description">{html.escape(chapter['description'])}</span>
-        <span class="chapter-card-bottom"><span><strong>{len(lessons):02d}</strong> lekcí</span> <span class="arrow">Prozkoumat <span aria-hidden="true">↗</span></span></span>
+        <span class="chapter-card-bottom"><span><strong>{len(lessons)}</strong> lekcí</span> <span class="arrow">Prozkoumat <span aria-hidden="true">↗</span></span></span>
       </a>"""
 
 
@@ -184,8 +184,8 @@ def render_home(
         </div>
         <a class="surprise-result" id="surprise-result" href="01/LAB01/index.html" hidden></a>
         <div class="hero-stats" aria-label="Rozsah laboratoře">
-          <div><strong>{len(CHAPTERS):02d}</strong> <span>oblastí fyziky</span></div>
-          <div><strong>{total:02d}</strong> <span>interaktivních lekcí</span></div>
+          <div><strong>{len(CHAPTERS)}</strong> <span>oblastí fyziky</span></div>
+          <div><strong>{total}</strong> <span>interaktivních lekcí</span></div>
           <div><strong>∞</strong> <span>otázek k objevování</span></div>
         </div>
       </div>
@@ -214,14 +214,14 @@ def render_home(
     <section class="assistant-section" id="svet-kolem-nas" aria-labelledby="svet-nadpis">
       <div class="assistant-section-head">
         <div><h2 id="svet-nadpis">Svět kolem nás</h2><p class="assistant-subtitle">Interaktivní pomocníci</p></div>
-        <div><p>Proč neladící struny pulzují? Co ukáže hloubkoměr pod vodou? V každé z deseti lekcí si otázku ověříš dvěma pokusy v aplikaci.</p>
+        <div><p>Proč rozladěné struny pulzují? Co ukáže hloubkoměr pod vodou? V každé z deseti lekcí si otázku ověříš dvěma pokusy v aplikaci.</p>
         <a class="button button-quiet" href="00/index.html">Otevřít katalog lekcí <span aria-hidden="true">→</span></a></div>
       </div>
 {lesson_groups(assistants, "00/")}
     </section>
     <section class="search-section" id="hledat">
-      <div class="search-copy"><p class="eyebrow">Máš konkrétní otázku?</p><h2>Najdi svou lekci</h2><p>Hledej podle tématu, čísla laboratoře nebo fyzikální oblasti.</p></div>
-      <label class="search-box"><span aria-hidden="true">⌕</span><input id="lesson-search" type="search" aria-label="Hledat lekci" placeholder="např. rezonance, tlak, LAB 27…" autocomplete="off" aria-controls="home-results"></label>
+    <div class="search-copy"><p class="eyebrow">Máš konkrétní otázku?</p><h2>Najdi svou lekci</h2><p>Hledej podle tématu, čísla laboratoře, aplikace nebo fyzikální oblasti.</p></div>
+    <label class="search-box"><span aria-hidden="true">⌕</span><input id="lesson-search" type="search" aria-label="Hledat lekci" placeholder="např. rezonance, tlak, LAB 27, APP 04…" autocomplete="off" aria-controls="home-results"></label>
       <div class="search-panel" id="home-results" hidden>
         <div class="search-panel-head"><span id="search-count" aria-live="polite"></span><span>Vyber lekci a začni zkoumat <span aria-hidden="true">↗</span></span></div>
         <ul class="search-results">{results}
@@ -230,7 +230,7 @@ def render_home(
       </div>
     </section>
   </main>
-    <footer class="site-footer"><a class="brand brand-small" href="./"><span class="brand-mark" aria-hidden="true">φ</span> <span><strong>VIRTUÁLNÍ</strong> <small>FYZIKÁLNÍ LABORATOŘ</small></span></a><p>Učení začíná dobrou otázkou.</p><span>{len(CHAPTERS):02d} oblastí · {total} lekcí</span></footer>
+    <footer class="site-footer"><a class="brand brand-small" href="./"><span class="brand-mark" aria-hidden="true">φ</span> <span><strong>VIRTUÁLNÍ</strong> <small>FYZIKÁLNÍ LABORATOŘ</small></span></a><p>Učení začíná dobrou otázkou.</p><span>{len(CHAPTERS)} oblastí · {total} lekcí</span></footer>
 </body>
 </html>"""
 
@@ -353,7 +353,7 @@ def render_chapter(chapter: dict[str, str], lessons: list[dict[str, str]], total
         <p class="eyebrow">Kapitola {number} <span class="eyebrow-divider">/</span> {html.escape(chapter['field'])}</p>
         <h1>{title}</h1>
         <p class="hero-lede">{description}</p>
-        <div class="chapter-facts"><span><strong>{len(lessons):02d}</strong> lekcí v této kapitole</span><span><strong>{total:02d}</strong> lekcí v celé laboratoři</span></div>
+        <div class="chapter-facts"><span><strong>{len(lessons)}</strong> lekcí v této kapitole</span><span><strong>{total}</strong> lekcí v celé laboratoři</span></div>
       </div>
       <div class="chapter-orbit" aria-hidden="true"><span class="orbit-ring orbit-ring-one"></span><span class="orbit-ring orbit-ring-two"></span><span class="orbit-core">{html.escape(chapter['symbol'])}</span><span class="orbit-dot"></span><span class="orbit-label">LAB / {number}</span></div>
     </section>

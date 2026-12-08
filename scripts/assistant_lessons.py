@@ -301,7 +301,7 @@ LESSONS = (
     Lesson(
         folder="APP07-akusticky-laboratorni-pult",
         instrument="Akustický laboratorní pult",
-        title="Proč neladící struny pulzují?",
+        title="Proč rozladěné struny pulzují?",
         field="Zvuk, vlnová délka a rázy",
         symbol="f",
         group="energie",
